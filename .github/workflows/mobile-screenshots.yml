@@ -16,6 +16,9 @@ on:
       - apps/mobile/**
       - packages/core/**
       - pnpm-lock.yaml
+      - scripts/qa/**
+      - .github/actions/ios-sim-app/**
+      - .github/workflows/mobile-screenshots.yml
   workflow_dispatch:
 
 concurrency:
