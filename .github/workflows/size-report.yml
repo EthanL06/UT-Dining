@@ -116,11 +116,15 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+          if [ ! -d "$RUNNER_TEMP/base/apps/${{ matrix.kind }}" ]; then
+            echo "::notice::The base branch has no apps/${{ matrix.kind }}, so there is nothing to compare against."
+            exit 0
+          fi
           (cd "$RUNNER_TEMP/base" && pnpm install --frozen-lockfile)
           mkdir -p .size-report
           scripts/qa/size-report.sh measure ${{ matrix.kind }} "$RUNNER_TEMP/base" .size-report/${{ matrix.kind }}.json
 
-      - if: github.event_name == 'pull_request' && steps.base-cache.outputs.cache-hit != 'true'
+      - if: github.event_name == 'pull_request' && steps.base-cache.outputs.cache-hit != 'true' && hashFiles(format('.size-report/{0}.json', matrix.kind)) != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .size-report
