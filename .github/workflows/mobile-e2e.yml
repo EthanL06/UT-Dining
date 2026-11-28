@@ -9,6 +9,9 @@ concurrency:
   group: mobile-e2e-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build the iOS app
