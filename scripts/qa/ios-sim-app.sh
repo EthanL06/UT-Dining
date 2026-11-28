@@ -105,7 +105,9 @@ wait_all() {
 }
 
 swap_bundle() {
-  local app="$1" hermesc="$2" tmp entry updates constants fingerprint pids=()
+  local app hermesc tmp entry updates constants fingerprint pids=()
+  app="$(cd "$1" && pwd)"
+  hermesc="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
   [[ -f "$app/main.jsbundle" ]] || fail "$app has no main.jsbundle, so it is not a release build."
   [[ -x "$hermesc" ]] || fail "no hermesc at $hermesc."
   tmp="$(mktemp -d)"
@@ -234,6 +236,7 @@ fi
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
 cp -R "$SHELL_DIR"/*.app "$OUT/"
 APP="$(ls -d "$OUT"/*.app | head -1)"
 if [[ "$FRESH" == false ]]; then
