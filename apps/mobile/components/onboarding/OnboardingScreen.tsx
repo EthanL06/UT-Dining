@@ -11,6 +11,7 @@ import Reanimated, {
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNearbyAlerts } from '~/hooks/useNearbyAlerts';
 import { analytics } from '~/services/analytics/posthog';
+import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { log } from '~/utils/log';
@@ -35,7 +36,9 @@ const OnboardingFlow = () => {
   const setCurrentStep = useOnboardingStore((state) => state.setCurrentStep);
   const completeOnboarding = useOnboardingStore((state) => state.completeOnboarding);
   const { turnOn } = useNearbyAlerts();
-  const stepIndex = clampStep(savedStep);
+  const previewStep = useOnboardingPreviewStore((state) => state.step);
+  const setPreviewStep = useOnboardingPreviewStore((state) => state.setStep);
+  const stepIndex = clampStep(previewStep ?? savedStep);
   const step = ONBOARDING_FLOW[stepIndex] ?? ONBOARDING_FLOW[0];
   const [phase, setPhase] = useState<Phase>('showing');
   const [choices, setChoices] = useState<{ notifications: Choice; nearby: Choice }>({
@@ -67,10 +70,16 @@ const OnboardingFlow = () => {
 
   const goNext = () => {
     setPhase('showing');
-    setCurrentStep(clampStep(stepIndex + 1));
+    const next = clampStep(stepIndex + 1);
+    if (previewStep === null) setCurrentStep(next);
+    else setPreviewStep(next);
   };
 
   const finish = () => {
+    if (previewStep !== null) {
+      setPreviewStep(null);
+      return;
+    }
     analytics.capture('onboarding_completed', {
       onboarding_version: '2.0',
       notifications_choice: choices.notifications,
@@ -166,13 +175,16 @@ const OnboardingFlow = () => {
   );
 };
 
-const OnboardingScreen = ({ isOnboardingComplete }: { isOnboardingComplete: boolean }) => (
-  <Modal transparent animationType="fade" visible={!isOnboardingComplete}>
-    <SafeAreaProvider>
-      <OnboardingFlow />
-    </SafeAreaProvider>
-  </Modal>
-);
+const OnboardingScreen = ({ isOnboardingComplete }: { isOnboardingComplete: boolean }) => {
+  const isPreviewing = useOnboardingPreviewStore((state) => state.step !== null);
+  return (
+    <Modal transparent animationType="fade" visible={!isOnboardingComplete || isPreviewing}>
+      <SafeAreaProvider>
+        <OnboardingFlow />
+      </SafeAreaProvider>
+    </Modal>
+  );
+};
 
 export default OnboardingScreen;
 
