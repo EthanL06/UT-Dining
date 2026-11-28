@@ -39,7 +39,7 @@ It refuses to run unless `supabase status` reports a `http://127.0.0.1:` API URL
 
 | Flow | Checks |
 | --- | --- |
-| `onboarding.yaml` | Onboarding steps, Finish lands on Home, a relaunch skips onboarding |
+| `onboarding.yaml` | Onboarding steps, Not Now on both permission steps, Start Exploring lands on Home, a relaunch skips onboarding |
 | `location-menu.yaml` | J2 menu shows categories and items, a category collapses and expands |
 | `menu-search.yaml` | Search narrows the menu, a miss shows the empty state, Cancel clears it |
 | `menu-meals-and-dates.yaml` | The meal picker switches menus, and the week strip (`menu-day-<offset>`) loads tomorrow's menu |
@@ -84,7 +84,7 @@ The clock: `subflows/start-at.yaml` opens `ut-dining://e2e-setup?clock=HH:MM`, w
 | --- | --- |
 | `central-time.yaml` | At 8:30 PM Central (already the next day in UTC): Good Evening, J2 open until 9:00 PM, JCL opens tomorrow at 11:00 AM, Kins temporarily closed, Today and Tomorrow show their own Chef's Table dish, Yesterday label (PRs 98, 104) |
 | `hours-and-greeting.yaml` | Wendy's 00:00 to 04:00 range at 2 AM, Gabriel's open until 11:59 PM, Good Morning until noon (PRs 98, 118) |
-| `permissions-onboarding.yaml` | Onboarding asks for location and notifications only on its Permissions page (PR 98) |
+| `permissions-onboarding.yaml` | Onboarding asks for notifications only when Turn On is tapped, and location never unless Nearby Menus is turned on (PR 98) |
 | `permissions-map.yaml` | Home asks for nothing; the Map tab asks for location when opened (PR 98) |
 | `settings-permissions.yaml` | Settings shows Off, asks, and refreshes to On (PR 98) |
 | `colloquial-names.yaml` | With colloquial names on, the map opens Jarket's Details, map search finds Wendy's by its location name, and search finds Jendy's (PRs 98, 106) |

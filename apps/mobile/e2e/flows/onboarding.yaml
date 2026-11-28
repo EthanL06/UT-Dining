@@ -5,35 +5,31 @@ tags:
 ---
 - runFlow: ../subflows/launch.yaml
 - extendedWaitUntil:
-    visible:
-      id: onboarding-welcome-title
+    visible: Welcome to UT Dining
     timeout: 60000
 - runFlow: ../subflows/dismiss-alerts.yaml
-- assertVisible: Skip|Continue
 - takeScreenshot: onboarding-welcome
 - repeat:
     while:
-      notVisible: Enable Permissions
-    times: 8
+      notVisible: Know when a hall closes
+    times: 4
     commands:
       - tapOn:
           id: onboarding-next-button
       - waitForAnimationToEnd
-- runFlow: ../subflows/dismiss-alerts.yaml
-- assertVisible: 'Location Services(,.*)?'
-- assertVisible: 'Push Notifications(,.*)?'
+- assertVisible: J2 Temporarily Closed
 - tapOn:
-    id: onboarding-next-button
+    id: onboarding-not-now-button
 - extendedWaitUntil:
-    visible: You're all set.*
+    visible: See the menu when you walk in
     timeout: 5000
-- repeat:
-    while:
-      visible: Finish
-    times: 3
-    commands:
-      - tapOn: Finish
-      - waitForAnimationToEnd
+- tapOn:
+    id: onboarding-not-now-button
+- extendedWaitUntil:
+    visible: You.re all set
+    timeout: 5000
+- tapOn: Start Exploring
+- waitForAnimationToEnd
 - repeat:
     while:
       notVisible: '(Breakfast|Lunch|Dinner) is served.*'

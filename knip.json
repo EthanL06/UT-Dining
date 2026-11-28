@@ -24,6 +24,7 @@
         "@expo/ngrok",
         "@expo/vector-icons",
         "expo-status-bar",
+        "lottie-react-native",
         "@shopify/flash-list"
       ]
     },

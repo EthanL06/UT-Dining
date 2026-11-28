@@ -1,282 +1,182 @@
-import { ChevronLeft } from 'lucide-react-native';
-import React, { useCallback } from 'react';
-import { Modal, Pressable, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import Animated, {
+import * as Notifications from 'expo-notifications';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Reanimated, {
+  Easing,
   runOnJS,
-  useAnimatedRef,
-  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Text } from '~/components/ui/Text';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNearbyAlerts } from '~/hooks/useNearbyAlerts';
 import { analytics } from '~/services/analytics/posthog';
-import { ONBOARDING_STEPS, useOnboardingStore } from '~/store/useOnboardingStore';
+import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
-import { haptics } from '~/utils/haptics';
-import { useTheme } from '~/utils/theme';
-import { cn } from '~/utils/utils';
-import { Container } from '../Container';
-import { ProgressIndicator } from './ProgressIndicator';
-import CompleteScreen from './screens/CompleteScreen';
-import DataCollectionScreen from './screens/DataCollectionScreen';
-import FavoritesFeatureScreen from './screens/FavoritesFeatureScreen';
-import MapFeatureScreen from './screens/MapFeatureScreen';
-import MenusFeatureScreen from './screens/MenusFeatureScreen';
-import PermissionsScreen from './screens/PermissionsScreen';
-import ReferralSourceScreen from './screens/ReferralSourceScreen';
-import WelcomeScreen from './screens/WelcomeScreen';
+import { log } from '~/utils/log';
+import { clampStep, ONBOARDING_FLOW, onboardingFrame } from '~/utils/onboardingSteps';
+import { OnboardingBackdrop } from './OnboardingBackdrop';
+import { OnboardingBanner } from './OnboardingBanner';
+import { OnboardingSheet } from './OnboardingSheet';
 
-const ONBOARDING_SCREENS = [
-  ONBOARDING_STEPS.WELCOME,
-  ONBOARDING_STEPS.DATA_COLLECTION,
-  ONBOARDING_STEPS.REFERRAL_SOURCE,
-  ONBOARDING_STEPS.FEATURES_MENUS,
-  ONBOARDING_STEPS.FEATURES_MAP,
-  ONBOARDING_STEPS.FEATURES_FAVORITES,
-  ONBOARDING_STEPS.PERMISSIONS,
-  ONBOARDING_STEPS.COMPLETE,
-];
+type Phase = 'showing' | 'asking' | 'closing';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+type Choice = 'turned_on' | 'not_now' | 'unseen';
 
-interface OnboardingScreenProps {
-  isOnboardingComplete: boolean;
-}
+const SHEET_INSET = 8;
+const CLOSE = { duration: 380, easing: Easing.bezier(0.33, 1, 0.68, 1) };
 
-const OnboardingScreen = ({ isOnboardingComplete }: OnboardingScreenProps) => {
-  const { width } = useWindowDimensions();
+const OnboardingFlow = () => {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
-  const theme = useTheme();
-  const scrollRef = useAnimatedRef<Animated.ScrollView>();
-  const scrollX = useSharedValue(0);
-  const { currentStep: savedStep, setCurrentStep, completeOnboarding } = useOnboardingStore();
-  const currentStep = Math.min(savedStep, ONBOARDING_SCREENS.length - 1);
-  const [initialStep] = React.useState(currentStep);
-  const currentStepShared = useSharedValue(currentStep);
-  const isScrolling = useSharedValue(false);
-  const [selectedMotivations, setSelectedMotivations] = React.useState<string[]>([]);
-  const [referralSource, setReferralSource] = React.useState<string | null>(null);
-  const [permissionStatus, setPermissionStatus] = React.useState<{
-    location: string;
-    notifications: string;
-  } | null>(null);
-  const [hasTrackedStart, setHasTrackedStart] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!isOnboardingComplete && !hasTrackedStart) {
-      analytics.capture('onboarding_start', {
-        onboarding_version: '1.0',
-        timestamp: new Date().toISOString(),
-      });
-      setHasTrackedStart(true);
-    }
-  }, [isOnboardingComplete, hasTrackedStart]);
-
-  const scrollHandler = useAnimatedScrollHandler({
-    onBeginDrag: () => {
-      isScrolling.value = true;
-    },
-    onScroll: (event) => {
-      scrollX.value = event.contentOffset.x;
-      if (!isScrolling.value) return;
-
-      const newStep = Math.round(event.contentOffset.x / width);
-      if (newStep !== currentStepShared.value) {
-        currentStepShared.value = newStep;
-        runOnJS(setCurrentStep)(newStep);
-      }
-    },
-    onMomentumEnd: () => {
-      isScrolling.value = false;
-    },
+  const isNearbyEnabled = useSettingsStore((state) => state.isNearbyAlertsEnabled);
+  const savedStep = useOnboardingStore((state) => state.currentStep);
+  const setCurrentStep = useOnboardingStore((state) => state.setCurrentStep);
+  const completeOnboarding = useOnboardingStore((state) => state.completeOnboarding);
+  const { turnOn } = useNearbyAlerts();
+  const stepIndex = clampStep(savedStep);
+  const step = ONBOARDING_FLOW[stepIndex] ?? ONBOARDING_FLOW[0];
+  const [phase, setPhase] = useState<Phase>('showing');
+  const [choices, setChoices] = useState<{ notifications: Choice; nearby: Choice }>({
+    notifications: 'unseen',
+    nearby: 'unseen',
   });
+  const [sheetHeight, setSheetHeight] = useState(205);
+  const hasTrackedStart = useRef(false);
 
-  const goToNext = useCallback(() => {
-    const nextStep = Math.min(currentStep + 1, ONBOARDING_SCREENS.length - 1);
-    if (nextStep === currentStep) return;
+  const closing = useSharedValue(0);
 
-    currentStepShared.value = nextStep;
-    setCurrentStep(nextStep);
-    scrollRef.current?.scrollTo({ x: nextStep * width, y: 0, animated: true });
-  }, [currentStep, width, scrollRef, setCurrentStep, currentStepShared]);
+  useEffect(() => {
+    if (hasTrackedStart.current) return;
+    hasTrackedStart.current = true;
+    analytics.capture('onboarding_start', { onboarding_version: '2.0' });
+  }, []);
 
-  const goToPrevious = useCallback(() => {
-    const prevStep = Math.max(currentStep - 1, 0);
-    if (prevStep === currentStep) return;
+  const frame = useMemo(
+    () => (step ? onboardingFrame(step, { width, height }, sheetHeight + SHEET_INSET) : null),
+    [step, width, height, sheetHeight],
+  );
 
-    haptics.tap();
+  const overlayStyle = useAnimatedStyle(() => ({ opacity: 1 - closing.value }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: closing.value * (sheetHeight + SHEET_INSET * 2 + 40) }],
+  }));
 
-    currentStepShared.value = prevStep;
-    setCurrentStep(prevStep);
-    scrollRef.current?.scrollTo({ x: prevStep * width, y: 0, animated: true });
-  }, [currentStep, width, scrollRef, setCurrentStep, currentStepShared]);
+  if (!step || !frame) return null;
 
-  const handleComplete = () => {
+  const goNext = () => {
+    setPhase('showing');
+    setCurrentStep(clampStep(stepIndex + 1));
+  };
+
+  const finish = () => {
     analytics.capture('onboarding_completed', {
-      selected_motivations: selectedMotivations,
-      motivation_count: selectedMotivations.length,
-      referral_source: referralSource || 'undetermined',
-      location_permission: permissionStatus?.location || 'undetermined',
-      notifications_permission: permissionStatus?.notifications || 'undetermined',
-      onboarding_version: '1.1',
+      onboarding_version: '2.0',
+      notifications_choice: choices.notifications,
+      nearby_choice: choices.nearby,
+      nearby_menus_enabled: isNearbyEnabled,
     });
-
     completeOnboarding();
   };
 
-  const renderScreen = (stepId: string, index: number) => {
-    switch (stepId) {
-      case ONBOARDING_STEPS.WELCOME:
-        return <WelcomeScreen key={index} width={width} />;
-      case ONBOARDING_STEPS.DATA_COLLECTION:
-        return (
-          <DataCollectionScreen
-            key={index}
-            width={width}
-            selected={selectedMotivations}
-            onChange={setSelectedMotivations}
-          />
-        );
-      case ONBOARDING_STEPS.REFERRAL_SOURCE:
-        return (
-          <ReferralSourceScreen
-            key={index}
-            width={width}
-            selected={referralSource}
-            onChange={setReferralSource}
-          />
-        );
-      case ONBOARDING_STEPS.FEATURES_MENUS:
-        return <MenusFeatureScreen key={index} width={width} />;
-      case ONBOARDING_STEPS.FEATURES_MAP:
-        return <MapFeatureScreen key={index} width={width} />;
-      case ONBOARDING_STEPS.FEATURES_FAVORITES:
-        return <FavoritesFeatureScreen key={index} width={width} />;
-      case ONBOARDING_STEPS.PERMISSIONS:
-        return (
-          <PermissionsScreen
-            key={index}
-            width={width}
-            isCurrentScreen={currentStep === index}
-            onPermissionsChange={setPermissionStatus}
-          />
-        );
-      case ONBOARDING_STEPS.COMPLETE:
-        return (
-          <CompleteScreen
-            key={index}
-            width={width}
-            handleComplete={handleComplete}
-            isCurrentScreen={currentStep === index}
-          />
-        );
+  const askNotifications = async () => {
+    setPhase('asking');
+    try {
+      await Notifications.requestPermissionsAsync();
+    } catch (error) {
+      log.error('Could not ask for notifications in onboarding', error);
+    }
+    setChoices((current) => ({ ...current, notifications: 'turned_on' }));
+    goNext();
+  };
+
+  const askNearby = async () => {
+    setPhase('asking');
+    await turnOn();
+    setChoices((current) => ({ ...current, nearby: 'turned_on' }));
+    goNext();
+  };
+
+  const onPrimary = () => {
+    if (phase !== 'showing') return;
+    switch (step.action) {
+      case 'continue':
+        goNext();
+        return;
+      case 'notifications':
+        void askNotifications();
+        return;
+      case 'nearby':
+        void askNearby();
+        return;
+      case 'finish':
+        setPhase('closing');
+        closing.value = withTiming(1, CLOSE, (finished) => {
+          if (finished) runOnJS(finish)();
+        });
+        return;
       default:
-        return null;
+        return step.action satisfies never;
     }
   };
 
-  const scale = useSharedValue(1);
-  const opacity = useSharedValue(1);
-
-  const handlePressIn = () => {
-    scale.value = withSpring(0.95, { damping: 50, stiffness: 400 });
-    opacity.value = withSpring(0.8, { damping: 50, stiffness: 400 });
-    haptics.tap();
-  };
-
-  const handlePressOut = () => {
-    scale.value = withSpring(1, { damping: 50, stiffness: 400 });
-    opacity.value = withSpring(1, { damping: 50, stiffness: 400 });
-  };
-
-  const handlePress = () => {
-    scale.value = withSpring(1, { damping: 50, stiffness: 400 });
-    opacity.value = withSpring(1, { damping: 50, stiffness: 400 });
-
-    if (currentStep === ONBOARDING_SCREENS.length - 1) {
-      handleComplete();
-    } else {
-      goToNext();
+  const onDecline = () => {
+    if (phase !== 'showing') return;
+    if (step.action === 'notifications') {
+      setChoices((current) => ({ ...current, notifications: 'not_now' }));
     }
+    if (step.action === 'nearby') setChoices((current) => ({ ...current, nearby: 'not_now' }));
+    goNext();
   };
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ scale: scale.value }],
-      opacity: opacity.value,
-    };
-  });
 
   return (
-    <Modal animationType="slide" presentationStyle="fullScreen" visible={!isOnboardingComplete}>
-      <SafeAreaProvider>
-        <Container className={cn('mx-0', isDarkMode ? 'bg-black' : 'bg-[#F2F2F7]')}>
-          <View className="flex-row items-center px-4">
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={goToPrevious}
-              disabled={currentStep === 0}
-              accessibilityLabel="Back"
-              accessibilityRole="button"
-              accessibilityElementsHidden={currentStep === 0}
-              className={cn(
-                'size-11 items-center justify-center rounded-full',
-                currentStep === 0 ? 'opacity-0' : 'opacity-100',
-              )}
-              style={{ backgroundColor: theme.card }}
-            >
-              <ChevronLeft size={22} color={theme.label} />
-            </TouchableOpacity>
-
-            <View className="flex-1 items-center justify-center px-4">
-              <ProgressIndicator
-                step={currentStep}
-                totalSteps={ONBOARDING_SCREENS.length}
-                className="w-[180px]"
-              />
-            </View>
-
-            <View className="size-11" />
-          </View>
-
-          <Animated.ScrollView
-            ref={scrollRef}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onScroll={scrollHandler}
-            contentOffset={{ x: initialStep * width, y: 0 }}
-            scrollEventThrottle={16}
-            contentContainerStyle={{ flexGrow: 1 }}
-          >
-            {ONBOARDING_SCREENS.map((stepId, index) => renderScreen(stepId, index))}
-          </Animated.ScrollView>
-
-          <View className="px-4 pb-4">
-            <AnimatedPressable
-              testID="onboarding-next-button"
-              onPressIn={handlePressIn}
-              onPressOut={handlePressOut}
-              onPress={handlePress}
-              className="w-full rounded-full p-3"
-              style={[{ backgroundColor: theme.tint }, animatedStyle]}
-            >
-              <Text variant="headline" tone="onTint" className="py-1.5 text-center">
-                {currentStep === ONBOARDING_SCREENS.length - 1
-                  ? 'Finish'
-                  : (currentStep === 1 && selectedMotivations.length === 0) ||
-                      (currentStep === 2 && referralSource === null)
-                    ? 'Skip'
-                    : 'Continue'}
-              </Text>
-            </AnimatedPressable>
-          </View>
-        </Container>
-      </SafeAreaProvider>
-    </Modal>
+    <Reanimated.View style={[StyleSheet.absoluteFill, overlayStyle]}>
+      <OnboardingBackdrop
+        screen={step.screen}
+        frame={frame}
+        width={width}
+        isDarkMode={isDarkMode}
+      />
+      {step.banner && phase !== 'closing' && (
+        <OnboardingBanner
+          key={step.id}
+          banner={step.banner}
+          top={insets.top + 6}
+          isDarkMode={isDarkMode}
+        />
+      )}
+      <View style={styles.sheetSlot} pointerEvents="box-none">
+        <Reanimated.View style={sheetStyle}>
+          <OnboardingSheet
+            step={step}
+            isDarkMode={isDarkMode}
+            busy={phase !== 'showing'}
+            onPrimary={onPrimary}
+            onDecline={onDecline}
+            onHeight={setSheetHeight}
+          />
+        </Reanimated.View>
+      </View>
+    </Reanimated.View>
   );
 };
 
+const OnboardingScreen = ({ isOnboardingComplete }: { isOnboardingComplete: boolean }) => (
+  <Modal transparent animationType="fade" visible={!isOnboardingComplete}>
+    <SafeAreaProvider>
+      <OnboardingFlow />
+    </SafeAreaProvider>
+  </Modal>
+);
+
 export default OnboardingScreen;
+
+const styles = StyleSheet.create({
+  sheetSlot: {
+    position: 'absolute',
+    left: SHEET_INSET,
+    right: SHEET_INSET,
+    bottom: SHEET_INSET,
+  },
+});

@@ -1,5 +1,5 @@
 appId: com.ethanl06.ut-dining.dev
-name: Onboarding asks for notifications and location only on its Permissions page
+name: Onboarding asks for notifications and location only when Turn On is tapped
 tags:
   - qa
 ---
@@ -16,36 +16,35 @@ tags:
           env:
             METRO_URL: ${METRO_URL}
 - extendedWaitUntil:
-    visible:
-      id: onboarding-welcome-title
+    visible: Welcome to UT Dining
     timeout: 60000
 - repeat:
     while:
-      notVisible: 'Enable Permissions|.*Would Like to Send You Notifications.*|.*to use your location.*'
-    times: 8
+      notVisible: Know when a hall closes
+    times: 4
     commands:
       - assertNotVisible: '.*Would Like to Send You Notifications.*|.*to use your location.*'
       - tapOn:
           id: onboarding-next-button
       - waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: '.*to use your location.*|.*Would Like to Send You Notifications.*'
-    timeout: 10000
-- takeScreenshot: permissions-prompt
-- runFlow: ../subflows/dismiss-alerts.yaml
-- assertVisible: Enable Permissions
+- assertNotVisible: '.*Would Like to Send You Notifications.*|.*to use your location.*'
 - tapOn:
     id: onboarding-next-button
 - extendedWaitUntil:
-    visible: You're all set.*
+    visible: .*Would Like to Send You Notifications.*
+    timeout: 10000
+- takeScreenshot: permissions-prompt
+- runFlow: ../subflows/dismiss-alerts.yaml
+- extendedWaitUntil:
+    visible: See the menu when you walk in
     timeout: 5000
-- repeat:
-    while:
-      visible: Finish
-    times: 3
-    commands:
-      - tapOn: Finish
-      - waitForAnimationToEnd
+- assertNotVisible: .*to use your location.*
+- tapOn:
+    id: onboarding-not-now-button
+- extendedWaitUntil:
+    visible: You.re all set
+    timeout: 5000
+- tapOn: Start Exploring
 - extendedWaitUntil:
     visible: Good (Morning|Afternoon|Evening).*
     timeout: 60000
