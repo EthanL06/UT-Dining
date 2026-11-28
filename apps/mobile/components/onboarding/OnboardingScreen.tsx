@@ -154,7 +154,11 @@ const OnboardingFlow = () => {
             busy={phase !== 'showing'}
             onPrimary={onPrimary}
             onDecline={onDecline}
-            onHeight={setSheetHeight}
+            onHeight={(next) =>
+              setSheetHeight((current) =>
+                Math.abs(current - next) < 1 ? current : Math.round(next),
+              )
+            }
           />
         </Reanimated.View>
       </View>

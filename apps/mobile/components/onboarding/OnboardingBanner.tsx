@@ -27,7 +27,7 @@ export const OnboardingBanner = ({ banner, top, isDarkMode }: Props) => {
         styles.banner,
         {
           top,
-          backgroundColor: isDarkMode ? 'rgba(44,44,46,0.96)' : 'rgba(246,246,246,0.97)',
+          backgroundColor: isDarkMode ? '#2C2C2E' : '#F6F6F6',
         },
       ]}
     >
@@ -66,10 +66,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    shadowColor: '#000000',
-    shadowOpacity: 0.16,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 8 },
   },
   icon: { width: 38, height: 38, borderRadius: 9 },
   content: { flex: 1, minWidth: 0 },

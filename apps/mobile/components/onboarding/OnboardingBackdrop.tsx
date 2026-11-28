@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Reanimated, {
   Easing,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { Image } from '~/components/ui/Image';
 import {
   ONBOARDING_SCREENS,
@@ -17,7 +19,8 @@ import {
 export const IOS_EASE = Easing.bezier(0.32, 0.72, 0, 1);
 const MOVE = { duration: 550, easing: IOS_EASE };
 const FADE = { duration: 350, easing: Easing.inOut(Easing.ease) };
-const SPOTLIGHT_BORDER = 2400;
+
+const AnimatedPath = Reanimated.createAnimatedComponent(Path);
 
 const SCREENSHOTS: Record<OnboardingScreenKey, { light: number; dark: number }> = {
   home: {
@@ -103,14 +106,22 @@ export const OnboardingBackdrop = ({ screen, frame, width, isDarkMode }: Props) 
     dim.value = withTiming(frame.dim, { duration: 450 });
   }, [frame, x, y, w, h, radius, dim]);
 
-  const spotlightStyle = useAnimatedStyle(() => ({
-    left: x.value - SPOTLIGHT_BORDER,
-    top: y.value - SPOTLIGHT_BORDER,
-    width: w.value + SPOTLIGHT_BORDER * 2,
-    height: h.value + SPOTLIGHT_BORDER * 2,
-    borderRadius: radius.value + SPOTLIGHT_BORDER,
-    opacity: dim.value,
-  }));
+  const { height } = useWindowDimensions();
+
+  const spotlightProps = useAnimatedProps(() => {
+    const r = Math.min(radius.value, w.value / 2, h.value / 2);
+    const left = x.value;
+    const top = y.value;
+    const right = x.value + w.value;
+    const bottom = y.value + h.value;
+    const hole =
+      w.value <= 0 || h.value <= 0
+        ? ''
+        : `M${left + r} ${top}H${right - r}A${r} ${r} 0 0 1 ${right} ${top + r}V${bottom - r}A${r} ${r} 0 0 1 ${right - r} ${bottom}H${left + r}A${r} ${r} 0 0 1 ${left} ${bottom - r}V${top + r}A${r} ${r} 0 0 1 ${left + r} ${top}Z`;
+    return { d: `M0 0H${width}V${height}H0Z${hole}` };
+  });
+
+  const dimStyle = useAnimatedStyle(() => ({ opacity: dim.value }));
 
   return (
     <View
@@ -129,16 +140,15 @@ export const OnboardingBackdrop = ({ screen, frame, width, isDarkMode }: Props) 
           isDarkMode={isDarkMode}
         />
       ))}
-      <Reanimated.View style={[styles.spotlight, spotlightStyle]} />
+      <Reanimated.View style={[StyleSheet.absoluteFill, dimStyle]}>
+        <Svg width={width} height={height}>
+          <AnimatedPath animatedProps={spotlightProps} fill="#000000" fillRule="evenodd" />
+        </Svg>
+      </Reanimated.View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   shot: { position: 'absolute', left: 0, top: 0 },
-  spotlight: {
-    position: 'absolute',
-    borderWidth: SPOTLIGHT_BORDER,
-    borderColor: '#000000',
-  },
 });
