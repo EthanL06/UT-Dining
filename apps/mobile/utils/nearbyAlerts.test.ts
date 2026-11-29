@@ -111,6 +111,15 @@ describe('decideNearbyAlert', () => {
     });
   });
 
+  it('never says a meal runs past closing time', () => {
+    const lateDinner = buildZones([
+      { ...kins, mealTimes: [{ name: 'Lunch', start_time: 1030, end_time: 2200 }] },
+    ])[0];
+    expect(decideNearbyAlert(lateDinner, centralNoonMonday, {})).toMatchObject({
+      body: 'Lunch is being served until 9 PM. Tap to see the menu.',
+    });
+  });
+
   it('falls back to closing time without meal times', () => {
     const result = decideNearbyAlert(kinsZone, centralNoonMonday, {});
     expect(result).toMatchObject({ body: "It's open until 9 PM. Tap to see the menu." });
