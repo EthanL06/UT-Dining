@@ -11,7 +11,7 @@ import {
 import { type Pages, planPlaces } from './plan.ts';
 import { buildPlacesReport, formatPlacesReport } from './report.ts';
 import { buildSchedule, changedDays, weekAhead } from './schedule.ts';
-import type { PlaceSource } from './sources.ts';
+import { PLACE_SOURCES, type PlaceSource } from './sources.ts';
 import { parseRange, parseRanges, parseTime } from './time.ts';
 import { parseHoursPage, periodFor, UHD_HOURS_URL } from './uhd-hours.ts';
 
@@ -145,6 +145,70 @@ describe('buildSchedule', () => {
     expect(hours.sunday.timeRanges).toEqual([{ open: 1700, close: 2359 }]);
     expect(hours.monday.timeRanges).toEqual([{ open: 1600, close: 2359 }]);
     expect(days.find((d) => d.day === 'monday')?.from).toBe('Fall 2026 Semester');
+  });
+
+  it('syncs the dining halls, split days and finals week included', () => {
+    const halls = PLACE_SOURCES.filter((source) => source.location.endsWith('Dining'));
+    expect(halls.map((source) => source.hoursRow)).toEqual([
+      'J2 Dining',
+      'Jester City Limits',
+      'Kins Dining',
+    ]);
+    const split = '<div>9:00am - 2:00pm</div><div>4:30pm - 9:00pm</div>';
+    const hallPeriods = parseHoursPage(
+      period(
+        'Fall 2026 Semester (08/24/26 - 12/15/26)',
+        hoursRow('J2 Dining', [
+          ...Array(4).fill('7:00am - 10:00pm'),
+          '7:00am - 9:00pm',
+          split,
+          split,
+        ]) +
+          hoursRow('Jester City Limits', [
+            ...Array(4).fill('10:30am - 10:00pm'),
+            '10:30am - 3:00pm',
+            'Closed',
+            'Closed',
+          ]),
+      ) +
+        period(
+          'Finals Fall 2026 (12/07/26 - 12/13/26)',
+          hoursRow('J2 Dining', [
+            '7:00am - 10:00pm',
+            '<div>7:00am - 9:00pm</div><div>10:00pm - Midnight</div>',
+            ...Array(3).fill('7:00am - 10:00pm'),
+            split,
+            split,
+          ]) + hoursRow('Jester City Limits', Array(7).fill('Closed')),
+        ),
+    ).periods;
+    const semester = buildSchedule({
+      current: null,
+      today: '2026-11-30',
+      periods: hallPeriods,
+      hoursRow: 'J2 Dining',
+    });
+    expect(semester.hours.saturday.timeRanges).toEqual([
+      { open: 900, close: 1400 },
+      { open: 1630, close: 2100 },
+    ]);
+    const finals = buildSchedule({
+      current: null,
+      today: '2026-12-07',
+      periods: hallPeriods,
+      hoursRow: 'J2 Dining',
+    });
+    expect(finals.hours.tuesday.timeRanges).toEqual([
+      { open: 700, close: 2100 },
+      { open: 2200, close: 2359 },
+    ]);
+    const jcl = buildSchedule({
+      current: null,
+      today: '2026-12-07',
+      periods: hallPeriods,
+      hoursRow: 'Jester City Limits',
+    });
+    expect(jcl.hours.monday.isClosed).toBe(true);
   });
 
   it('closes food trucks during breaks and keeps days UT has not posted', () => {

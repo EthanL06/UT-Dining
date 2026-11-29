@@ -13,8 +13,6 @@ import { buildSchedule, changedDays, formatDay } from './schedule.ts';
 import type { PlaceSource } from './sources.ts';
 import { normalizeName, parseHoursPage, UHD_HOURS_URL } from './uhd-hours.ts';
 
-export const DINING_HALL_ROWS = ['Jester City Limits', 'J2 Dining', 'Kins Dining'];
-
 export interface LocationRow {
   id: string;
   name: string | null;
@@ -106,9 +104,7 @@ export const planPlaces = ({
       problems.push({ kind: 'new', detail: place.name, url: place.url });
     }
   }
-  const knownRows = new Set(
-    [...sources.map((source) => source.hoursRow ?? ''), ...DINING_HALL_ROWS].map(normalizeName),
-  );
+  const knownRows = new Set(sources.map((source) => normalizeName(source.hoursRow ?? '')));
   const newRows = new Set<string>();
   for (const period of hoursPage.periods) {
     if (period.end < today) continue;

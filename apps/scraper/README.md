@@ -68,11 +68,11 @@ The JSON shape, location names, meal names and allergen keys are the same as the
 
 ## Restaurants, cafés, markets and food trucks
 
-`pnpm --filter @ut-dining/scraper places` (or `make places`) keeps the hours and payment methods of the places that UT runs in step with UT's own sites. Both scraper workflows run it after the menus, so production updates twice a day and dev nightly. The dining halls are left alone, and so are the private vendors (the Dobie food court, the AT&T Center, O's Campus Café and the rest), which no UT site lists.
+`pnpm --filter @ut-dining/scraper places` (or `make places`) keeps the hours and payment methods of the places that UT runs in step with UT's own sites. Both scraper workflows run it after the menus, so production updates twice a day and dev nightly. The dining halls (J2, JCL and Kins) sync their hours the same way, so finals and break weeks show up in the app; their payment methods and meal times stay manual. The private vendors are left alone (the Dobie food court, the AT&T Center, O's Campus Café and the rest), which no UT site lists.
 
 | Source | What it gives |
 | --- | --- |
-| [housing.utexas.edu/dining/hours-of-operation](https://housing.utexas.edu/dining/hours-of-operation) | Hours for every UHD restaurant, coffee shop, market and two food trucks, one table per date range: the semester, Thanksgiving, finals, closing week |
+| [housing.utexas.edu/dining/hours-of-operation](https://housing.utexas.edu/dining/hours-of-operation) | Hours for the dining halls and every UHD restaurant, coffee shop, market and two food trucks, one table per date range: the semester, Thanksgiving, finals, closing week |
 | housing.utexas.edu `dining-locations/<list>/<slug>` pages | Methods of payment |
 | [universityunions.utexas.edu/eat/food-trucks](https://universityunions.utexas.edu/eat/food-trucks) and each truck's page | The current trucks and their weekly hours |
 

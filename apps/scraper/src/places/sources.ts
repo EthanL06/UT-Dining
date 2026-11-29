@@ -11,6 +11,9 @@ const uhd = (list: 'restaurants' | 'coffee-shops' | 'convenience-stores', slug: 
 const truck = (slug: string) => `https://universityunions.utexas.edu/eat/food-trucks/${slug}`;
 
 export const PLACE_SOURCES: PlaceSource[] = [
+  { location: 'J2 Dining', hoursRow: 'J2 Dining' },
+  { location: 'JCL Dining', hoursRow: 'Jester City Limits' },
+  { location: 'Kins Dining', hoursRow: 'Kins Dining' },
   {
     location: 'Chick-fil-A – Texas Union',
     hoursRow: 'Chick-fil-A (Texas Union)',
