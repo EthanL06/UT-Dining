@@ -110,7 +110,9 @@ const openHall = (hall: NearbyHall, now: Date): OpenHall | null => {
   const meal = hall.mealTimes.find(
     (m) => minutes >= toMinutes(m.start_time) && minutes < toMinutes(m.end_time),
   );
-  return { hall, meal: meal?.name ?? null, closesAt: meal?.end_time ?? range.close };
+  const closesAt =
+    meal && toMinutes(meal.end_time) < toMinutes(range.close) ? meal.end_time : range.close;
+  return { hall, meal: meal?.name ?? null, closesAt };
 };
 
 const joinNames = (names: string[]) =>
