@@ -26,7 +26,7 @@ export default async function ChangelogPage() {
           <h1 className="text-[clamp(40px,6vw,64px)] leading-none font-bold tracking-[-0.04em]">
             Changelog
           </h1>
-          <p className="text-muted mt-4 text-[19px]">Every update to UT Dining, newest first.</p>
+          <p className="text-muted mt-4 text-[19px]">Every update to UT Dining.</p>
         </section>
 
         <ChangelogList entries={entries} />
