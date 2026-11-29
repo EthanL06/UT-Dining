@@ -1,4 +1,3 @@
-import { ChangelogIcon } from '@/components/ChangelogIcon';
 import { type ChangelogEntry, formatReleaseDate } from '@/lib/changelog';
 
 export function ChangelogList({ entries }: { entries: ChangelogEntry[] }) {
@@ -29,14 +28,11 @@ export function ChangelogList({ entries }: { entries: ChangelogEntry[] }) {
               )}
               <ul className="flex flex-col gap-4">
                 {entry.changes.map((change) => (
-                  <li key={change.title} className="flex gap-3.5">
-                    <ChangelogIcon icon={change.icon} />
-                    <div>
-                      <p className="leading-snug font-semibold">{change.title}</p>
-                      {change.description && (
-                        <p className="text-muted mt-0.5 leading-normal">{change.description}</p>
-                      )}
-                    </div>
+                  <li key={change.title}>
+                    <p className="leading-snug font-semibold">{change.title}</p>
+                    {change.description && (
+                      <p className="text-muted mt-0.5 leading-normal">{change.description}</p>
+                    )}
                   </li>
                 ))}
               </ul>
