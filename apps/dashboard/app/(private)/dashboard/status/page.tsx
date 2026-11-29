@@ -43,6 +43,7 @@ import {
 } from '@/lib/status/format';
 import { buildIssues, coverageHealth } from '@/lib/status/issues';
 import { type CheckedLocation, getHourProblems, isOpenNow } from '@/lib/status/location-checks';
+import { describeTodayMenus, todayMenusNote } from '@/lib/status/menu-copy';
 import type { Health } from '@/lib/status/menu-health';
 import { getMenuStatus } from '@/lib/status/menu-status';
 import { probeEdgeFunction, probeSupabase, probeWebsite } from '@/lib/status/probes';
@@ -226,9 +227,7 @@ export default async function StatusPage() {
           health={today?.health ?? 'unknown'}
           value={today ? `${today.loaded} / ${today.expected}` : '—'}
         >
-          {today && today.missing.length > 0
-            ? `No menu: ${today.missing.join(', ')}. Likely closed.`
-            : 'Every dining hall open today has a menu.'}
+          {todayMenusNote(today) ?? describeTodayMenus(today)}
         </StatCard>
         <StatCard
           title="Open right now"
