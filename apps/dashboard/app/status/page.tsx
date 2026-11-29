@@ -44,7 +44,7 @@ const BANNER_TEXT: Record<Health, string> = {
 };
 
 const dayTooltip = (day: DayHealth) => {
-  if (day.expected === 0) return `${formatDay(day.date)}: every dining hall closed`;
+  if (day.expected === 0) return `${formatDay(day.date)}: everywhere with a menu closed`;
   if (day.missing.length === 0) return `${formatDay(day.date)}: every menu posted`;
   return `${formatDay(day.date)}: ${day.loaded} of ${day.expected} menus posted`;
 };
@@ -156,13 +156,13 @@ export default async function PublicStatusPage() {
             <Stack gap={2}>
               <Text fw={600}>Days without a menu</Text>
               <Text fz="sm" c="dimmed">
-                When UT doesn't post a menu for a dining hall that's normally open, it's usually
-                closed for a break or holiday.
+                When UT doesn't post a menu for a place that's normally open, it's usually closed
+                for a break or holiday.
               </Text>
             </Stack>
             {notes.length === 0 ? (
               <Text fz="sm" c="dimmed">
-                Every open dining hall had a menu in the last 14 days.
+                Every open place had a menu in the last 14 days.
               </Text>
             ) : (
               notes
@@ -181,9 +181,7 @@ export default async function PublicStatusPage() {
                       </Text>
                     </Group>
                     <Text fz="sm" c="dimmed">
-                      {day.loaded === 0
-                        ? "UT didn't post a menu for any dining hall."
-                        : day.missing.join(', ')}
+                      {day.loaded === 0 ? "UT didn't post any menus." : day.missing.join(', ')}
                     </Text>
                   </Paper>
                 ))

@@ -6,14 +6,14 @@ const listNames = (names: string[]) => {
 };
 
 export const describeTodayMenus = (today: DayHealth | null): string => {
-  if (!today || today.expected === 0) return 'No dining halls are open today.';
+  if (!today || today.expected === 0) return 'No places with menus are open today.';
   if (today.complete) {
-    if (today.expected === 1) return 'The one dining hall open today has a menu.';
-    if (today.expected === 2) return 'Both dining halls open today have menus.';
-    return `All ${today.expected} dining halls open today have menus.`;
+    if (today.expected === 1) return 'The one place open today has a menu.';
+    if (today.expected === 2) return 'Both places open today have menus.';
+    return `All ${today.expected} places open today have menus.`;
   }
-  if (today.loaded === 0) return 'None of the dining halls open today have a menu yet.';
-  return `${today.loaded} of the ${today.expected} dining halls open today ${today.loaded === 1 ? 'has a menu' : 'have menus'}.`;
+  if (today.loaded === 0) return 'None of the places open today have a menu yet.';
+  return `${today.loaded} of the ${today.expected} places open today ${today.loaded === 1 ? 'has a menu' : 'have menus'}.`;
 };
 
 export const closedTodayNote = (closed: string[]) =>
