@@ -21,10 +21,6 @@ on:
       - .github/workflows/website-preview.yml
   workflow_dispatch:
 
-concurrency:
-  group: website-preview-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 env:
   WORKER_NAME: ut-dining-website-preview
   WRANGLER_VERSION: 4.168.0

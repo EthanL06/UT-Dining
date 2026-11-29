@@ -12,10 +12,6 @@ on:
     - cron: '30 12 * * *'
   workflow_dispatch:
 
-concurrency:
-  group: website-deploy
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest

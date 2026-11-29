@@ -21,10 +21,6 @@ on:
       - .github/workflows/mobile-screenshots.yml
   workflow_dispatch:
 
-concurrency:
-  group: mobile-screenshots-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
   screenshots:
     name: Take screenshots

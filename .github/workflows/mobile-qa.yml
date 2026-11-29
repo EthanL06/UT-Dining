@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: mobile-qa-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   qa:
     name: QA flows on iOS

@@ -11,10 +11,6 @@ on:
     - cron: '23 9 * * 1'
   workflow_dispatch:
 
-concurrency:
-  group: dependency-audit-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 

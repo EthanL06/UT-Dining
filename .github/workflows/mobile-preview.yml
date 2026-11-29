@@ -27,10 +27,6 @@ on:
       - .github/workflows/mobile-preview.yml
   workflow_dispatch:
 
-concurrency:
-  group: mobile-preview-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 env:
   EAS_CLI_VERSION: 27.11.0
 

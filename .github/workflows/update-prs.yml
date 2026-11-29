@@ -10,10 +10,6 @@ on:
         type: boolean
         default: false
 
-concurrency:
-  group: update-prs
-  cancel-in-progress: false
-
 permissions:
   contents: read
 

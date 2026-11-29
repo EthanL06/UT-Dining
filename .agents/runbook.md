@@ -27,6 +27,15 @@ This runbook is only useful while it matches reality, so keeping it current is p
 9. `Fixes #N` does not close issues on `staging`. Close them by hand with `state_reason=completed`.
 10. Only Ethan promotes `staging` to `main` (a merge commit, the one exception to squash).
 
+## CI runs fail before any job starts
+
+When every run ends in under a minute with no jobs and one annotation, "Internal server error. Correlation ID: ...", find which workflow feature GitHub is failing on before changing anything:
+
+1. Push a throwaway workflow to your branch with one `run: echo ok` job, and a second one that adds a `concurrency:` block (or the feature you suspect). The one that fails names the cause.
+2. If only the feature fails, it is on GitHub's side. Open a GitHub Support ticket with the run IDs and correlation IDs, and drop that feature from the workflows in a PR into `staging` until GitHub fixes it. Re-runs and retries do not help.
+3. The scheduled scraper runs from `main`, so a fix that only reaches `staging` does not cover it. Ask Ethan whether to promote, or to resume the Render cron `ut-dining-scraper-new` for the night.
+4. Once GitHub fixes it, restore the feature with a revert PR.
+
 ## Status and cleanup
 
 - `make status`: every open PR with its CI and merge state, sorted into what waits on Ethan (green PRs to approve, review requests, cutover boxes, issues with open checklists), what needs an agent (conflicts, red CI) and what is still running, plus the latest run of each workflow on `staging`. It also reads EAS live: per PR whether the OTA preview is published for the head commit (or is old, publishing, failed), which dev build can run it (finished, still building, or none for that runtime), the newest EAS builds with start and finish times, the staging OTA, and the PRs merged in the last 24 hours. About 40 s. `ARGS=--json` for machine output, `ARGS="--out <dir>"` also writes `live.md` and `live.json`.

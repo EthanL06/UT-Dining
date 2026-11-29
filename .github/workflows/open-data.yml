@@ -10,10 +10,6 @@ on:
         description: First menu date to export as YYYY-MM-DD, or "all" for a full backfill (blank catches up from two days before the last published change)
         required: false
 
-concurrency:
-  group: open-data
-  cancel-in-progress: false
-
 permissions:
   contents: read
 

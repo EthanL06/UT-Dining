@@ -7,10 +7,6 @@ on:
     branches: [staging]
   workflow_dispatch:
 
-concurrency:
-  group: status-snapshot
-  cancel-in-progress: true
-
 permissions:
   contents: write
   pull-requests: read

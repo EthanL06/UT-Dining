@@ -13,10 +13,6 @@ on:
         description: Scrape only this dining location, by its app name (blank scrapes every location)
         required: false
 
-concurrency:
-  group: scrape-menus
-  cancel-in-progress: false
-
 permissions:
   contents: read
 

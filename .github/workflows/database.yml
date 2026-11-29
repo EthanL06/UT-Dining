@@ -6,10 +6,6 @@ on:
   push:
     branches: [staging]
 
-concurrency:
-  group: database-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   check:
     name: Migration safety and types

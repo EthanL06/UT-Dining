@@ -26,10 +26,6 @@ on:
       - scripts/qa/size-report.*
   workflow_dispatch:
 
-concurrency:
-  group: size-report-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
