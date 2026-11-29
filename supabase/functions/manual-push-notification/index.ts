@@ -1,110 +1,77 @@
-// Follow this setup guide to integrate the Deno language server with your editor:
-// https://deno.land/manual/getting_started/setup_your_environment
-// This enables autocomplete, go to definition, etc.
-
-// Setup type definitions for built-in Supabase Runtime APIs
+import { log } from '../_shared/log.ts';
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { broadcast, createDeviceStore, json } from '../_shared/push.ts';
 
-const supabase = createClient(
-  Deno.env.get('SUPABASE_URL'),
-  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
-);
+const supabaseUrl = Deno.env.get('SUPABASE_URL');
+const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+if (!supabaseUrl || !serviceRoleKey || !anonKey) {
+  throw new Error('SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and SUPABASE_ANON_KEY must be set');
+}
 
-const BATCH_SIZE = 100;
+const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-console.log('🔍 Starting manual push notification function...');
+const devices = createDeviceStore(supabase);
+
+const isProjectSecretKey = async (key: string) => {
+  const client = createClient(supabaseUrl, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error } = await client.auth.admin.listUsers({ page: 1, perPage: 1 });
+  return !error;
+};
+
+const isAllowedCaller = async (req: Request) => {
+  const authorization = req.headers.get('Authorization');
+  if (!authorization) return false;
+  const token = authorization.replace(/^Bearer\s+/i, '').trim();
+  if (token === serviceRoleKey) return true;
+  if (token.startsWith('sb_secret_')) return isProjectSecretKey(token);
+  const caller = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: authorization } },
+  });
+  const { data } = await caller.rpc('is_dashboard_admin');
+  return data === true;
+};
 
 Deno.serve(async (req) => {
+  if (!(await isAllowedCaller(req))) return json({ error: 'Forbidden' }, 403);
+
   const { title, body, redirect_url, type } = await req.json();
 
-  if (!type) {
-    return new Response(JSON.stringify({ error: 'Missing required field: type (UUID)' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  if (typeof title !== 'string' || typeof body !== 'string' || !title.trim() || !body.trim()) {
+    return json({ error: 'title and body must be non-empty strings' }, 400);
   }
+  if (!type) return json({ error: 'Missing required field: type (UUID)' }, 400);
 
-  // 1. Insert into notifications table
   const { error: insertError } = await supabase.from('notifications').insert({
     title,
     body,
     redirect_url,
-    sent: true, // since it's sent immediately
-    type, // must be a valid UUID from notification_types
+    sent: true,
+    type,
   });
 
   if (insertError) {
-    console.error('❌ Failed to insert notification:', insertError);
-    return new Response(
-      JSON.stringify({ error: 'Failed to record notification', details: insertError }),
+    log.error('Failed to insert notification:', insertError);
+    return json({ error: 'Failed to record notification', details: insertError }, 500);
+  }
+
+  try {
+    const report = await broadcast(
+      devices,
       {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
+        title,
+        body,
+        data: { redirect_url, type, sent_at: new Date().toISOString() },
       },
+      { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') },
     );
+    log.info('Manual push run:', JSON.stringify(report));
+    return json({ success: true, sent: report.accepted, title, body, ...report });
+  } catch (error) {
+    log.error('Failed to send manual push:', error);
+    return json({ error: error instanceof Error ? error.message : 'Failed to send' }, 500);
   }
-
-  // 2. Fetch user push tokens
-  const { data: userDevices } = await supabase.from('user_devices').select('push_token');
-
-  console.log('🔍 User devices:', JSON.stringify(userDevices, null, 2));
-
-  const pushTokens = [...new Set(userDevices.map((device) => device.push_token))];
-
-  // 3. Chunk tokens into batches
-  const tokenBatches = [];
-  for (let i = 0; i < pushTokens.length; i += BATCH_SIZE) {
-    tokenBatches.push(pushTokens.slice(i, i + BATCH_SIZE));
-  }
-
-  // 4. Send notifications
-  const sendPromises = tokenBatches.map((tokenBatch) => {
-    const message = {
-      to: tokenBatch,
-      sound: 'default',
-      title,
-      body,
-      data: {
-        redirect: redirect_url,
-      },
-    };
-    return fetch('https://exp.host/--/api/v2/push/send', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Accept-encoding': 'gzip, deflate',
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${Deno.env.get('EXPO_ACCESS_TOKEN')}`,
-      },
-      body: JSON.stringify(message),
-    });
-  });
-
-  await Promise.all(sendPromises);
-
-  return new Response(
-    JSON.stringify({
-      success: true,
-      sent: pushTokens.length,
-      title,
-      body,
-    }),
-    {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    },
-  );
 });
-
-/* To invoke locally:
-
-  1. Run `supabase start` (see: https://supabase.com/docs/reference/cli/supabase-start)
-  2. Make an HTTP request:
-
-  curl -i --location --request POST 'http://127.0.0.1:54321/functions/v1/manual-push-notification' \
-    --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0' \
-    --header 'Content-Type: application/json' \
-    --data '{"title":"Test Notification","body":"Hello from the app!"}'
-
-*/

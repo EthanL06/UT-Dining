@@ -1,0 +1,79 @@
+appId: com.ethanl06.ut-dining.dev
+name: Meal plan items can be added and removed
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/open-j2.yaml
+- scrollUntilVisible:
+    element: 'Maestro Veggie Burger(,.*)?'
+    direction: DOWN
+    visibilityPercentage: 100
+- longPressOn: 'Maestro Grilled Chicken(,.*)?'
+- extendedWaitUntil:
+    visible: Add to Meal Plan
+    timeout: 5000
+- tapOn: Add to Meal Plan
+- waitForAnimationToEnd
+- tapOn: 'Maestro Veggie Burger(,.*)?'
+- extendedWaitUntil:
+    visible:
+      id: food-meal-plan-button
+    timeout: 10000
+- tapOn:
+    id: food-meal-plan-button
+- repeat:
+    while:
+      visible:
+        id: food-meal-plan-button
+    times: 3
+    commands:
+      - tapOn:
+          id: back-button
+      - waitForAnimationToEnd
+- tapOn:
+    id: BackButton
+- scrollUntilVisible:
+    element:
+      id: home-meal-plan-button
+    direction: UP
+- repeat:
+    while:
+      notVisible:
+        id: meal-plan-screen
+    times: 3
+    commands:
+      - tapOn:
+          id: home-meal-plan-button
+      - waitForAnimationToEnd
+- assertVisible:
+    id: meal-plan-screen
+- extendedWaitUntil:
+    visible: 'Maestro Grilled Chicken(,.*)?'
+    timeout: 10000
+- assertVisible: 'Maestro Veggie Burger(,.*)?'
+- takeScreenshot: meal-plan
+- longPressOn: 'Maestro Veggie Burger(,.*)?'
+- extendedWaitUntil:
+    visible: Remove from Meal Plan
+    timeout: 5000
+- tapOn: Remove from Meal Plan
+- extendedWaitUntil:
+    notVisible: 'Maestro Veggie Burger(,.*)?'
+    timeout: 5000
+- tapOn:
+    id: meal-plan-undo-button
+- extendedWaitUntil:
+    visible: 'Maestro Veggie Burger(,.*)?'
+    timeout: 5000
+- longPressOn: 'Maestro Veggie Burger(,.*)?'
+- extendedWaitUntil:
+    visible: Remove from Meal Plan
+    timeout: 5000
+- tapOn: Remove from Meal Plan
+- extendedWaitUntil:
+    notVisible: 'Maestro Veggie Burger(,.*)?'
+    timeout: 5000
+- tapOn:
+    id: meal-plan-decrement
+- extendedWaitUntil:
+    visible: Empty Meal Plan!
+    timeout: 5000

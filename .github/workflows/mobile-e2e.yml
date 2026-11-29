@@ -1,0 +1,130 @@
+name: Mobile E2E
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the iOS app
+    if: github.event_name != 'pull_request' || github.head_ref == 'staging'
+    runs-on: macos-26
+    timeout-minutes: 90
+    outputs:
+      key: ${{ steps.app.outputs.key }}
+    env:
+      APP_VARIANT: development
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54331
+      EXPO_PUBLIC_STATUS_API_URL: http://127.0.0.1:54331/api/status
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: fixture
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - id: app
+        uses: ./.github/actions/ios-sim-app
+
+  e2e:
+    name: Maestro shard ${{ matrix.shard }}
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
+      MAESTRO_VERSION: 2.12.1
+      SHARD_1_FLOWS: onboarding food-details menu-meals-and-dates
+      SHARD_2_FLOWS: favorites tabs settings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Create and boot a simulator
+        run: |
+          RUNTIME_JSON="$(xcrun simctl list runtimes -j | jq '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | last')"
+          RUNTIME="$(jq -r '.identifier' <<<"$RUNTIME_JSON")"
+          DEVICE_TYPE="$(jq -r '[.supportedDeviceTypes[] | select(.name | test("^iPhone [0-9]+$"))] | sort_by(.name | ltrimstr("iPhone ") | tonumber) | last | .identifier' <<<"$RUNTIME_JSON")"
+          echo "Runtime $RUNTIME, device type $DEVICE_TYPE"
+          SIM="$(xcrun simctl create maestro "$DEVICE_TYPE" "$RUNTIME")"
+          xcrun simctl boot "$SIM"
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+
+      - name: Restore Maestro
+        id: maestro-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.maestro
+          key: maestro-${{ runner.os }}-${{ runner.arch }}-${{ env.MAESTRO_VERSION }}
+
+      - name: Install Maestro
+        if: steps.maestro-cache.outputs.cache-hit != 'true'
+        run: curl -fsSL https://get.maestro.mobile.dev | bash
+
+      - run: echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Restore the built app
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .context/app
+          key: ${{ needs.build.outputs.key }}
+          fail-on-cache-miss: true
+
+      - name: Install the app once the simulator has booted
+        run: |
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" .context/app/*.app
+
+      - name: Pick this shard's flows
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          case "$SHARD" in
+            1) NAMES="$SHARD_1_FLOWS" ;;
+            2) NAMES="$SHARD_2_FLOWS" ;;
+            *) NAMES="$(ls apps/mobile/e2e/flows/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | grep -vxF -f <(tr ' ' '\n' <<<"$SHARD_1_FLOWS $SHARD_2_FLOWS") | tr '\n' ' ')" ;;
+          esac
+          FLOWS=""
+          for name in $NAMES; do
+            [[ -f "apps/mobile/e2e/flows/$name.yaml" ]] || { echo "::error::No flow named $name"; exit 1; }
+            FLOWS="$FLOWS apps/mobile/e2e/flows/$name.yaml"
+          done
+          echo "Flows:$FLOWS"
+          echo "FLOWS=$FLOWS" >> "$GITHUB_ENV"
+
+      - name: Run Maestro flows
+        run: ./scripts/qa/mobile-e2e.sh --sim "$SIM" --release --fixture-server --retry-failed $FLOWS
+
+      - name: Upload Maestro output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: maestro-ios-${{ matrix.shard }}
+          path: .context/maestro
+          if-no-files-found: ignore
+
+  ios:
+    name: Maestro on iOS
+    needs: [build, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BUILD: ${{ needs.build.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "build=$BUILD e2e=$E2E"
+          if [[ "$BUILD" == skipped ]]; then exit 0; fi
+          [[ "$BUILD" == success && "$E2E" == success ]]

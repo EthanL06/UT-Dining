@@ -1,0 +1,50 @@
+appId: com.ethanl06.ut-dining.dev
+name: Onboarding runs once and lands on Home
+tags:
+  - smoke
+---
+- runFlow: ../subflows/launch.yaml
+- extendedWaitUntil:
+    visible: Welcome to UT Dining
+    timeout: 60000
+- runFlow: ../subflows/dismiss-alerts.yaml
+- takeScreenshot: onboarding-welcome
+- repeat:
+    while:
+      notVisible: Know when a hall closes
+    times: 4
+    commands:
+      - tapOn:
+          id: onboarding-next-button
+      - waitForAnimationToEnd
+- assertVisible: J2 Temporarily Closed
+- tapOn:
+    id: onboarding-not-now-button
+- extendedWaitUntil:
+    visible: See the menu when you walk in
+    timeout: 5000
+- tapOn:
+    id: onboarding-not-now-button
+- extendedWaitUntil:
+    visible: You.re all set
+    timeout: 5000
+- tapOn: Start Exploring
+- waitForAnimationToEnd
+- repeat:
+    while:
+      notVisible: '(Breakfast|Lunch|Dinner) is served.*'
+    times: 6
+    commands:
+      - runFlow: ../subflows/dismiss-alerts.yaml
+- extendedWaitUntil:
+    visible: '(Breakfast|Lunch|Dinner) is served.*'
+    timeout: 60000
+- assertNotVisible:
+    id: onboarding-next-button
+- takeScreenshot: home
+- runFlow: ../subflows/relaunch.yaml
+- extendedWaitUntil:
+    visible: '(Breakfast|Lunch|Dinner) is served.*'
+    timeout: 60000
+- assertNotVisible:
+    id: onboarding-next-button

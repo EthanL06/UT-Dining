@@ -2,7 +2,7 @@
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
-project_id = "client"
+project_id = "ut-dining"
 
 [api]
 enabled = true
@@ -102,7 +102,7 @@ enabled = true
 # in emails.
 site_url = "http://127.0.0.1:3000"
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://127.0.0.1:3000"]
+additional_redirect_urls = ["http://127.0.0.1:3000/auth/callback", "http://localhost:3000/auth/callback"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # If disabled, the refresh token will never expire.
@@ -130,7 +130,7 @@ password_requirements = ""
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.
-enable_signup = true
+enable_signup = false
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
@@ -233,6 +233,12 @@ url = ""
 # If enabled, the nonce check will be skipped. Required for local sign in with Google auth.
 skip_nonce_check = false
 
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = true
+
 # Use Firebase Auth as a third-party provider alongside Supabase Auth.
 [auth.third_party.firebase]
 enabled = false
@@ -294,7 +300,7 @@ enabled = true
 
 [functions.manual-push-notification]
 enabled = true
-verify_jwt = true
+verify_jwt = false
 import_map = "./functions/manual-push-notification/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
@@ -302,6 +308,12 @@ entrypoint = "./functions/manual-push-notification/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/manual-push-notification/*.html" ]
+
+[functions.qa-test-push]
+enabled = true
+verify_jwt = false
+import_map = "./functions/qa-test-push/deno.json"
+entrypoint = "./functions/qa-test-push/index.ts"
 
 [functions.scheduled-push-notification]
 enabled = true
@@ -313,3 +325,9 @@ entrypoint = "./functions/scheduled-push-notification/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/scheduled-push-notification/*.html" ]
+
+[functions.admin-tools]
+enabled = true
+verify_jwt = false
+import_map = "./functions/admin-tools/deno.json"
+entrypoint = "./functions/admin-tools/index.ts"

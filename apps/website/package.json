@@ -1,0 +1,31 @@
+{
+  "name": "@ut-dining/website",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Menus, hours, nutrition and a campus map for every place to eat at UT Austin",
+  "author": "Longhorn-Developers",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "typecheck": "next typegen && node ../../node_modules/tsgo/bin/tsc --noEmit"
+  },
+  "dependencies": {
+    "@ut-dining/core": "workspace:*",
+    "lucide-react": "^0.475.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/typography": "^0.5.16",
+    "@types/node": "catalog:",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8",
+    "tailwindcss": "^4.3.3",
+    "typescript": "catalog:"
+  }
+}

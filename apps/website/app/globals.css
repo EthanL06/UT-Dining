@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f2f2f7;
+  --tile: #ffffff;
+  --ink: #1c2329;
+  --muted: #5e6a73;
+  --line: #dee1e6;
+  --accent: #bf5700;
+  --accent-text: #bf5700;
+  --accent-soft: #fbefe6;
+  --on-accent-muted: #ffffff;
+  --strong: #1c2329;
+  --on-strong: #ffffff;
+  --on-strong-muted: #c5cdd3;
+  --bezel: #0f1215;
+}
+
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --tile: #1c1c1e;
+  --ink: #f2f2f7;
+  --muted: #a1a9b0;
+  --line: #2c2c2e;
+  --accent: #bf5700;
+  --accent-text: #f08a3c;
+  --accent-soft: #3a2414;
+  --on-accent-muted: #ffffff;
+  --strong: #2c2c2e;
+  --on-strong: #ffffff;
+  --on-strong-muted: #c5cdd3;
+  --bezel: #3a3a3c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #000000;
+    --tile: #1c1c1e;
+    --ink: #f2f2f7;
+    --muted: #a1a9b0;
+    --line: #2c2c2e;
+    --accent: #bf5700;
+    --accent-text: #f08a3c;
+    --accent-soft: #3a2414;
+    --on-accent-muted: #ffffff;
+    --strong: #2c2c2e;
+    --on-strong: #ffffff;
+    --on-strong-muted: #c5cdd3;
+    --bezel: #3a3a3c;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-tile: var(--tile);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent-muted: var(--on-accent-muted);
+  --color-strong: var(--strong);
+  --color-on-strong: var(--on-strong);
+  --color-on-strong-muted: var(--on-strong-muted);
+  --color-bezel: var(--bezel);
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+.theme-icon-dark {
+  display: none;
+}
+
+[data-theme="dark"] .theme-icon-dark {
+  display: block;
+}
+
+[data-theme="dark"] .theme-icon-light {
+  display: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@layer base {
+  button:not(:disabled),
+  summary,
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}

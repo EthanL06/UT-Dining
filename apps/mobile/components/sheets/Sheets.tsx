@@ -1,0 +1,23 @@
+import { registerSheet, type SheetDefinition } from 'react-native-actions-sheet';
+import type { Location } from '~/services/database/schema';
+import FiltersSheet from './FiltersSheet';
+import FoodInfoSheet from './FoodInfoSheet';
+import LocationAboutSheet from './LocationAboutSheet';
+
+registerSheet('location-about', LocationAboutSheet);
+registerSheet('food-info', FoodInfoSheet, 'food');
+registerSheet('filters', FiltersSheet);
+registerSheet('filters', FiltersSheet, 'settings');
+
+declare module 'react-native-actions-sheet' {
+  interface Sheets {
+    'location-about': SheetDefinition<{
+      payload: {
+        location: Location;
+      };
+    }>;
+    'food-info': SheetDefinition;
+    filters: SheetDefinition;
+    settings: SheetDefinition;
+  }
+}

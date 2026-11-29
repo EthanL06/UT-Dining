@@ -1,0 +1,88 @@
+'use client';
+
+import type { UniqueIdentifier } from '@dnd-kit/core';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { IconGripVertical } from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
+import type { Location, LocationType } from '@/types/location';
+import { LocationRow } from './location-row';
+
+interface DraggableLocationRowProps {
+  location: Location;
+  locationTypes: LocationType[];
+  hasMenus?: boolean;
+  onEdit?: (location: Location) => void;
+  onDelete?: (location: Location) => void;
+  onToggleForceClose?: (locationId: string, forceClose: boolean) => void;
+}
+
+function DraggableLocationRowContent(props: DraggableLocationRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: props.location.id as UniqueIdentifier,
+  });
+
+  const dragHandle = (
+    <button
+      type="button"
+      ref={setActivatorNodeRef}
+      {...listeners}
+      {...attributes}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        opacity: isDragging ? 0.5 : 1,
+      }}
+      aria-label="Drag to reorder"
+      className="ml-2 text-gray-500 transition-all hover:cursor-grab hover:text-gray-600 active:cursor-grabbing"
+    >
+      <IconGripVertical size={18} />
+    </button>
+  );
+
+  return (
+    <LocationRow
+      {...props}
+      rowProps={{
+        ref: setNodeRef,
+        style: {
+          transform: CSS.Translate.toString(transform),
+          transition,
+          zIndex: isDragging ? 10000 : 1,
+        },
+      }}
+      dragHandle={dragHandle}
+    />
+  );
+}
+
+export function DraggableLocationRow(props: DraggableLocationRowProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    return (
+      <LocationRow
+        {...props}
+        dragHandle={
+          <span className="ml-2 text-gray-500">
+            <IconGripVertical size={18} />
+          </span>
+        }
+      />
+    );
+  }
+
+  return <DraggableLocationRowContent {...props} />;
+}
