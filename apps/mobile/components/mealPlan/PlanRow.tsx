@@ -45,7 +45,7 @@ export const PlanRow = ({
   const updateQuantity = useMealPlanStore((state) => state.updateMealPlanItemQuantity);
   const quantity = item.quantity || 1;
   const allergens = Object.entries(item.allergens || {}).filter(([, value]) => value);
-  const [stepperTop, setStepperTop] = useState<number | null>(null);
+  const [stepperAt, setStepperAt] = useState<{ top: number; left: number } | null>(null);
 
   const step = (delta: number) => {
     const next = Math.round((quantity + delta) * 100) / 100;
@@ -142,10 +142,11 @@ export const PlanRow = ({
                   </View>
                   <View
                     className="items-end gap-y-1"
-                    onLayout={({ nativeEvent }) =>
-                      setStepperTop(
-                        nativeEvent.layout.y + nativeEvent.layout.height - STEPPER_HEIGHT,
-                      )
+                    onLayout={({ nativeEvent: { layout } }) =>
+                      setStepperAt({
+                        top: layout.y + layout.height - STEPPER_HEIGHT,
+                        left: layout.x + layout.width - STEPPER_WIDTH,
+                      })
                     }
                   >
                     <CountUpText
@@ -176,13 +177,13 @@ export const PlanRow = ({
           )}
         </Link>
       </View>
-      {editable && stepperTop !== null && (
+      {editable && stepperAt && (
         <View
           testID="meal-plan-stepper"
           style={{
             position: 'absolute',
-            top: stepperTop,
-            right: 16,
+            top: stepperAt.top,
+            left: stepperAt.left,
             width: STEPPER_WIDTH,
             height: STEPPER_HEIGHT,
             flexDirection: 'row',
