@@ -8,7 +8,6 @@ import {
   Grid,
   Group,
   Modal,
-  Select,
   Stack,
   Switch,
   Text,
@@ -28,7 +27,6 @@ import {
   saveChangelogEntry,
 } from '@/app/(private)/dashboard/changelog/action';
 import {
-  CHANGELOG_ICONS,
   type ChangelogEntry,
   type ChangelogEntryInput,
   type ChangelogIcon,
@@ -36,12 +34,6 @@ import {
   isValidVersion,
 } from '@/types/changelog';
 import { ChangelogAppPreview } from './app-preview';
-import { CHANGELOG_ICON_OPTIONS, ChangelogIconBadge } from './changelog-icons';
-
-const iconData = CHANGELOG_ICONS.map((value) => ({
-  value,
-  label: CHANGELOG_ICON_OPTIONS[value].label,
-}));
 
 const emptyChange = () => ({ title: '', description: '', icon: 'sparkles' as ChangelogIcon });
 
@@ -145,24 +137,10 @@ function ChangelogEditor({
               <Text fw={600} size="sm">
                 Changes
               </Text>
-              {changes.map((change, index) => (
+              {changes.map((_change, index) => (
                 <Card key={form.key(`changes.${index}`)} withBorder padding="sm" radius="md">
                   <Group align="flex-start" wrap="nowrap" gap="xs">
                     <Stack gap="xs" style={{ flex: 1 }}>
-                      <Select
-                        aria-label={`Change ${index + 1} icon`}
-                        data={iconData}
-                        allowDeselect={false}
-                        leftSection={<ChangelogIconBadge icon={change.icon} size={12} />}
-                        renderOption={({ option }) => (
-                          <Group gap="xs" wrap="nowrap">
-                            <ChangelogIconBadge icon={option.value as ChangelogIcon} size={12} />
-                            <Text size="sm">{option.label}</Text>
-                          </Group>
-                        )}
-                        w={180}
-                        {...form.getInputProps(`changes.${index}.icon`)}
-                      />
                       <TextInput
                         placeholder="Title"
                         aria-label={`Change ${index + 1} title`}
@@ -344,7 +322,6 @@ export function ChangelogManager({ entries }: { entries: ChangelogEntry[] }) {
           <Stack mt="md" gap="sm">
             {entry.changes.map((change, index) => (
               <Group key={`${entry.id}-${index}`} gap="sm" wrap="nowrap" align="flex-start">
-                <ChangelogIconBadge icon={change.icon} />
                 <Stack gap={0}>
                   <Text fw={600} size="sm">
                     {change.title}

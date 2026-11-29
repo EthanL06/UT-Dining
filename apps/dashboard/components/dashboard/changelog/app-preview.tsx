@@ -5,7 +5,6 @@ import { IconChevronLeft, IconChevronRight, IconChevronUp } from '@tabler/icons-
 import { formatCentralDateKey } from '@ut-dining/core';
 import { type CSSProperties, useState } from 'react';
 import type { ChangelogChange } from '@/types/changelog';
-import { CHANGELOG_ICON_OPTIONS } from './changelog-icons';
 
 const ACCENT = '#BF5700';
 const PHONE_WIDTH = 390;
@@ -61,42 +60,22 @@ function ChangeRow({
   colors: Palette;
   compact?: boolean;
 }) {
-  const { Icon } = CHANGELOG_ICON_OPTIONS[change.icon] ?? CHANGELOG_ICON_OPTIONS.sparkles;
-  const tileSize = compact ? 32 : 36;
-
   return (
-    <div style={{ display: 'flex', gap: 12, alignItems: compact ? 'center' : 'flex-start' }}>
-      <div
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
+      <span
         style={{
-          width: tileSize,
-          height: tileSize,
-          flexShrink: 0,
-          borderRadius: compact ? 9 : 10,
-          background: colors.tile,
-          color: ACCENT,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          fontSize: compact ? 15 : 16,
+          fontWeight: compact ? 500 : 600,
+          color: colors.text,
         }}
       >
-        <Icon size={compact ? 16 : 18} stroke={2} />
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
-        <span
-          style={{
-            fontSize: compact ? 15 : 16,
-            fontWeight: compact ? 500 : 600,
-            color: colors.text,
-          }}
-        >
-          {change.title || 'Untitled change'}
+        {change.title || 'Untitled change'}
+      </span>
+      {!compact && change.description && (
+        <span style={{ fontSize: 14, lineHeight: 1.35, color: colors.muted }}>
+          {change.description}
         </span>
-        {!compact && change.description && (
-          <span style={{ fontSize: 14, lineHeight: 1.35, color: colors.muted }}>
-            {change.description}
-          </span>
-        )}
-      </div>
+      )}
     </div>
   );
 }

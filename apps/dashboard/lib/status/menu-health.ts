@@ -8,7 +8,13 @@ export interface StatusLocation {
   has_menus: boolean | null;
   force_close: boolean;
   regular_service_hours: unknown;
+  type?: { name: string | null } | null;
 }
+
+export const DINING_HALL_TYPE = 'Dining Hall';
+
+export const isDiningHall = (location: StatusLocation): boolean =>
+  location.type?.name === DINING_HALL_TYPE;
 
 export interface MenuDay {
   date: string;

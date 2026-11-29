@@ -5,7 +5,6 @@ import { Text } from '~/components/ui/Text';
 import type { ChangelogChange, ChangelogEntry } from '~/services/changelog/types';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { cn } from '~/utils/utils';
-import { ChangelogIconTile } from './ChangelogIcon';
 
 const formatMonthYear = (date: string) =>
   formatCentralDateKey(date, { month: 'long', year: 'numeric' }).toUpperCase();
@@ -47,22 +46,19 @@ export const ChangelogChangeRow = ({
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
 
   return (
-    <View className={cn('flex-row gap-x-3', compact ? 'items-center' : 'items-start')}>
-      <ChangelogIconTile icon={change.icon} size={compact ? 'sm' : 'md'} />
-      <View className="flex-1 gap-y-px">
-        <Text
-          variant={compact ? 'subheadline' : 'callout'}
-          emphasized
-          color={isDarkMode ? '#FFFFFF' : '#111111'}
-        >
-          {change.title}
+    <View className="gap-y-px">
+      <Text
+        variant={compact ? 'subheadline' : 'callout'}
+        emphasized
+        color={isDarkMode ? '#FFFFFF' : '#111111'}
+      >
+        {change.title}
+      </Text>
+      {!compact && change.description && (
+        <Text variant="subheadline" paragraph color={isDarkMode ? '#9CA3AF' : '#5B6270'}>
+          {change.description}
         </Text>
-        {!compact && change.description && (
-          <Text variant="subheadline" paragraph color={isDarkMode ? '#9CA3AF' : '#5B6270'}>
-            {change.description}
-          </Text>
-        )}
-      </View>
+      )}
     </View>
   );
 };

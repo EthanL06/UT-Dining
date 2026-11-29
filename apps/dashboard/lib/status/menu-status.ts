@@ -7,6 +7,7 @@ import {
   getDayHealth,
   getScrapeHealth,
   type Health,
+  isDiningHall,
   type MenuDay,
   type ScrapeSignal,
   type StatusLocation,
@@ -34,16 +35,19 @@ interface PublicStatusPayload {
   days: MenuDay[];
 }
 
+export type MenuScope = 'all' | 'dining-halls';
+
 export const getMenuStatus = async (
   supabase: SupabaseClient<Database>,
   scrape: ScrapeSignal | null = null,
+  scope: MenuScope = 'all',
 ): Promise<MenuStatus> => {
   const fallbackToday = toCentralTime().date;
   const [statusResult, locationResult] = await Promise.all([
     supabase.rpc('public_status'),
     supabase
       .from('location')
-      .select('id, name, has_menus, force_close, regular_service_hours')
+      .select('id, name, has_menus, force_close, regular_service_hours, type:location_type(name)')
       .order('display_order', { ascending: true }),
   ]);
 
@@ -64,7 +68,8 @@ export const getMenuStatus = async (
   }
 
   const payload = statusResult.data as unknown as PublicStatusPayload;
-  const locations = locationResult.data as StatusLocation[];
+  const allLocations = locationResult.data as StatusLocation[];
+  const locations = scope === 'dining-halls' ? allLocations.filter(isDiningHall) : allLocations;
   const lastMenuWrite = payload.last_menu_write ?? null;
   const scrapeHealth = getScrapeHealth(scrape, lastMenuWrite, Date.now(), formatCentralDateTime);
   const days = payload.days.map((day) =>
