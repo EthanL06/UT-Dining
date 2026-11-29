@@ -39,7 +39,7 @@ const describeMenus = (menus: MenuStatus) => {
 export const getPublicSummary = async (): Promise<PublicSummary> => {
   const scraper = await getLatestWorkflowRun(SCRAPER_WORKFLOW, 'Scraper');
   const [menus, backend, website] = await Promise.all([
-    getMenuStatus(createAnonClient(), scraper.startedAt ? scraper : null),
+    getMenuStatus(createAnonClient(), scraper.startedAt ? scraper : null, 'dining-halls'),
     probeSupabase(),
     probeWebsite(WEBSITE_URL),
   ]);

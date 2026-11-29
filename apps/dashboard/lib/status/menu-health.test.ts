@@ -3,6 +3,7 @@ import {
   addDays,
   getDayHealth,
   getScrapeHealth,
+  isDiningHall,
   isExpectedOn,
   type StatusLocation,
   weekdayOf,
@@ -55,6 +56,16 @@ describe('isExpectedOn', () => {
     expect(isExpectedOn(hall({ has_menus: false }), '2026-11-27', '2026-11-27')).toBe(false);
     expect(isExpectedOn(hall({ force_close: true }), '2026-11-27', '2026-11-27')).toBe(false);
     expect(isExpectedOn(hall({ force_close: true }), '2026-11-30', '2026-11-27')).toBe(true);
+  });
+});
+
+describe('isDiningHall', () => {
+  it('keeps only dining halls, not cafés, markets or restaurants with menus', () => {
+    expect(isDiningHall(hall({ type: { name: 'Dining Hall' } }))).toBe(true);
+    expect(isDiningHall(hall({ type: { name: 'Food & Drink' } }))).toBe(false);
+    expect(isDiningHall(hall({ type: { name: 'Convenience Store' } }))).toBe(false);
+    expect(isDiningHall(hall({ type: null }))).toBe(false);
+    expect(isDiningHall(hall())).toBe(false);
   });
 });
 
