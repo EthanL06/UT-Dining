@@ -1,5 +1,6 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { formatGrams, formatNumber } from '~/components/mealPlan/format';
 import { CountUpText } from '~/components/motion/CountUpText';
@@ -19,6 +20,7 @@ const STEPPER_BUTTON = {
   alignItems: 'center',
   justifyContent: 'center',
 } as const;
+const STEPPER_WIDTH = 44 * 2 + 30 + 2;
 const STEPPER_SLOP = { top: 4, bottom: 4, left: 0, right: 0 };
 
 type NutrientKey = 'calories' | 'protein' | 'total_carbohydrates' | 'total_fat';
@@ -43,6 +45,7 @@ export const PlanRow = ({
   const updateQuantity = useMealPlanStore((state) => state.updateMealPlanItemQuantity);
   const quantity = item.quantity || 1;
   const allergens = Object.entries(item.allergens || {}).filter(([, value]) => value);
+  const [stepperTop, setStepperTop] = useState<number | null>(null);
 
   const step = (delta: number) => {
     const next = Math.round((quantity + delta) * 100) / 100;
@@ -66,138 +69,160 @@ export const PlanRow = ({
     },
   };
 
+  const label = `${item.name}, ${formatNumber(amount(item, 'calories'))} kcal${
+    quantity !== 1 ? `, ${quantity} servings` : ''
+  }`;
+
   return (
-    <Link href={href} asChild>
-      <Link.Trigger>
-        <Pressable
-          testID="meal-plan-item"
-          accessibilityRole="button"
-          accessibilityLabel={`${item.name}, ${formatNumber(amount(item, 'calories'))} kcal${
-            quantity !== 1 ? `, ${quantity} servings` : ''
-          }`}
-          accessibilityActions={
-            editable
-              ? [
-                  { name: 'increment', label: 'Add one serving' },
-                  { name: 'decrement', label: 'Remove one serving' },
-                  { name: 'remove', label: 'Remove from Meal Plan' },
-                ]
-              : []
-          }
-          onAccessibilityAction={({ nativeEvent }) => {
-            if (nativeEvent.actionName === 'increment') step(1);
-            if (nativeEvent.actionName === 'decrement') step(-1);
-            if (nativeEvent.actionName === 'remove') onRemove(item);
-          }}
-        >
-          {({ pressed }) => (
-            <View
-              className="min-h-[64px] flex-row items-center gap-x-3 px-4 py-2.5"
-              style={{ backgroundColor: pressed ? theme.fill : theme.card }}
-            >
-              {!isFirst && (
+    <View testID="meal-plan-item">
+      <View
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityActions={[
+          { name: 'activate' },
+          ...(editable
+            ? [
+                { name: 'increment', label: 'Add one serving' },
+                { name: 'decrement', label: 'Remove one serving' },
+                { name: 'remove', label: 'Remove from Meal Plan' },
+              ]
+            : []),
+        ]}
+        onAccessibilityAction={({ nativeEvent }) => {
+          if (nativeEvent.actionName === 'activate') router.push(href);
+          if (nativeEvent.actionName === 'increment') step(1);
+          if (nativeEvent.actionName === 'decrement') step(-1);
+          if (nativeEvent.actionName === 'remove') onRemove(item);
+        }}
+      >
+        <Link href={href} asChild>
+          <Link.Trigger>
+            <Pressable>
+              {({ pressed }) => (
                 <View
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    right: 0,
-                    left: 16,
-                    height: 0.5,
-                    backgroundColor: theme.separator,
-                  }}
-                />
-              )}
-              <View className="flex-1">
-                <Text variant="callout" numberOfLines={2}>
-                  {item.name}
-                </Text>
-                <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-[3px]">
-                  <Text variant="footnote" tone="secondary">
-                    {formatGrams(amount(item, 'protein'))} protein ·{' '}
-                    {formatGrams(amount(item, 'total_carbohydrates'))} carbs ·{' '}
-                    {formatGrams(amount(item, 'total_fat'))} fat
-                  </Text>
-                  {allergens.length > 0 && (
-                    <View className="flex-row items-center gap-x-1.5">
-                      {allergens.map(([key]) => (
-                        <Image
-                          key={key}
-                          source={ALLERGEN_ICONS[key as keyof typeof ALLERGEN_ICONS]}
-                          className="size-[15px] rounded-full"
-                          contentFit="contain"
-                        />
-                      ))}
-                    </View>
+                  className="min-h-[64px] flex-row items-center gap-x-3 px-4 py-2.5"
+                  style={{ backgroundColor: pressed ? theme.fill : theme.card }}
+                >
+                  {!isFirst && (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        left: 16,
+                        height: 0.5,
+                        backgroundColor: theme.separator,
+                      }}
+                    />
                   )}
-                </View>
-              </View>
-              <View className="items-end gap-y-1">
-                <CountUpText
-                  variant="subheadline"
-                  emphasized
-                  value={amount(item, 'calories')}
-                  format={formatNumber}
-                />
-                {editable ? (
+                  <View className="flex-1">
+                    <Text variant="callout" numberOfLines={2}>
+                      {item.name}
+                    </Text>
+                    <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-[3px]">
+                      <Text variant="footnote" tone="secondary">
+                        {formatGrams(amount(item, 'protein'))} protein ·{' '}
+                        {formatGrams(amount(item, 'total_carbohydrates'))} carbs ·{' '}
+                        {formatGrams(amount(item, 'total_fat'))} fat
+                      </Text>
+                      {allergens.length > 0 && (
+                        <View className="flex-row items-center gap-x-1.5">
+                          {allergens.map(([key]) => (
+                            <Image
+                              key={key}
+                              source={ALLERGEN_ICONS[key as keyof typeof ALLERGEN_ICONS]}
+                              className="size-[15px] rounded-full"
+                              contentFit="contain"
+                            />
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  </View>
                   <View
-                    testID="meal-plan-stepper"
-                    style={{
-                      height: STEPPER_HEIGHT,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      borderRadius: STEPPER_HEIGHT / 2,
-                      borderCurve: 'continuous',
-                      backgroundColor: theme.fill,
-                    }}
+                    className="items-end gap-y-1"
+                    onLayout={({ nativeEvent }) =>
+                      setStepperTop(
+                        nativeEvent.layout.y + nativeEvent.layout.height - STEPPER_HEIGHT,
+                      )
+                    }
                   >
-                    <PressableScale
-                      testID="meal-plan-decrement"
-                      accessibilityLabel={
-                        quantity <= 1 ? 'Remove from Meal Plan' : 'Remove one serving'
-                      }
-                      hitSlop={STEPPER_SLOP}
-                      onPress={() => step(-1)}
-                      style={STEPPER_BUTTON}
-                    >
-                      <Minus size={16} color={theme.label} />
-                    </PressableScale>
-                    <View style={{ width: 1, height: 18, backgroundColor: theme.separator }} />
-                    <RollingNumber
-                      value={quantity}
+                    <CountUpText
                       variant="subheadline"
                       emphasized
-                      testID="meal-plan-quantity"
-                      style={{ minWidth: 30, textAlign: 'center' }}
+                      value={amount(item, 'calories')}
+                      format={formatNumber}
                     />
-                    <View style={{ width: 1, height: 18, backgroundColor: theme.separator }} />
-                    <PressableScale
-                      testID="meal-plan-increment"
-                      accessibilityLabel="Add one serving"
-                      hitSlop={STEPPER_SLOP}
-                      onPress={() => step(1)}
-                      style={STEPPER_BUTTON}
-                    >
-                      <Plus size={16} color={theme.label} />
-                    </PressableScale>
+                    {editable ? (
+                      <View style={{ width: STEPPER_WIDTH, height: STEPPER_HEIGHT }} />
+                    ) : (
+                      <Text variant="footnote" tone="secondary" testID="meal-plan-quantity">
+                        {quantity === 1 ? '1 serving' : `${quantity} servings`}
+                      </Text>
+                    )}
                   </View>
-                ) : (
-                  <Text variant="footnote" tone="secondary" testID="meal-plan-quantity">
-                    {quantity === 1 ? '1 serving' : `${quantity} servings`}
-                  </Text>
-                )}
-              </View>
-            </View>
+                </View>
+              )}
+            </Pressable>
+          </Link.Trigger>
+          <Link.Preview />
+          {editable && (
+            <Link.Menu>
+              <Link.MenuAction icon="trash" destructive onPress={() => onRemove(item)}>
+                Remove from Meal Plan
+              </Link.MenuAction>
+            </Link.Menu>
           )}
-        </Pressable>
-      </Link.Trigger>
-      <Link.Preview />
-      {editable && (
-        <Link.Menu>
-          <Link.MenuAction icon="trash" destructive onPress={() => onRemove(item)}>
-            Remove from Meal Plan
-          </Link.MenuAction>
-        </Link.Menu>
+        </Link>
+      </View>
+      {editable && stepperTop !== null && (
+        <View
+          testID="meal-plan-stepper"
+          style={{
+            position: 'absolute',
+            top: stepperTop,
+            right: 16,
+            width: STEPPER_WIDTH,
+            height: STEPPER_HEIGHT,
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderRadius: STEPPER_HEIGHT / 2,
+            borderCurve: 'continuous',
+            backgroundColor: theme.fill,
+          }}
+        >
+          <PressableScale
+            testID="meal-plan-decrement"
+            accessibilityRole="button"
+            accessibilityLabel={quantity <= 1 ? 'Remove from Meal Plan' : 'Remove one serving'}
+            hitSlop={STEPPER_SLOP}
+            onPress={() => step(-1)}
+            style={STEPPER_BUTTON}
+          >
+            <Minus size={16} color={theme.label} />
+          </PressableScale>
+          <View style={{ width: 1, height: 18, backgroundColor: theme.separator }} />
+          <RollingNumber
+            value={quantity}
+            variant="subheadline"
+            emphasized
+            testID="meal-plan-quantity"
+            style={{ minWidth: 30, textAlign: 'center' }}
+          />
+          <View style={{ width: 1, height: 18, backgroundColor: theme.separator }} />
+          <PressableScale
+            testID="meal-plan-increment"
+            accessibilityRole="button"
+            accessibilityLabel="Add one serving"
+            hitSlop={STEPPER_SLOP}
+            onPress={() => step(1)}
+            style={STEPPER_BUTTON}
+          >
+            <Plus size={16} color={theme.label} />
+          </PressableScale>
+        </View>
       )}
-    </Link>
+    </View>
   );
 };
