@@ -20,6 +20,7 @@ export interface DayHealth {
   expected: number;
   loaded: number;
   missing: string[];
+  closed: string[];
   complete: boolean;
   health: Health;
 }
@@ -47,6 +48,9 @@ export const getDayHealth = (
 ): DayHealth => {
   const loadedIds = new Set(day.location_ids);
   const expected = locations.filter((location) => isExpectedOn(location, day.date, today));
+  const closed = locations
+    .filter((location) => location.has_menus === true && !expected.includes(location))
+    .map((location) => location.name ?? 'Unnamed location');
   const missing = expected
     .filter((location) => !loadedIds.has(location.id))
     .map((location) => location.name ?? 'Unnamed location');
@@ -62,6 +66,7 @@ export const getDayHealth = (
     expected: expected.length,
     loaded,
     missing,
+    closed,
     complete: missing.length === 0,
     health,
   };
@@ -89,7 +94,7 @@ export const getScrapeHealth = (
 ): ScrapeHealth => {
   if (run?.startedAt) {
     if (run.health === 'outage') {
-      return { health: 'outage', detail: 'The last menu update failed.' };
+      return { health: 'outage', detail: "Our latest menu update didn't finish." };
     }
     if (ageHours(run.startedAt, now) > 30) {
       return {

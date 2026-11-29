@@ -15,20 +15,22 @@ const weekdays = {
 };
 const closed = { timeRanges: [], isClosed: true };
 
+const weekHours = {
+  monday: weekdays,
+  tuesday: weekdays,
+  wednesday: weekdays,
+  thursday: weekdays,
+  friday: weekdays,
+  saturday: closed,
+  sunday: closed,
+};
+
 const hall = (overrides: Partial<StatusLocation> = {}): StatusLocation => ({
   id: 'j2',
   name: 'J2 Dining',
   has_menus: true,
   force_close: false,
-  regular_service_hours: {
-    monday: weekdays,
-    tuesday: weekdays,
-    wednesday: weekdays,
-    thursday: weekdays,
-    friday: weekdays,
-    saturday: closed,
-    sunday: closed,
-  },
+  regular_service_hours: weekHours,
   ...overrides,
 });
 
@@ -68,9 +70,27 @@ describe('getDayHealth', () => {
       expected: 2,
       loaded: 0,
       missing: ['J2 Dining', 'Unnamed location'],
+      closed: [],
       complete: false,
       health: 'operational',
     });
+  });
+
+  it('lists dining halls closed that day apart from missing ones', () => {
+    const health = getDayHealth(
+      { date: '2026-11-27', location_ids: ['j2'] },
+      [
+        hall(),
+        hall({
+          id: 'jcl',
+          name: 'JCL Dining',
+          regular_service_hours: { ...weekHours, friday: closed },
+        }),
+      ],
+      '2026-11-27',
+      '2026-11-25',
+    );
+    expect(health).toMatchObject({ expected: 1, loaded: 1, missing: [], closed: ['JCL Dining'] });
   });
 
   it('is unknown before the oldest stored menu or when nothing is expected', () => {

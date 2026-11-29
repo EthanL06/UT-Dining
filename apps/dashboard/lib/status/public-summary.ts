@@ -1,4 +1,5 @@
 import { createAnonClient } from '@/lib/supabase/anon';
+import { describeTodayMenus, todayMenusNote } from './menu-copy';
 import type { Health } from './menu-health';
 import { worstHealth } from './menu-health';
 import { getMenuStatus, type MenuStatus } from './menu-status';
@@ -30,19 +31,10 @@ export interface PublicSummary {
 }
 
 const describeMenus = (menus: MenuStatus) => {
-  const today = menus.todayHealth;
-  if (!menus.ok) return 'Menu data could not be checked.';
+  if (!menus.ok) return "We couldn't check menus just now.";
   if (menus.freshnessDetail) return menus.freshnessDetail;
-  if (!today || today.expected === 0) return 'No dining halls with menus are open today.';
-  if (today.complete) return `All ${today.expected} dining halls have menus today.`;
-  if (today.loaded === 0) return 'No dining halls have menus today.';
-  return `${today.loaded} of ${today.expected} dining halls have menus today.`;
+  return describeTodayMenus(menus.todayHealth);
 };
-
-export const notPostedNote = (missing: string[]) =>
-  missing.length === 0
-    ? null
-    : `No menu today: ${missing.join(', ')}. ${missing.length === 1 ? "It's" : "They're"} likely closed for a break or holiday.`;
 
 export const getPublicSummary = async (): Promise<PublicSummary> => {
   const scraper = await getLatestWorkflowRun(SCRAPER_WORKFLOW, 'Scraper');
@@ -63,17 +55,16 @@ export const getPublicSummary = async (): Promise<PublicSummary> => {
       id: 'menus',
       name: 'Menus',
       description: describeMenus(menus),
-      note:
-        menus.ok && !menus.freshnessDetail ? notPostedNote(menus.todayHealth?.missing ?? []) : null,
+      note: menus.ok && !menus.freshnessDetail ? todayMenusNote(menus.todayHealth) : null,
       health: menuHealth,
     },
     {
       id: 'app',
-      name: 'App service',
+      name: 'App',
       description:
         backend.health === 'operational'
-          ? 'The app can load menus, hours and favorites.'
-          : 'The app may not load new menus or hours.',
+          ? 'Menus, hours and favorites are loading normally.'
+          : 'The app might not show the latest menus or hours.',
       health: backend.health,
     },
     {
@@ -81,8 +72,8 @@ export const getPublicSummary = async (): Promise<PublicSummary> => {
       name: 'Website',
       description:
         website.health === 'operational'
-          ? 'utdining.app is up.'
-          : 'utdining.app is not responding.',
+          ? 'utdining.app is loading normally.'
+          : "utdining.app isn't loading right now.",
       health: website.health,
     },
   ];

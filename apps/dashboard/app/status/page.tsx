@@ -38,14 +38,14 @@ export const metadata: Metadata = {
 
 const BANNER_TEXT: Record<Health, string> = {
   operational: 'Everything is working',
-  degraded: 'Some things are not working right',
-  outage: 'UT Dining is having problems',
-  unknown: 'We could not check everything',
+  degraded: "Some things aren't working right now",
+  outage: 'UT Dining is having trouble right now',
+  unknown: "We couldn't check everything just now",
 };
 
 const dayTooltip = (day: DayHealth) => {
-  if (day.expected === 0) return `${formatDay(day.date)}: no dining halls scheduled`;
-  if (day.missing.length === 0) return `${formatDay(day.date)}: all ${day.expected} menus posted`;
+  if (day.expected === 0) return `${formatDay(day.date)}: every dining hall closed`;
+  if (day.missing.length === 0) return `${formatDay(day.date)}: every menu posted`;
   return `${formatDay(day.date)}: ${day.loaded} of ${day.expected} menus posted`;
 };
 
@@ -119,7 +119,7 @@ export default async function PublicStatusPage() {
             <Paper radius="md" withBorder p="md">
               <Stack gap="sm">
                 <Group justify="space-between">
-                  <Text fw={600}>Menus, last 14 days</Text>
+                  <Text fw={600}>Menus over the last 14 days</Text>
                   <Text fz="sm" c="dimmed">
                     Every menu posted on{' '}
                     {menus.history.filter((day) => day.health !== 'unknown' && day.complete).length}{' '}
@@ -154,15 +154,15 @@ export default async function PublicStatusPage() {
 
           <Stack gap="sm">
             <Stack gap={2}>
-              <Text fw={600}>Days with closed dining halls</Text>
+              <Text fw={600}>Days without a menu</Text>
               <Text fz="sm" c="dimmed">
-                When UT doesn't post a menu, the dining hall is usually closed for a break or
-                holiday.
+                When UT doesn't post a menu for a dining hall that's normally open, it's usually
+                closed for a break or holiday.
               </Text>
             </Stack>
             {notes.length === 0 ? (
               <Text fz="sm" c="dimmed">
-                Every dining hall had a menu in the last 14 days.
+                Every open dining hall had a menu in the last 14 days.
               </Text>
             ) : (
               notes
@@ -173,15 +173,17 @@ export default async function PublicStatusPage() {
                     <Group gap={8} mb={4} align="baseline">
                       <Text fw={600} fz="sm">
                         {day.loaded === 0
-                          ? 'No menus'
-                          : `No menu for ${day.missing.length} of ${day.expected}`}
+                          ? 'No menus posted'
+                          : `${day.missing.length} of ${day.expected} without a menu`}
                       </Text>
                       <Text fz="sm" c="dimmed">
                         {formatDay(day.date)}
                       </Text>
                     </Group>
                     <Text fz="sm" c="dimmed">
-                      {day.loaded === 0 ? 'No dining hall had a menu.' : day.missing.join(', ')}
+                      {day.loaded === 0
+                        ? "UT didn't post a menu for any dining hall."
+                        : day.missing.join(', ')}
                     </Text>
                   </Paper>
                 ))
@@ -189,8 +191,7 @@ export default async function PublicStatusPage() {
           </Stack>
 
           <Text fz="xs" c="dimmed" ta="center">
-            Checked {formatCentralDateTime(new Date())} Central. This page refreshes every few
-            minutes.
+            Last checked {formatCentralDateTime(new Date())} Central. Updates every few minutes.
           </Text>
         </Stack>
       </Container>
