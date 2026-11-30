@@ -1,4 +1,5 @@
 name: Scrape menus
+run-name: ${{ inputs.location && format('Scrape {0}', inputs.location) || 'Scrape menus' }}
 
 on:
   schedule:
@@ -12,6 +13,10 @@ on:
       location:
         description: Scrape only this dining location, by its app name (blank scrapes every location)
         required: false
+      scheduled:
+        description: Skip when menus were already scraped in the last 6 hours (set by the Supabase timer)
+        type: boolean
+        default: false
 
 concurrency:
   group: scrape-menus
@@ -21,8 +26,29 @@ permissions:
   contents: read
 
 jobs:
+  fresh:
+    name: Check for a recent scrape
+    if: github.event_name == 'schedule' || inputs.scheduled
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      fresh: ${{ steps.check.outputs.fresh }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: scripts/ci
+
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/scrape-fresh.sh scraper.yml "${{ github.run_id }}" 6
+
   scrape:
     name: Scrape and upload
+    needs: fresh
+    if: ${{ !cancelled() && needs.fresh.outputs.fresh != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
