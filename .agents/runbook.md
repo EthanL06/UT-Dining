@@ -49,6 +49,13 @@ Decide with one question: did the iOS fingerprint change? It changes with native
 - Dev (hosted `ut-dining-dev`, ref `bdnlfwyfgvaployvrivk`): Ethan has given standing permission to apply migrations here without asking. `supabase link --project-ref bdnlfwyfgvaployvrivk`, then `supabase db push --dry-run`, read the list, then `supabase db push`. It needs `SUPABASE_ACCESS_TOKEN` or the database password; if the cloud environment has neither, run it through a Remote Control session on Ethan's Mac.
 - Production (ref `yrmylgizphirqqkzgbth`): needs Ethan's OK for each change. Show him `supabase db push --dry-run` against the prod link (the exact list of migrations), wait for his yes, apply in timestamp order, then check the app and dashboard still load. Prod migrations go in before the code that needs them reaches `main`; pending ones are listed in PR #25.
 
+## Scheduled scrapes
+
+- GitHub's `schedule` trigger is best effort, and in this repo it drops or delays runs by hours (2026-11-30: the 07:00 UTC prod scrape never fired, the 15:17 one started at 20:04, the every-10-minutes status snapshot ran 3 times in a day). So Supabase starts the scrapes: pg_cron jobs `scheduled-scrape-night` (07:10 UTC) and `scheduled-scrape-morning` (15:25 UTC) call `private.dispatch_scheduled_scrape()`, which dispatches the scraper workflow with `scheduled=true` through pg_net.
+- Schedule and `scheduled=true` runs first run `scripts/ci/scrape-fresh.sh`: when another full scrape ran or is running in the last 6 hours, the scrape job is skipped, so GitHub's on-time or late runs and the Supabase ones never double up. Hand runs without `scheduled` always scrape. Single-hall runs are named `Scrape <hall>` and don't count as a full scrape.
+- Per project, once, in the SQL editor (Ethan, the token never goes in chat or a file): `select vault.create_secret('<token>', 'scraper_dispatch_token');` with a fine-grained token on `EthanL06/UT-Dining`, Actions read and write; then `scraper_dispatch_workflow` = `scraper.yml` and `scraper_dispatch_ref` = `main` on prod, or `scraper-dev.yml` and `staging` on dev. Without all three the jobs do nothing. Never put `scraper.yml` in dev's Vault: it scrapes into prod.
+- Check it: `select * from cron.job_run_details order by start_time desc limit 5;` and `select status_code, content from net._http_response order by created desc limit 5;` (204 means GitHub accepted the dispatch, 401 or 403 means the token is wrong or expired).
+
 ## Database size and menu retention
 
 - Free plan limit is 500 MB. Almost all of it is menu history (`nutrition`, `food_item`, `allergens`). Check the size in the Supabase SQL editor with `select pg_size_pretty(pg_database_size(current_database()))`.
