@@ -26,6 +26,7 @@ This runbook is only useful while it matches reality, so keeping it current is p
 8. For an app change, `make ota-check PR=<n>` follows the staging OTA update until it is live and prints the update page, or says the merge doesn't touch the app. It warns when native code changed and Ethan has to install a new dev build.
 9. `Fixes #N` does not close issues on `staging`. Close them by hand with `state_reason=completed`.
 10. Only Ethan promotes `staging` to `main` (a merge commit, the one exception to squash).
+11. The promotion PR's required "Maestro on iOS" check (`mobile-e2e.yml`) runs the iOS build and Maestro flows (about 45 minutes) only when the promotion changes `apps/mobile`, `packages/core`, `pnpm-lock.yaml`, `scripts/qa`, `scripts/dev/sample` or the E2E workflow and its build action. Otherwise it passes in about a minute. Add a path there when something new can change what the flows see.
 
 ## Status and cleanup
 
