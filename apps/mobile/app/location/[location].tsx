@@ -65,7 +65,8 @@ const Location = () => {
   const insets = useSafeAreaInsets();
   const setLastOpenedLocation = useMealStripStore((state) => state.setLastOpenedLocation);
   const { location } = useLocalSearchParams<{ location: string }>();
-  const [selectedDate, setSelectedDate] = useState(getTodayInCentralTime());
+  const [pickedDate, setPickedDate] = useState(getTodayInCentralTime());
+  const selectedDate = useDeferredValue(pickedDate);
   const {
     menuData: data,
     status: menuStatus,
@@ -132,6 +133,11 @@ const Location = () => {
   );
   const skeletonItems = useSkeletonItems();
 
+  const extraData = useMemo(
+    () => [favoriteNames, canMealPlan, selecting, selectedIds],
+    [favoriteNames, canMealPlan, selecting, selectedIds],
+  );
+
   const listRef = useRef<FlatList<ListItem>>(null);
   const {
     showScrollToTop,
@@ -144,7 +150,7 @@ const Location = () => {
 
   const handleDateChange = (date: string) => {
     stopSelecting();
-    setSelectedDate(date);
+    setPickedDate(date);
   };
 
   const handleMenuChange = useCallback(
@@ -323,7 +329,7 @@ const Location = () => {
         contentInsetAdjustmentBehavior="automatic"
         scrollToOverflowEnabled
         keyboardDismissMode="on-drag"
-        extraData={[favoriteNames, canMealPlan, selecting, selectedIds]}
+        extraData={extraData}
         ref={listRef}
         onScroll={handleScroll}
         onScrollBeginDrag={handleScrollBeginDrag}
@@ -341,7 +347,7 @@ const Location = () => {
           selectedMenu={selectedMenu ?? null}
           setSelectedMenu={handleMenuChange}
           filters={menuFilters}
-          selectedDate={selectedDate}
+          selectedDate={pickedDate}
           onDateChange={handleDateChange}
           searching={searching}
           searchInputRef={searchInputRef}
