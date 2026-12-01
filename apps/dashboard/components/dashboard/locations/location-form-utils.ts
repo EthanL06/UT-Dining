@@ -16,6 +16,14 @@ export const mealTimeOptions = [
   { value: 'Dinner', label: 'Dinner' },
 ];
 
+export function validateMapsLink(value: string | null | undefined, app: string) {
+  const link = value?.trim() ?? '';
+  if (link === '') return `${app} link is required`;
+  if (!/^https:\/\/[^/?#\s]+[/?#][^\s/]\S*$/.test(link) || link.split('https://').length > 2)
+    return `Paste the full ${app} link, starting with https://`;
+  return null;
+}
+
 export function validateServiceHours(value: { timeRanges: TimeRange[]; isClosed: boolean }) {
   if (value.isClosed) {
     return null;

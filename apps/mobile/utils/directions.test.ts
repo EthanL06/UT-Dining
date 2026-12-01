@@ -17,6 +17,14 @@ describe('directionsUrl', () => {
     );
   });
 
+  it('falls back to coordinates when the link is not a real link', () => {
+    for (const link of ['.', ',', 'https://maps.app.goo.gl/', 'ttps://maps.apple.com/?q=J2']) {
+      expect(directionsUrl({ link, latitude: 30.28, longitude: -97.73 }, 'android')).toBe(
+        'https://www.google.com/maps/dir/?api=1&destination=30.28%2C-97.73&travelmode=walking',
+      );
+    }
+  });
+
   it('falls back to the address without coordinates', () => {
     expect(directionsUrl({ address: '2400 Whitis Ave' }, 'ios')).toBe(
       'maps://?daddr=2400%20Whitis%20Ave&dirflg=w',
