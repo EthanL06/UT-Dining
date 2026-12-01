@@ -29,7 +29,7 @@ import { addFoodsToMealPlan } from '~/utils/foodActions';
 import { haptics } from '~/utils/haptics';
 import { useLocationName } from '~/utils/locations';
 import { log } from '~/utils/log';
-import { menuEmptyState } from '~/utils/menuList';
+import { menuEmptyState, rowsToShow } from '~/utils/menuList';
 import { buildMenuRows, foodMatcher } from '~/utils/menuRows';
 import { useTheme } from '~/utils/theme';
 import CategoryHeader from './components/CategoryHeader';
@@ -176,8 +176,17 @@ const Location = () => {
     analytics.screen(location);
   }, [location]);
 
+  const menuKey = `${selectedMenu ?? ''}|${selectedDate}`;
+  const [drawnKey, setDrawnKey] = useState(menuKey);
+  useEffect(() => {
+    if (drawnKey === menuKey) return;
+    const frame = requestAnimationFrame(() => setDrawnKey(menuKey));
+    return () => cancelAnimationFrame(frame);
+  }, [drawnKey, menuKey]);
+  const shownRows = useMemo(() => rowsToShow(rows, drawnKey, menuKey), [rows, drawnKey, menuKey]);
+
   const displayedItems: ListItem[] =
-    menuStatus === 'loading' ? skeletonItems : menuStatus === 'error' ? [] : rows;
+    menuStatus === 'loading' ? skeletonItems : menuStatus === 'error' ? [] : shownRows;
 
   const selectedEntries = useMemo(
     () =>
@@ -222,7 +231,6 @@ const Location = () => {
 
   const renderItem = useCallback(
     ({ item, index }: { item: ListItem; index: number }) => {
-      const menuKey = `${selectedMenu ?? ''}|${selectedDate}`;
       switch (item.type) {
         case 'category_header':
           return (
@@ -266,6 +274,7 @@ const Location = () => {
       }
     },
     [
+      menuKey,
       selectedMenu,
       location,
       selectedDate,

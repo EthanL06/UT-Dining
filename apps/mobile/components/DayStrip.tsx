@@ -1,4 +1,11 @@
-import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type ComponentRef,
+  type ReactNode,
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -35,7 +42,7 @@ type DayStripProps = {
   selectedDate: string;
   today: string;
   onDateChange: (date: string) => void;
-  label: string;
+  label: string | ((date: string) => string);
   labelTestID?: string;
   labelAccessory?: ReactNode;
   dayTestID?: (date: string) => string;
@@ -101,7 +108,7 @@ const DayNumber = ({
 
 export const DayStrip = ({
   dates,
-  selectedDate,
+  selectedDate: committedDate,
   today,
   onDateChange,
   label,
@@ -116,6 +123,8 @@ export const DayStrip = ({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const [frames, setFrames] = useState<Frames>({ dayX: {}, circle: null });
+  const [picked, setPicked] = useState<{ date: string; from: string } | null>(null);
+  const selectedDate = picked?.from === committedDate ? picked.date : committedDate;
   const [shownDate, setShownDate] = useState({ date: selectedDate, direction: 1 as 1 | -1 });
   if (shownDate.date !== selectedDate) {
     setShownDate({ date: selectedDate, direction: selectedDate > shownDate.date ? 1 : -1 });
@@ -218,7 +227,8 @@ export const DayStrip = ({
                     easing: Easing.out(Easing.cubic),
                   });
                 }
-                onDateChange(value);
+                setPicked({ date: value, from: committedDate });
+                startTransition(() => onDateChange(value));
               }}
               className="items-center gap-y-1"
               style={{ width: DAY_WIDTH }}
@@ -274,7 +284,7 @@ export const DayStrip = ({
     <View>
       <View className="mb-2 flex-row items-center justify-between">
         <RollingText
-          text={label}
+          text={typeof label === 'function' ? label(selectedDate) : label}
           direction={shownDate.direction}
           variant="subheadline"
           emphasized

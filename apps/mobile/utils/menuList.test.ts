@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { menuEmptyState } from './menuList';
+import { FIRST_PAINT_ROWS, menuEmptyState, rowsToShow } from './menuList';
 
 const base = { menu: 'ready' as const, syncing: false, searching: false, filtering: false };
 
@@ -33,5 +33,19 @@ describe('menuEmptyState', () => {
       title: 'No menu for this day',
     });
     expect(menuEmptyState({ ...base, menu: 'none', syncing: true })).toEqual({ kind: 'syncing' });
+  });
+});
+
+describe('rowsToShow', () => {
+  const rows = Array.from({ length: 30 }, (_, index) => index);
+
+  it('shows only the first rows while a new day or menu is drawn', () => {
+    expect(rowsToShow(rows, 'Lunch|2026-12-01', 'Lunch|2026-12-02')).toEqual(
+      rows.slice(0, FIRST_PAINT_ROWS),
+    );
+  });
+
+  it('shows every row once that day is drawn', () => {
+    expect(rowsToShow(rows, 'Lunch|2026-12-02', 'Lunch|2026-12-02')).toBe(rows);
   });
 });

@@ -18,7 +18,7 @@ const WeekStrip = ({ selectedDate, onDateChange }: WeekStripProps) => {
       selectedDate={selectedDate}
       today={today}
       onDateChange={onDateChange}
-      label={formatDateForDisplay(selectedDate)}
+      label={formatDateForDisplay}
       labelTestID="selected-date"
       dayTestID={(date) => `menu-day-${offsets.get(date)}`}
     />
