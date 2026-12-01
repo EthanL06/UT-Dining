@@ -1,4 +1,11 @@
-import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type ComponentRef,
+  type ReactNode,
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -35,7 +42,7 @@ type DayStripProps = {
   selectedDate: string;
   today: string;
   onDateChange: (date: string) => void;
-  label: string;
+  label: string | ((date: string) => string);
   labelTestID?: string;
   labelAccessory?: ReactNode;
   dayTestID?: (date: string) => string;
@@ -101,7 +108,7 @@ const DayNumber = ({
 
 export const DayStrip = ({
   dates,
-  selectedDate,
+  selectedDate: committedDate,
   today,
   onDateChange,
   label,
@@ -116,6 +123,8 @@ export const DayStrip = ({
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const [frames, setFrames] = useState<Frames>({ dayX: {}, circle: null });
+  const [picked, setPicked] = useState<{ date: string; from: string } | null>(null);
+  const selectedDate = picked?.from === committedDate ? picked.date : committedDate;
   const [shownDate, setShownDate] = useState({ date: selectedDate, direction: 1 as 1 | -1 });
   if (shownDate.date !== selectedDate) {
     setShownDate({ date: selectedDate, direction: selectedDate > shownDate.date ? 1 : -1 });
@@ -125,6 +134,7 @@ export const DayStrip = ({
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const viewportWidth = useRef(0);
   const centered = useRef<string | null>(null);
+  const aimed = useRef<number | null>(null);
 
   const circleLeft = (date: string) => {
     const x = frames.dayX[date];
@@ -137,12 +147,14 @@ export const DayStrip = ({
     if (selectedLeft === null) return;
     if (!placed.value || reduceMotion) {
       left.value = selectedLeft;
+      aimed.current = selectedLeft;
       placed.value = true;
-    } else {
+    } else if (aimed.current !== selectedLeft) {
       left.value = withTiming(selectedLeft, {
         duration: SLIDE_MS,
         easing: Easing.out(Easing.cubic),
       });
+      aimed.current = selectedLeft;
     }
     if (!scrollable || viewportWidth.current === 0 || centered.current === selectedDate) return;
     const firstCentering = centered.current === null;
@@ -207,7 +219,16 @@ export const DayStrip = ({
               onPress={() => {
                 if (isSelected) return;
                 haptics.selection();
-                onDateChange(value);
+                const target = circleLeft(value);
+                if (target !== null && placed.value && !reduceMotion) {
+                  aimed.current = target;
+                  left.value = withTiming(target, {
+                    duration: SLIDE_MS,
+                    easing: Easing.out(Easing.cubic),
+                  });
+                }
+                setPicked({ date: value, from: committedDate });
+                startTransition(() => onDateChange(value));
               }}
               className="items-center gap-y-1"
               style={{ width: DAY_WIDTH }}
@@ -263,7 +284,7 @@ export const DayStrip = ({
     <View>
       <View className="mb-2 flex-row items-center justify-between">
         <RollingText
-          text={label}
+          text={typeof label === 'function' ? label(selectedDate) : label}
           direction={shownDate.direction}
           variant="subheadline"
           emphasized

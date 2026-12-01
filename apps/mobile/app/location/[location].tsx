@@ -29,7 +29,7 @@ import { addFoodsToMealPlan } from '~/utils/foodActions';
 import { haptics } from '~/utils/haptics';
 import { useLocationName } from '~/utils/locations';
 import { log } from '~/utils/log';
-import { menuEmptyState } from '~/utils/menuList';
+import { menuEmptyState, rowsToShow } from '~/utils/menuList';
 import { buildMenuRows, foodMatcher } from '~/utils/menuRows';
 import { useTheme } from '~/utils/theme';
 import CategoryHeader from './components/CategoryHeader';
@@ -45,6 +45,7 @@ const inMealPlan =
     ids.has(mealPlanItemId({ name: food.name ?? '', locationName, menuName, categoryName }));
 
 const SKELETON_SECTIONS = [4, 3];
+const MENU_WINDOW_SIZE = 5;
 
 const useSkeletonItems = (): ListItem[] => {
   return React.useMemo(() => {
@@ -132,6 +133,11 @@ const Location = () => {
   );
   const skeletonItems = useSkeletonItems();
 
+  const extraData = useMemo(
+    () => [favoriteNames, canMealPlan, selecting, selectedIds],
+    [favoriteNames, canMealPlan, selecting, selectedIds],
+  );
+
   const listRef = useRef<FlatList<ListItem>>(null);
   const {
     showScrollToTop,
@@ -170,8 +176,17 @@ const Location = () => {
     analytics.screen(location);
   }, [location]);
 
+  const menuKey = `${selectedMenu ?? ''}|${selectedDate}`;
+  const [drawnKey, setDrawnKey] = useState(menuKey);
+  useEffect(() => {
+    if (drawnKey === menuKey) return;
+    const frame = requestAnimationFrame(() => setDrawnKey(menuKey));
+    return () => cancelAnimationFrame(frame);
+  }, [drawnKey, menuKey]);
+  const shownRows = useMemo(() => rowsToShow(rows, drawnKey, menuKey), [rows, drawnKey, menuKey]);
+
   const displayedItems: ListItem[] =
-    menuStatus === 'loading' ? skeletonItems : menuStatus === 'error' ? [] : rows;
+    menuStatus === 'loading' ? skeletonItems : menuStatus === 'error' ? [] : shownRows;
 
   const selectedEntries = useMemo(
     () =>
@@ -216,7 +231,6 @@ const Location = () => {
 
   const renderItem = useCallback(
     ({ item, index }: { item: ListItem; index: number }) => {
-      const menuKey = `${selectedMenu ?? ''}|${selectedDate}`;
       switch (item.type) {
         case 'category_header':
           return (
@@ -260,6 +274,7 @@ const Location = () => {
       }
     },
     [
+      menuKey,
       selectedMenu,
       location,
       selectedDate,
@@ -323,7 +338,7 @@ const Location = () => {
         contentInsetAdjustmentBehavior="automatic"
         scrollToOverflowEnabled
         keyboardDismissMode="on-drag"
-        extraData={[favoriteNames, canMealPlan, selecting, selectedIds]}
+        extraData={extraData}
         ref={listRef}
         onScroll={handleScroll}
         onScrollBeginDrag={handleScrollBeginDrag}
@@ -333,6 +348,7 @@ const Location = () => {
         data={displayedItems}
         keyExtractor={(item) => `${item.type}|${item.id}`}
         removeClippedSubviews
+        windowSize={MENU_WINDOW_SIZE}
         contentContainerStyle={{
           paddingBottom: insets.bottom + (selecting ? 96 : SCROLL_TO_TOP_CLEARANCE),
         }}

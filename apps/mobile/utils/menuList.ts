@@ -39,3 +39,8 @@ export const menuEmptyState = ({
       : 'Please try again later.';
   return { kind: 'message', title: 'No items found.', subtitle };
 };
+
+export const FIRST_PAINT_ROWS = 12;
+
+export const rowsToShow = <T>(rows: T[], shownKey: string, currentKey: string): T[] =>
+  shownKey === currentKey ? rows : rows.slice(0, FIRST_PAINT_ROWS);

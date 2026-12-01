@@ -29,7 +29,7 @@ export const StaggerIn = ({
   useEffect(() => {
     if (lastTrigger.current === trigger) return;
     lastTrigger.current = trigger;
-    if (reduceMotion) return;
+    if (reduceMotion || index > MAX_STAGGERED) return;
     progress.value = 0;
     progress.value = withDelay(
       Math.min(index, MAX_STAGGERED) * STEP_MS,

@@ -1,13 +1,6 @@
 import { DayStrip } from '~/components/DayStrip';
-import {
-  addDaysToDate,
-  createDateFromString,
-  formatDateForAPI,
-  formatDateForDisplay,
-  getTodayInCentralTime,
-} from '~/utils/date';
-
-const DAY_OFFSETS = [-2, -1, 0, 1, 2, 3];
+import { formatDateForDisplay, getTodayInCentralTime } from '~/utils/date';
+import { MENU_DAY_OFFSETS, menuDays } from '~/utils/menuDays';
 
 interface WeekStripProps {
   selectedDate: string;
@@ -16,9 +9,8 @@ interface WeekStripProps {
 
 const WeekStrip = ({ selectedDate, onDateChange }: WeekStripProps) => {
   const today = getTodayInCentralTime();
-  const todayDate = createDateFromString(today);
-  const dates = DAY_OFFSETS.map((offset) => formatDateForAPI(addDaysToDate(todayDate, offset)));
-  const offsets = new Map(dates.map((date, index) => [date, DAY_OFFSETS[index]]));
+  const dates = menuDays(today);
+  const offsets = new Map(dates.map((date, index) => [date, MENU_DAY_OFFSETS[index]]));
 
   return (
     <DayStrip
@@ -26,7 +18,7 @@ const WeekStrip = ({ selectedDate, onDateChange }: WeekStripProps) => {
       selectedDate={selectedDate}
       today={today}
       onDateChange={onDateChange}
-      label={formatDateForDisplay(selectedDate)}
+      label={formatDateForDisplay}
       labelTestID="selected-date"
       dayTestID={(date) => `menu-day-${offsets.get(date)}`}
     />

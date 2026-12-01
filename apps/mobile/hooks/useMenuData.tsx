@@ -7,13 +7,9 @@ import {
   type Location,
 } from '~/services/database/database';
 import { useForcedSkeletons } from '~/store/useQaSkeletonStore';
-import {
-  addDaysToDate,
-  createDateFromString,
-  formatDateForAPI,
-  getTodayInCentralTime,
-} from '~/utils/date';
+import { getTodayInCentralTime } from '~/utils/date';
 import { getMealTimes } from '~/utils/locations';
+import { menuDays, prefetchOrder } from '~/utils/menuDays';
 import type { MenuStatus } from '~/utils/menuList';
 import { useDatabase } from './useDatabase';
 
@@ -28,7 +24,8 @@ const pickDefaultMenu = (
   return menuNames.find((name) => name === meal) ?? menuNames[0];
 };
 
-const ADJACENT_DAY_PREFETCH_DELAY_MS = 300;
+const OTHER_DAYS_PREFETCH_DELAY_MS = 300;
+const STALE_MS = 5 * 60 * 1000;
 
 export function useMenuData(location: string, date?: string) {
   const forced = useForcedSkeletons();
@@ -45,7 +42,7 @@ export function useMenuData(location: string, date?: string) {
   } = useQuery({
     queryKey: ['menuNames', location, targetDate],
     queryFn: () => getLocationMenuNames(db, location, targetDate),
-    staleTime: 5 * 60 * 1000,
+    staleTime: STALE_MS,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
     enabled: !!location,
@@ -63,7 +60,7 @@ export function useMenuData(location: string, date?: string) {
           void queryClient.prefetchQuery({
             queryKey: ['menuData', location, menuName, targetDate],
             queryFn: () => getLocationMenuData(db, location, menuName, targetDate),
-            staleTime: 5 * 60 * 1000,
+            staleTime: STALE_MS,
           });
         }
       });
@@ -72,29 +69,35 @@ export function useMenuData(location: string, date?: string) {
 
   useEffect(() => {
     if (!location) return;
-    const timer = setTimeout(() => {
-      for (const offset of [1, -1]) {
-        const date = formatDateForAPI(addDaysToDate(createDateFromString(targetDate), offset));
-        queryClient
-          .fetchQuery({
-            queryKey: ['menuNames', location, date],
-            queryFn: () => getLocationMenuNames(db, location, date),
-            staleTime: 5 * 60 * 1000,
-          })
-          .then((names) => {
-            for (const menuName of names) {
-              if (!menuName) continue;
-              void queryClient.prefetchQuery({
-                queryKey: ['menuData', location, menuName, date],
-                queryFn: () => getLocationMenuData(db, location, menuName, date),
-                staleTime: 5 * 60 * 1000,
-              });
-            }
-          })
-          .catch(() => {});
+    let cancelled = false;
+    const prefetchDay = async (day: string) => {
+      const names = await queryClient.fetchQuery({
+        queryKey: ['menuNames', location, day],
+        queryFn: () => getLocationMenuNames(db, location, day),
+        staleTime: STALE_MS,
+      });
+      for (const menuName of names) {
+        if (cancelled) return;
+        if (!menuName) continue;
+        await queryClient.prefetchQuery({
+          queryKey: ['menuData', location, menuName, day],
+          queryFn: () => getLocationMenuData(db, location, menuName, day),
+          staleTime: STALE_MS,
+        });
       }
-    }, ADJACENT_DAY_PREFETCH_DELAY_MS);
-    return () => clearTimeout(timer);
+    };
+    const timer = setTimeout(() => {
+      void (async () => {
+        for (const day of prefetchOrder(menuDays(getTodayInCentralTime()), targetDate)) {
+          if (cancelled) return;
+          await prefetchDay(day).catch(() => {});
+        }
+      })();
+    }, OTHER_DAYS_PREFETCH_DELAY_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [location, targetDate, db, queryClient]);
 
   const {
@@ -104,7 +107,7 @@ export function useMenuData(location: string, date?: string) {
   } = useQuery({
     queryKey: ['menuData', location, defaultMenu, targetDate],
     queryFn: () => getLocationMenuData(db, location, defaultMenu as string, targetDate),
-    staleTime: 5 * 60 * 1000,
+    staleTime: STALE_MS,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
     enabled: !!location && !!defaultMenu,
