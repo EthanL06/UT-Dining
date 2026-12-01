@@ -244,6 +244,76 @@ const openLocation = async () => {
   await sleep(800);
 };
 
+const switchDay = async (label: string, date: string) => {
+  await sleep(700);
+  resetWindow();
+  let skeleton = false;
+  const sawSkeleton = waitFor('day.skeleton', 5000).then((v) => {
+    if (v !== 'timeout') skeleton = true;
+  });
+  const strip = waitFor('commit.DayStrip', 5000);
+  const ready = waitFor(`day.ready.${date}`, 8000);
+  const s = now();
+  hooks.loc.setDate(date);
+  const st = await strip;
+  await frames();
+  const stripMs = Math.round(now() - s);
+  const r = await ready;
+  const readyMs = Math.round(now() - s);
+  await sleep(1000);
+  void sawSkeleton;
+  const w = closeWindow();
+  return {
+    action: label,
+    stripMs: st === 'timeout' ? null : stripMs,
+    readyMs: r === 'timeout' ? null : readyMs,
+    skeleton: skeleton ? 1 : 0,
+    foods: r === 'timeout' ? null : r.foods,
+    foodRowRenders: w.renders.FoodItemRow ?? 0,
+    foodComponentRenders: w.renders.FoodComponent ?? 0,
+    maxGapMs: w.maxGapMs,
+    stallMsOver50: w.stallMsOver50,
+    settleMs: w.lastCommitMs,
+  };
+};
+
+const dayKey = (offset: number) => {
+  const [y, m, d] = getTodayInCentralTime().split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + offset)).toISOString().slice(0, 10);
+};
+
+const daySwitches = async () => {
+  const loc = pickLocation();
+  if (!loc) {
+    mark('result', { metric: 'days', error: 'no menu today' });
+    return;
+  }
+  hooks.queryClient.removeQueries({
+    predicate: (q: any) => q.queryKey[0] === 'menuNames' || q.queryKey.length > 1,
+  });
+  const ready = waitFor('loc.ready');
+  router.push({ pathname: '/location/[location]', params: { location: loc.n } } as any);
+  await ready;
+  await sleep(1500);
+  const out: any[] = [];
+  for (const [label, offset] of [
+    ['first visit +1', 1],
+    ['first visit +2', 2],
+    ['first visit +3', 3],
+    ['first visit -1', -1],
+    ['first visit -2', -2],
+    ['jump back to today', 0],
+    ['revisit +1', 1],
+    ['revisit +3', 3],
+    ['revisit today', 0],
+  ] as const) {
+    out.push(await switchDay(label, dayKey(offset)));
+  }
+  mark('result', { metric: 'days', loc: loc.n, foodsToday: loc.c, actions: out });
+  router.back();
+  await sleep(800);
+};
+
 const openPlaceOnce = async (name: string) => {
   const loaded = Promise.race([
     waitFor('image.loaded', 10000).then((v) => (v === 'timeout' ? 'timeout' : 'loaded')),
@@ -368,6 +438,7 @@ export const runHarness = async (db: any, queryClient: any) => {
   if (control.mode === 'place') await openPlace();
   if (control.mode === 'home') await homeActions();
   if (control.mode === 'menu') await menuTaps();
+  if (control.mode === 'days') await daySwitches();
   mark('cycle.done');
   await flush();
 };

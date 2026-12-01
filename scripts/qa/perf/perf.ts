@@ -132,6 +132,14 @@ export const usePerfLocation = (status: unknown, items: any[], debouncedQuery: s
   }, [debouncedQuery, items.length]);
 };
 
+export const usePerfDay = (date: string, status: unknown, items: any[]) => {
+  const foods = foodRows(items).length;
+  useEffect(() => {
+    if (status === 'loading') mark('day.skeleton', { date });
+    if (status !== 'loading') painted(`day.ready.${date}`, { date, foods });
+  }, [date, status, foods]);
+};
+
 export const perfImageUri = (uri: string) => `${HOST}/img/${encodeURIComponent(uri)}`;
 
 mark('js.start');

@@ -106,6 +106,18 @@ for (ref, scenario, _run), rows in runs.items():
                 if a.get(key) is not None:
                     values[(ref, f"h. {a['action']}: {label}")].append(a[key])
         notes[ref].append(f"menu taps on {result.get('loc')} {result.get('menu')} ({result.get('items')} rows)")
+    if scenario == 'days' and result.get('metric') == 'days':
+        for a in result['actions']:
+            for key, label in [
+                ('stripMs', 'day strip painted (ms)'),
+                ('readyMs', 'menu painted (ms)'),
+                ('skeleton', 'skeleton shown'),
+                ('maxGapMs', 'longest JS gap (ms)'),
+                ('foodRowRenders', 'FoodItemRow renders'),
+            ]:
+                if a.get(key) is not None:
+                    values[(ref, f"i. {a['action']}: {label}")].append(a[key])
+        notes[ref].append(f"day switches on {result.get('loc')} ({result.get('foodsToday')} foods today)")
     if scenario == 'home' and result.get('metric') == 'home':
         for a in result['actions']:
             if a['ms'] is not None:
