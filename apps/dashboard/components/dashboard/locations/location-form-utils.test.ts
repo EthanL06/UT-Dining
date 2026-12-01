@@ -7,6 +7,7 @@ import {
   nextTimeRange,
   timeInputToMilitary,
   toLocationFormValues,
+  validateMapsLink,
   validateMealTimes,
   validatePaymentMethodsRequired,
 } from './location-form-utils';
@@ -72,5 +73,33 @@ describe('form values', () => {
     expect(hasLocationFormChanges(null, snapshot)).toBe(false);
     expect(hasLocationFormChanges(snapshot, { ...snapshot })).toBe(false);
     expect(hasLocationFormChanges(snapshot, { ...snapshot, paymentMethods: [] })).toBe(true);
+  });
+});
+
+describe('validateMapsLink', () => {
+  it('accepts full maps links', () => {
+    expect(validateMapsLink('https://maps.app.goo.gl/h3T5ZbVH86rnNfp26', 'Google Maps')).toBeNull();
+    expect(
+      validateMapsLink('https://www.google.com/maps/search/?api=1&query=J2+Dining', 'Google Maps'),
+    ).toBeNull();
+  });
+
+  it('requires a link', () => {
+    expect(validateMapsLink('', 'Google Maps')).toBe('Google Maps link is required');
+    expect(validateMapsLink(null, 'Apple Maps')).toBe('Apple Maps link is required');
+  });
+
+  it('rejects placeholders and broken links', () => {
+    for (const value of [
+      '.',
+      ',',
+      'https://maps.app.goo.gl/',
+      'ttps://maps.apple.com/?q=J2',
+      'https://maps.apple.com/?q=Aahttps://maps.apple.com/?q=B',
+    ]) {
+      expect(validateMapsLink(value, 'Google Maps')).toBe(
+        'Paste the full Google Maps link, starting with https://',
+      );
+    }
   });
 });

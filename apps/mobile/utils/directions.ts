@@ -7,7 +7,7 @@ export type DirectionsTarget = {
 
 export const directionsUrl = (target: DirectionsTarget, platform: 'ios' | 'android') => {
   const link = target.link?.trim();
-  if (link) return link;
+  if (link && /^https?:\/\/[^/?#\s]+[/?#][^\s/]\S*/i.test(link)) return link;
   const hasCoordinates =
     typeof target.latitude === 'number' && typeof target.longitude === 'number';
   const destination = hasCoordinates

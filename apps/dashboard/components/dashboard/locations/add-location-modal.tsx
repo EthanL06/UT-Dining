@@ -14,6 +14,7 @@ import {
   hasLocationFormChanges,
   nextTimeRange,
   toLocationFormValues,
+  validateMapsLink,
   validateMealTimes,
   validatePaymentMethodsRequired,
   validateServiceHours,
@@ -66,10 +67,8 @@ export function AddLocationModal({
       name: (value) => (value.length > 0 ? null : 'Name is required'),
       description: (value) => (value.length > 0 ? null : 'Description is required'),
       address: (value) => (value.length > 0 ? null : 'Address is required'),
-      apple_maps_link: (value) =>
-        value && value.length > 0 ? null : 'Apple Maps link is required',
-      google_maps_link: (value) =>
-        value && value.length > 0 ? null : 'Google Maps link is required',
+      apple_maps_link: (value) => validateMapsLink(value, 'Apple Maps'),
+      google_maps_link: (value) => validateMapsLink(value, 'Google Maps'),
       latitude: (value) => {
         if (!value || String(value).trim() === '') return 'Latitude is required';
         const num = Number(value);
