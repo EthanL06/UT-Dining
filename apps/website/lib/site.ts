@@ -68,3 +68,10 @@ export function pageMetadata({
     },
   };
 }
+
+export const PRESS = {
+  outlet: 'The Daily Texan',
+  headline: 'New app improves UT dining hall experience',
+  date: '2025-04-17',
+  url: 'https://thedailytexan.com/2025/04/17/new-app-improves-ut-dining-hall-experience/',
+};
