@@ -45,6 +45,7 @@ const inMealPlan =
     ids.has(mealPlanItemId({ name: food.name ?? '', locationName, menuName, categoryName }));
 
 const SKELETON_SECTIONS = [4, 3];
+const MENU_WINDOW_SIZE = 5;
 
 const useSkeletonItems = (): ListItem[] => {
   return React.useMemo(() => {
@@ -65,8 +66,7 @@ const Location = () => {
   const insets = useSafeAreaInsets();
   const setLastOpenedLocation = useMealStripStore((state) => state.setLastOpenedLocation);
   const { location } = useLocalSearchParams<{ location: string }>();
-  const [pickedDate, setPickedDate] = useState(getTodayInCentralTime());
-  const selectedDate = useDeferredValue(pickedDate);
+  const [selectedDate, setSelectedDate] = useState(getTodayInCentralTime());
   const {
     menuData: data,
     status: menuStatus,
@@ -150,7 +150,7 @@ const Location = () => {
 
   const handleDateChange = (date: string) => {
     stopSelecting();
-    setPickedDate(date);
+    setSelectedDate(date);
   };
 
   const handleMenuChange = useCallback(
@@ -339,6 +339,7 @@ const Location = () => {
         data={displayedItems}
         keyExtractor={(item) => `${item.type}|${item.id}`}
         removeClippedSubviews
+        windowSize={MENU_WINDOW_SIZE}
         contentContainerStyle={{
           paddingBottom: insets.bottom + (selecting ? 96 : SCROLL_TO_TOP_CLEARANCE),
         }}
@@ -347,7 +348,7 @@ const Location = () => {
           selectedMenu={selectedMenu ?? null}
           setSelectedMenu={handleMenuChange}
           filters={menuFilters}
-          selectedDate={pickedDate}
+          selectedDate={selectedDate}
           onDateChange={handleDateChange}
           searching={searching}
           searchInputRef={searchInputRef}

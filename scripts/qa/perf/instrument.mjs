@@ -22,9 +22,13 @@ const edits = [
   {
     file: 'app/(tabs)/(home)/index.tsx',
     prepend:
-      "import { hooks as perfHooks, painted, usePerfRender } from '~/utils/perf';\nimport { runHarness } from '~/utils/perf-runs';\n",
+      "import { hooks as perfHooks, painted, usePerfRender } from '~/utils/perf';\nimport { runHarness } from '~/utils/perf-runs';\nimport { useDatabase as usePerfDatabase } from '~/hooks/useDatabase';\n",
     anchors: [
-      [/export default function Home\(\) \{\n/, (m) => `${m}  usePerfRender('home');\n`],
+      [
+        /export default function Home\(\) \{\n/,
+        (m) =>
+          `${m}  usePerfRender('home');\n  const drizzleDb = usePerfDatabase();\n  perfHooks.db = drizzleDb;\n`,
+      ],
       [
         /\n {2}const handleRefresh = async \(\) => \{\n/,
         (m) =>
@@ -73,9 +77,13 @@ const edits = [
     ],
   },
   {
+    file: 'hooks/useSearchToday.ts',
+    prepend: "import { hooks as perfHooks } from '~/utils/perf';\n",
+    append: '\nperfHooks.searchToday = searchToday;\n',
+  },
+  {
     file: 'app/(tabs)/search/index.tsx',
     prepend: "import { hooks as perfHooks, usePerfRender } from '~/utils/perf';\n",
-    append: '\nperfHooks.searchToday = searchToday;\n',
     anchors: [
       [/export default function Search\(\) \{\n/, (m) => `${m}  usePerfRender('search');\n`],
       [

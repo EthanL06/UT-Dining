@@ -125,6 +125,7 @@ export const DayStrip = ({
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const viewportWidth = useRef(0);
   const centered = useRef<string | null>(null);
+  const aimed = useRef<number | null>(null);
 
   const circleLeft = (date: string) => {
     const x = frames.dayX[date];
@@ -137,12 +138,14 @@ export const DayStrip = ({
     if (selectedLeft === null) return;
     if (!placed.value || reduceMotion) {
       left.value = selectedLeft;
+      aimed.current = selectedLeft;
       placed.value = true;
-    } else {
+    } else if (aimed.current !== selectedLeft) {
       left.value = withTiming(selectedLeft, {
         duration: SLIDE_MS,
         easing: Easing.out(Easing.cubic),
       });
+      aimed.current = selectedLeft;
     }
     if (!scrollable || viewportWidth.current === 0 || centered.current === selectedDate) return;
     const firstCentering = centered.current === null;
@@ -207,6 +210,14 @@ export const DayStrip = ({
               onPress={() => {
                 if (isSelected) return;
                 haptics.selection();
+                const target = circleLeft(value);
+                if (target !== null && placed.value && !reduceMotion) {
+                  aimed.current = target;
+                  left.value = withTiming(target, {
+                    duration: SLIDE_MS,
+                    easing: Easing.out(Easing.cubic),
+                  });
+                }
                 onDateChange(value);
               }}
               className="items-center gap-y-1"
