@@ -10,7 +10,7 @@ The website is part of the UT Dining monorepo. From the repo root:
 make setup
 make website          # http://localhost:3001
 pnpm --filter @ut-dining/website build
-WEBSITE_STATIC_EXPORT=1 pnpm --filter @ut-dining/website build   # GitHub Pages copy in apps/website/out
+WEBSITE_STATIC_EXPORT=1 pnpm --filter @ut-dining/website build   # static copy in apps/website/out (PR previews)
 ```
 
 ## Changelog
@@ -29,8 +29,6 @@ WEBSITE_STATIC_EXPORT=1 pnpm --filter @ut-dining/website build   # GitHub Pages 
 ## Deployment
 
 The Vercel project `ut-dining-website` builds `apps/website` and serves it from `/`. Production builds from `main`, and other branches get previews that read dev Supabase. `vercel.json` runs `scripts/vercel-ignore.mjs` before each build (see the root `AGENTS.md`), and it never builds `assets/*` branches.
-
-Until the App Store links move to Vercel, `.github/workflows/website-deploy.yml` builds a static copy with `WEBSITE_STATIC_EXPORT=1` (base path `/ut-dining-website`) on pushes to `main` and publishes it to the `gh-pages` branch of [Longhorn-Developers/ut-dining-website](https://github.com/Longhorn-Developers/ut-dining-website), so https://longhorn-developers.github.io/ut-dining-website/privacy-policy/ keeps working.
 
 ## License
 

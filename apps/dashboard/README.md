@@ -1,6 +1,6 @@
 # UT Dining Dashboard
 
-A modern dashboard for managing UT Austin dining hall locations, menus, and operational status for the [UT Dining](https://github.com/Longhorn-Developers/UT-Dining) app, built with [Next.js](https://nextjs.org/), [Mantine UI](https://mantine.dev/), and [Supabase](https://supabase.com/).
+A modern dashboard for managing UT Austin dining hall locations, menus, and operational status for the [UT Dining](https://github.com/EthanL06/UT-Dining) app, built with [Next.js](https://nextjs.org/), [Mantine UI](https://mantine.dev/), and [Supabase](https://supabase.com/).
 
 ## Features
 
