@@ -8,7 +8,9 @@ usage() {
 Usage: scripts/dev/worktree.sh <command>
 
   new <branch> [base]   Create .worktrees/<branch> on a new branch from origin/<base>
-                        (default staging), copy env files, install dependencies
+                        (default staging), copy env files, install dependencies.
+                        With REF=<ref>, check out that ref detached instead of
+                        making a branch (benchmarks, reviews)
   rm <branch>           Remove .worktrees/<branch> (refuses with uncommitted changes
                         unless FORCE=1)
   list                  List worktrees
@@ -32,11 +34,16 @@ cmd_new() {
     ok ".worktrees/$branch already exists"
   else
     step "Creating .worktrees/$branch"
-    git fetch --quiet origin "$base" || warn "could not fetch origin/$base, using the local copy"
-    if git show-ref --verify --quiet "refs/heads/$branch"; then
-      git worktree add "$path" "$branch"
+    if [[ -n "${REF:-}" ]]; then
+      git fetch --quiet origin || warn "could not fetch origin, using the local refs"
+      git worktree add --detach "$path" "$REF"
     else
-      git worktree add --no-track -b "$branch" "$path" "origin/$base"
+      git fetch --quiet origin "$base" || warn "could not fetch origin/$base, using the local copy"
+      if git show-ref --verify --quiet "refs/heads/$branch"; then
+        git worktree add "$path" "$branch"
+      else
+        git worktree add --no-track -b "$branch" "$path" "origin/$base"
+      fi
     fi
   fi
   copy_env "$path"

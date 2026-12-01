@@ -112,6 +112,7 @@ help:
 	'' \
 	'Worktrees' \
 	'  worktree        New worktree in .worktrees/ from origin/staging, env files and deps included. NAME=feat-x' \
+	'                  REF=<ref> checks that ref out detached instead (benchmarks, reviews)' \
 	'  worktree-rm     Remove .worktrees/NAME. FORCE=1 drops uncommitted changes' \
 	'  worktrees       List worktrees' \
 	'' \
@@ -327,7 +328,7 @@ mobile-preview:
 	@scripts/ci/mobile-preview.sh $(ARGS)
 
 worktree:
-	@$(DEV)/worktree.sh new "$(NAME)" $(BASE)
+	@REF="$(REF)" $(DEV)/worktree.sh new "$(NAME)" $(BASE)
 
 worktree-rm:
 	@$(DEV)/worktree.sh rm "$(NAME)"
