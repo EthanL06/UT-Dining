@@ -575,6 +575,8 @@ export type Database = {
         }[];
       };
       dashboard_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_menu_calendar: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_menu_day: { Args: { arg_date: string }; Returns: Json };
       insert_location_and_menus: { Args: { arg_data: Json }; Returns: boolean };
       insert_multiple_locations_and_menus: { Args: { arg_data_array: Json[] }; Returns: boolean };
       is_dashboard_admin: { Args: Record<PropertyKey, never>; Returns: boolean };

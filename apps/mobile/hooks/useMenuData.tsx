@@ -12,6 +12,7 @@ import { getMealTimes } from '~/utils/locations';
 import { menuDays, prefetchOrder } from '~/utils/menuDays';
 import type { MenuStatus } from '~/utils/menuList';
 import { useDatabase } from './useDatabase';
+import { useMenuDayDownload } from './useMenuDayDownload';
 
 const pickDefaultMenu = (
   menuNames: (string | null)[],
@@ -34,6 +35,8 @@ export function useMenuData(location: string, date?: string) {
   const [selectedMenu, setSelectedMenu] = useState<string | null>(null);
 
   const targetDate = date || getTodayInCentralTime();
+  const download = useMenuDayDownload(location, targetDate);
+  const dayReady = download === 'ready';
 
   const {
     data: menuNames = [],
@@ -45,7 +48,7 @@ export function useMenuData(location: string, date?: string) {
     staleTime: STALE_MS,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    enabled: !!location,
+    enabled: !!location && dayReady,
   });
 
   const defaultMenu = useMemo(() => {
@@ -110,7 +113,7 @@ export function useMenuData(location: string, date?: string) {
     staleTime: STALE_MS,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    enabled: !!location && !!defaultMenu,
+    enabled: !!location && !!defaultMenu && dayReady,
     placeholderData: keepPreviousData,
   });
 
@@ -123,14 +126,17 @@ export function useMenuData(location: string, date?: string) {
     [menuNames],
   );
 
-  const status: MenuStatus =
-    forced || isLoadingMenuNames || isLoadingMenuData
-      ? 'loading'
-      : menuNamesError || menuDataError
-        ? 'error'
-        : defaultMenu
-          ? 'ready'
-          : 'none';
+  const status: MenuStatus = forced
+    ? 'loading'
+    : download === 'failed'
+      ? 'offline'
+      : download === 'downloading' || isLoadingMenuNames || isLoadingMenuData
+        ? 'loading'
+        : menuNamesError || menuDataError
+          ? 'error'
+          : defaultMenu
+            ? 'ready'
+            : 'none';
 
   return {
     menuData: defaultMenu ? (menuData as Location | null) : null,

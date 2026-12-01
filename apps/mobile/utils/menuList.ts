@@ -1,4 +1,4 @@
-export type MenuStatus = 'loading' | 'error' | 'none' | 'ready';
+export type MenuStatus = 'loading' | 'offline' | 'error' | 'none' | 'ready';
 
 export type MenuEmptyState =
   | { kind: 'skeleton' }
@@ -17,6 +17,13 @@ export const menuEmptyState = ({
   filtering: boolean;
 }): MenuEmptyState => {
   if (menu === 'loading') return { kind: 'skeleton' };
+  if (menu === 'offline') {
+    return {
+      kind: 'message',
+      title: "This day's menu didn't load",
+      subtitle: "Check your connection. We'll try again when you're back online.",
+    };
+  }
   if (syncing) return { kind: 'syncing' };
   if (menu === 'error') {
     return {

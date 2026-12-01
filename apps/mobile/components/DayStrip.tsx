@@ -47,6 +47,7 @@ type DayStripProps = {
   labelAccessory?: ReactNode;
   dayTestID?: (date: string) => string;
   markedDates?: ReadonlySet<string>;
+  mutedDates?: ReadonlySet<string>;
   scrollable?: boolean;
   onReachStart?: () => void;
   onReachEnd?: () => void;
@@ -116,6 +117,7 @@ export const DayStrip = ({
   labelAccessory,
   dayTestID,
   markedDates,
+  mutedDates,
   scrollable = false,
   onReachStart,
   onReachEnd,
@@ -201,6 +203,7 @@ export const DayStrip = ({
           const isSelected = value === selectedDate;
           const isToday = value === today;
           const isMarked = markedDates?.has(value) ?? false;
+          const isMuted = mutedDates?.has(value) ?? false;
           return (
             <Pressable
               key={value}
@@ -260,7 +263,7 @@ export const DayStrip = ({
               >
                 <DayNumber
                   label={formatDay(date, 'd')}
-                  color={isToday ? theme.tint : theme.label}
+                  color={isToday ? theme.tint : isMuted ? theme.tertiaryLabel : theme.label}
                   circleLeft={circleLeft(value)}
                   indicatorLeft={left}
                   animated={ready && !reduceMotion}

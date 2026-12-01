@@ -18,6 +18,12 @@ describe('menuEmptyState', () => {
     });
   });
 
+  it('asks for a connection when an older or later day could not download', () => {
+    expect(menuEmptyState({ ...base, menu: 'offline', syncing: true })).toMatchObject({
+      title: "This day's menu didn't load",
+    });
+  });
+
   it('points at the search, then the filters', () => {
     expect(menuEmptyState({ ...base, searching: true, filtering: true })).toMatchObject({
       subtitle: 'Try a different search term.',

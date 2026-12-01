@@ -1,26 +1,39 @@
+import { daysBetweenDateKeys } from '@ut-dining/core';
+import { useMemo, useState } from 'react';
 import { DayStrip } from '~/components/DayStrip';
+import { useMenuCalendarStore } from '~/store/useMenuCalendarStore';
 import { formatDateForDisplay, getTodayInCentralTime } from '~/utils/date';
-import { MENU_DAY_OFFSETS, menuDays } from '~/utils/menuDays';
+import { MENU_STRIP_STEP, menuStripDays } from '~/utils/menuDays';
 
 interface WeekStripProps {
+  locationId: string | null;
   selectedDate: string;
   onDateChange: (date: string) => void;
 }
 
-const WeekStrip = ({ selectedDate, onDateChange }: WeekStripProps) => {
+const WeekStrip = ({ locationId, selectedDate, onDateChange }: WeekStripProps) => {
   const today = getTodayInCentralTime();
-  const dates = menuDays(today);
-  const offsets = new Map(dates.map((date, index) => [date, MENU_DAY_OFFSETS[index]]));
+  const calendar = useMenuCalendarStore((state) => state.calendar);
+  const [daysBack, setDaysBack] = useState(MENU_STRIP_STEP);
+  const strip = useMemo(
+    () => menuStripDays({ today, selectedDate, calendar, locationId, daysBack }),
+    [today, selectedDate, calendar, locationId, daysBack],
+  );
 
   return (
     <DayStrip
-      dates={dates}
+      dates={strip.dates}
       selectedDate={selectedDate}
       today={today}
       onDateChange={onDateChange}
       label={formatDateForDisplay}
       labelTestID="selected-date"
-      dayTestID={(date) => `menu-day-${offsets.get(date)}`}
+      dayTestID={(date) => `menu-day-${daysBetweenDateKeys(today, date)}`}
+      mutedDates={strip.muted}
+      scrollable
+      onReachStart={
+        strip.hasEarlier ? () => setDaysBack((current) => current + MENU_STRIP_STEP) : undefined
+      }
     />
   );
 };
