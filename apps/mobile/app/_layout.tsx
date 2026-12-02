@@ -35,6 +35,7 @@ import { AppErrorScreen, MIGRATION_ERROR_COPY } from '~/components/AppErrorScree
 import { NearbyAlertsInitializer } from '~/components/nearby/NearbyAlertsInitializer';
 import { stackContainerProps } from '~/components/TabStack';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
+import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitializer';
 import { useAutoApplyUpdates } from '~/hooks/useAutoApplyUpdates';
 import { usePostHogScreens } from '~/hooks/usePostHogScreens';
 import { POSTHOG_CONFIG, posthogClient } from '~/services/analytics/posthog';
@@ -133,6 +134,7 @@ const AppContent = () => {
                 <VersionCheckProvider>
                   <PushNotificationsInitializer />
                   <NearbyAlertsInitializer />
+                  <HomeWidgetsInitializer />
                   <Stack
                     unstable_nativeProps={stackContainerProps}
                     screenOptions={{
