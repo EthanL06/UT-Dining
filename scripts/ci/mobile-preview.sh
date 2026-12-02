@@ -7,6 +7,7 @@ usage() {
     '' \
     'Ships the dev app (UT Dining (Dev), dev Supabase) from CI with EAS.' \
     'If no preview build matches the iOS fingerprint, it starts one (unless MOBILE_PREVIEW_BUILDS=0).' \
+    'A PR head that only merged staging waits for the next push instead (MOBILE_PREVIEW_BUILDS=force builds anyway).' \
     'Then it publishes the JS as an EAS Update: to the staging channel, or to pr-<number> for a PR.' \
     'With a PR number and GH_TOKEN set, it posts or edits one PR comment with the links.' \
     '' \
@@ -67,10 +68,17 @@ echo "iOS fingerprint: $fingerprint"
 builds="$(eas build:list --platform ios --build-profile "$PROFILE" --fingerprint-hash "$fingerprint" --limit 20 --json --non-interactive)"
 build="$(jq -c '[.[] | select(.status == "FINISHED" or .status == "IN_PROGRESS" or .status == "IN_QUEUE" or .status == "NEW")] | sort_by(.status != "FINISHED") | first // empty' <<<"$builds")"
 
+staging_merge() {
+  [[ "$(git cat-file -p HEAD | grep -c '^parent ')" -gt 1 ]] &&
+    git log -1 --format=%s | grep -qE "^Merge (remote-tracking )?branch '(origin/)?staging'"
+}
+
 build_state=existing
 if [[ -z "$build" ]]; then
   if [[ "${MOBILE_PREVIEW_BUILDS:-1}" == 0 ]]; then
     build_state=skipped
+  elif [[ "$mode" == pr && "${MOBILE_PREVIEW_BUILDS:-1}" != force ]] && staging_merge; then
+    build_state=deferred
   else
     message="${pr:+PR #$pr }${sha} ${channel}"
     build="$(eas build --platform ios --profile "$PROFILE" --non-interactive --no-wait --json --message "$message" | jq -c 'first')"
@@ -109,8 +117,9 @@ case "$build_state" in
       build_line="A dev build for this native code is already running ([build page]($build_url)). Install it once it finishes."
     fi
     ;;
-  started) build_line="Native code changed, so a new dev build started ([build page]($build_url)). It takes about 20 to 40 minutes on the free plan. Open that page on your iPhone to install it, then the OTA update below applies." ;;
+  started) build_line="Native code changed, so a new dev build started ([build page]($build_url)). It takes about 6 minutes, longer if another build is queued. Open that page on your iPhone to install it, then the OTA update below applies." ;;
   skipped) build_line="Native code changed, but builds are off for this run, so nothing new is installable until someone builds it." ;;
+  deferred) build_line="This PR needs a new dev build now that staging is merged in. To save EAS builds, one starts with the next push to this PR, or add the \`dev-build\` label to start it now." ;;
 esac
 
 if [[ "$mode" == pr ]]; then
