@@ -13,7 +13,10 @@ export interface LoadedMenuDay {
 
 export type LoadedMenuDays = Record<string, LoadedMenuDay>;
 
-export type MenuDaySource = { kind: 'cache' } | { kind: 'download'; version: string };
+export type MenuDaySource =
+  | { kind: 'cache' }
+  | { kind: 'download'; version: string }
+  | { kind: 'none' };
 
 export const MAX_LOADED_MENU_DAYS = 14;
 
@@ -53,10 +56,11 @@ export const menuDaySource = ({
   calendar: readonly MenuCalendarDay[] | null;
   loaded: LoadedMenuDays;
 }): MenuDaySource => {
-  if (date in synced || calendar === null) return { kind: 'cache' };
+  if (calendar === null) return { kind: 'cache' };
   const day = calendar.find((entry) => entry.date === date);
-  if (!day) return { kind: 'cache' };
-  if (locationId !== null && !day.locations.includes(locationId)) return { kind: 'cache' };
+  if (!day) return date in synced ? { kind: 'cache' } : { kind: 'none' };
+  if (locationId !== null && !day.locations.includes(locationId)) return { kind: 'none' };
+  if (date in synced) return { kind: 'cache' };
   if (loaded[date]?.version === day.version) return { kind: 'cache' };
   return { kind: 'download', version: day.version };
 };

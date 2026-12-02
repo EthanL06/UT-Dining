@@ -100,3 +100,27 @@ describe('menuDayStatus', () => {
     expect(menuDayStatus({ ...day, forced: true })).toBe('loading');
   });
 });
+
+describe('a day the day list says has no menu', () => {
+  it('says so at once, even while menus refresh', () => {
+    expect(menuEmptyState({ ...base, menu: 'no-menu', syncing: true })).toEqual({
+      kind: 'message',
+      title: 'No menu for this day',
+      subtitle: "UT hasn't posted a menu here for this day.",
+    });
+  });
+
+  it('never loads', () => {
+    expect(
+      menuDayStatus({
+        forced: false,
+        download: 'no-menu',
+        targetDate: '2026-11-20',
+        namesDate: '2026-12-01',
+        defaultMenu: 'Breakfast',
+        menuFor: { date: '2026-12-01', menu: 'Breakfast' },
+        failed: false,
+      }),
+    ).toBe('no-menu');
+  });
+});

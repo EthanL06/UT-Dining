@@ -132,7 +132,12 @@ export function useMenuData(location: string, date?: string) {
     failed: !!names.error || !!menu.error,
   });
 
-  const shownNames = latestNames.length === 0 && status === 'loading' ? heldNames : latestNames;
+  const shownNames =
+    status === 'no-menu'
+      ? NO_NAMES
+      : latestNames.length === 0 && status === 'loading'
+        ? heldNames
+        : latestNames;
   const filters = useMemo(
     () =>
       shownNames.map((menuName) => ({

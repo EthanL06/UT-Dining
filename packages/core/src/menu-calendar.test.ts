@@ -59,14 +59,20 @@ describe('menuDaySource', () => {
     ).toEqual({ kind: 'download', version: 'v1' });
   });
 
-  it('skips the download when this place has no menu that day', () => {
+  it('knows this place has no menu that day without reading anything', () => {
     expect(menuDaySource({ ...base, locationId: 'kins', date: '2026-12-10' })).toEqual({
-      kind: 'cache',
+      kind: 'none',
     });
   });
 
-  it('skips the download for a day no place has a menu', () => {
-    expect(menuDaySource({ ...base, date: '2026-10-01' })).toEqual({ kind: 'cache' });
+  it('knows a day no place has a menu has none', () => {
+    expect(menuDaySource({ ...base, date: '2026-10-01' })).toEqual({ kind: 'none' });
+  });
+
+  it('trusts a synced day the day list does not have yet', () => {
+    expect(menuDaySource({ ...base, calendar: [], date: '2026-12-01' })).toEqual({
+      kind: 'cache',
+    });
   });
 
   it('uses the cache before the day list arrives', () => {

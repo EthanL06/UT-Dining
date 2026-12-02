@@ -45,6 +45,8 @@ export function useMenuDayDownload(location: string, date: string): MenuDayDownl
   switch (source.kind) {
     case 'cache':
       return 'ready';
+    case 'none':
+      return 'no-menu';
     case 'download':
       return query.isError ? 'failed' : 'downloading';
   }
