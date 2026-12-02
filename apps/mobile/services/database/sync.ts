@@ -157,11 +157,15 @@ interface MenuSyncOptions {
   force: boolean;
   syncedVersions: MenuDayVersions;
   syncedSharedVersion: string | null;
-  keep: readonly string[];
+  keep: () => readonly string[];
+  onCachedDates: (dates: readonly string[]) => void;
   onVersionsChange: (versions: MenuDayVersions) => void;
   onSharedVersionChange: (version: string) => void;
   onCacheChange: () => void | Promise<void>;
 }
+
+const readCachedMenuDates = async (db: DrizzleDB) =>
+  (await db.selectDistinct({ date: menu.date }).from(menu)).map((row) => row.date);
 
 const hasCachedLocations = async (db: DrizzleDB) =>
   (await db.select({ id: location.id }).from(location).limit(1)).length > 0;
@@ -171,6 +175,7 @@ export const syncCacheWithSupabase = async ({
   syncedVersions,
   syncedSharedVersion,
   keep,
+  onCachedDates,
   onVersionsChange,
   onSharedVersionChange,
   onCacheChange,
@@ -191,16 +196,14 @@ export const syncCacheWithSupabase = async ({
     await onCacheChange();
   }
 
-  const cachedDates = (await db.selectDistinct({ date: menu.date }).from(menu)).map(
-    (row) => row.date,
-  );
+  const cachedDates = await readCachedMenuDates(db);
   const plan = planMenuDays({
     remote,
     synced: syncedVersions,
     cachedDates,
     today: getTodayInCentralTime(),
     force,
-    keep,
+    keep: keep(),
   });
 
   let versions = syncedVersions;
@@ -224,6 +227,7 @@ export const syncCacheWithSupabase = async ({
     await onCacheChange();
   }
 
+  onCachedDates(await readCachedMenuDates(db));
   return changed;
 };
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type LoadedMenuDays,
+  loadedMenuDaysInCache,
   loadedMenuDaysToKeep,
   type MenuCalendarDay,
   menuDaySource,
@@ -96,5 +97,13 @@ describe('loadedMenuDaysToKeep', () => {
 
   it('keeps every opened day while the day list is unknown', () => {
     expect(loadedMenuDaysToKeep(loaded, null)).toEqual(['2026-08-01', '2026-09-10', '2026-12-10']);
+  });
+});
+
+describe('loadedMenuDaysInCache', () => {
+  it('forgets an opened day whose menus are no longer in the cache', () => {
+    expect(
+      loadedMenuDaysInCache(['2026-11-28', '2026-11-29'], ['2026-11-29', '2026-12-02']),
+    ).toEqual(['2026-11-29']);
   });
 });

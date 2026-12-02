@@ -78,3 +78,11 @@ export const loadedMenuDaysToKeep = (
     .map(([date]) => date)
     .sort();
 };
+
+export const loadedMenuDaysInCache = (
+  kept: readonly string[],
+  cachedDates: readonly string[],
+): string[] => {
+  const cached = new Set(cachedDates);
+  return kept.filter((date) => cached.has(date));
+};

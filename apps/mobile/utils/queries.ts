@@ -1,4 +1,9 @@
-import { decideSync, loadedMenuDaysToKeep, singleFlight } from '@ut-dining/core';
+import {
+  decideSync,
+  loadedMenuDaysInCache,
+  loadedMenuDaysToKeep,
+  singleFlight,
+} from '@ut-dining/core';
 import { eq } from 'drizzle-orm';
 import { type DrizzleDB, syncCacheWithSupabase } from '~/services/database/database';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
@@ -20,14 +25,20 @@ const rejectAfter = (ms: number) =>
 
 const syncWithSupabase = singleFlight(async ({ force, onCacheChange }: SyncRun) => {
   const store = useDataSyncStore.getState();
-  const calendarStore = useMenuCalendarStore.getState();
-  const keep = loadedMenuDaysToKeep(calendarStore.loaded, calendarStore.calendar);
+  const keep = () => {
+    const calendarStore = useMenuCalendarStore.getState();
+    return loadedMenuDaysToKeep(calendarStore.loaded, calendarStore.calendar);
+  };
+  const cache: { dates: readonly string[] | null } = { dates: null };
   const changed = await Promise.race([
     syncCacheWithSupabase({
       force,
       syncedVersions: store.menuDayVersions,
       syncedSharedVersion: store.sharedTablesVersion,
       keep,
+      onCachedDates: (dates) => {
+        cache.dates = dates;
+      },
       onVersionsChange: store.setMenuDayVersions,
       onSharedVersionChange: store.setSharedTablesVersion,
       onCacheChange,
@@ -35,7 +46,8 @@ const syncWithSupabase = singleFlight(async ({ force, onCacheChange }: SyncRun) 
     rejectAfter(SYNC_DEADLINE_MS),
   ]);
   const latest = useMenuCalendarStore.getState();
-  latest.keepLoaded(loadedMenuDaysToKeep(latest.loaded, latest.calendar));
+  const kept = loadedMenuDaysToKeep(latest.loaded, latest.calendar);
+  latest.keepLoaded(cache.dates === null ? kept : loadedMenuDaysInCache(kept, cache.dates));
   store.setLastSupabaseQueryTime(Date.now());
   return changed;
 });
