@@ -76,6 +76,24 @@ describe('menuDaySource', () => {
     });
   });
 
+  it('downloads a day again when its menus are missing from the cache', () => {
+    const loaded: LoadedMenuDays = { '2026-09-10': { version: 'v1', at: 1 } };
+    expect(menuDaySource({ ...base, date: '2026-09-10', loaded, cached: false })).toEqual({
+      kind: 'download',
+      version: 'v1',
+    });
+    expect(menuDaySource({ ...base, date: '2026-12-01', cached: false })).toEqual({
+      kind: 'download',
+      version: 'v2',
+    });
+  });
+
+  it('waits for the cache check before reading a day', () => {
+    expect(menuDaySource({ ...base, date: '2026-12-01', cached: null })).toEqual({
+      kind: 'checking',
+    });
+  });
+
   it('uses the cache before the day list arrives', () => {
     expect(menuDaySource({ ...base, calendar: null, date: '2026-09-10' })).toEqual({
       kind: 'cache',
