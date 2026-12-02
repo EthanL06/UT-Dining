@@ -399,10 +399,7 @@ const SettingsPage = () => {
             <SyncDataRow />
           </GroupedSection>
 
-          <GroupedSection
-            header="App Permissions"
-            footer="Favorite Alerts shares the names of your favorites, never your name, so we can check each morning's menus. Meal Reminders work entirely on your phone."
-          >
+          <GroupedSection header="App Permissions">
             <PermissionRows />
           </GroupedSection>
 
