@@ -20,17 +20,17 @@ export const MICROWAVE_LOCATIONS = [
     description: 'Found on the 1st floor in the Mary Crouch Student Room.',
   },
   {
-    name: 'Robert L. Patton (RLP)',
+    name: 'Patton Hall (RLP)',
     address: '305 E 23rd St, Austin, TX 78712',
     coordinates: {
       latitude: 30.285155,
       longitude: -97.735122,
     },
-    description: '2nd floor in the LAH office.',
+    description: '2nd floor, LAH office.',
     note: 'LAH Students Only',
   },
   {
-    name: 'Belo Center for New Media (BMC)',
+    name: 'Dealey Center for New Media (DMC)',
     address: '300 W Dean Keeton St, Austin, TX 78712',
     coordinates: {
       latitude: 30.290061,
@@ -46,10 +46,10 @@ export const MICROWAVE_LOCATIONS = [
       latitude: 30.287518,
       longitude: -97.737374,
     },
-    description: '2nd-6th floors, break area by stairs.',
+    description: '2nd to 6th floors, break areas near the east stairwell.',
   },
   {
-    name: 'Student Service Building (SSB)',
+    name: 'Student Services Building (SSB)',
     address: '100 W Dean Keeton St, Austin, TX 78712',
     coordinates: {
       latitude: 30.290381,
@@ -64,16 +64,7 @@ export const MICROWAVE_LOCATIONS = [
       latitude: 30.284919,
       longitude: -97.741036,
     },
-    description: 'Student Lounge.',
-  },
-  {
-    name: 'George I. Sánchez Building (SZB)',
-    address: '1912 Speedway, Austin, TX 78712',
-    coordinates: {
-      latitude: 30.281291033040265,
-      longitude: -97.73892609567247,
-    },
-    description: '2nd floor, vending machine area by 2.210.',
+    description: '2nd floor, Student Lounge (2.134).',
   },
   {
     name: 'The Texas Union (UNB)',
@@ -82,8 +73,7 @@ export const MICROWAVE_LOCATIONS = [
       latitude: 30.286406,
       longitude: -97.741169,
     },
-    description: `1st floor, Tower Burger and Fries and 40 Acres 
-Showroom areas.`,
+    description: '1st floor, near Tower Burger and Fries.',
   },
   {
     name: 'William C. Powers, Jr. Center (WCP)',
@@ -92,15 +82,14 @@ Showroom areas.`,
       latitude: 30.285143,
       longitude: -97.735896,
     },
-    description: `Ground floor next to Provisions On Demand (P.O.D.) 
-and at the corner of the food court.`,
+    description: "Ground floor, next to Hook 'em Hut.",
   },
   {
     name: 'Graduate School of Business (GSB)',
     address: '100 W 21st St, Austin, TX 78712',
     coordinates: {
-      latitude: 30.284152,
-      longitude: -97.73809,
+      latitude: 30.284182,
+      longitude: -97.738335,
     },
     description: "3rd floor Student Lounge (3.328), near O's Cafe.",
   },
