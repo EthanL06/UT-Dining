@@ -1,7 +1,15 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { isMenuSort, type MenuSort } from '~/utils/menuSort';
+import {
+  canSortPerCalorie,
+  DEFAULT_MENU_SORT,
+  defaultDirection,
+  type MenuSort,
+  parseMenuSort,
+  type SortBy,
+  type SortDirection,
+} from '~/utils/menuSort';
 import { zustandStorage } from './rnmmkv-storage';
 
 interface AllergenFilters {
@@ -21,6 +29,10 @@ export interface FiltersState {
   };
   sort: MenuSort;
   setSort: (sort: MenuSort) => void;
+  setSortBy: (by: SortBy) => void;
+  setSortDirection: (direction: SortDirection) => void;
+  togglePerCalorie: () => void;
+  toggleFavoritesFirst: () => void;
   toggleFavoriteFilter: () => void;
   toggleMealPlanFilter: () => void;
   toggleAllergenFilter: (allergen: string) => void;
@@ -37,10 +49,33 @@ export const useFiltersStore = create<FiltersState>()(
         allergens: {},
         dietary: {},
       },
-      sort: 'default',
+      sort: DEFAULT_MENU_SORT,
 
       setSort: (sort: MenuSort) => {
         set({ sort });
+      },
+
+      setSortBy: (by: SortBy) => {
+        set((state) => ({
+          sort: {
+            ...state.sort,
+            by,
+            direction: defaultDirection(by),
+            perCalorie: canSortPerCalorie(by) && state.sort.perCalorie,
+          },
+        }));
+      },
+
+      setSortDirection: (direction: SortDirection) => {
+        set((state) => ({ sort: { ...state.sort, direction } }));
+      },
+
+      togglePerCalorie: () => {
+        set((state) => ({ sort: { ...state.sort, perCalorie: !state.sort.perCalorie } }));
+      },
+
+      toggleFavoritesFirst: () => {
+        set((state) => ({ sort: { ...state.sort, favoritesFirst: !state.sort.favoritesFirst } }));
       },
 
       toggleFavoriteFilter: () => {
@@ -93,7 +128,7 @@ export const useFiltersStore = create<FiltersState>()(
             allergens: {},
             dietary: {},
           },
-          sort: 'default',
+          sort: DEFAULT_MENU_SORT,
         });
       },
     }),
@@ -105,7 +140,7 @@ export const useFiltersStore = create<FiltersState>()(
         return {
           ...current,
           ...saved,
-          sort: isMenuSort(saved.sort) ? saved.sort : 'default',
+          sort: parseMenuSort(saved.sort),
         };
       },
     },

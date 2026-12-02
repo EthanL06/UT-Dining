@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { FoodItem } from '~/services/database/database';
 import type * as schema from '~/services/database/schema';
 import type { FiltersState } from '~/store/useFiltersStore';
-
 import { activeFilterCount, filterFoodItems, foodFilter, hasActiveFilters } from './filter';
+import { DEFAULT_MENU_SORT } from './menuSort';
 
 const item = (name: string, allergens: Record<string, boolean> = {}): FoodItem =>
   ({ name, link: '', allergens }) as unknown as FoodItem;
@@ -120,9 +120,14 @@ describe('activeFilterCount', () => {
     ).toBe(2);
   });
 
-  it('counts a sort other than menu order as one', () => {
-    expect(activeFilterCount(noFilters, 'default')).toBe(0);
-    expect(activeFilterCount(noFilters, 'protein')).toBe(1);
-    expect(activeFilterCount({ ...noFilters, mealPlan: true }, 'calories')).toBe(2);
+  it('counts a sort as one', () => {
+    expect(activeFilterCount(noFilters, DEFAULT_MENU_SORT)).toBe(0);
+    expect(activeFilterCount(noFilters, { ...DEFAULT_MENU_SORT, by: 'protein' })).toBe(1);
+    expect(
+      activeFilterCount(
+        { ...noFilters, mealPlan: true },
+        { ...DEFAULT_MENU_SORT, favoritesFirst: true },
+      ),
+    ).toBe(2);
   });
 });

@@ -129,8 +129,8 @@ const Location = () => {
     [debouncedSearchQuery, activeFilters, favorites, mealPlanItems, location, selectedMenu],
   );
   const rows = useMemo(
-    () => buildMenuRows(source, { collapsed, matches, sort: activeSort }, cache),
-    [source, collapsed, matches, activeSort, cache],
+    () => buildMenuRows(source, { collapsed, matches, sort: activeSort, favoriteNames }, cache),
+    [source, collapsed, matches, activeSort, favoriteNames, cache],
   );
   const skeletonItems = useSkeletonItems();
 

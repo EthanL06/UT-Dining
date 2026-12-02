@@ -1,5 +1,4 @@
 import { Heart } from 'lucide-react-native';
-import type React from 'react';
 import { memo } from 'react';
 import { View } from 'react-native';
 import ActionSheet, { ScrollView, type SheetProps, useSheetRef } from 'react-native-actions-sheet';
@@ -15,45 +14,9 @@ import { ALLERGEN_EXCEPTIONS, ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { activeFilterCount } from '~/utils/filter';
 import { haptics } from '~/utils/haptics';
-import { MENU_SORTS } from '~/utils/menuSort';
 import { useTheme } from '~/utils/theme';
-
-const Chip = ({
-  label,
-  isOn,
-  onPress,
-  icon,
-  testID,
-  selectOnly = false,
-}: {
-  label: string;
-  isOn: boolean;
-  selectOnly?: boolean;
-  onPress: () => void;
-  icon?: React.ReactNode;
-  testID?: string;
-}) => {
-  const theme = useTheme();
-  return (
-    <PressableScale
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityState={{ selected: isOn }}
-      onPress={() => {
-        if (selectOnly && isOn) return;
-        haptics.selection();
-        onPress();
-      }}
-      className={`h-10 flex-row items-center gap-x-1.5 rounded-full pr-3.5 ${icon ? 'pl-1.5' : 'pl-3.5'}`}
-      style={{ backgroundColor: isOn ? theme.tint : theme.card }}
-    >
-      {icon}
-      <Text variant="subheadline" emphasized tone={isOn ? 'onTint' : 'primary'}>
-        {label}
-      </Text>
-    </PressableScale>
-  );
-};
+import { Chip, SectionTitle } from './FilterChip';
+import { SortSection } from './SortSection';
 
 const formatKey = (key: string) =>
   key
@@ -91,19 +54,6 @@ const IconChip = memo(
   ),
 );
 
-const SectionTitle = ({ title, subtitle }: { title: string; subtitle?: string }) => {
-  return (
-    <View className="mt-6 mb-2.5">
-      <Text variant="title3">{title}</Text>
-      {subtitle && (
-        <Text variant="footnote" tone="secondary">
-          {subtitle}
-        </Text>
-      )}
-    </View>
-  );
-};
-
 const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
   const insets = useSafeAreaInsets();
   const sheetRef = useSheetRef();
@@ -117,7 +67,6 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
   const toggleDietaryFilter = useFiltersStore((state) => state.toggleDietaryFilter);
   const resetFilters = useFiltersStore((state) => state.resetFilters);
   const sort = useFiltersStore((state) => state.sort);
-  const setSort = useFiltersStore((state) => state.setSort);
 
   const activeCount = activeFilterCount(filters, sort);
 
@@ -184,19 +133,7 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
       </View>
       <OverflowScrollView as={ScrollView} showsVerticalScrollIndicator={false}>
         <View className="px-4 pb-6">
-          <SectionTitle title="Sort by" />
-          <View className="flex-row flex-wrap gap-2">
-            {MENU_SORTS.map((option) => (
-              <Chip
-                key={option.id}
-                testID={`filter-sort-${option.id}`}
-                label={option.label}
-                isOn={sort === option.id}
-                selectOnly
-                onPress={() => setSort(option.id)}
-              />
-            ))}
-          </View>
+          <SortSection />
 
           <SectionTitle title="My items" />
           <View className="flex-row flex-wrap gap-2">

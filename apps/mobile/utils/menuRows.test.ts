@@ -7,6 +7,7 @@ import {
   sortedSectionId,
   toMenuSource,
 } from './menuRows';
+import { DEFAULT_MENU_SORT, type MenuSort } from './menuSort';
 
 const food = (name: string): FoodItem => ({ name, link: null });
 
@@ -36,15 +37,33 @@ const macros = toMenuSource([
   { category_title: 'Sides', food_items: [withProtein('Rice', null), withProtein('Beans', '15g')] },
 ]);
 
+const protein: MenuSort = { ...DEFAULT_MENU_SORT, by: 'protein', direction: 'desc' };
+
 describe('buildMenuRows sorted', () => {
+  it('puts favorites on top when asked', () => {
+    expect(
+      summary(
+        buildMenuRows(
+          macros,
+          {
+            collapsed: new Set(),
+            sort: { ...DEFAULT_MENU_SORT, favoritesFirst: true },
+            favoriteNames: new Set(['Rice']),
+          },
+          new Map(),
+        ),
+      ),
+    ).toEqual(['# Favorites First', 'Rice first', 'Pasta middle', 'Chicken middle', 'Beans last']);
+  });
+
   it('lists every food in one sorted section', () => {
     expect(
-      summary(buildMenuRows(macros, { collapsed: new Set(), sort: 'protein' }, new Map())),
-    ).toEqual(['# Most Protein', 'Chicken first', 'Beans middle', 'Pasta middle', 'Rice last']);
+      summary(buildMenuRows(macros, { collapsed: new Set(), sort: protein }, new Map())),
+    ).toEqual(['# Highest Protein', 'Chicken first', 'Beans middle', 'Pasta middle', 'Rice last']);
   });
 
   it('keeps each food tied to its own category', () => {
-    const rows = buildMenuRows(macros, { collapsed: new Set(), sort: 'protein' }, new Map());
+    const rows = buildMenuRows(macros, { collapsed: new Set(), sort: protein }, new Map());
     const beans = rows.find((row) => row.type === 'food_item' && row.data.name === 'Beans');
     expect(beans?.type === 'food_item' && beans.categoryId).toBe('Sides');
   });
@@ -52,21 +71,21 @@ describe('buildMenuRows sorted', () => {
   it('sorts only the foods that match', () => {
     const matches = (item: FoodItem) => item.name !== 'Chicken';
     expect(
-      summary(buildMenuRows(macros, { collapsed: new Set(), matches, sort: 'protein' }, new Map())),
-    ).toEqual(['# Most Protein', 'Beans first', 'Pasta middle', 'Rice last']);
+      summary(buildMenuRows(macros, { collapsed: new Set(), matches, sort: protein }, new Map())),
+    ).toEqual(['# Highest Protein', 'Beans first', 'Pasta middle', 'Rice last']);
   });
 
   it('shows nothing when no food matches', () => {
     const matches = () => false;
     expect(
-      buildMenuRows(macros, { collapsed: new Set(), matches, sort: 'protein' }, new Map()),
+      buildMenuRows(macros, { collapsed: new Set(), matches, sort: protein }, new Map()),
     ).toEqual([]);
   });
 
   it('collapses the sorted section', () => {
-    const collapsed = new Set([sortedSectionId('protein')]);
-    expect(summary(buildMenuRows(macros, { collapsed, sort: 'protein' }, new Map()))).toEqual([
-      '# Most Protein (collapsed)',
+    const collapsed = new Set([sortedSectionId(protein)]);
+    expect(summary(buildMenuRows(macros, { collapsed, sort: protein }, new Map()))).toEqual([
+      '# Highest Protein (collapsed)',
     ]);
   });
 });

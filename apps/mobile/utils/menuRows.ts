@@ -3,7 +3,7 @@ import type * as schema from '~/services/database/schema';
 import type { FoodItem, MenuCategory } from '~/services/database/types';
 import type { FiltersState } from '~/store/useFiltersStore';
 import { foodFilter, hasActiveFilters } from './filter';
-import { type MenuSort, sortFoods, sortHeading } from './menuSort';
+import { DEFAULT_MENU_SORT, isSorting, type MenuSort, sortFoods, sortHeading } from './menuSort';
 
 export type HeaderRow = { type: 'category_header'; id: string; title: string; isExpanded: boolean };
 export type FoodRow = {
@@ -83,18 +83,20 @@ const pushSection = (
   });
 };
 
-export const sortedSectionId = (sort: MenuSort) => `sorted|${sort}`;
+export const sortedSectionId = (sort: MenuSort) => `sorted|${sortHeading(sort)}`;
 
 export const buildMenuRows = (
   source: MenuSource,
   {
     collapsed,
     matches,
-    sort = 'default',
+    sort = DEFAULT_MENU_SORT,
+    favoriteNames,
   }: {
     collapsed: ReadonlySet<string>;
     matches?: (food: FoodItem, categoryId: string) => boolean;
     sort?: MenuSort;
+    favoriteNames?: ReadonlySet<string>;
   },
   cache: RowCache,
 ): MenuRow[] => {
@@ -107,11 +109,12 @@ export const buildMenuRows = (
       : category.foods
     ).map((food) => ({ food, categoryId: category.id })),
   }));
-  if (sort !== 'default') {
+  if (isSorting(sort)) {
     const foods = sortFoods(
       sections.flatMap((section) => section.foods),
       sort,
       (entry) => entry.food.data,
+      favoriteNames,
     );
     if (foods.length > 0) {
       pushSection(

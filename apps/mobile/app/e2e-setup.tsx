@@ -15,7 +15,7 @@ import { useSettingsStore } from '~/store/useSettingsStore';
 import { isDevVariant } from '~/utils/appVariant';
 import { describeBackend } from '~/utils/backend';
 import { log } from '~/utils/log';
-import { isMenuSort } from '~/utils/menuSort';
+import { isSortBy } from '~/utils/menuSort';
 import { clampStep } from '~/utils/onboardingSteps';
 import { realNow, setQaClock } from '~/utils/qaClock';
 import { parseQaClock } from '~/utils/qaClockTarget';
@@ -27,7 +27,7 @@ export default function E2ESetup() {
   const setDarkMode = useSettingsStore((state) => state.setDarkMode);
   const markRatingPromptShown = useAppLaunchStore((state) => state.markRatingPromptShown);
   const setVisibleSince = useNotificationsStore((state) => state.setVisibleSince);
-  const setSort = useFiltersStore((state) => state.setSort);
+  const setSortBy = useFiltersStore((state) => state.setSortBy);
   const queryClient = useQueryClient();
   const {
     sort,
@@ -64,7 +64,7 @@ export default function E2ESetup() {
       if (rating !== 'on') markRatingPromptShown(currentAppVersion());
       setVisibleSince(0);
       if (theme === 'dark' || theme === 'light') setDarkMode(theme === 'dark');
-      if (isMenuSort(sort)) setSort(sort);
+      if (isSortBy(sort)) setSortBy(sort);
       const status = parseServiceStatus({ status: serviceStatus });
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
@@ -81,7 +81,7 @@ export default function E2ESetup() {
   }, [
     sort,
     sheet,
-    setSort,
+    setSortBy,
     skipOnboarding,
     setOnboardingPreview,
     onboarding,
