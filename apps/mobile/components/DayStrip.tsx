@@ -145,7 +145,6 @@ export const DayStrip = ({
   const scrollX = useRef(0);
   const firstDate = useRef(dates[0]);
   const pendingShift = useRef<number | null>(null);
-  const contentWidth = useRef(0);
 
   useLayoutEffect(() => {
     const previous = firstDate.current;
@@ -158,23 +157,30 @@ export const DayStrip = ({
 
   const handleContentSize = (width: number) => {
     const viewport = viewportWidth.current;
-    const overflowedBefore = contentWidth.current > viewport;
-    contentWidth.current = width;
     const shift = pendingShift.current;
     pendingShift.current = null;
+    if (viewport === 0) return;
+    const maxX = Math.max(0, width - viewport);
     const index = dates.indexOf(selectedDate);
-    const target =
-      !overflowedBefore && viewport > 0 && width > viewport && index >= 0
-        ? bleed + index * DAY_STEP + DAY_WIDTH / 2 - viewport / 2
-        : shift;
-    if (target === null) return;
-    const x = Math.min(Math.max(0, target), Math.max(0, width - viewport));
+    const shifted = shift === null ? scrollX.current : Math.min(Math.max(0, shift), maxX);
+    const dayLeft = bleed + index * DAY_STEP;
+    const visible = index < 0 || (dayLeft >= shifted && dayLeft + DAY_WIDTH <= shifted + viewport);
+    const x = visible
+      ? shifted
+      : Math.min(Math.max(0, dayLeft + DAY_WIDTH / 2 - viewport / 2), maxX);
+    if (x === scrollX.current && shift === null) return;
     scrollX.current = x;
     scrollRef.current?.scrollTo({ x, animated: false });
   };
 
+  const dayIndex = new Map(dates.map((date, index) => [date, index]));
+  const dayX = (date: string) => {
+    if (!scrollable) return frames.dayX[date];
+    const index = dayIndex.get(date);
+    return index === undefined ? undefined : index * DAY_STEP;
+  };
   const circleLeft = (date: string) => {
-    const x = frames.dayX[date];
+    const x = dayX(date);
     return x === undefined || frames.circle === null ? null : x + frames.circle.x;
   };
   const selectedLeft = circleLeft(selectedDate);
@@ -247,14 +253,18 @@ export const DayStrip = ({
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={formatDay(date, 'EEEE, MMMM d')}
-              onLayout={(event) => {
-                const x = event.nativeEvent.layout.x;
-                setFrames((current) =>
-                  current.dayX[value] === x
-                    ? current
-                    : { ...current, dayX: { ...current.dayX, [value]: x } },
-                );
-              }}
+              onLayout={
+                scrollable
+                  ? undefined
+                  : (event) => {
+                      const x = event.nativeEvent.layout.x;
+                      setFrames((current) =>
+                        current.dayX[value] === x
+                          ? current
+                          : { ...current, dayX: { ...current.dayX, [value]: x } },
+                      );
+                    }
+              }
               onPress={() => {
                 if (isSelected) return;
                 haptics.selection();

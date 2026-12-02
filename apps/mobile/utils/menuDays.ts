@@ -18,7 +18,7 @@ export const prefetchOrder = (days: readonly string[], current: string): string[
     .map(({ day }) => day);
 };
 
-export const MENU_STRIP_STEP = 30;
+export const MENU_STRIP_DAYS_BACK = 120;
 
 const shiftDay = (date: string, days: number) =>
   formatDateForAPI(addDaysToDate(createDateFromString(date), days));

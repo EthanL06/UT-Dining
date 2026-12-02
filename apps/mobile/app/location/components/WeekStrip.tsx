@@ -1,9 +1,9 @@
 import { daysBetweenDateKeys } from '@ut-dining/core';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { DayStrip } from '~/components/DayStrip';
 import { useMenuCalendar } from '~/hooks/useMenuCalendar';
 import { formatDateForDisplay, getTodayInCentralTime } from '~/utils/date';
-import { MENU_STRIP_STEP, menuStripDays } from '~/utils/menuDays';
+import { MENU_STRIP_DAYS_BACK, menuStripDays } from '~/utils/menuDays';
 
 interface WeekStripProps {
   locationId: string | null;
@@ -14,10 +14,16 @@ interface WeekStripProps {
 const WeekStrip = ({ locationId, selectedDate, onDateChange }: WeekStripProps) => {
   const today = getTodayInCentralTime();
   const calendar = useMenuCalendar();
-  const [daysBack, setDaysBack] = useState(MENU_STRIP_STEP);
   const strip = useMemo(
-    () => menuStripDays({ today, selectedDate, calendar, locationId, daysBack }),
-    [today, selectedDate, calendar, locationId, daysBack],
+    () =>
+      menuStripDays({
+        today,
+        selectedDate,
+        calendar,
+        locationId,
+        daysBack: MENU_STRIP_DAYS_BACK,
+      }),
+    [today, selectedDate, calendar, locationId],
   );
 
   return (
@@ -32,9 +38,6 @@ const WeekStrip = ({ locationId, selectedDate, onDateChange }: WeekStripProps) =
       mutedDates={strip.muted}
       scrollable
       bleed={16}
-      onReachStart={
-        strip.hasEarlier ? () => setDaysBack((current) => current + MENU_STRIP_STEP) : undefined
-      }
     />
   );
 };

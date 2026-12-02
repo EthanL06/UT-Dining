@@ -49,6 +49,7 @@ export function useMenuData(location: string, date?: string) {
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
     enabled: !!location && dayReady,
+    placeholderData: keepPreviousData,
   });
 
   const defaultMenu = useMemo(() => {
