@@ -4,6 +4,7 @@ import { downloadMenuDay } from '~/services/database/database';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useMenuCalendarStore } from '~/store/useMenuCalendarStore';
 import { useLocationDetails } from './useLocationDetails';
+import { useMenuCalendar } from './useMenuCalendar';
 
 export const MENU_DAY_DOWNLOAD_KEY = 'menuDayDownload';
 
@@ -13,7 +14,7 @@ export function useMenuDayDownload(location: string, date: string): MenuDayDownl
   const queryClient = useQueryClient();
   const { locationData } = useLocationDetails(location);
   const synced = useDataSyncStore((state) => state.menuDayVersions);
-  const calendar = useMenuCalendarStore((state) => state.calendar);
+  const calendar = useMenuCalendar();
   const loaded = useMenuCalendarStore((state) => state.loaded);
   const source = menuDaySource({
     date,

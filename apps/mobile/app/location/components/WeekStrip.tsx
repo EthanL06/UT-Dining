@@ -1,7 +1,7 @@
 import { daysBetweenDateKeys } from '@ut-dining/core';
 import { useMemo, useState } from 'react';
 import { DayStrip } from '~/components/DayStrip';
-import { useMenuCalendarStore } from '~/store/useMenuCalendarStore';
+import { useMenuCalendar } from '~/hooks/useMenuCalendar';
 import { formatDateForDisplay, getTodayInCentralTime } from '~/utils/date';
 import { MENU_STRIP_STEP, menuStripDays } from '~/utils/menuDays';
 
@@ -13,7 +13,7 @@ interface WeekStripProps {
 
 const WeekStrip = ({ locationId, selectedDate, onDateChange }: WeekStripProps) => {
   const today = getTodayInCentralTime();
-  const calendar = useMenuCalendarStore((state) => state.calendar);
+  const calendar = useMenuCalendar();
   const [daysBack, setDaysBack] = useState(MENU_STRIP_STEP);
   const strip = useMemo(
     () => menuStripDays({ today, selectedDate, calendar, locationId, daysBack }),
