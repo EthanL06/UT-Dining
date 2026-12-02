@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  centralDateTimeToInstant,
   daysBetweenDateKeys,
   formatCentral,
   formatCentralDateKey,
@@ -63,5 +64,24 @@ describe('daysBetweenDateKeys', () => {
   it('counts calendar days across a DST change', () => {
     expect(daysBetweenDateKeys('2026-03-07', '2026-03-09')).toBe(2);
     expect(daysBetweenDateKeys('2026-11-27', '2026-11-26')).toBe(-1);
+  });
+});
+
+describe('centralDateTimeToInstant', () => {
+  it('turns a Central date and time into the right instant in winter and summer', () => {
+    expect(centralDateTimeToInstant('2026-12-02', 1100).toISOString()).toBe(
+      '2026-12-02T17:00:00.000Z',
+    );
+    expect(centralDateTimeToInstant('2026-07-02', 1130).toISOString()).toBe(
+      '2026-07-02T16:30:00.000Z',
+    );
+    expect(centralDateTimeToInstant('2026-12-02', 2359).toISOString()).toBe(
+      '2026-12-03T05:59:00.000Z',
+    );
+  });
+
+  it('round-trips through toCentralTime', () => {
+    const instant = centralDateTimeToInstant('2026-03-08', 1015);
+    expect(toCentralTime(instant)).toMatchObject({ date: '2026-03-08', time: 1015 });
   });
 });

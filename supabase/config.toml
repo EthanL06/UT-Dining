@@ -331,3 +331,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/admin-tools/deno.json"
 entrypoint = "./functions/admin-tools/index.ts"
+
+[functions.favorite-alerts]
+enabled = true
+verify_jwt = false
+import_map = "./functions/favorite-alerts/deno.json"
+entrypoint = "./functions/favorite-alerts/index.ts"
