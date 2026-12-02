@@ -1,5 +1,5 @@
 import { type MenuAction, MenuView } from '@expo/ui/community/menu';
-import { Button, Host, Menu, RNHostView, Section, Toggle } from '@expo/ui/swift-ui';
+import { Host, Menu, RNHostView, Section, Toggle } from '@expo/ui/swift-ui';
 import { buttonStyle } from '@expo/ui/swift-ui/modifiers';
 import { ArrowDownUp, ChevronDown } from 'lucide-react-native';
 import type React from 'react';
@@ -7,14 +7,7 @@ import { Platform, View } from 'react-native';
 import { Text } from '~/components/ui/Text';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { haptics } from '~/utils/haptics';
-import {
-  DEFAULT_MENU_SORT,
-  isSortBy,
-  isSorting,
-  type SortMenuItem,
-  sortMenu,
-  sortSummary,
-} from '~/utils/menuSort';
+import { isSortBy, isSorting, type SortMenuItem, sortMenu, sortSummary } from '~/utils/menuSort';
 import { useTheme } from '~/utils/theme';
 import { SectionTitle } from './FilterChip';
 
@@ -31,9 +24,6 @@ const actionId = (item: SortMenuItem) => {
 
 type Group = { id: string; title: string; items: SortMenuItem[] };
 
-const RESET_ID = 'reset';
-const RESET_TITLE = 'Reset to Menu Order';
-
 const SwiftItem = ({ item, onPress }: { item: SortMenuItem; onPress: (id: string) => void }) => (
   <Toggle label={item.title} isOn={item.selected} onIsOnChange={() => onPress(actionId(item))} />
 );
@@ -41,12 +31,11 @@ const SwiftItem = ({ item, onPress }: { item: SortMenuItem; onPress: (id: string
 type SortMenuProps = {
   groups: Group[];
   more: SortMenuItem[];
-  canReset: boolean;
   onPress: (id: string) => void;
   children: React.ReactElement;
 };
 
-const IosSortMenu = ({ groups, more, canReset, onPress, children }: SortMenuProps) => (
+const IosSortMenu = ({ groups, more, onPress, children }: SortMenuProps) => (
   <Host testID="filter-sort-button" ignoreSafeArea="all">
     <Menu
       modifiers={[buttonStyle('plain')]}
@@ -70,15 +59,6 @@ const IosSortMenu = ({ groups, more, canReset, onPress, children }: SortMenuProp
           )}
         </Section>
       ))}
-      {canReset && (
-        <Section title="">
-          <Button
-            label={RESET_TITLE}
-            systemImage="arrow.counterclockwise"
-            onPress={() => onPress(RESET_ID)}
-          />
-        </Section>
-      )}
     </Menu>
   </Host>
 );
@@ -89,7 +69,7 @@ const toAction = (item: SortMenuItem): MenuAction => ({
   state: item.selected ? 'on' : 'off',
 });
 
-const FallbackSortMenu = ({ groups, more, canReset, onPress, children }: SortMenuProps) => (
+const FallbackSortMenu = ({ groups, more, onPress, children }: SortMenuProps) => (
   <MenuView
     testID="filter-sort-button"
     actions={[
@@ -104,7 +84,6 @@ const FallbackSortMenu = ({ groups, more, canReset, onPress, children }: SortMen
             : []),
         ],
       })),
-      ...(canReset ? [{ id: RESET_ID, title: RESET_TITLE }] : []),
     ]}
     onPressAction={({ nativeEvent }) => onPress(nativeEvent.event)}
   >
@@ -117,14 +96,12 @@ const SortMenu = Platform.OS === 'ios' ? IosSortMenu : FallbackSortMenu;
 export const SortSection = () => {
   const theme = useTheme();
   const sort = useFiltersStore((state) => state.sort);
-  const setSort = useFiltersStore((state) => state.setSort);
   const setSortBy = useFiltersStore((state) => state.setSortBy);
   const setSortDirection = useFiltersStore((state) => state.setSortDirection);
   const toggleFavoritesFirst = useFiltersStore((state) => state.toggleFavoritesFirst);
   const menu = sortMenu(sort);
   const summary = sortSummary(sort);
   const active = isSorting(sort);
-  const foreground = active ? '#FFFFFF' : theme.tint;
 
   const groups: Group[] = [
     { id: 'sort-by', title: 'Sort by', items: menu.main },
@@ -135,11 +112,6 @@ export const SortSection = () => {
   ];
 
   const onPress = (id: string) => {
-    if (id === RESET_ID) {
-      haptics.selection();
-      setSort(DEFAULT_MENU_SORT);
-      return;
-    }
     const [kind, value] = id.split(':');
     if (kind === 'by' && isSortBy(value) && value !== sort.by) {
       haptics.selection();
@@ -161,21 +133,21 @@ export const SortSection = () => {
     <View>
       <SectionTitle title="Sort by" />
       <View className="flex-row">
-        <SortMenu groups={groups} more={menu.more} canReset={active} onPress={onPress}>
+        <SortMenu groups={groups} more={menu.more} onPress={onPress}>
           <View
             accessible
             accessibilityRole="button"
             accessibilityLabel={`Sort by, ${summary}`}
             className="h-10 flex-row items-center gap-x-1.5 rounded-full pr-3 pl-1.5"
-            style={{ backgroundColor: active ? theme.tint : theme.card }}
+            style={{ backgroundColor: theme.card }}
           >
             <View className="size-7 items-center justify-center">
-              <ArrowDownUp size={16} color={foreground} />
+              <ArrowDownUp size={16} color={theme.tint} />
             </View>
-            <Text variant="subheadline" emphasized tone={active ? 'onTint' : 'primary'}>
+            <Text variant="subheadline" emphasized tone={active ? 'tint' : 'primary'}>
               {summary}
             </Text>
-            <ChevronDown size={16} color={active ? '#FFFFFF' : theme.secondaryLabel} />
+            <ChevronDown size={16} color={theme.tertiaryLabel} />
           </View>
         </SortMenu>
       </View>
