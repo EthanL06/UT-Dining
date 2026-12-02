@@ -49,6 +49,7 @@ type DayStripProps = {
   markedDates?: ReadonlySet<string>;
   mutedDates?: ReadonlySet<string>;
   scrollable?: boolean;
+  bleed?: number;
   onReachStart?: () => void;
   onReachEnd?: () => void;
 };
@@ -119,6 +120,7 @@ export const DayStrip = ({
   markedDates,
   mutedDates,
   scrollable = false,
+  bleed = 0,
   onReachStart,
   onReachEnd,
 }: DayStripProps) => {
@@ -162,10 +164,10 @@ export const DayStrip = ({
     const firstCentering = centered.current === null;
     centered.current = selectedDate;
     scrollRef.current?.scrollTo({
-      x: Math.max(0, selectedLeft + DAY_WIDTH / 2 - viewportWidth.current / 2),
+      x: Math.max(0, bleed + selectedLeft + DAY_WIDTH / 2 - viewportWidth.current / 2),
       animated: !firstCentering && !reduceMotion,
     });
-  }, [selectedLeft, selectedDate, reduceMotion, left, placed, scrollable]);
+  }, [selectedLeft, selectedDate, reduceMotion, left, placed, scrollable, bleed]);
 
   const indicatorStyle = useAnimatedStyle(() => ({ transform: [{ translateX: left.value }] }));
 
@@ -300,6 +302,8 @@ export const DayStrip = ({
         <ScrollView
           ref={scrollRef}
           horizontal
+          style={{ marginHorizontal: -bleed }}
+          contentContainerStyle={{ paddingHorizontal: bleed }}
           showsHorizontalScrollIndicator={false}
           maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
           onLayout={(event) => {

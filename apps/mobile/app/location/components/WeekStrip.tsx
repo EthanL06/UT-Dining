@@ -31,6 +31,7 @@ const WeekStrip = ({ locationId, selectedDate, onDateChange }: WeekStripProps) =
       dayTestID={(date) => `menu-day-${daysBetweenDateKeys(today, date)}`}
       mutedDates={strip.muted}
       scrollable
+      bleed={16}
       onReachStart={
         strip.hasEarlier ? () => setDaysBack((current) => current + MENU_STRIP_STEP) : undefined
       }
