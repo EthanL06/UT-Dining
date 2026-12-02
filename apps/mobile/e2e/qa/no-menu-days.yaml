@@ -22,7 +22,7 @@ tags:
     visible: '(Asian Kitchen|Halal Grill|Salad Bar)(,.*)?'
     timeout: 10000
 - tapOn:
-    id: back-button
+    id: BackButton
 - runFlow:
     file: subflows/open-place.yaml
     env:

@@ -10,8 +10,16 @@ import { useForcedSkeletons } from '~/store/useQaSkeletonStore';
 import { getTodayInCentralTime } from '~/utils/date';
 import { getMealTimes } from '~/utils/locations';
 import { menuDays, prefetchOrder } from '~/utils/menuDays';
-import type { MenuStatus } from '~/utils/menuList';
+import { menuDayStatus } from '~/utils/menuList';
 import { useDatabase } from './useDatabase';
+import { useMenuDayDownload } from './useMenuDayDownload';
+
+type Database = ReturnType<typeof useDatabase>;
+
+type DayNames = { date: string; names: (string | null)[] };
+type DayMenu = { date: string; menu: string; data: Location | null };
+
+const NO_NAMES: (string | null)[] = [];
 
 const pickDefaultMenu = (
   menuNames: (string | null)[],
@@ -27,6 +35,25 @@ const pickDefaultMenu = (
 const OTHER_DAYS_PREFETCH_DELAY_MS = 300;
 const STALE_MS = 5 * 60 * 1000;
 
+const namesQuery = (db: Database, location: string, date: string) => ({
+  queryKey: ['menuNames', location, date],
+  queryFn: async (): Promise<DayNames> => ({
+    date,
+    names: await getLocationMenuNames(db, location, date),
+  }),
+  staleTime: STALE_MS,
+});
+
+const menuQuery = (db: Database, location: string, menu: string, date: string) => ({
+  queryKey: ['menuData', location, menu, date],
+  queryFn: async (): Promise<DayMenu> => ({
+    date,
+    menu,
+    data: (await getLocationMenuData(db, location, menu, date)) as Location | null,
+  }),
+  staleTime: STALE_MS,
+});
+
 export function useMenuData(location: string, date?: string) {
   const forced = useForcedSkeletons();
   const db = useDatabase();
@@ -34,56 +61,43 @@ export function useMenuData(location: string, date?: string) {
   const [selectedMenu, setSelectedMenu] = useState<string | null>(null);
 
   const targetDate = date || getTodayInCentralTime();
+  const download = useMenuDayDownload(location, targetDate);
+  const dayReady = download === 'ready';
 
-  const {
-    data: menuNames = [],
-    isLoading: isLoadingMenuNames,
-    error: menuNamesError,
-  } = useQuery({
-    queryKey: ['menuNames', location, targetDate],
-    queryFn: () => getLocationMenuNames(db, location, targetDate),
-    staleTime: STALE_MS,
+  const names = useQuery({
+    ...namesQuery(db, location, targetDate),
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    enabled: !!location,
+    enabled: !!location && dayReady,
+    placeholderData: keepPreviousData,
   });
+  const namesForDay = names.data?.date === targetDate ? names.data.names : null;
+  const latestNames = names.data?.names ?? NO_NAMES;
+  const [heldNames, setHeldNames] = useState(NO_NAMES);
+  if (latestNames.length > 0 && latestNames !== heldNames) setHeldNames(latestNames);
 
   const defaultMenu = useMemo(() => {
-    if (selectedMenu && menuNames.includes(selectedMenu)) return selectedMenu;
-    return pickDefaultMenu(menuNames, getMealTimes(db, location));
-  }, [selectedMenu, menuNames, db, location]);
+    if (namesForDay === null) return null;
+    if (selectedMenu && namesForDay.includes(selectedMenu)) return selectedMenu;
+    return pickDefaultMenu(namesForDay, getMealTimes(db, location)) ?? null;
+  }, [selectedMenu, namesForDay, db, location]);
 
   useEffect(() => {
-    if (menuNames.length > 0 && queryClient) {
-      menuNames.forEach((menuName) => {
-        if (menuName) {
-          void queryClient.prefetchQuery({
-            queryKey: ['menuData', location, menuName, targetDate],
-            queryFn: () => getLocationMenuData(db, location, menuName, targetDate),
-            staleTime: STALE_MS,
-          });
-        }
-      });
+    if (namesForDay === null) return;
+    for (const menuName of namesForDay) {
+      if (menuName) void queryClient.prefetchQuery(menuQuery(db, location, menuName, targetDate));
     }
-  }, [menuNames, location, db, queryClient, targetDate]);
+  }, [namesForDay, location, db, queryClient, targetDate]);
 
   useEffect(() => {
     if (!location) return;
     let cancelled = false;
     const prefetchDay = async (day: string) => {
-      const names = await queryClient.fetchQuery({
-        queryKey: ['menuNames', location, day],
-        queryFn: () => getLocationMenuNames(db, location, day),
-        staleTime: STALE_MS,
-      });
-      for (const menuName of names) {
+      const { names: dayNames } = await queryClient.fetchQuery(namesQuery(db, location, day));
+      for (const menuName of dayNames) {
         if (cancelled) return;
         if (!menuName) continue;
-        await queryClient.prefetchQuery({
-          queryKey: ['menuData', location, menuName, day],
-          queryFn: () => getLocationMenuData(db, location, menuName, day),
-          staleTime: STALE_MS,
-        });
+        await queryClient.prefetchQuery(menuQuery(db, location, menuName, day));
       }
     };
     const timer = setTimeout(() => {
@@ -100,42 +114,43 @@ export function useMenuData(location: string, date?: string) {
     };
   }, [location, targetDate, db, queryClient]);
 
-  const {
-    data: menuData = null,
-    isLoading: isLoadingMenuData,
-    error: menuDataError,
-  } = useQuery({
-    queryKey: ['menuData', location, defaultMenu, targetDate],
-    queryFn: () => getLocationMenuData(db, location, defaultMenu as string, targetDate),
-    staleTime: STALE_MS,
+  const menu = useQuery({
+    ...menuQuery(db, location, defaultMenu ?? '', targetDate),
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    enabled: !!location && !!defaultMenu,
+    enabled: !!location && !!defaultMenu && dayReady,
     placeholderData: keepPreviousData,
   });
 
+  const status = menuDayStatus({
+    forced,
+    download,
+    targetDate,
+    namesDate: names.data?.date ?? null,
+    defaultMenu,
+    menuFor: menu.data ? { date: menu.data.date, menu: menu.data.menu } : null,
+    failed: !!names.error || !!menu.error,
+  });
+
+  const shownNames =
+    status === 'no-menu'
+      ? NO_NAMES
+      : latestNames.length === 0 && status === 'loading'
+        ? heldNames
+        : latestNames;
   const filters = useMemo(
     () =>
-      menuNames.map((menuName) => ({
+      shownNames.map((menuName) => ({
         title: menuName || '',
         id: menuName || '',
       })),
-    [menuNames],
+    [shownNames],
   );
 
-  const status: MenuStatus =
-    forced || isLoadingMenuNames || isLoadingMenuData
-      ? 'loading'
-      : menuNamesError || menuDataError
-        ? 'error'
-        : defaultMenu
-          ? 'ready'
-          : 'none';
-
   return {
-    menuData: defaultMenu ? (menuData as Location | null) : null,
+    menuData: status === 'ready' ? (menu.data?.data ?? null) : null,
     status,
-    selectedMenu: defaultMenu,
+    selectedMenu: defaultMenu ?? menu.data?.menu ?? selectedMenu,
     setSelectedMenu,
     filters,
   };

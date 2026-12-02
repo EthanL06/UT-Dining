@@ -143,7 +143,11 @@ const LocationHeader = React.memo(
             </View>
           )}
 
-          <WeekStrip selectedDate={selectedDate} onDateChange={onDateChange} />
+          <WeekStrip
+            locationId={locationData?.id ?? null}
+            selectedDate={selectedDate}
+            onDateChange={onDateChange}
+          />
         </View>
 
         {filters && filters.length >= 1 && (

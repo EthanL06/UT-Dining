@@ -70,6 +70,18 @@ describe('planMenuDays', () => {
     });
     expect(plan.remove.sort()).toEqual(['2026-09-01', '2026-10-01']);
   });
+
+  it('keeps days downloaded on demand', () => {
+    const plan = planMenuDays({
+      remote: { [today]: 'b' },
+      synced: { [today]: 'b' },
+      cachedDates: [today, '2026-09-01', '2026-09-02'],
+      today,
+      force: false,
+      keep: ['2026-09-01'],
+    });
+    expect(plan.remove).toEqual(['2026-09-02']);
+  });
 });
 
 describe('flattenMenuTree', () => {
