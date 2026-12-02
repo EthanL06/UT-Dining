@@ -1,6 +1,7 @@
 import { Link, router } from 'expo-router';
 import { Check, ChevronRight, Heart } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
+import { SheetManager } from 'react-native-actions-sheet';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
@@ -10,6 +11,7 @@ import type { FoodItem } from '~/services/database/database';
 import { todayKey, useIsMealPlanItem } from '~/store/useMealPlanStore';
 import { toggleMealPlanForFood } from '~/utils/foodActions';
 import { haptics } from '~/utils/haptics';
+import { dishShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 import { displayNutrient } from '~/utils/utils';
 
@@ -83,6 +85,23 @@ const FoodComponent = ({
       favorite: isFavoriteScreen ? 'true' : 'false',
       ...(date ? { date } : {}),
     },
+  };
+  const share = () => {
+    if (!food.name) return;
+    void SheetManager.show('share', {
+      payload: {
+        content: dishShareContent(
+          {
+            name: food.name,
+            location,
+            meal: selectedMenu,
+            date: planDate,
+            nutrition: food.nutrition,
+          },
+          todayKey(),
+        ),
+      },
+    });
   };
   const isFirstRow = position === 'single' || position === 'first';
   const accessibilityLabel = [
@@ -203,6 +222,11 @@ const FoodComponent = ({
             </Link.MenuAction>
           </Link.Menu>
         )}
+        <Link.Menu inline>
+          <Link.MenuAction icon="square.and.arrow.up" onPress={share}>
+            Share
+          </Link.MenuAction>
+        </Link.Menu>
       </Link.Menu>
     </Link>
   );
@@ -230,11 +254,13 @@ const FoodComponent = ({
               name: 'favorite',
               label: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
             },
+            { name: 'share', label: 'Share' },
           ]}
           onAccessibilityAction={({ nativeEvent }) => {
             if (nativeEvent.actionName === 'activate') router.push(href);
             if (nativeEvent.actionName === 'mealPlan') toggleMealPlanForFood(food, context);
             if (nativeEvent.actionName === 'favorite') void onFavorite(food);
+            if (nativeEvent.actionName === 'share') share();
           }}
         >
           {content}

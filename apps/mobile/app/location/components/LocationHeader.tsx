@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react-native';
+import { Info, Share } from 'lucide-react-native';
 import React, { type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
@@ -10,6 +10,7 @@ import { useNow } from '~/hooks/useNow';
 import { getTodayInCentralTime } from '~/utils/date';
 import { isLocationOpenNow } from '~/utils/locationStatus';
 import { useMealTimes } from '~/utils/locations';
+import { placeShareContent, type ShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 import { getLocationStatusText } from '~/utils/time';
 import MenuSearchField from './MenuSearchField';
@@ -34,10 +35,12 @@ export const LocationHeaderButtons = ({
   location,
   selecting,
   onDoneSelecting,
+  menuShare,
 }: {
   location: string;
   selecting: boolean;
   onDoneSelecting: () => void;
+  menuShare: ShareContent | null;
 }) => {
   const theme = useTheme();
   const { locationData } = useLocationDetails(location);
@@ -59,21 +62,38 @@ export const LocationHeaderButtons = ({
   }
 
   return (
-    <Pressable
-      testID="location-info-button"
-      accessibilityLabel="Hours and info"
-      accessibilityRole="button"
-      hitSlop={8}
-      onPress={() => {
-        if (!locationData) return;
-        void SheetManager.show('location-about', {
-          payload: { location: locationData },
-        });
-      }}
-      className="size-9 items-center justify-center"
-    >
-      <Info size={20} color={theme.label} />
-    </Pressable>
+    <View className="flex-row">
+      <Pressable
+        testID="location-share-button"
+        accessibilityLabel="Share"
+        accessibilityRole="button"
+        hitSlop={8}
+        onPress={() => {
+          const content =
+            menuShare ?? (locationData ? placeShareContent(locationData, new Date()) : null);
+          if (!content) return;
+          void SheetManager.show('share', { payload: { content } });
+        }}
+        className="size-9 items-center justify-center"
+      >
+        <Share size={19} color={theme.label} />
+      </Pressable>
+      <Pressable
+        testID="location-info-button"
+        accessibilityLabel="Hours and info"
+        accessibilityRole="button"
+        hitSlop={8}
+        onPress={() => {
+          if (!locationData) return;
+          void SheetManager.show('location-about', {
+            payload: { location: locationData },
+          });
+        }}
+        className="size-9 items-center justify-center"
+      >
+        <Info size={20} color={theme.label} />
+      </Pressable>
+    </View>
   );
 };
 

@@ -160,6 +160,14 @@ export default {
       'expo-notifications',
       'expo-localization',
       ['expo-widgets', widgetsConfig],
+      [
+        'expo-media-library',
+        {
+          photosPermission: 'UT Dining saves the cards you share to your photos.',
+          savePhotosPermission: 'UT Dining saves the cards you share to your photos.',
+          isAccessMediaLocationEnabled: false,
+        },
+      ],
     ],
     experiments: {
       typedRoutes: true,
@@ -178,6 +186,7 @@ export default {
         tinted: './assets/icons/ios-tinted.png',
       },
       bundleIdentifier: BUNDLE_ID,
+      associatedDomains: ['applinks:utdining.app'],
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
         NSLocationWhenInUseUsageDescription:

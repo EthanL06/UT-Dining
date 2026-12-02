@@ -27,11 +27,11 @@ const pickDefaultMenu = (
 const OTHER_DAYS_PREFETCH_DELAY_MS = 300;
 const STALE_MS = 5 * 60 * 1000;
 
-export function useMenuData(location: string, date?: string) {
+export function useMenuData(location: string, date?: string, initialMenu?: string) {
   const forced = useForcedSkeletons();
   const db = useDatabase();
   const queryClient = useQueryClient();
-  const [selectedMenu, setSelectedMenu] = useState<string | null>(null);
+  const [selectedMenu, setSelectedMenu] = useState<string | null>(initialMenu ?? null);
 
   const targetDate = date || getTodayInCentralTime();
 
