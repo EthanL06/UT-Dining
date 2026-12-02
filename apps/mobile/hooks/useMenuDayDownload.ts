@@ -3,14 +3,13 @@ import { menuDaySource } from '@ut-dining/core';
 import { downloadMenuDay } from '~/services/database/database';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useMenuCalendarStore } from '~/store/useMenuCalendarStore';
+import type { MenuDayDownloadState } from '~/utils/menuList';
 import { useLocationDetails } from './useLocationDetails';
 import { useMenuCalendar } from './useMenuCalendar';
 
 export const MENU_DAY_DOWNLOAD_KEY = 'menuDayDownload';
 
-export type MenuDayDownload = 'ready' | 'downloading' | 'failed';
-
-export function useMenuDayDownload(location: string, date: string): MenuDayDownload {
+export function useMenuDayDownload(location: string, date: string): MenuDayDownloadState {
   const queryClient = useQueryClient();
   const { locationData } = useLocationDetails(location);
   const synced = useDataSyncStore((state) => state.menuDayVersions);

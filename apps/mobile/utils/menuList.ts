@@ -51,3 +51,38 @@ export const FIRST_PAINT_ROWS = 12;
 
 export const rowsToShow = <T>(rows: T[], shownKey: string, currentKey: string): T[] =>
   shownKey === currentKey ? rows : rows.slice(0, FIRST_PAINT_ROWS);
+
+export type MenuDayDownloadState = 'ready' | 'downloading' | 'failed';
+
+export const menuDayStatus = ({
+  forced,
+  download,
+  targetDate,
+  namesDate,
+  defaultMenu,
+  menuFor,
+  failed,
+}: {
+  forced: boolean;
+  download: MenuDayDownloadState;
+  targetDate: string;
+  namesDate: string | null;
+  defaultMenu: string | null;
+  menuFor: { date: string; menu: string } | null;
+  failed: boolean;
+}): MenuStatus => {
+  if (forced) return 'loading';
+  switch (download) {
+    case 'failed':
+      return 'offline';
+    case 'downloading':
+      return 'loading';
+    case 'ready':
+      break;
+  }
+  if (failed) return 'error';
+  if (namesDate !== targetDate) return 'loading';
+  if (!defaultMenu) return 'none';
+  if (menuFor?.date !== targetDate || menuFor.menu !== defaultMenu) return 'loading';
+  return 'ready';
+};

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FIRST_PAINT_ROWS, menuEmptyState, rowsToShow } from './menuList';
+import { FIRST_PAINT_ROWS, menuDayStatus, menuEmptyState, rowsToShow } from './menuList';
 
 const base = { menu: 'ready' as const, syncing: false, searching: false, filtering: false };
 
@@ -53,5 +53,50 @@ describe('rowsToShow', () => {
 
   it('shows every row once that day is drawn', () => {
     expect(rowsToShow(rows, 'Lunch|2026-12-02', 'Lunch|2026-12-02')).toBe(rows);
+  });
+});
+
+describe('menuDayStatus', () => {
+  const day = {
+    forced: false,
+    download: 'ready' as const,
+    targetDate: '2026-10-16',
+    namesDate: '2026-10-16',
+    defaultMenu: 'Breakfast',
+    menuFor: { date: '2026-10-16', menu: 'Breakfast' },
+    failed: false,
+  };
+
+  it('is ready only when the shown menu belongs to the picked day and meal', () => {
+    expect(menuDayStatus(day)).toBe('ready');
+  });
+
+  it('keeps loading while another day is still on screen', () => {
+    expect(menuDayStatus({ ...day, namesDate: '2026-12-01' })).toBe('loading');
+    expect(menuDayStatus({ ...day, menuFor: { date: '2026-12-01', menu: 'Breakfast' } })).toBe(
+      'loading',
+    );
+    expect(menuDayStatus({ ...day, menuFor: null })).toBe('loading');
+  });
+
+  it('keeps loading while another meal is still on screen', () => {
+    expect(menuDayStatus({ ...day, menuFor: { date: '2026-10-16', menu: 'Lunch' } })).toBe(
+      'loading',
+    );
+  });
+
+  it('loads while the day downloads and says offline when it fails', () => {
+    expect(menuDayStatus({ ...day, download: 'downloading' })).toBe('loading');
+    expect(menuDayStatus({ ...day, download: 'failed' })).toBe('offline');
+  });
+
+  it('says there is no menu only once that day has been read', () => {
+    expect(menuDayStatus({ ...day, defaultMenu: null })).toBe('none');
+    expect(menuDayStatus({ ...day, defaultMenu: null, namesDate: '2026-12-01' })).toBe('loading');
+  });
+
+  it('shows errors and forced skeletons', () => {
+    expect(menuDayStatus({ ...day, failed: true })).toBe('error');
+    expect(menuDayStatus({ ...day, forced: true })).toBe('loading');
   });
 });
