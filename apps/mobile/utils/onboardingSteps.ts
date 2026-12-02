@@ -1,6 +1,11 @@
 export type OnboardingScreenKey = 'home' | 'menu' | 'map' | 'food' | 'notifications';
 
-export type OnboardingAction = 'continue' | 'notifications' | 'nearby' | 'finish';
+export type OnboardingAction =
+  | 'continue'
+  | 'notifications'
+  | 'nearby'
+  | 'favoriteAlerts'
+  | 'finish';
 
 export type SpotlightRect = { x: number; y: number; width: number; height: number; radius: number };
 
@@ -110,6 +115,21 @@ export const ONBOARDING_FLOW: OnboardingStep[] = [
     },
   },
   {
+    id: 'favorite-alerts',
+    title: 'Know when a favorite is served',
+    body: 'Get a morning heads-up when a favorite is on the menu. Your name is never shared.',
+    screen: 'notifications',
+    shift: 0,
+    spotlight: rect(10, 388, 370, 94, 22),
+    dim: 0.45,
+    action: 'favoriteAlerts',
+    primary: 'Turn On',
+    banner: {
+      title: 'Chicken Tikka is on today’s menu',
+      body: 'It’s at J2 Dining for lunch.',
+    },
+  },
+  {
     id: 'complete',
     title: 'You’re all set',
     body: 'Time to find your next meal.',
@@ -135,7 +155,7 @@ export const clampStep = (step: number) =>
   Math.max(0, Math.min(ONBOARDING_FLOW.length - 1, Math.floor(step)));
 
 export const hasDecline = (step: OnboardingStep) =>
-  step.action === 'notifications' || step.action === 'nearby';
+  step.action === 'notifications' || step.action === 'nearby' || step.action === 'favoriteAlerts';
 
 export type OnboardingFrame = {
   shift: number;

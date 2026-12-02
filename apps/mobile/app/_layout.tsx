@@ -33,6 +33,7 @@ import * as Device from 'expo-device';
 import * as Network from 'expo-network';
 import { AppErrorScreen, MIGRATION_ERROR_COPY } from '~/components/AppErrorScreen';
 import { NearbyAlertsInitializer } from '~/components/nearby/NearbyAlertsInitializer';
+import { PersonalNotificationsInitializer } from '~/components/notifications/PersonalNotificationsInitializer';
 import { stackContainerProps } from '~/components/TabStack';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
 import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitializer';
@@ -134,6 +135,7 @@ const AppContent = () => {
                 <VersionCheckProvider>
                   <PushNotificationsInitializer />
                   <NearbyAlertsInitializer />
+                  <PersonalNotificationsInitializer />
                   <HomeWidgetsInitializer />
                   <Stack
                     unstable_nativeProps={stackContainerProps}

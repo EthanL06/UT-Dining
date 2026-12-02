@@ -32,6 +32,7 @@ const OnboardingFlow = () => {
   const insets = useSafeAreaInsets();
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
   const isNearbyEnabled = useSettingsStore((state) => state.isNearbyAlertsEnabled);
+  const setFavoriteAlertsEnabled = useSettingsStore((state) => state.setFavoriteAlertsEnabled);
   const savedStep = useOnboardingStore((state) => state.currentStep);
   const setCurrentStep = useOnboardingStore((state) => state.setCurrentStep);
   const completeOnboarding = useOnboardingStore((state) => state.completeOnboarding);
@@ -41,9 +42,14 @@ const OnboardingFlow = () => {
   const stepIndex = clampStep(previewStep ?? savedStep);
   const step = ONBOARDING_FLOW[stepIndex] ?? ONBOARDING_FLOW[0];
   const [phase, setPhase] = useState<Phase>('showing');
-  const [choices, setChoices] = useState<{ notifications: Choice; nearby: Choice }>({
+  const [choices, setChoices] = useState<{
+    notifications: Choice;
+    nearby: Choice;
+    favoriteAlerts: Choice;
+  }>({
     notifications: 'unseen',
     nearby: 'unseen',
+    favoriteAlerts: 'unseen',
   });
   const [sheetHeight, setSheetHeight] = useState(205);
   const hasTrackedStart = useRef(false);
@@ -85,6 +91,7 @@ const OnboardingFlow = () => {
       notifications_choice: choices.notifications,
       nearby_choice: choices.nearby,
       nearby_menus_enabled: isNearbyEnabled,
+      favorite_alerts_choice: choices.favoriteAlerts,
     });
     completeOnboarding();
   };
@@ -107,6 +114,19 @@ const OnboardingFlow = () => {
     goNext();
   };
 
+  const turnOnFavoriteAlerts = async () => {
+    setPhase('asking');
+    setFavoriteAlertsEnabled(true);
+    try {
+      const { status } = await Notifications.getPermissionsAsync();
+      if (status === 'undetermined') await Notifications.requestPermissionsAsync();
+    } catch (error) {
+      log.error('Could not ask for notifications for Favorite Alerts', error);
+    }
+    setChoices((current) => ({ ...current, favoriteAlerts: 'turned_on' }));
+    goNext();
+  };
+
   const onPrimary = () => {
     if (phase !== 'showing') return;
     switch (step.action) {
@@ -118,6 +138,9 @@ const OnboardingFlow = () => {
         return;
       case 'nearby':
         void askNearby();
+        return;
+      case 'favoriteAlerts':
+        void turnOnFavoriteAlerts();
         return;
       case 'finish':
         setPhase('closing');
@@ -136,6 +159,9 @@ const OnboardingFlow = () => {
       setChoices((current) => ({ ...current, notifications: 'not_now' }));
     }
     if (step.action === 'nearby') setChoices((current) => ({ ...current, nearby: 'not_now' }));
+    if (step.action === 'favoriteAlerts') {
+      setChoices((current) => ({ ...current, favoriteAlerts: 'not_now' }));
+    }
     goNext();
   };
 
