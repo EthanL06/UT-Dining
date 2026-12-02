@@ -5,11 +5,11 @@
   "description": "Scrapes UT Austin dining menus, nutrition labels and allergens from FoodPro into Supabase",
   "type": "module",
   "scripts": {
-    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/index.ts",
-    "places": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/places.ts",
+    "start": "node --import ./src/load-env.ts src/index.ts",
+    "places": "node --import ./src/load-env.ts src/places.ts",
     "typecheck": "node ../../node_modules/tsgo/bin/tsc --noEmit",
     "test": "vitest run",
-    "export": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/export.ts"
+    "export": "node --import ./src/load-env.ts src/export.ts"
   },
   "engines": {
     "node": ">=22.18.0"
