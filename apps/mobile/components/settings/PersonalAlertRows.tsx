@@ -1,0 +1,91 @@
+import { CalendarClock, Heart, type LucideIcon } from 'lucide-react-native';
+import { Switch } from 'react-native';
+import { GroupedRow, IconSquare } from '~/components/ui/Grouped';
+import { usePermission } from '~/hooks/usePermission';
+import { useSettingsStore } from '~/store/useSettingsStore';
+import { useTheme } from '~/utils/theme';
+
+const NEEDS_NOTIFICATIONS = 'Turn on notifications in Settings to get these';
+
+const AlertRow = ({
+  title,
+  subtitle,
+  Icon,
+  color,
+  value,
+  onChange,
+  separatorInset,
+  testID,
+}: {
+  title: string;
+  subtitle: string;
+  Icon: LucideIcon;
+  color: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  separatorInset: number;
+  testID: string;
+}) => {
+  const theme = useTheme();
+  return (
+    <GroupedRow
+      testID={`${testID}-row`}
+      separatorInset={separatorInset}
+      leading={<IconSquare Icon={Icon} color={color} />}
+      title={title}
+      subtitle={subtitle}
+      multilineSubtitle
+      trailing={
+        <Switch
+          testID={`${testID}-switch`}
+          accessibilityLabel={title}
+          value={value}
+          onValueChange={onChange}
+          trackColor={{ true: theme.tint }}
+        />
+      }
+    />
+  );
+};
+
+export const PersonalAlertRows = ({ separatorInset }: { separatorInset: number }) => {
+  const notifications = usePermission('notifications');
+  const blocked = notifications.state === 'denied';
+  const {
+    isFavoriteAlertsEnabled,
+    setFavoriteAlertsEnabled,
+    isMealRemindersEnabled,
+    setMealRemindersEnabled,
+  } = useSettingsStore();
+  const turn = (set: (value: boolean) => void) => (value: boolean) => {
+    set(value);
+    if (value && notifications.state === 'undetermined') void notifications.request();
+  };
+
+  return (
+    <>
+      <AlertRow
+        testID="favorite-alerts"
+        title="Favorite Alerts"
+        subtitle={
+          blocked ? NEEDS_NOTIFICATIONS : 'A morning heads-up when a favorite is on the menu'
+        }
+        Icon={Heart}
+        color="#E0245E"
+        value={isFavoriteAlertsEnabled}
+        onChange={turn(setFavoriteAlertsEnabled)}
+        separatorInset={separatorInset}
+      />
+      <AlertRow
+        testID="meal-reminders"
+        title="Meal Reminders"
+        subtitle={blocked ? NEEDS_NOTIFICATIONS : 'A reminder 30 minutes before a meal you planned'}
+        Icon={CalendarClock}
+        color="#2E9E4F"
+        value={isMealRemindersEnabled}
+        onChange={turn(setMealRemindersEnabled)}
+        separatorInset={separatorInset}
+      />
+    </>
+  );
+};

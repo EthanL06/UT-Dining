@@ -1,6 +1,15 @@
 import { daysBetweenDateKeys, formatCentral, toCentralTime } from '@ut-dining/core';
 import { type Href, router, Stack, useFocusEffect } from 'expo-router';
-import { Bell, ChefHat, type LucideIcon, MapPin, Megaphone, Star } from 'lucide-react-native';
+import {
+  Bell,
+  CalendarClock,
+  ChefHat,
+  Heart,
+  type LucideIcon,
+  MapPin,
+  Megaphone,
+  Star,
+} from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { TabSwipe } from '~/components/TabSwipe';
@@ -29,6 +38,8 @@ const TYPE_STYLE: Record<string, { Icon: LucideIcon; color: string }> = {
   'Location Update': { Icon: MapPin, color: '#C8372D' },
   'Special Alert': { Icon: Star, color: '#D9822B' },
   'System Announcement': { Icon: Megaphone, color: '#636366' },
+  'Favorite Alert': { Icon: Heart, color: '#E0245E' },
+  'Meal Reminder': { Icon: CalendarClock, color: '#2E9E4F' },
 };
 const DEFAULT_TYPE_STYLE = { Icon: Bell, color: '#333F48' };
 

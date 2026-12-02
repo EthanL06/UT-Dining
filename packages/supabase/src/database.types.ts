@@ -192,6 +192,47 @@ export type Database = {
         };
         Relationships: [];
       };
+      device_favorites: {
+        Row: {
+          device_id: string;
+          favorites: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          device_id: string;
+          favorites?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          device_id?: string;
+          favorites?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      favorite_alert_sends: {
+        Row: {
+          alert_date: string;
+          device_id: string;
+          matches: number;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alert_date: string;
+          device_id: string;
+          matches?: number;
+          sent_at?: string;
+        };
+        Update: {
+          alert_date?: string;
+          device_id?: string;
+          matches?: number;
+          sent_at?: string;
+        };
+        Relationships: [];
+      };
       food_item: {
         Row: {
           allergens_id: number | null;
@@ -575,6 +616,14 @@ export type Database = {
         }[];
       };
       dashboard_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      favorite_alert_matches: {
+        Args: { p_date: string };
+        Returns: {
+          device_id: string;
+          matches: Json;
+          push_token: string;
+        }[];
+      };
       get_menu_calendar: { Args: Record<PropertyKey, never>; Returns: Json };
       get_menu_day: { Args: { arg_date: string }; Returns: Json };
       insert_location_and_menus: { Args: { arg_data: Json }; Returns: boolean };
@@ -586,6 +635,7 @@ export type Database = {
       };
       prune_old_menus: { Args: { arg_keep_days: number; arg_limit?: number }; Returns: number };
       public_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      set_device_favorites: { Args: { p_device_id: string; p_favorites: Json }; Returns: number };
     };
     Enums: {
       payment_method: 'Bevo Pay' | 'Cash' | 'Credit/Debit' | 'Dine In Dollars';
