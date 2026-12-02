@@ -13,7 +13,9 @@ import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_EXCEPTIONS, ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useFiltersStore } from '~/store/useFiltersStore';
+import { activeFilterCount } from '~/utils/filter';
 import { haptics } from '~/utils/haptics';
+import { MENU_SORTS } from '~/utils/menuSort';
 import { useTheme } from '~/utils/theme';
 
 const Chip = ({
@@ -22,11 +24,13 @@ const Chip = ({
   onPress,
   icon,
   testID,
+  selectOnly = false,
 }: {
   label: string;
   isOn: boolean;
+  selectOnly?: boolean;
   onPress: () => void;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   testID?: string;
 }) => {
   const theme = useTheme();
@@ -36,10 +40,11 @@ const Chip = ({
       accessibilityRole="button"
       accessibilityState={{ selected: isOn }}
       onPress={() => {
+        if (selectOnly && isOn) return;
         haptics.selection();
         onPress();
       }}
-      className="h-10 flex-row items-center gap-x-1.5 rounded-full pr-3.5 pl-1.5"
+      className={`h-10 flex-row items-center gap-x-1.5 rounded-full pr-3.5 ${icon ? 'pl-1.5' : 'pl-3.5'}`}
       style={{ backgroundColor: isOn ? theme.tint : theme.card }}
     >
       {icon}
@@ -111,12 +116,10 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
   const toggleAllergenFilter = useFiltersStore((state) => state.toggleAllergenFilter);
   const toggleDietaryFilter = useFiltersStore((state) => state.toggleDietaryFilter);
   const resetFilters = useFiltersStore((state) => state.resetFilters);
+  const sort = useFiltersStore((state) => state.sort);
+  const setSort = useFiltersStore((state) => state.setSort);
 
-  const activeCount =
-    Number(filters.favorites) +
-    Number(filters.mealPlan) +
-    Object.values(filters.allergens).filter(Boolean).length +
-    Object.values(filters.dietary).filter(Boolean).length;
+  const activeCount = activeFilterCount(filters, sort);
 
   return (
     <ActionSheet
@@ -181,6 +184,20 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
       </View>
       <OverflowScrollView as={ScrollView} showsVerticalScrollIndicator={false}>
         <View className="px-4 pb-6">
+          <SectionTitle title="Sort by" />
+          <View className="flex-row flex-wrap gap-2">
+            {MENU_SORTS.map((option) => (
+              <Chip
+                key={option.id}
+                testID={`filter-sort-${option.id}`}
+                label={option.label}
+                isOn={sort === option.id}
+                selectOnly
+                onPress={() => setSort(option.id)}
+              />
+            ))}
+          </View>
+
           <SectionTitle title="My items" />
           <View className="flex-row flex-wrap gap-2">
             <Chip

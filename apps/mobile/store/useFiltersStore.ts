@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { isMenuSort, type MenuSort } from '~/utils/menuSort';
 import { zustandStorage } from './rnmmkv-storage';
 
 interface AllergenFilters {
@@ -18,6 +19,8 @@ export interface FiltersState {
     allergens: AllergenFilters;
     dietary: DietaryFilters;
   };
+  sort: MenuSort;
+  setSort: (sort: MenuSort) => void;
   toggleFavoriteFilter: () => void;
   toggleMealPlanFilter: () => void;
   toggleAllergenFilter: (allergen: string) => void;
@@ -33,6 +36,11 @@ export const useFiltersStore = create<FiltersState>()(
         mealPlan: false,
         allergens: {},
         dietary: {},
+      },
+      sort: 'default',
+
+      setSort: (sort: MenuSort) => {
+        set({ sort });
       },
 
       toggleFavoriteFilter: () => {
@@ -85,12 +93,21 @@ export const useFiltersStore = create<FiltersState>()(
             allergens: {},
             dietary: {},
           },
+          sort: 'default',
         });
       },
     }),
     {
       name: 'filters-storage',
       storage: createJSONStorage(() => zustandStorage),
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<FiltersState>;
+        return {
+          ...current,
+          ...saved,
+          sort: isMenuSort(saved.sort) ? saved.sort : 'default',
+        };
+      },
     },
   ),
 );

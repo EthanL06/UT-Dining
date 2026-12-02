@@ -4,7 +4,7 @@ import type { FoodItem } from '~/services/database/database';
 import type * as schema from '~/services/database/schema';
 import type { FiltersState } from '~/store/useFiltersStore';
 
-import { filterFoodItems, foodFilter, hasActiveFilters } from './filter';
+import { activeFilterCount, filterFoodItems, foodFilter, hasActiveFilters } from './filter';
 
 const item = (name: string, allergens: Record<string, boolean> = {}): FoodItem =>
   ({ name, link: '', allergens }) as unknown as FoodItem;
@@ -109,5 +109,20 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters({ ...noFilters, mealPlan: true })).toBe(true);
     expect(hasActiveFilters({ ...noFilters, allergens: { egg: true } })).toBe(true);
     expect(hasActiveFilters({ ...noFilters, dietary: { vegan: true } })).toBe(true);
+  });
+});
+
+describe('activeFilterCount', () => {
+  it('counts each chosen filter', () => {
+    expect(activeFilterCount(noFilters)).toBe(0);
+    expect(
+      activeFilterCount({ ...noFilters, favorites: true, allergens: { egg: true, soy: false } }),
+    ).toBe(2);
+  });
+
+  it('counts a sort other than menu order as one', () => {
+    expect(activeFilterCount(noFilters, 'default')).toBe(0);
+    expect(activeFilterCount(noFilters, 'protein')).toBe(1);
+    expect(activeFilterCount({ ...noFilters, mealPlan: true }, 'calories')).toBe(2);
   });
 });

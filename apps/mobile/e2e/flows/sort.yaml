@@ -1,0 +1,31 @@
+appId: com.ethanl06.ut-dining.dev
+name: Sorting by protein lists the whole menu with the most protein first, and Reset brings the sections back
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/open-j2.yaml
+- tapOn:
+    id: menu-filters-button
+- extendedWaitUntil:
+    visible: Sort by
+    timeout: 5000
+- tapOn:
+    id: filter-sort-protein
+- takeScreenshot: sort-sheet
+- tapOn:
+    id: filters-done-button
+- extendedWaitUntil:
+    visible: Most Protein
+    timeout: 5000
+- assertVisible: 'Maestro Grilled Chicken(,.*)?'
+- assertNotVisible: Maestro Grill
+- takeScreenshot: sort-protein
+- tapOn:
+    id: menu-filters-button
+- tapOn:
+    id: filters-reset-button
+- tapOn:
+    id: filters-done-button
+- extendedWaitUntil:
+    visible: Maestro Grill
+    timeout: 5000
+- assertNotVisible: Most Protein
