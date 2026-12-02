@@ -410,7 +410,7 @@ export const DayStrip = ({
 
   return (
     <View>
-      <View className="mb-2 flex-row items-center justify-between">
+      <View className="mb-2 min-h-8 flex-row items-center justify-between">
         <RollingText
           text={typeof label === 'function' ? label(selectedDate) : label}
           direction={shownDate.direction}
