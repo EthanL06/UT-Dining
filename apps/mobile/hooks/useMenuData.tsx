@@ -41,6 +41,7 @@ export function useMenuData(location: string, date?: string) {
   const {
     data: menuNames = [],
     isLoading: isLoadingMenuNames,
+    isPlaceholderData: showingOtherDayNames,
     error: menuNamesError,
   } = useQuery({
     queryKey: ['menuNames', location, targetDate],
@@ -115,7 +116,7 @@ export function useMenuData(location: string, date?: string) {
     staleTime: STALE_MS,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    enabled: !!location && !!defaultMenu && dayReady,
+    enabled: !!location && !!defaultMenu && dayReady && !showingOtherDayNames,
     placeholderData: keepPreviousData,
   });
 
@@ -132,7 +133,11 @@ export function useMenuData(location: string, date?: string) {
     ? 'loading'
     : download === 'failed'
       ? 'offline'
-      : download === 'downloading' || isLoadingMenuNames || isLoadingMenuData || showingOtherMenu
+      : download === 'downloading' ||
+          isLoadingMenuNames ||
+          showingOtherDayNames ||
+          isLoadingMenuData ||
+          showingOtherMenu
         ? 'loading'
         : menuNamesError || menuDataError
           ? 'error'
