@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, lt } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { log } from '~/utils/log';
 import * as schema from './schema';
@@ -46,4 +46,18 @@ export const insertNotification = async (
     log.error('Error inserting notification into SQLite', error);
     throw error;
   }
+};
+
+export const PERSONAL_NOTIFICATION_DAYS = 30;
+
+export const insertPersonalNotification = async (
+  db: ExpoSQLiteDatabase<typeof schema>,
+  row: schema.PersonalNotification,
+): Promise<void> => {
+  await db.insert(schema.personal_notifications).values(row).onConflictDoNothing().execute();
+  const cutoff = new Date(Date.now() - PERSONAL_NOTIFICATION_DAYS * 86_400_000).toISOString();
+  await db
+    .delete(schema.personal_notifications)
+    .where(lt(schema.personal_notifications.sent_at, cutoff))
+    .execute();
 };

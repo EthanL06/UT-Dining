@@ -65,13 +65,16 @@ const chunk = <T>(items: T[], size: number): T[][] => {
   return chunks;
 };
 
-export const sendPush = async (
-  tokens: string[],
-  content: PushContent,
+export interface PushMessage extends PushContent {
+  to: string;
+}
+
+export const sendMessages = async (
+  messages: PushMessage[],
   { accessToken, fetchImpl = fetch }: { accessToken?: string; fetchImpl?: typeof fetch },
-): Promise<{ report: PushReport; deadTokens: string[] }> => {
+): Promise<{ report: PushReport; deadTokens: string[]; acceptedTokens: string[] }> => {
   const report: PushReport = {
-    recipients: tokens.length,
+    recipients: messages.length,
     accepted: 0,
     rejected: 0,
     failedBatches: 0,
@@ -79,6 +82,7 @@ export const sendPush = async (
     errors: [],
   };
   const deadTokens: string[] = [];
+  const acceptedTokens: string[] = [];
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -88,12 +92,12 @@ export const sendPush = async (
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   await Promise.all(
-    chunk(tokens, PUSH_BATCH_SIZE).map(async (batch) => {
+    chunk(messages, PUSH_BATCH_SIZE).map(async (batch) => {
       try {
         const response = await fetchImpl(EXPO_PUSH_URL, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ to: batch, sound: 'default', ...content }),
+          body: JSON.stringify(batch.map((message) => ({ sound: 'default', ...message }))),
         });
         const payload = await response.json().catch(() => null);
         if (!response.ok || !Array.isArray(payload?.data)) {
@@ -104,12 +108,14 @@ export const sendPush = async (
           return;
         }
         (payload.data as ExpoTicket[]).forEach((ticket, index) => {
+          const token = batch[index].to;
           if (ticket.status === 'ok') {
             report.accepted += 1;
+            acceptedTokens.push(token);
             return;
           }
           report.rejected += 1;
-          if (ticket.details?.error === 'DeviceNotRegistered') deadTokens.push(batch[index]);
+          if (ticket.details?.error === 'DeviceNotRegistered') deadTokens.push(token);
           else if (ticket.message) report.errors.push(ticket.message);
         });
       } catch (error) {
@@ -120,6 +126,18 @@ export const sendPush = async (
   );
 
   report.errors = [...new Set(report.errors)].slice(0, 20);
+  return { report, deadTokens, acceptedTokens };
+};
+
+export const sendPush = async (
+  tokens: string[],
+  content: PushContent,
+  options: { accessToken?: string; fetchImpl?: typeof fetch },
+): Promise<{ report: PushReport; deadTokens: string[] }> => {
+  const { report, deadTokens } = await sendMessages(
+    tokens.map((to) => ({ to, ...content })),
+    options,
+  );
   return { report, deadTokens };
 };
 

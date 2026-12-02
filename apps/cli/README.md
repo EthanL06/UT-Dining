@@ -37,7 +37,7 @@ Every command checks the key before it does anything:
 - `--dry-run` works on every write. It prints what would change, before and after, and writes nothing.
 - Writes to production need `--prod` and `--confirm-prod yrmylgizphirqqkzgbth`. In a terminal you can type the ref at the prompt instead. Reads on production only need `--prod`.
 - Deletes, removals and `config set-app-version` also need `--yes`.
-- Push notifications reach real phones, so `notifications send` and `notifications schedule` only preview unless you pass `--send`. `send` also needs `--confirm-devices <n>` with the device count from the preview, so it can't go out without a preview first.
+- Push notifications reach real phones, so `notifications send` and `notifications schedule` only preview unless you pass `--send`. `send` also needs `--confirm-devices <n>` with the device count from the preview, so it can't go out without a preview first. `--device <id>` sends to that one phone only (the id under the version in Settings) and needs no device count.
 
 **Agents: always ask Ethan before any production write, and before sending or scheduling any push notification on any target. Show him the exact command (and for a push, the title and body) and wait for his OK. Use `--dry-run` to show the change.**
 

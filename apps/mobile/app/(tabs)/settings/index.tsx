@@ -28,6 +28,7 @@ import { Linking, Switch, View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
 import { VersionLabel } from '~/components/admin/VersionLabel';
 import { NearbyAlertsRow } from '~/components/nearby/NearbyAlertsRow';
+import { PersonalAlertRows } from '~/components/settings/PersonalAlertRows';
 import { TabSwipe } from '~/components/TabSwipe';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
@@ -222,6 +223,7 @@ const PermissionRows = () => {
         onPress={open(location)}
       />
       <NearbyAlertsRow separatorInset={ROW_INSET} />
+      <PersonalAlertRows separatorInset={ROW_INSET} />
     </>
   );
 };
@@ -397,7 +399,10 @@ const SettingsPage = () => {
             <SyncDataRow />
           </GroupedSection>
 
-          <GroupedSection header="App Permissions">
+          <GroupedSection
+            header="App Permissions"
+            footer="Favorite Alerts shares the names of your favorites, never your name, so we can check each morning's menus. Meal Reminders work entirely on your phone."
+          >
             <PermissionRows />
           </GroupedSection>
 
