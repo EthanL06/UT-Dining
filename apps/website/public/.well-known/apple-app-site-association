@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "WFS5SA7MSF.com.ethanl06.ut-dining",
+          "WFS5SA7MSF.com.ethanl06.ut-dining.dev"
+        ],
+        "components": [{ "/": "/dish/*" }, { "/": "/menu/*" }, { "/": "/place/*" }]
+      }
+    ]
+  }
+}
