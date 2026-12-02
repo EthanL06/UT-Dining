@@ -2,7 +2,7 @@ name: Mobile preview
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, closed]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, closed]
     paths:
       - apps/mobile/**
       - '!apps/mobile/e2e/**'
@@ -40,6 +40,7 @@ jobs:
     if: >-
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
       && github.event.action != 'closed'
+      && (github.event.action != 'labeled' || github.event.label.name == 'dev-build')
       && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -48,6 +49,7 @@ jobs:
       pull-requests: write
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_METRO_CACHE_OUTPUT_DIR: ${{ github.workspace }}/.context/metro-cache
     steps:
       - name: Check Expo token
         id: secrets
@@ -76,8 +78,31 @@ jobs:
       - if: steps.secrets.outputs.ready == 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Restore eas-cli
+        id: eas-cache
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.eas-cli
+          key: eas-cli-${{ runner.os }}-${{ env.EAS_CLI_VERSION }}-${{ hashFiles('.node-version') }}
+
+      - name: Install eas-cli
+        if: steps.secrets.outputs.ready == 'true' && steps.eas-cache.outputs.cache-hit != 'true'
+        run: npm install --prefix ~/.eas-cli --no-audit --no-fund "eas-cli@$EAS_CLI_VERSION"
+
       - if: steps.secrets.outputs.ready == 'true'
-        run: npm install --global "eas-cli@$EAS_CLI_VERSION"
+        run: echo "$HOME/.eas-cli/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Restore the Metro cache
+        id: metro
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .context/metro-cache
+          key: ota-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
+          restore-keys: |
+            ota-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
+            ota-metro-
 
       - name: Publish to staging
         if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
@@ -87,16 +112,29 @@ jobs:
         if: steps.secrets.outputs.ready == 'true' && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MOBILE_PREVIEW_BUILDS: ${{ github.event.pull_request.user.type == 'Bot' && '0' || '1' }}
+          MOBILE_PREVIEW_BUILDS: ${{ github.event.pull_request.user.type == 'Bot' && '0' || (github.event.action == 'labeled' && 'force' || '1') }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           SUPABASE_DEV_URL: ${{ secrets.SUPABASE_DEV_URL }}
           SUPABASE_DEV_SERVICE_KEY: ${{ secrets.SUPABASE_DEV_SERVICE_KEY }}
         run: scripts/ci/mobile-preview.sh pr "${{ github.event.pull_request.number }}"
 
+      - name: Remove the dev-build label
+        if: always() && github.event.action == 'labeled'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/${{ github.event.pull_request.number }}/labels/dev-build" || true
+
+      - name: Save the Metro cache
+        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request' && steps.metro.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .context/metro-cache
+          key: ${{ steps.metro.outputs.cache-primary-key }}
+
   snapshot:
     name: Refresh the status snapshot
     needs: preview
-    if: always() && github.event.action != 'closed'
+    if: always() && github.event.action != 'closed' && needs.preview.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

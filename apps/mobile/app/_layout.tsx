@@ -35,6 +35,7 @@ import { AppErrorScreen, MIGRATION_ERROR_COPY } from '~/components/AppErrorScree
 import { NearbyAlertsInitializer } from '~/components/nearby/NearbyAlertsInitializer';
 import { stackContainerProps } from '~/components/TabStack';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
+import { useAutoApplyUpdates } from '~/hooks/useAutoApplyUpdates';
 import { usePostHogScreens } from '~/hooks/usePostHogScreens';
 import { POSTHOG_CONFIG, posthogClient } from '~/services/analytics/posthog';
 import { configureConnection, DATABASE_NAME, writerDb } from '~/services/database/connection';
@@ -94,6 +95,7 @@ const AppContent = () => {
   const { incrementLaunchCount } = useAppLaunchStore();
   useSyncQueries({ queryClient });
   usePostHogScreens();
+  useAutoApplyUpdates();
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
 
   useEffect(() => {

@@ -26,6 +26,7 @@ The `prime` run records the data size (food items per day) and the SQLite indexe
 
 ## Run
 
+0. On Ethan's Mac, run the harness from a worktree made with `make worktree NAME=perf-x REF=<ref>`, which copies the dev `apps/mobile/.env.local` that `build.sh` needs (agents can't copy env files there by hand). The proxy also needs `UP=<dev project URL>` even without `PERF_PROXY=1`.
 1. Build a release `.app`: `make ios-app` writes `.context/app/UTDiningDev.app`. The refs must not change native code, because they all use this native build.
 2. Build one app per ref. It stops if `apps/mobile/.env.local` does not point at the dev project.
 
