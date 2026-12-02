@@ -27,7 +27,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "drizzle-kit": "^0.31.4",
-    "drizzle-orm": "^0.40.0",
+    "drizzle-orm": "^0.45.0",
     "expo": "~58.0.19",
     "expo-application": "~58.1.2",
     "expo-constants": "~58.0.13",
