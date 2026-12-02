@@ -1,88 +1,108 @@
-import { Heart } from 'lucide-react-native';
+import { type MenuAction, MenuView } from '@expo/ui/community/menu';
+import { ArrowDownUp, ChevronsUpDown } from 'lucide-react-native';
 import { View } from 'react-native';
-import { NativeSegmentedControl } from '~/components/NativeSegmentedControl';
+import { Text } from '~/components/ui/Text';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { haptics } from '~/utils/haptics';
-import {
-  canSortPerCalorie,
-  directionLabels,
-  SORT_BY_OPTIONS,
-  type SortDirection,
-} from '~/utils/menuSort';
+import { isSortBy, type SortMenuItem, sortMenu, sortSummary } from '~/utils/menuSort';
 import { useTheme } from '~/utils/theme';
-import { Chip, SectionTitle } from './FilterChip';
+
+const actionId = (item: SortMenuItem) => {
+  switch (item.kind) {
+    case 'by':
+      return `by:${item.by}`;
+    case 'direction':
+      return `direction:${item.direction}`;
+    case 'favorites':
+      return 'favorites';
+  }
+};
+
+const toAction = (item: SortMenuItem): MenuAction => ({
+  id: actionId(item),
+  title: item.title,
+  state: item.selected ? 'on' : 'off',
+});
 
 export const SortSection = () => {
   const theme = useTheme();
   const sort = useFiltersStore((state) => state.sort);
   const setSortBy = useFiltersStore((state) => state.setSortBy);
   const setSortDirection = useFiltersStore((state) => state.setSortDirection);
-  const togglePerCalorie = useFiltersStore((state) => state.togglePerCalorie);
   const toggleFavoritesFirst = useFiltersStore((state) => state.toggleFavoritesFirst);
-  const labels = directionLabels(sort.by);
-  const directions: { id: SortDirection; title: string }[] =
-    sort.by === 'name'
+  const menu = sortMenu(sort);
+  const summary = sortSummary(sort);
+
+  const actions: MenuAction[] = [
+    {
+      id: 'sort-by',
+      title: 'Sort by',
+      displayInline: true,
+      subactions: [
+        ...menu.main.map(toAction),
+        { id: 'more', title: 'More Nutrients', subactions: menu.more.map(toAction) },
+      ],
+    },
+    ...(menu.directions.length > 0
       ? [
-          { id: 'asc', title: labels.asc },
-          { id: 'desc', title: labels.desc },
+          {
+            id: 'order',
+            title: 'Order',
+            displayInline: true,
+            subactions: menu.directions.map(toAction),
+          },
         ]
-      : [
-          { id: 'desc', title: labels.desc },
-          { id: 'asc', title: labels.asc },
-        ];
+      : []),
+    {
+      id: 'extras',
+      title: '',
+      displayInline: true,
+      subactions: [toAction(menu.favorites)],
+    },
+  ];
+
+  const onPressAction = (id: string) => {
+    const [kind, value] = id.split(':');
+    if (kind === 'by' && isSortBy(value) && value !== sort.by) {
+      haptics.selection();
+      setSortBy(value);
+      return;
+    }
+    if (kind === 'direction' && (value === 'asc' || value === 'desc') && value !== sort.direction) {
+      haptics.selection();
+      setSortDirection(value);
+      return;
+    }
+    if (kind === 'favorites') {
+      haptics.selection();
+      toggleFavoritesFirst();
+    }
+  };
 
   return (
-    <View>
-      <SectionTitle title="Sort by" />
-      <View className="flex-row flex-wrap gap-2">
-        {SORT_BY_OPTIONS.map((option) => (
-          <Chip
-            key={option.id}
-            testID={`filter-sort-${option.id}`}
-            label={option.label}
-            isOn={sort.by === option.id}
-            selectOnly
-            onPress={() => setSortBy(option.id)}
-          />
-        ))}
-      </View>
-      {sort.by !== 'menu' && (
-        <View testID="filter-sort-direction" className="mt-3 h-9 flex-row">
-          <NativeSegmentedControl
-            items={directions}
-            selectedId={sort.direction}
-            onSelect={(id) => {
-              haptics.selection();
-              setSortDirection(id as SortDirection);
-            }}
-          />
+    <View className="mt-6">
+      <MenuView
+        testID="filter-sort-button"
+        actions={actions}
+        onPressAction={({ nativeEvent }) => onPressAction(nativeEvent.event)}
+      >
+        <View
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={`Sort by, ${summary}`}
+          className="h-[52px] flex-row items-center gap-x-3 rounded-2xl px-4"
+          style={{ backgroundColor: theme.card }}
+        >
+          <ArrowDownUp size={19} color={theme.tint} />
+          <Text variant="body" className="flex-1">
+            Sort by
+          </Text>
+          <Text variant="body" tone="secondary" numberOfLines={1}>
+            {summary}
+          </Text>
+          <ChevronsUpDown size={16} color={theme.tertiaryLabel} />
         </View>
-      )}
-      <View className="mt-3 flex-row flex-wrap gap-2">
-        {canSortPerCalorie(sort.by) && (
-          <Chip
-            testID="filter-sort-per-calorie"
-            label="Per Calorie"
-            isOn={sort.perCalorie}
-            onPress={togglePerCalorie}
-          />
-        )}
-        <Chip
-          testID="filter-sort-favorites-first"
-          label="Favorites on Top"
-          isOn={sort.favoritesFirst}
-          onPress={toggleFavoritesFirst}
-          icon={
-            <View className="size-7 items-center justify-center">
-              <Heart
-                size={16}
-                color={sort.favoritesFirst ? '#FFFFFF' : theme.tint}
-                fill={sort.favoritesFirst ? '#FFFFFF' : 'transparent'}
-              />
-            </View>
-          }
-        />
-      </View>
+      </MenuView>
     </View>
   );
 };

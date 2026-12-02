@@ -5,11 +5,9 @@ name: Sorting by protein lists the whole menu ranked by protein both ways, and R
 - runFlow: ../subflows/open-j2.yaml
 - tapOn:
     id: menu-filters-button
-- extendedWaitUntil:
-    visible: Sort by
-    timeout: 5000
 - tapOn:
-    id: filter-sort-protein
+    id: filter-sort-button
+- tapOn: Protein
 - takeScreenshot: sort-sheet
 - tapOn:
     id: filters-done-button
@@ -21,6 +19,8 @@ name: Sorting by protein lists the whole menu ranked by protein both ways, and R
 - takeScreenshot: sort-protein
 - tapOn:
     id: menu-filters-button
+- tapOn:
+    id: filter-sort-button
 - tapOn: Low to High
 - tapOn:
     id: filters-done-button

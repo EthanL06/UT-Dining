@@ -16,14 +16,12 @@ export type SortDirection = 'desc' | 'asc';
 export type MenuSort = {
   by: SortBy;
   direction: SortDirection;
-  perCalorie: boolean;
   favoritesFirst: boolean;
 };
 
 export const DEFAULT_MENU_SORT: MenuSort = {
   by: 'menu',
   direction: 'desc',
-  perCalorie: false,
   favoritesFirst: false,
 };
 
@@ -46,9 +44,6 @@ export const isSortBy = (value: unknown): value is SortBy =>
 
 export const defaultDirection = (by: SortBy): SortDirection => optionFor(by)?.direction ?? 'desc';
 
-export const canSortPerCalorie = (by: SortBy) =>
-  by !== 'menu' && by !== 'name' && by !== 'calories';
-
 export const parseMenuSort = (value: unknown): MenuSort => {
   if (typeof value !== 'object' || value === null) return DEFAULT_MENU_SORT;
   const saved = value as Partial<Record<keyof MenuSort, unknown>>;
@@ -59,12 +54,9 @@ export const parseMenuSort = (value: unknown): MenuSort => {
       saved.direction === 'asc' || saved.direction === 'desc'
         ? saved.direction
         : defaultDirection(by),
-    perCalorie: saved.perCalorie === true,
     favoritesFirst: saved.favoritesFirst === true,
   };
 };
-
-export const usesPerCalorie = (sort: MenuSort) => sort.perCalorie && canSortPerCalorie(sort.by);
 
 export const isSorting = (sort: MenuSort) => sort.by !== 'menu' || sort.favoritesFirst;
 
@@ -76,7 +68,7 @@ export const sortHeading = (sort: MenuSort): string => {
   if (sort.by === 'name') return directionLabels('name')[sort.direction];
   const label = optionFor(sort.by)?.label ?? '';
   const amount = sort.direction === 'desc' ? 'Highest' : 'Lowest';
-  return `${amount} ${label}${usesPerCalorie(sort) ? ' per Calorie' : ''}`;
+  return `${amount} ${label}`;
 };
 
 export const nutrientAmount = (value: string | null | undefined): number | null => {
@@ -88,13 +80,8 @@ export const nutrientAmount = (value: string | null | undefined): number | null 
   return value.trim().startsWith('<') ? amount / 2 : amount;
 };
 
-const nutrientValue = (food: FoodItem, nutrient: SortNutrient, perCalorie: boolean) => {
-  const value = nutrientAmount(food.nutrition?.[nutrient]);
-  if (value === null || !perCalorie) return value;
-  const calories = nutrientAmount(food.nutrition?.calories);
-  if (calories === null || calories <= 0) return null;
-  return value / calories;
-};
+const nutrientValue = (food: FoodItem, nutrient: SortNutrient) =>
+  nutrientAmount(food.nutrition?.[nutrient]);
 
 type Keyed<T> = { entry: T; index: number; item: FoodItem; favorite: number };
 
@@ -109,7 +96,6 @@ export const sortFoods = <T>(
 ): T[] => {
   if (!isSorting(sort)) return [...entries];
   const sign = sort.direction === 'desc' ? -1 : 1;
-  const perCalorie = usesPerCalorie(sort);
   const keyed = entries.map((entry, index) => {
     const item = food(entry);
     return { entry, index, item, favorite: favoriteNames.has(item.name ?? '') ? 0 : 1 };
@@ -117,7 +103,7 @@ export const sortFoods = <T>(
   const values = new Map<number, number | null>();
   const value = (row: Keyed<T>) => {
     if (sort.by === 'menu' || sort.by === 'name') return null;
-    if (!values.has(row.index)) values.set(row.index, nutrientValue(row.item, sort.by, perCalorie));
+    if (!values.has(row.index)) values.set(row.index, nutrientValue(row.item, sort.by));
     return values.get(row.index) ?? null;
   };
   const byKey = (a: Keyed<T>, b: Keyed<T>) => {
@@ -135,4 +121,50 @@ export const sortFoods = <T>(
       (sort.favoritesFirst ? a.favorite - b.favorite : 0) || byKey(a, b) || a.index - b.index,
   );
   return keyed.map(({ entry }) => entry);
+};
+
+export const MAIN_SORTS: SortBy[] = ['menu', 'protein', 'calories', 'total_carbohydrates'];
+
+export type SortMenuItem =
+  | { kind: 'by'; by: SortBy; title: string; selected: boolean }
+  | { kind: 'direction'; direction: SortDirection; title: string; selected: boolean }
+  | { kind: 'favorites'; title: string; selected: boolean };
+
+export type SortMenu = {
+  main: SortMenuItem[];
+  more: SortMenuItem[];
+  directions: SortMenuItem[];
+  favorites: SortMenuItem;
+};
+
+export const sortMenu = (sort: MenuSort): SortMenu => {
+  const byItem = (by: SortBy): SortMenuItem => ({
+    kind: 'by',
+    by,
+    title: optionFor(by)?.label ?? '',
+    selected: sort.by === by,
+  });
+  const labels = directionLabels(sort.by);
+  const order: SortDirection[] = sort.by === 'name' ? ['asc', 'desc'] : ['desc', 'asc'];
+  return {
+    main: MAIN_SORTS.map(byItem),
+    more: SORT_BY_OPTIONS.filter((option) => !MAIN_SORTS.includes(option.id)).map((option) =>
+      byItem(option.id),
+    ),
+    directions:
+      sort.by === 'menu'
+        ? []
+        : order.map((direction) => ({
+            kind: 'direction',
+            direction,
+            title: labels[direction],
+            selected: sort.direction === direction,
+          })),
+    favorites: { kind: 'favorites', title: 'Favorites on Top', selected: sort.favoritesFirst },
+  };
+};
+
+export const sortSummary = (sort: MenuSort) => {
+  if (sort.by === 'menu') return sort.favoritesFirst ? 'Favorites First' : 'Menu Order';
+  return sortHeading(sort);
 };

@@ -11,11 +11,9 @@ export const Chip = ({
   onPress,
   icon,
   testID,
-  selectOnly = false,
 }: {
   label: string;
   isOn: boolean;
-  selectOnly?: boolean;
   onPress: () => void;
   icon?: React.ReactNode;
   testID?: string;
@@ -27,7 +25,6 @@ export const Chip = ({
       accessibilityRole="button"
       accessibilityState={{ selected: isOn }}
       onPress={() => {
-        if (selectOnly && isOn) return;
         haptics.selection();
         onPress();
       }}

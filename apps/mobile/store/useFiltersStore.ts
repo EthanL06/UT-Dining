@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import {
-  canSortPerCalorie,
   DEFAULT_MENU_SORT,
   defaultDirection,
   type MenuSort,
@@ -31,7 +30,6 @@ export interface FiltersState {
   setSort: (sort: MenuSort) => void;
   setSortBy: (by: SortBy) => void;
   setSortDirection: (direction: SortDirection) => void;
-  togglePerCalorie: () => void;
   toggleFavoritesFirst: () => void;
   toggleFavoriteFilter: () => void;
   toggleMealPlanFilter: () => void;
@@ -61,17 +59,12 @@ export const useFiltersStore = create<FiltersState>()(
             ...state.sort,
             by,
             direction: defaultDirection(by),
-            perCalorie: canSortPerCalorie(by) && state.sort.perCalorie,
           },
         }));
       },
 
       setSortDirection: (direction: SortDirection) => {
         set((state) => ({ sort: { ...state.sort, direction } }));
-      },
-
-      togglePerCalorie: () => {
-        set((state) => ({ sort: { ...state.sort, perCalorie: !state.sort.perCalorie } }));
       },
 
       toggleFavoritesFirst: () => {
