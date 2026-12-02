@@ -3,6 +3,7 @@ import {
   type ReactNode,
   startTransition,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -28,6 +29,7 @@ import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
 
 const DAY_WIDTH = 46;
+const DAY_STEP = DAY_WIDTH + 4;
 const FADE_DISTANCE = 24;
 const SLIDE_MS = 260;
 const EDGE_DISTANCE = DAY_WIDTH * 4;
@@ -139,6 +141,37 @@ export const DayStrip = ({
   const viewportWidth = useRef(0);
   const centered = useRef<string | null>(null);
   const aimed = useRef<number | null>(null);
+  const aimedDate = useRef<string | null>(null);
+  const scrollX = useRef(0);
+  const firstDate = useRef(dates[0]);
+  const pendingShift = useRef<number | null>(null);
+  const contentWidth = useRef(0);
+
+  useLayoutEffect(() => {
+    const previous = firstDate.current;
+    firstDate.current = dates[0];
+    if (!scrollable || previous === dates[0]) return;
+    const added = dates.indexOf(previous);
+    if (added <= 0) return;
+    pendingShift.current = scrollX.current + added * DAY_STEP;
+  }, [dates, scrollable]);
+
+  const handleContentSize = (width: number) => {
+    const viewport = viewportWidth.current;
+    const overflowedBefore = contentWidth.current > viewport;
+    contentWidth.current = width;
+    const shift = pendingShift.current;
+    pendingShift.current = null;
+    const index = dates.indexOf(selectedDate);
+    const target =
+      !overflowedBefore && viewport > 0 && width > viewport && index >= 0
+        ? bleed + index * DAY_STEP + DAY_WIDTH / 2 - viewport / 2
+        : shift;
+    if (target === null) return;
+    const x = Math.min(Math.max(0, target), Math.max(0, width - viewport));
+    scrollX.current = x;
+    scrollRef.current?.scrollTo({ x, animated: false });
+  };
 
   const circleLeft = (date: string) => {
     const x = frames.dayX[date];
@@ -149,17 +182,17 @@ export const DayStrip = ({
 
   useEffect(() => {
     if (selectedLeft === null) return;
-    if (!placed.value || reduceMotion) {
-      left.value = selectedLeft;
-      aimed.current = selectedLeft;
+    if (!placed.value || reduceMotion || aimedDate.current === selectedDate) {
+      if (aimed.current !== selectedLeft || !placed.value) left.value = selectedLeft;
       placed.value = true;
     } else if (aimed.current !== selectedLeft) {
       left.value = withTiming(selectedLeft, {
         duration: SLIDE_MS,
         easing: Easing.out(Easing.cubic),
       });
-      aimed.current = selectedLeft;
     }
+    aimed.current = selectedLeft;
+    aimedDate.current = selectedDate;
     if (!scrollable || viewportWidth.current === 0 || centered.current === selectedDate) return;
     const firstCentering = centered.current === null;
     centered.current = selectedDate;
@@ -173,6 +206,7 @@ export const DayStrip = ({
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    scrollX.current = contentOffset.x;
     if (contentOffset.x < EDGE_DISTANCE) onReachStart?.();
     if (contentOffset.x + layoutMeasurement.width > contentSize.width - EDGE_DISTANCE) {
       onReachEnd?.();
@@ -227,6 +261,7 @@ export const DayStrip = ({
                 const target = circleLeft(value);
                 if (target !== null && placed.value && !reduceMotion) {
                   aimed.current = target;
+                  aimedDate.current = value;
                   left.value = withTiming(target, {
                     duration: SLIDE_MS,
                     easing: Easing.out(Easing.cubic),
@@ -305,11 +340,11 @@ export const DayStrip = ({
           style={{ marginHorizontal: -bleed }}
           contentContainerStyle={{ paddingHorizontal: bleed }}
           showsHorizontalScrollIndicator={false}
-          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
           onLayout={(event) => {
             viewportWidth.current = event.nativeEvent.layout.width;
           }}
           onScroll={handleScroll}
+          onContentSizeChange={handleContentSize}
           scrollEventThrottle={64}
         >
           {row}

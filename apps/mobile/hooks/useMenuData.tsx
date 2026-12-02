@@ -106,6 +106,7 @@ export function useMenuData(location: string, date?: string) {
   const {
     data: menuData = null,
     isLoading: isLoadingMenuData,
+    isPlaceholderData: showingOtherMenu,
     error: menuDataError,
   } = useQuery({
     queryKey: ['menuData', location, defaultMenu, targetDate],
@@ -130,7 +131,7 @@ export function useMenuData(location: string, date?: string) {
     ? 'loading'
     : download === 'failed'
       ? 'offline'
-      : download === 'downloading' || isLoadingMenuNames || isLoadingMenuData
+      : download === 'downloading' || isLoadingMenuNames || isLoadingMenuData || showingOtherMenu
         ? 'loading'
         : menuNamesError || menuDataError
           ? 'error'
