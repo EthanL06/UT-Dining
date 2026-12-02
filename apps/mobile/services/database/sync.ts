@@ -4,7 +4,9 @@ import {
   flattenMenuTree,
   getMenuDayVersions,
   getTablesVersion,
+  type MenuCalendarDay,
   type MenuDayVersions,
+  parseMenuCalendar,
   planMenuDays,
 } from '@ut-dining/core';
 import type { SQLiteBindValue } from 'expo-sqlite';
@@ -69,6 +71,12 @@ const fetchMenuDay = async (date: string) => {
   const { data, error } = await supabase.from('menu').select(MENU_TREE_SELECT).eq('date', date);
   if (error) throw new Error(error.message);
   return flattenMenuTree((data ?? []) as unknown as MenuTree[]);
+};
+
+export const fetchMenuCalendar = async (): Promise<MenuCalendarDay[]> => {
+  const { data, error } = await supabase.rpc('get_menu_calendar');
+  if (error) throw new Error(error.message);
+  return parseMenuCalendar(data);
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: Drizzle table types are complex
@@ -149,10 +157,15 @@ interface MenuSyncOptions {
   force: boolean;
   syncedVersions: MenuDayVersions;
   syncedSharedVersion: string | null;
+  keep: () => readonly string[];
+  onCachedDates: (dates: readonly string[]) => void;
   onVersionsChange: (versions: MenuDayVersions) => void;
   onSharedVersionChange: (version: string) => void;
   onCacheChange: () => void | Promise<void>;
 }
+
+const readCachedMenuDates = async (db: DrizzleDB) =>
+  (await db.selectDistinct({ date: menu.date }).from(menu)).map((row) => row.date);
 
 const hasCachedLocations = async (db: DrizzleDB) =>
   (await db.select({ id: location.id }).from(location).limit(1)).length > 0;
@@ -161,6 +174,8 @@ export const syncCacheWithSupabase = async ({
   force,
   syncedVersions,
   syncedSharedVersion,
+  keep,
+  onCachedDates,
   onVersionsChange,
   onSharedVersionChange,
   onCacheChange,
@@ -181,15 +196,14 @@ export const syncCacheWithSupabase = async ({
     await onCacheChange();
   }
 
-  const cachedDates = (await db.selectDistinct({ date: menu.date }).from(menu)).map(
-    (row) => row.date,
-  );
+  const cachedDates = await readCachedMenuDates(db);
   const plan = planMenuDays({
     remote,
     synced: syncedVersions,
     cachedDates,
     today: getTodayInCentralTime(),
     force,
+    keep: keep(),
   });
 
   let versions = syncedVersions;
@@ -213,5 +227,14 @@ export const syncCacheWithSupabase = async ({
     await onCacheChange();
   }
 
+  onCachedDates(await readCachedMenuDates(db));
   return changed;
+};
+
+export const downloadMenuDay = async (date: string) => {
+  const { data, error } = await supabase.rpc('get_menu_day', { arg_date: date });
+  if (error) throw new Error(error.message);
+  if (!Array.isArray(data)) throw new Error('Menu day is not a list');
+  const rows = flattenMenuTree(data as unknown as MenuTree[]);
+  await runStatements(writerDb, menuDayStatements(writerDb, date, rows));
 };
