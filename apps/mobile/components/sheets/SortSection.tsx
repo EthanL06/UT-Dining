@@ -3,7 +3,8 @@ import { Host, Menu, RNHostView, Section, Toggle } from '@expo/ui/swift-ui';
 import { buttonStyle } from '@expo/ui/swift-ui/modifiers';
 import { ArrowDownUp, ChevronDown } from 'lucide-react-native';
 import type React from 'react';
-import { Platform, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Text } from '~/components/ui/Text';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { haptics } from '~/utils/haptics';
@@ -35,8 +36,10 @@ type SortMenuProps = {
   children: React.ReactElement;
 };
 
+const overlay = StyleSheet.absoluteFill;
+
 const IosSortMenu = ({ groups, more, onPress, children }: SortMenuProps) => (
-  <Host testID="filter-sort-button" ignoreSafeArea="all">
+  <Host testID="filter-sort-button" ignoreSafeArea="all" style={overlay}>
     <Menu
       modifiers={[buttonStyle('plain')]}
       label={
@@ -72,6 +75,7 @@ const toAction = (item: SortMenuItem): MenuAction => ({
 const FallbackSortMenu = ({ groups, more, onPress, children }: SortMenuProps) => (
   <MenuView
     testID="filter-sort-button"
+    style={overlay}
     actions={[
       ...groups.map((group) => ({
         id: group.id,
@@ -102,6 +106,7 @@ export const SortSection = () => {
   const menu = sortMenu(sort);
   const summary = sortSummary(sort);
   const active = isSorting(sort);
+  const [size, setSize] = useState({ width: 0, height: 0 });
 
   const groups: Group[] = [
     { id: 'sort-by', title: 'Sort by', items: menu.main },
@@ -133,11 +138,13 @@ export const SortSection = () => {
     <View>
       <SectionTitle title="Sort by" />
       <View className="flex-row">
-        <SortMenu groups={groups} more={menu.more} onPress={onPress}>
+        <View>
           <View
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={`Sort by, ${summary}`}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+            onLayout={({ nativeEvent }) =>
+              setSize({ width: nativeEvent.layout.width, height: nativeEvent.layout.height })
+            }
             className="h-10 flex-row items-center gap-x-1.5 rounded-full pr-3 pl-1.5"
             style={{ backgroundColor: theme.card }}
           >
@@ -149,7 +156,15 @@ export const SortSection = () => {
             </Text>
             <ChevronDown size={16} color={theme.tertiaryLabel} />
           </View>
-        </SortMenu>
+          <SortMenu groups={groups} more={menu.more} onPress={onPress}>
+            <View
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={`Sort by, ${summary}`}
+              style={size}
+            />
+          </SortMenu>
+        </View>
       </View>
     </View>
   );
