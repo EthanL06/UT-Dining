@@ -1,0 +1,18 @@
+AFTER DELETE
+J2 food|2026-11-30|233
+6 copies; last: "loaded":{"2026-11-27":{"version":"4a263b4a53f21b7c8a6b650414d04ed3","at":1796211387177},"2026-11-28":{"version":"9b5c8d69158eb98e87213b0c872bf675","at":1796211422121},"2026-11-29":{"version":"46a7cf8eb3c14eab0b1028fe0e0a10fb","at":1796211459519}}
+1 copies; last: "lastSupabaseQueryTime":1796210881171
+AFTER RELAUNCH, BEFORE TAPS
+J2 food|2026-11-30|233
+7 copies; last: "loaded":{"2026-11-27":{"version":"4a263b4a53f21b7c8a6b650414d04ed3","at":1796211387177},"2026-11-28":{"version":"9b5c8d69158eb98e87213b0c872bf675","at":1796211422121},"2026-11-29":{"version":"46a7cf8eb3c14eab0b1028fe0e0a10fb","at":1796211459519}}
+132263a day -5 sel=Nov 27 nomenu=0 food=5
+132263a day -4 sel=Nov 28 nomenu=0 food=5
+132263a day -3 sel=Nov 29 nomenu=0 food=6
+132263a day -2 sel=Nov 30 nomenu=0 food=6
+AFTER TAPS
+J2 food|2026-11-27|192
+J2 food|2026-11-28|165
+J2 food|2026-11-29|196
+J2 food|2026-11-30|233
+9 copies; last: "loaded":{"2026-11-27":{"version":"4a263b4a53f21b7c8a6b650414d04ed3","at":1796211552962},"2026-11-28":{"version":"9b5c8d69158eb98e87213b0c872bf675","at":1796211577314},"2026-11-29":{"version":"46a7cf8eb3c14eab0b1028fe0e0a10fb","at":1796211459519}}
+1 copies; last: "lastSupabaseQueryTime":1796210881171
