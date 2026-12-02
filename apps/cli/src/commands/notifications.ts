@@ -40,6 +40,17 @@ export const countAudience = async (ctx: Context) => {
   return new Set((data ?? []).map((row) => row.push_token)).size;
 };
 
+const countDevice = async (ctx: Context, deviceId: string) => {
+  const rows = check(
+    await ctx.db
+      .from('user_devices')
+      .select('device_id')
+      .eq('device_id', deviceId)
+      .not('push_token', 'is', null),
+  );
+  return rows.length;
+};
+
 const centralOffsetMinutes = (instant: Date) => {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
@@ -195,17 +206,23 @@ export const notificationCommands: Command[] = [
     path: ['notifications', 'send'],
     summary: 'Send a push notification to every device now. Preview only unless --send.',
     usage:
-      'notifications send --title <text> --body <text> --type <type> [--redirect <url>] [--send --confirm-devices <n>]',
-    details: `Without --send this only previews the message and prints how many devices would get it. To send, pass --send and --confirm-devices with the device count from the preview; a stale count is refused. It calls the manual-push-notification edge function, like the dashboard. ${PUSH_WARNING}`,
+      'notifications send --title <text> --body <text> --type <type> [--redirect <url>] [--device <id>] [--send --confirm-devices <n>]',
+    details: `Without --send this only previews the message and prints how many devices would get it. To send, pass --send and --confirm-devices with the device count from the preview; a stale count is refused. --device sends to that one phone only (its id is under the version in Settings), skips the inbox of everyone else and needs no --confirm-devices. It calls the manual-push-notification edge function, like the dashboard. ${PUSH_WARNING}`,
     examples: [
       'notifications send --title "J2 is closed" --body "J2 Dining is closed today for maintenance." --type "Location Update"',
       'notifications send --title "J2 is closed" --body "..." --type "Location Update" --send --confirm-devices 1234',
+      'notifications send --title "Test" --body "Only my phone" --type "System Announcement" --device 1f0c... --send',
     ],
-    options: { ...messageOptions, 'confirm-devices': { type: 'string' } },
+    options: {
+      ...messageOptions,
+      'confirm-devices': { type: 'string' },
+      device: { type: 'string' },
+    },
     write: true,
     run: async (ctx, _args, opts) => {
       const message = await readMessage(ctx, opts);
-      const devices = await countAudience(ctx);
+      const deviceId = str(opts, 'device')?.trim() || null;
+      const devices = deviceId ? await countDevice(ctx, deviceId) : await countAudience(ctx);
       const preview = {
         title: message.title,
         body: message.body,
@@ -221,14 +238,19 @@ export const notificationCommands: Command[] = [
             `  Body:     ${message.body}`,
             `  Type:     ${message.type.name}`,
             `  Redirect: ${message.redirect ?? '(none)'}`,
-            `  Devices:  ${devices} on ${ctx.target.name}`,
+            `  Devices:  ${devices} on ${ctx.target.name}${deviceId ? ` (only ${deviceId})` : ''}`,
             '',
-            `To send: add --send --confirm-devices ${devices}${ctx.target.name === 'prod' ? ` --confirm-prod ${PROD_REF}` : ''}`,
+            `To send: add --send${deviceId ? '' : ` --confirm-devices ${devices}`}${ctx.target.name === 'prod' ? ` --confirm-prod ${PROD_REF}` : ''}`,
           ].join('\n'),
         );
         return;
       }
-      if (str(opts, 'confirm-devices') !== String(devices)) {
+      if (deviceId && devices === 0) {
+        throw new CliError(
+          `Refusing to send: no phone with a push token has device id ${deviceId}.`,
+        );
+      }
+      if (!deviceId && str(opts, 'confirm-devices') !== String(devices)) {
         throw new CliError(
           `Refusing to send: --confirm-devices must be the current device count (${devices}). Run without --send to preview first.`,
         );
@@ -239,6 +261,7 @@ export const notificationCommands: Command[] = [
           body: message.body,
           redirect_url: message.redirect,
           type: message.type.id,
+          ...(deviceId ? { device_ids: [deviceId] } : {}),
         },
       });
       if (error) {

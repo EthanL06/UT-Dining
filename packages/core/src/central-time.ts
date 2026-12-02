@@ -44,3 +44,18 @@ export const formatCentralDateKey = (
 
 export const daysBetweenDateKeys = (from: string, to: string): number =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+
+const wallClockAsUtc = (date: string, time: Hhmm): number => {
+  const [year, month, day] = date.split('-').map(Number);
+  return Date.UTC(year, month - 1, day, Math.floor(time / 100), time % 100);
+};
+
+export const centralDateTimeToInstant = (date: string, time: Hhmm): Date => {
+  const wanted = wallClockAsUtc(date, time);
+  let instant = wanted;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const central = toCentralTime(new Date(instant));
+    instant += wanted - wallClockAsUtc(central.date, central.time);
+  }
+  return new Date(instant);
+};

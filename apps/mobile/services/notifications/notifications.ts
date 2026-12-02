@@ -6,16 +6,17 @@ import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useDatabase } from '~/hooks/useDatabase';
 import { getOrCreateDeviceId } from '~/services/device/deviceId';
-import {
-  muteNearbyZone,
-  NEARBY_MUTE_ACTION,
-  NEARBY_NOTIFICATION_TYPE,
-} from '~/services/nearby/nearbyAlerts';
+import { muteNearbyZone, NEARBY_MUTE_ACTION } from '~/services/nearby/nearbyAlerts';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { usePushNotificationsStore } from '~/store/usePushNotificationsStore';
+import { inboxDestination } from '~/utils/inbox';
 import { log } from '~/utils/log';
 import { supabase } from '~/utils/supabase';
-import { type DrizzleDB, insertNotification } from '../database/database';
+import {
+  type DrizzleDB,
+  insertNotification,
+  insertPersonalNotification,
+} from '../database/database';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -27,20 +28,58 @@ Notifications.setNotificationHandler({
   }),
 });
 
+const deliveredAt = (notification: Notifications.Notification) => {
+  const sentAt = notification.request.content.data?.sent_at;
+  if (typeof sentAt === 'string' && !Number.isNaN(Date.parse(sentAt))) return sentAt;
+  return new Date(notification.date || Date.now()).toISOString();
+};
+
 const saveNotification = async (db: DrizzleDB, notification: Notifications.Notification) => {
   const { content, identifier } = notification.request;
-  if (content.data?.type === NEARBY_NOTIFICATION_TYPE) return;
+  const destination = inboxDestination(content.data);
+  const redirectUrl =
+    typeof content.data?.redirect_url === 'string' ? content.data.redirect_url : null;
   try {
-    await insertNotification(db, {
-      id: identifier,
-      title: content.title ?? 'Notification',
-      body: content.body ?? '',
-      sent_at: new Date().toISOString(),
-      redirect_url: content.data?.redirect_url as string | undefined,
-      type: content.data?.type as string | undefined,
-    });
+    switch (destination.kind) {
+      case 'skip':
+        return;
+      case 'personal':
+        await insertPersonalNotification(db, {
+          id: identifier,
+          title: content.title ?? 'Notification',
+          body: content.body ?? '',
+          redirect_url: redirectUrl,
+          kind: destination.personalKind,
+          sent_at: deliveredAt(notification),
+        });
+        return;
+      case 'shared':
+        await insertNotification(db, {
+          id: identifier,
+          title: content.title ?? 'Notification',
+          body: content.body ?? '',
+          sent_at: new Date().toISOString(),
+          redirect_url: redirectUrl ?? undefined,
+          type: content.data?.type as string | undefined,
+        });
+        return;
+      default:
+        return destination satisfies never;
+    }
   } catch (error) {
     log.error('Error saving notification to database', error);
+  }
+};
+
+const saveDeliveredNotifications = async (db: DrizzleDB) => {
+  try {
+    const delivered = await Notifications.getPresentedNotificationsAsync();
+    for (const notification of delivered) {
+      if (inboxDestination(notification.request.content.data).kind !== 'personal') continue;
+      await saveNotification(db, notification);
+    }
+  } catch (error) {
+    log.warn('Could not read delivered notifications', { error });
   }
 };
 
@@ -148,6 +187,11 @@ export function PushNotificationsInitializer() {
       router.push(redirectUrl ?? '/notifications');
     };
 
+    if (db) void saveDeliveredNotifications(db);
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && db) void saveDeliveredNotifications(db);
+    });
+
     const launchResponse = Notifications.getLastNotificationResponse();
     if (launchResponse) void openResponse(launchResponse);
 
@@ -161,6 +205,7 @@ export function PushNotificationsInitializer() {
     });
 
     return () => {
+      appState.remove();
       received.remove();
       responses.remove();
     };
