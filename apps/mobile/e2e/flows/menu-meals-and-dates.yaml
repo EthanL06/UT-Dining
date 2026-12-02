@@ -34,3 +34,20 @@ name: Switching meals and days changes the menu
 - extendedWaitUntil:
     notVisible: 'Maestro Tomorrow Special(,.*)?'
     timeout: 10000
+- tapOn:
+    id: menu-day-1
+- extendedWaitUntil:
+    visible: 'Maestro Tomorrow Special(,.*)?'
+    timeout: 10000
+- tapOn:
+    id: menu-today
+- extendedWaitUntil:
+    visible:
+      id: selected-date
+      text: Today
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible: 'Maestro Tomorrow Special(,.*)?'
+    timeout: 10000
+- assertNotVisible:
+    id: menu-today

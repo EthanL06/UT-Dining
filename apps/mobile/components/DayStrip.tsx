@@ -230,6 +230,7 @@ export const DayStrip = ({
   const reduceMotion = useReducedMotion();
   const [frames, setFrames] = useState<Frames>({ dayX: {}, circle: null });
   const [picked, setPicked] = useState<{ date: string; from: string } | null>(null);
+  if (picked !== null && picked.from !== committedDate) setPicked(null);
   const selectedDate = picked?.from === committedDate ? picked.date : committedDate;
   const [shownDate, setShownDate] = useState({ date: selectedDate, direction: 1 as 1 | -1 });
   if (shownDate.date !== selectedDate) {
