@@ -26,6 +26,15 @@ export const loadLatestUpdate = async (): Promise<LoadResult> => {
   return 'reloading';
 };
 
+let autoApply: Promise<LoadResult> | null = null;
+
+export const applyLatestUpdate = (): Promise<LoadResult> => {
+  autoApply ??= loadLatestUpdate().finally(() => {
+    autoApply = null;
+  });
+  return autoApply;
+};
+
 export const switchUpdateChannel = (channel: string | null): Promise<LoadResult> => {
   Updates.setUpdateRequestHeadersOverride(channel ? { [CHANNEL_HEADER]: channel } : null);
   return loadLatestUpdate();

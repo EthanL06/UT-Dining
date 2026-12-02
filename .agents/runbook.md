@@ -39,8 +39,8 @@ This runbook is only useful while it matches reality, so keeping it current is p
 
 Decide with one question: did the iOS fingerprint change? It changes with native dependencies, config plugins, native parts of `app.config.js` or `eas.json`, and the `DEV_UPDATES` value. `apps/mobile/AGENTS.md` (Dev app, PR previews and OTA updates) has the details.
 
-- JS-only change: no build. Merging to `staging` publishes an OTA update to channel `staging`; a PR publishes to `pr-<n>` with a QR code comment. Ethan tests it in the installed **UT Dining (Dev)** app (QA Menu > Load PR Preview, then Back to Staging).
-- Fingerprint changed: `mobile-preview.yml` starts an EAS `preview` build with `--no-wait` and links it. The free plan has 15 iOS builds a month, so don't start extra builds by hand, and tell Ethan when he needs to install a new build.
+- JS-only change: no build. Merging to `staging` publishes an OTA update to channel `staging`; a PR publishes to `pr-<n>` with a QR code comment. Ethan tests it in the installed **UT Dining (Dev)** app (QA Menu > Load PR Preview, then Back to Staging). The dev app checks its channel whenever it opens or comes back to the foreground and reloads into a newer update right away (`hooks/useAutoApplyUpdates.ts`), so a staging merge shows up about 2 minutes later without relaunching twice.
+- Fingerprint changed: `mobile-preview.yml` starts an EAS `preview` build with `--no-wait` and links it (about 6 minutes, longer when another build is queued, since the free plan runs one at a time). The free plan has 15 iOS builds a month, so don't start extra builds by hand, and tell Ethan when he needs to install a new build. A PR head that is only a merge of `staging` (the "Update open PRs" workflow, or Update branch on GitHub) does not start a build; the next push to the PR does, or the `dev-build` label starts one right away (the workflow removes the label again).
 - App Store releases (`production` profile, channel `production`) happen only from `main` through `release.yml`, gated by the `app-store` environment. Never publish an update to `production` from a branch.
 
 ## Database migrations
