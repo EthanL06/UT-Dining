@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
+import { SheetManager } from 'react-native-actions-sheet';
 import { SERVICE_STATUS_QUERY_KEY } from '~/hooks/useServiceStatus';
 
 import { setLocalAdminSession } from '~/services/admin/session';
 import { currentAppVersion } from '~/services/rating/rating';
 import { useAppLaunchStore } from '~/store/useAppLaunchStore';
+import { useFiltersStore } from '~/store/useFiltersStore';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
 import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
@@ -13,6 +15,7 @@ import { useSettingsStore } from '~/store/useSettingsStore';
 import { isDevVariant } from '~/utils/appVariant';
 import { describeBackend } from '~/utils/backend';
 import { log } from '~/utils/log';
+import { isMenuSort } from '~/utils/menuSort';
 import { clampStep } from '~/utils/onboardingSteps';
 import { realNow, setQaClock } from '~/utils/qaClock';
 import { parseQaClock } from '~/utils/qaClockTarget';
@@ -24,8 +27,11 @@ export default function E2ESetup() {
   const setDarkMode = useSettingsStore((state) => state.setDarkMode);
   const markRatingPromptShown = useAppLaunchStore((state) => state.markRatingPromptShown);
   const setVisibleSince = useNotificationsStore((state) => state.setVisibleSince);
+  const setSort = useFiltersStore((state) => state.setSort);
   const queryClient = useQueryClient();
   const {
+    sort,
+    sheet,
     theme,
     serviceStatus,
     clock,
@@ -43,6 +49,8 @@ export default function E2ESetup() {
     onboarding?: string;
     adminAccessToken?: string;
     adminRefreshToken?: string;
+    sort?: string;
+    sheet?: string;
   }>();
 
   useEffect(() => {
@@ -56,6 +64,7 @@ export default function E2ESetup() {
       if (rating !== 'on') markRatingPromptShown(currentAppVersion());
       setVisibleSince(0);
       if (theme === 'dark' || theme === 'light') setDarkMode(theme === 'dark');
+      if (isMenuSort(sort)) setSort(sort);
       const status = parseServiceStatus({ status: serviceStatus });
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
@@ -66,7 +75,13 @@ export default function E2ESetup() {
       }
     }
     router.replace('/');
+    if (isDevVariant && sheet === 'filters') {
+      setTimeout(() => void SheetManager.show('filters'), 600);
+    }
   }, [
+    sort,
+    sheet,
+    setSort,
     skipOnboarding,
     setOnboardingPreview,
     onboarding,
