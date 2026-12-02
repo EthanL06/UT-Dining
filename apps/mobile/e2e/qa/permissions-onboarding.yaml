@@ -42,6 +42,11 @@ tags:
 - tapOn:
     id: onboarding-not-now-button
 - extendedWaitUntil:
+    visible: Know when a favorite is served
+    timeout: 5000
+- tapOn:
+    id: onboarding-not-now-button
+- extendedWaitUntil:
     visible: You.re all set
     timeout: 5000
 - tapOn: Start Exploring

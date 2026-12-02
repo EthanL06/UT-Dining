@@ -14,6 +14,10 @@ interface SettingsState {
   toggleColorBlindMode: () => void;
   isNearbyAlertsEnabled: boolean;
   setNearbyAlertsEnabled: (isEnabled: boolean) => void;
+  isFavoriteAlertsEnabled: boolean;
+  setFavoriteAlertsEnabled: (isEnabled: boolean) => void;
+  isMealRemindersEnabled: boolean;
+  setMealRemindersEnabled: (isEnabled: boolean) => void;
 }
 
 const devicePrefersDarkMode = Appearance.getColorScheme() === 'dark';
@@ -45,6 +49,14 @@ export const useSettingsStore = create<SettingsState>()(
       isNearbyAlertsEnabled: false,
       setNearbyAlertsEnabled: (isNearbyAlertsEnabled) => {
         set({ isNearbyAlertsEnabled });
+      },
+      isFavoriteAlertsEnabled: false,
+      setFavoriteAlertsEnabled: (isFavoriteAlertsEnabled) => {
+        set({ isFavoriteAlertsEnabled });
+      },
+      isMealRemindersEnabled: true,
+      setMealRemindersEnabled: (isMealRemindersEnabled) => {
+        set({ isMealRemindersEnabled });
       },
     }),
     {

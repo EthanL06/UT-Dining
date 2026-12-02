@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { broadcast, type DeviceStore, fetchPushTokens, sendPush } from './push.ts';
+import { broadcast, type DeviceStore, fetchPushTokens, sendMessages, sendPush } from './push.ts';
 
 const memoryStore = (tokens: (string | null)[]) => {
   const rows = tokens.map((push_token) => ({ push_token }));
@@ -21,10 +21,12 @@ const memoryStore = (tokens: (string | null)[]) => {
 const expoFetch =
   (ticketFor: (token: string) => Record<string, unknown>, calls: unknown[] = []): typeof fetch =>
   (_url, init) => {
-    const body = JSON.parse(String(init?.body));
-    calls.push(body);
+    const messages: { to: string }[] = JSON.parse(String(init?.body));
+    calls.push(messages);
     return Promise.resolve(
-      new Response(JSON.stringify({ data: body.to.map(ticketFor) }), { status: 200 }),
+      new Response(JSON.stringify({ data: messages.map((message) => ticketFor(message.to)) }), {
+        status: 200,
+      }),
     );
   };
 
@@ -43,16 +45,17 @@ Deno.test('fetchPushTokens pages past 1,000 devices and drops empty and duplicat
 });
 
 Deno.test('sendPush batches 100 tokens per request and sends redirect_url', async () => {
-  const calls: { to: string[]; data: Record<string, unknown> }[] = [];
+  const calls: { to: string; data: Record<string, unknown> }[][] = [];
   const tokens = Array.from({ length: 250 }, (_, i) => `t${i}`);
   const { report } = await sendPush(tokens, content, {
     fetchImpl: expoFetch(() => ({ status: 'ok' }), calls),
   });
   assertEquals(
-    calls.map((call) => call.to.length),
+    calls.map((call) => call.length),
     [100, 100, 50],
   );
-  assertEquals(calls[0].data.redirect_url, '/x');
+  assertEquals(calls[0][0].data.redirect_url, '/x');
+  assertEquals(calls[0][0].to, 't0');
   assertEquals(report.accepted, 250);
 });
 
@@ -81,4 +84,31 @@ Deno.test('a failed Expo request counts as a failed batch instead of success', a
   });
   assertEquals(report.accepted, 0);
   assertEquals(report.failedBatches, 1);
+});
+
+Deno.test('sendMessages sends each phone its own message and reports accepted tokens', async () => {
+  const calls: { to: string; title: string }[][] = [];
+  const { report, acceptedTokens, deadTokens } = await sendMessages(
+    [
+      { to: 'a', title: 'For a', body: 'x', data: {} },
+      { to: 'b', title: 'For b', body: 'y', data: {} },
+      { to: 'c', title: 'For c', body: 'z', data: {} },
+    ],
+    {
+      fetchImpl: expoFetch(
+        (token) =>
+          token === 'c'
+            ? { status: 'error', message: 'gone', details: { error: 'DeviceNotRegistered' } }
+            : { status: 'ok' },
+        calls,
+      ),
+    },
+  );
+  assertEquals(
+    calls[0].map((message) => message.title),
+    ['For a', 'For b', 'For c'],
+  );
+  assertEquals(acceptedTokens, ['a', 'b']);
+  assertEquals(deadTokens, ['c']);
+  assertEquals(report.accepted, 2);
 });

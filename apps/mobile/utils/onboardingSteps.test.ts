@@ -28,14 +28,17 @@ describe('ONBOARDING_FLOW', () => {
     expect(ids).not.toContain('referral_source');
   });
 
-  it('asks for notifications before Nearby Menus, each with Not Now', () => {
+  it('asks for notifications, then Nearby Menus, then Favorite Alerts, each with Not Now', () => {
     const notifications = ONBOARDING_FLOW.findIndex((step) => step.action === 'notifications');
     const nearby = ONBOARDING_FLOW.findIndex((step) => step.action === 'nearby');
+    const favorites = ONBOARDING_FLOW.findIndex((step) => step.action === 'favoriteAlerts');
     expect(notifications).toBeGreaterThan(0);
     expect(nearby).toBe(notifications + 1);
+    expect(favorites).toBe(nearby + 1);
     expect(ONBOARDING_FLOW.filter(hasDecline).map((step) => step.id)).toEqual([
       'notifications',
       'nearby',
+      'favorite-alerts',
     ]);
   });
 
