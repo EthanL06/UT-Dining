@@ -19,11 +19,16 @@ export const dietaryFilters: Post = {
     numbered: true,
     steps: [
       {
-        title: 'Open Filters.',
-        body: 'Tap the filter button next to the meal tabs on any menu, or go to Settings > Filters.',
+        title: 'On any menu, tap the filter button next to Breakfast, Lunch and Dinner.',
+        body: 'You can also open them from Settings > Filters.',
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/menu.jpg',
+          alt: 'A dining hall menu with the filter button next to the meal tabs',
+        },
       },
       {
-        title: 'Pick allergens to hide.',
+        title: 'Under Hide foods with, tap each allergen you avoid.',
         body: 'Beef, egg, fish, milk, peanuts, pork, shellfish, soy, tree nuts, wheat and sesame seeds.',
         visual: {
           kind: 'phone',
@@ -32,12 +37,12 @@ export const dietaryFilters: Post = {
         },
       },
       {
-        title: 'Pick what to show.',
-        body: 'Vegan, vegetarian or halal. Vegetarian includes vegan dishes.',
+        title: 'Under Only show, tap Vegan, Vegetarian or Halal.',
+        body: 'Vegetarian includes vegan dishes.',
       },
       {
-        title: 'Your filters stay on for every menu.',
-        body: 'Tap Reset to clear them.',
+        title: 'Tap Done. Your filters stay on for every menu.',
+        body: 'Tap Reset at the top of Filters to clear them.',
       },
     ],
   },

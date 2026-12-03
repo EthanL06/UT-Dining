@@ -20,16 +20,16 @@ export const favoriteAlerts: Post = {
     numbered: true,
     steps: [
       {
-        title: 'Favorite the dishes you love.',
-        body: 'Tap the heart on any dish. They all show up in Favorites.',
+        title: 'Open a dish and tap Favorite at the bottom.',
+        body: 'Every dish you favorite shows up in Favorites on Home.',
         visual: {
           kind: 'phone',
-          src: '/screenshots/favorites.jpg',
-          alt: 'Favorites on a menu today',
+          src: '/screenshots/food.jpg',
+          alt: 'A dish with Favorited and In Meal Plan buttons',
         },
       },
       {
-        title: 'Turn on Favorite Alerts.',
+        title: 'In Settings, under App Permissions, turn on Favorite Alerts.',
         body: 'In Settings, under App Permissions. Notifications need to be on.',
         visual: {
           kind: 'toggle',

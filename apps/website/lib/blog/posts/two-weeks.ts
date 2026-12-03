@@ -14,15 +14,15 @@ export const twoWeeks: Post = {
     numbered: true,
     steps: [
       {
-        title: 'Open a dining hall.',
+        title: 'Open a dining hall from Home.',
         visual: { kind: 'phone', src: '/screenshots/menu.jpg', alt: 'A dining hall menu' },
       },
       {
-        title: 'Scroll the dates.',
+        title: 'Swipe the dates above the meal tabs and tap a day.',
         body: 'About two weeks ahead, and back through past days. Days with no menu are dimmed.',
         visual: { kind: 'dateStrip' },
       },
-      { title: 'Tap Today to jump back.' },
+      { title: 'Tap Today next to the date to jump back.' },
     ],
   },
   next: {

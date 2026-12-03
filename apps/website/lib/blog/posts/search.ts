@@ -18,9 +18,16 @@ export const search: Post = {
     kind: 'steps',
     numbered: true,
     steps: [
-      { title: 'Tap the search button in the tab bar.' },
       {
-        title: 'Type a dish.',
+        title: 'Tap the magnifying glass at the right end of the tab bar.',
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/home.jpg',
+          alt: 'Home with the search button at the right end of the tab bar',
+        },
+      },
+      {
+        title: 'Type a dish, like chicken.',
         body: "Every match on today's menus shows up, with the hall, the meal and the calories.",
         visual: {
           kind: 'phone',
@@ -28,9 +35,16 @@ export const search: Post = {
           alt: "Search results for chicken across today's menus",
         },
       },
-      { title: 'Tap a result for its nutrition and allergens.' },
       {
-        title: 'Already at a hall? Search just that menu.',
+        title: 'Tap a result for its nutrition and allergens.',
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/food.jpg',
+          alt: 'A dish with calories, protein, carbs, fat and nutrition facts',
+        },
+      },
+      {
+        title: 'Already at a hall? Open its menu and tap Search this menu.',
         body: 'Use the search field at the top of any menu.',
         visual: { kind: 'phone', src: '/screenshots/menu.jpg', alt: 'A dining hall menu' },
       },

@@ -19,16 +19,23 @@ export const mealPlan: Post = {
     numbered: true,
     steps: [
       {
-        title: 'Press and hold a food, then Add to Meal Plan.',
+        title: 'On any menu, press and hold a food, then tap Add to Meal Plan.',
         visual: {
           kind: 'phone',
-          src: '/screenshots/menu.jpg',
-          alt: 'A dining hall menu',
+          src: '/screenshots/longpress.jpg',
+          alt: 'A food held down on a menu with Add to Meal Plan',
         },
       },
-      { title: 'Set your servings.' },
       {
-        title: 'Watch the day add up.',
+        title: 'On Home, tap Meal Plan.',
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/home.jpg',
+          alt: 'Home with the Favorites and Meal Plan buttons',
+        },
+      },
+      {
+        title: 'Tap + or − to set your servings and watch the day add up.',
         body: 'Calories, protein, carbs and fat, per meal and for the whole day.',
         visual: {
           kind: 'phone',
@@ -36,7 +43,7 @@ export const mealPlan: Post = {
           alt: 'Meal Plan with daily calorie and macro totals',
         },
       },
-      { title: 'Swipe the days to plan tomorrow.' },
+      { title: 'Tap another day in the dates at the top to plan it.' },
     ],
   },
   next: {

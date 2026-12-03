@@ -11,35 +11,36 @@ export const protein: Post = {
   cover: {
     kind: 'phone',
     tone: 'accent',
-    src: '/screenshots/menu.jpg',
-    alt: 'J2 lunch menu with a week strip and meal picker',
+    src: '/screenshots/sorted.jpg',
+    alt: 'J2 lunch menu sorted by highest protein',
   },
   body: {
     kind: 'steps',
     numbered: true,
     steps: [
       {
-        title: 'Open a dining hall and pick a meal.',
+        title: 'Open a dining hall from Home, then tap Breakfast, Lunch or Dinner.',
         visual: {
           kind: 'phone',
           src: '/screenshots/menu.jpg',
           alt: 'J2 lunch menu with a week strip and meal picker',
         },
       },
-      { title: 'Tap Filters, then Sort by Protein.', visual: { kind: 'sortMenu' } },
       {
-        title: 'The best picks rise to the top.',
+        title: 'Tap the filter button next to the meal tabs, then set Sort by to Highest Protein.',
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/sort.jpg',
+          alt: 'Filters with Sort by set to Highest Protein',
+        },
+      },
+      {
+        title: 'Tap Done. The most protein is now at the top.',
         body: 'Your allergen and diet filters still apply.',
         visual: {
-          kind: 'ranked',
-          caption: 'Kins · Lunch · Dec 2',
-          title: 'Highest Protein',
-          items: [
-            { name: 'Rosemary Chicken', value: 33.8, unit: 'g' },
-            { name: 'Gyro Meat', value: 29.3, unit: 'g' },
-            { name: 'Halal Grilled Chicken', value: 22.4, unit: 'g' },
-            { name: 'Hamburger', value: 19.9, unit: 'g' },
-          ],
+          kind: 'phone',
+          src: '/screenshots/sorted.jpg',
+          alt: 'J2 lunch menu sorted by highest protein',
         },
       },
     ],

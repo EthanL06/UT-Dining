@@ -18,8 +18,6 @@ export type Cover =
 
 export type Visual =
   | ({ kind: 'phone' } & Screenshot)
-  | { kind: 'sortMenu' }
-  | { kind: 'ranked'; caption: string; title: string; items: RankedItem[] }
   | { kind: 'dateStrip' }
   | { kind: 'places'; items: { name: string; note: string }[] }
   | { kind: 'code'; code: string }

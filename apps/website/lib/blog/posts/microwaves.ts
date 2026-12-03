@@ -11,23 +11,23 @@ export const microwaves: Post = {
   cover: {
     kind: 'phone',
     tone: 'plain',
-    src: '/screenshots/map-card.jpg',
-    alt: 'Campus map with a place card',
+    src: '/screenshots/map-search.jpg',
+    alt: 'Map search with a Microwaves button',
   },
   body: {
     kind: 'steps',
     numbered: true,
     steps: [
       {
-        title: 'Open Map and search "microwave".',
+        title: 'On the Map tab, tap the search bar, then tap Microwaves.',
         visual: {
           kind: 'phone',
-          src: '/screenshots/map-card.jpg',
-          alt: 'Campus map with a place card',
+          src: '/screenshots/map-search.jpg',
+          alt: 'Map search with a Microwaves button',
         },
       },
       {
-        title: 'Tap a pin for the floor and room.',
+        title: 'Tap a microwave in the list to see its building, floor and room.',
         visual: {
           kind: 'places',
           items: [
