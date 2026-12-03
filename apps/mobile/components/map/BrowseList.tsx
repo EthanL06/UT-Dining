@@ -1,10 +1,13 @@
+import { Fragment } from 'react';
 import { ScrollView, View } from 'react-native';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { haptics } from '~/utils/haptics';
+import { emptyFiltersTitle, type PayWith } from '~/utils/mapFilters';
 import { type Coordinates, type Place, walkFrom } from '~/utils/mapPlaces';
 import { browseView } from '~/utils/mapSheetView';
 import { useTheme } from '~/utils/theme';
+import { PayWithMenu } from './PayWithMenu';
 import { SHEET_CONTENT_GAP } from './PlaceCard';
 import { PlaceRow, RowGroup } from './PlaceRow';
 import { MAP_FILTERS, type MapFilterId } from './placeStyle';
@@ -17,16 +20,20 @@ export const BrowseList = ({
   places,
   isLoaded,
   filters,
+  payWith,
   userCoordinates,
   onToggleFilter,
+  onChangePayWith,
   onClearFilters,
   onSelectPlace,
 }: {
   places: Place[];
   isLoaded: boolean;
   filters: Set<MapFilterId>;
+  payWith: PayWith;
   userCoordinates: Coordinates | null;
   onToggleFilter: (id: MapFilterId) => void;
+  onChangePayWith: (payWith: PayWith) => void;
   onClearFilters: () => void;
   onSelectPlace: (place: Place) => void;
 }) => {
@@ -52,11 +59,11 @@ export const BrowseList = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-x-2 px-4 pb-3"
+        contentContainerClassName="items-center gap-x-2 px-4 pb-3"
       >
         {MAP_FILTERS.map((filter) => {
           const isOn = filters.has(filter.id);
-          return (
+          const chip = (
             <PressableScale
               key={filter.id}
               testID={`map-filter-${filter.id}`}
@@ -74,6 +81,14 @@ export const BrowseList = ({
               </Text>
             </PressableScale>
           );
+          return filter.id === 'open' ? (
+            <Fragment key={filter.id}>
+              {chip}
+              <PayWithMenu payWith={payWith} onChange={onChangePayWith} />
+            </Fragment>
+          ) : (
+            chip
+          );
         })}
       </ScrollView>
       {view.kind === 'loading' ? (
@@ -81,7 +96,7 @@ export const BrowseList = ({
       ) : view.kind === 'empty' ? (
         <View testID="map-browse-empty" className="mx-8 mt-4 items-center gap-y-2">
           <Text variant="headline" className="text-center">
-            {filters.has('open') ? 'Nothing open matches these filters' : 'No places match'}
+            {emptyFiltersTitle({ chips: filters, payWith })}
           </Text>
           <PressableScale
             testID="map-filters-clear"

@@ -180,6 +180,17 @@ const AppContent = () => {
                     />
 
                     <Stack.Screen
+                      name="report"
+                      options={{
+                        presentation: 'formSheet',
+                        sheetGrabberVisible: true,
+                        sheetAllowedDetents: 'fitToContents',
+                        headerShown: false,
+                        contentStyle: { backgroundColor: getTheme(isDarkMode).sheet },
+                      }}
+                    />
+
+                    <Stack.Screen
                       name="dish/[food]"
                       options={{
                         headerShown: false,

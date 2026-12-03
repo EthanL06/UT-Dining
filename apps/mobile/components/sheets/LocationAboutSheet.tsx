@@ -1,8 +1,14 @@
 import { View } from 'react-native';
-import ActionSheet, { ScrollView, type SheetProps, useSheetRef } from 'react-native-actions-sheet';
+import ActionSheet, {
+  ScrollView,
+  SheetManager,
+  type SheetProps,
+  useSheetRef,
+} from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlaceDetails from '~/components/PlaceDetails';
 import { PlaceDetailsSkeleton } from '~/components/PlaceDetailsSkeleton';
+import { openReport } from '~/components/report/openReport';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { SkeletonPulse } from '~/components/ui/Skeleton';
@@ -70,7 +76,14 @@ const LocationAboutSheet = ({ sheetId, payload }: SheetProps<'location-about'>) 
           </Text>
         ) : (
           <View className="pb-4">
-            <PlaceDetails place={locationData} />
+            <PlaceDetails
+              place={locationData}
+              onReport={() => {
+                void SheetManager.hide(sheetId).then(() =>
+                  openReport({ location: locationName ?? '', start: 'place' }),
+                );
+              }}
+            />
           </View>
         )}
       </OverflowScrollView>

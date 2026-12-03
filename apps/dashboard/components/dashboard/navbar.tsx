@@ -2,7 +2,6 @@
 import { Center, Stack, Tooltip, UnstyledButton } from '@mantine/core';
 import {
   IconBell,
-  IconBug,
   IconCode,
   IconFlag,
   IconHeartbeat,
@@ -10,6 +9,7 @@ import {
   type IconHome2,
   IconLogout,
   IconMapPin,
+  IconMessageReport,
   IconSettings,
   IconSpeakerphone,
   IconUsers,
@@ -80,7 +80,7 @@ const mockdata = [
     label: 'Announcements',
     href: '/dashboard/announcements',
   },
-  { icon: IconBug, label: 'Issue Reporting', href: '/dashboard/issues' },
+  { icon: IconMessageReport, label: 'Reports', href: '/dashboard/reports' },
   { icon: IconFlag, label: 'Feature Flags', href: '/dashboard/feature-flags' },
 ];
 

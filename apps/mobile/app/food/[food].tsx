@@ -1,5 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Flame, Info, Share, X } from 'lucide-react-native';
+
+import { Flag, Flame, Info, Share, X } from 'lucide-react-native';
 import { useEffect, useEffectEvent } from 'react';
 import { View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
@@ -7,8 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FoodSkeleton } from '~/components/food/FoodSkeleton';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { HeartPop } from '~/components/motion/HeartPop';
+import { openReport } from '~/components/report/openReport';
+import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { GlassButton } from '~/components/ui/Glass';
-import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
+import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
 import { Image } from '~/components/ui/Image';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { PressableScale } from '~/components/ui/PressableScale';
@@ -287,6 +290,26 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
                   </Text>
                 </View>
               </GroupedSection>
+
+              <GroupedSection>
+                <GroupedRow
+                  isFirst
+                  testID="report-dish-row"
+                  separatorInset={58}
+                  leading={<IconSquare Icon={Flag} color={theme.tint} />}
+                  title="Report Wrong Info"
+                  showChevron
+                  onPress={() => {
+                    openReport({
+                      location: location ?? '',
+                      start: 'dish',
+                      foodName: food,
+                      date: planDate,
+                      meal: menu,
+                    });
+                  }}
+                />
+              </GroupedSection>
             </>
           )}
         </OverflowScrollView>
@@ -352,6 +375,7 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
             )}
           </View>
         )}
+        <ReportSentToast bottom={insets.bottom + (foodItem ? 84 : 12)} />
       </View>
     </SheetProvider>
   );

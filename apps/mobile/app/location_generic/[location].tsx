@@ -12,6 +12,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PLACE_ICONS, usePlaceColor } from '~/components/map/MapSheet';
 import PlaceDetails, { openPlaceDirections } from '~/components/PlaceDetails';
 import { PlaceDetailsSkeleton } from '~/components/PlaceDetailsSkeleton';
+import { openReport } from '~/components/report/openReport';
+import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { GlassButton, useLiquidGlass } from '~/components/ui/Glass';
 import { Image } from '~/components/ui/Image';
 import { PressableScale } from '~/components/ui/PressableScale';
@@ -205,7 +207,12 @@ export default function LocationGenericScreen() {
           </PressableScale>
         </View>
 
-        <PlaceDetails place={locationData} />
+        <PlaceDetails
+          place={locationData}
+          onReport={() => {
+            openReport({ location: locationData.name ?? location, start: 'place' });
+          }}
+        />
 
         {isTablet && (
           <PressableScale
@@ -220,6 +227,7 @@ export default function LocationGenericScreen() {
           </PressableScale>
         )}
       </Animated.ScrollView>
+      <ReportSentToast bottom={insets.bottom + 12} />
     </View>
   );
 }
