@@ -1,14 +1,13 @@
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import { AllergyPicker } from '~/components/allergies/AllergyPicker';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
+import { Switch } from '~/components/ui/Switch';
 import { useAllergyProfileStore } from '~/store/useAllergyProfileStore';
-import { useTheme } from '~/utils/theme';
 import { AppSheet, SheetHeader, SheetScroll } from './SheetParts';
 
 const AllergiesSheet = ({ sheetId }: SheetProps<'allergies'>) => {
   const sheetRef = useSheetRef();
-  const theme = useTheme();
   const hideMatches = useAllergyProfileStore((state) => state.profile.hideMatches);
   const setHideMatches = useAllergyProfileStore((state) => state.setHideMatches);
 
@@ -40,7 +39,6 @@ const AllergiesSheet = ({ sheetId }: SheetProps<'allergies'>) => {
                 accessibilityLabel="Hide Dishes With These"
                 value={hideMatches}
                 onValueChange={setHideMatches}
-                trackColor={{ true: theme.tint }}
               />
             }
           />

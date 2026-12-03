@@ -1,9 +1,8 @@
 import { CalendarClock, Heart, type LucideIcon } from 'lucide-react-native';
-import { Switch } from 'react-native';
 import { GroupedRow, IconSquare } from '~/components/ui/Grouped';
+import { Switch } from '~/components/ui/Switch';
 import { usePermission } from '~/hooks/usePermission';
 import { useSettingsStore } from '~/store/useSettingsStore';
-import { useTheme } from '~/utils/theme';
 
 const NEEDS_NOTIFICATIONS = 'Turn on notifications in Settings to get these';
 
@@ -26,7 +25,6 @@ const AlertRow = ({
   separatorInset: number;
   testID: string;
 }) => {
-  const theme = useTheme();
   return (
     <GroupedRow
       testID={`${testID}-row`}
@@ -41,7 +39,6 @@ const AlertRow = ({
           accessibilityLabel={title}
           value={value}
           onValueChange={onChange}
-          trackColor={{ true: theme.tint }}
         />
       }
     />
