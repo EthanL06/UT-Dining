@@ -72,7 +72,7 @@ const MapPage = () => {
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const mapRef = useRef<MapView>(null);
-  const mapCover = useMapCover();
+  const mapCover = useMapCover(isDarkMode);
   const [region, setRegion] = useState<Region>(CAMPUS_REGION);
   const [locationAccess, setLocationAccess] = useState<LocationAccess>({ status: 'unknown' });
   const hasLocationPermission = locationAccess.status === 'granted';

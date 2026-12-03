@@ -10,16 +10,18 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { useTheme } from '~/utils/theme';
 
-const REVEAL_DELAY_MS = 150;
+const LIGHT_REVEAL_DELAY_MS = 150;
+const DARK_REVEAL_DELAY_MS = 380;
 const REVEAL_MS = 220;
 const FALLBACK_REVEAL_MS = 1500;
 
-export const useMapCover = () => {
+export const useMapCover = (isDarkMode: boolean) => {
   const opacity = useSharedValue(1);
   const isFocused = useIsFocused();
   const focused = useRef(isFocused);
   const mapReady = useRef(false);
   const fallback = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const revealDelay = isDarkMode ? DARK_REVEAL_DELAY_MS : LIGHT_REVEAL_DELAY_MS;
 
   const fade = useCallback(
     (delay: number) => {
@@ -33,14 +35,14 @@ export const useMapCover = () => {
 
   const reveal = useCallback(() => {
     mapReady.current = true;
-    if (focused.current) fade(REVEAL_DELAY_MS);
-  }, [fade]);
+    if (focused.current) fade(revealDelay);
+  }, [fade, revealDelay]);
 
   useEffect(() => {
     focused.current = isFocused;
     if (!isFocused) return;
     if (mapReady.current) {
-      fade(REVEAL_DELAY_MS);
+      fade(revealDelay);
       return;
     }
     fallback.current = setTimeout(() => fade(0), FALLBACK_REVEAL_MS);
@@ -48,7 +50,7 @@ export const useMapCover = () => {
       if (fallback.current) clearTimeout(fallback.current);
       fallback.current = null;
     };
-  }, [isFocused, fade]);
+  }, [isFocused, fade, revealDelay]);
 
   return { opacity, reveal };
 };
