@@ -1,8 +1,8 @@
-import { parseSharePath } from '@ut-dining/core';
+import { BRAND_COLORS, parseSharePath } from '@ut-dining/core';
 import { ImageResponse } from 'next/og';
 import { formatDay, getShareView, type ShareView } from '@/lib/share-data';
 
-const ORANGE = '#BF5700';
+const ORANGE = BRAND_COLORS.burntOrange;
 const NIGHT = '#1C1C1E';
 const SIZE = { width: 1200, height: 630 };
 
