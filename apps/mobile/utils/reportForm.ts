@@ -21,20 +21,20 @@ export interface ReportForm {
   step: ReportStep;
 }
 
+export type SendState = 'idle' | 'sending' | 'limited' | 'failed';
+
 export type ReportStep =
-  | { kind: 'choosing' }
   | {
       kind: 'editing';
-      report: ReportKind;
+      report: ReportKind | null;
       detail: string | null;
       note: string;
-      send: 'idle' | 'sending' | 'limited' | 'failed';
+      send: SendState;
     }
   | { kind: 'sent' };
 
 export type ReportAction =
   | { type: 'pickKind'; report: ReportKind }
-  | { type: 'back' }
   | { type: 'pickDetail'; detail: string }
   | { type: 'editNote'; note: string }
   | { type: 'submit' }
@@ -71,47 +71,33 @@ export const detailChoices = (report: ReportKind, start: ReportStart): ReportCho
   }));
 };
 
-export const reportTitle = (report: ReportKind, start: ReportStart): string => {
-  if (start === 'dish') return "What's wrong?";
-  switch (report) {
-    case 'hours':
-      return 'Hours look wrong?';
-    case 'menu':
-      return 'Menu looks wrong?';
-    case 'open_closed':
-      return 'Open or closed?';
-    case 'place':
-      return 'Location or photo wrong?';
-    case 'other':
-      return "What's wrong?";
-  }
-};
-
-const editing = (report: ReportKind): ReportStep => ({
-  kind: 'editing',
-  report,
-  detail: null,
-  note: '',
-  send: 'idle',
-});
-
-export const initialReportForm = (start: ReportStart): ReportForm => {
+export const reportHeading = (start: ReportStart, placeName: string): string => {
   switch (start) {
     case 'place':
-      return { start, step: { kind: 'choosing' } };
+      return `What's wrong at ${placeName}?`;
     case 'menu':
+      return "What's wrong with this menu?";
     case 'dish':
-      return { start, step: editing('menu') };
+      return "What's wrong with this dish?";
   }
 };
 
-export const canGoBack = (form: ReportForm) =>
-  form.start !== 'dish' && form.step.kind === 'editing' && form.step.send !== 'sending';
+export const initialReportForm = (start: ReportStart): ReportForm => ({
+  start,
+  step: {
+    kind: 'editing',
+    report: start === 'place' ? null : 'menu',
+    detail: null,
+    note: '',
+    send: 'idle',
+  },
+});
 
 export const canSend = (form: ReportForm) => {
   const { step } = form;
   if (step.kind !== 'editing') return false;
   if (step.send === 'sending' || step.send === 'limited') return false;
+  if (step.report === null) return false;
   return step.detail !== null || step.note.trim() !== '';
 };
 
@@ -119,11 +105,17 @@ export const reportFormReducer = (form: ReportForm, action: ReportAction): Repor
   const { step } = form;
   switch (action.type) {
     case 'pickKind':
-      if (step.kind !== 'choosing') return form;
-      return { ...form, step: editing(action.report) };
-    case 'back':
-      if (!canGoBack(form)) return form;
-      return { ...form, step: { kind: 'choosing' } };
+      if (step.kind !== 'editing' || step.send === 'sending' || form.start !== 'place') return form;
+      if (step.report === action.report) return form;
+      return {
+        ...form,
+        step: {
+          ...step,
+          report: action.report,
+          detail: null,
+          send: step.send === 'failed' ? 'idle' : step.send,
+        },
+      };
     case 'pickDetail':
       if (step.kind !== 'editing' || step.send === 'sending') return form;
       return {
@@ -152,7 +144,7 @@ export const reportFormReducer = (form: ReportForm, action: ReportAction): Repor
 
 export const reportPayload = (form: ReportForm) => {
   const { step } = form;
-  if (step.kind !== 'editing') return null;
+  if (step.kind !== 'editing' || step.report === null) return null;
   const note = step.note.replace(/\s+/g, ' ').trim();
   return {
     kind: step.report,

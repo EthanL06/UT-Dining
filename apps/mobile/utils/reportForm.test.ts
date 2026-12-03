@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  canGoBack,
   canSend,
   detailChoices,
   initialReportForm,
@@ -8,6 +7,7 @@ import {
   type ReportAction,
   type ReportForm,
   reportFormReducer,
+  reportHeading,
   reportKinds,
   reportPayload,
 } from './reportForm';
@@ -28,13 +28,20 @@ describe('reportKinds', () => {
 });
 
 describe('initialReportForm', () => {
-  it('starts a place report by choosing what is wrong', () => {
-    expect(initialReportForm('place').step).toEqual({ kind: 'choosing' });
+  it('starts a place report with nothing picked', () => {
+    expect(initialReportForm('place').step).toMatchObject({ kind: 'editing', report: null });
   });
 
   it('starts menu and dish reports on the menu details', () => {
     expect(initialReportForm('menu').step).toMatchObject({ kind: 'editing', report: 'menu' });
     expect(initialReportForm('dish').step).toMatchObject({ kind: 'editing', report: 'menu' });
+  });
+});
+
+describe('reportHeading', () => {
+  it('names the place only for place reports', () => {
+    expect(reportHeading('place', 'J2')).toBe("What's wrong at J2?");
+    expect(reportHeading('dish', 'J2')).toBe("What's wrong with this dish?");
   });
 });
 
@@ -47,13 +54,27 @@ describe('reportFormReducer', () => {
     expect(canSend(run(form, { type: 'pickDetail', detail: 'closes_earlier' }))).toBe(true);
   });
 
-  it('goes back to the reasons from a place report but not from a dish', () => {
-    const place = run(initialReportForm('place'), { type: 'pickKind', report: 'place' });
-    expect(canGoBack(place)).toBe(true);
-    expect(run(place, { type: 'back' }).step).toEqual({ kind: 'choosing' });
+  it('needs a kind before anything can be sent', () => {
+    const form = run(initialReportForm('place'), { type: 'editNote', note: 'Closed at 7' });
+    expect(canSend(form)).toBe(false);
+    expect(reportPayload(form)).toBeNull();
+    expect(canSend(run(form, { type: 'pickKind', report: 'hours' }))).toBe(true);
+  });
+
+  it('clears the detail but keeps the note when the kind changes', () => {
+    const form = run(
+      initialReportForm('place'),
+      { type: 'pickKind', report: 'hours' },
+      { type: 'pickDetail', detail: 'closes_earlier' },
+      { type: 'editNote', note: 'Sign says 7' },
+      { type: 'pickKind', report: 'place' },
+    );
+    expect(form.step).toMatchObject({ report: 'place', detail: null, note: 'Sign says 7' });
+  });
+
+  it('keeps menu and dish reports on the menu kind', () => {
     const dish = initialReportForm('dish');
-    expect(canGoBack(dish)).toBe(false);
-    expect(run(dish, { type: 'back' })).toBe(dish);
+    expect(run(dish, { type: 'pickKind', report: 'hours' })).toBe(dish);
   });
 
   it('caps the note at the limit', () => {
