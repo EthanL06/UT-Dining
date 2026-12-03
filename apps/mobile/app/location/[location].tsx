@@ -31,11 +31,12 @@ import { useLocationName } from '~/utils/locations';
 import { log } from '~/utils/log';
 import { menuEmptyState, rowsToShow } from '~/utils/menuList';
 import { buildMenuRows, foodMatcher } from '~/utils/menuRows';
+import { menuFoodNames, menuShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 import CategoryHeader from './components/CategoryHeader';
 import FloatingButtons from './components/FloatingButtons';
 import FoodItemRow from './components/FoodItemRow';
-import LocationHeader, { LocationHeaderButtons } from './components/LocationHeader';
+import LocationHeader, { useLocationHeaderItems } from './components/LocationHeader';
 import SelectionBar from './components/SelectionBar';
 import SkeletonItem from './components/SkeletonItem';
 
@@ -65,15 +66,19 @@ const Location = () => {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const setLastOpenedLocation = useMealStripStore((state) => state.setLastOpenedLocation);
-  const { location } = useLocalSearchParams<{ location: string }>();
-  const [selectedDate, setSelectedDate] = useState(getTodayInCentralTime());
+  const {
+    location,
+    date: linkedDate,
+    menu: linkedMenu,
+  } = useLocalSearchParams<{ location: string; date?: string; menu?: string }>();
+  const [selectedDate, setSelectedDate] = useState(linkedDate ?? getTodayInCentralTime());
   const {
     menuData: data,
     status: menuStatus,
     selectedMenu,
     setSelectedMenu,
     filters: menuFilters,
-  } = useMenuData(location, selectedDate);
+  } = useMenuData(location, selectedDate, linkedMenu);
   const isSyncing = useIsFetching({ queryKey: MENU_SYNC_QUERY_KEY }) > 0;
   const { collapsed, toggleCategory, resetExpandedCategories, source, cache } =
     useCategoryExpansion(data);
@@ -86,6 +91,25 @@ const Location = () => {
     stop: stopSelecting,
   } = useMultiSelect();
   const canMealPlan = selectedDate >= getTodayInCentralTime();
+  const menuShare = useMemo(() => {
+    const categories = data?.menus[0]?.menu_categories;
+    if (!selectedMenu || !categories) return null;
+    return menuShareContent(
+      {
+        location,
+        meal: selectedMenu,
+        date: selectedDate,
+        categories: menuFoodNames(categories),
+      },
+      getTodayInCentralTime(),
+    );
+  }, [data, selectedMenu, location, selectedDate]);
+  const headerRightItems = useLocationHeaderItems({
+    location,
+    selecting,
+    onDoneSelecting: stopSelecting,
+    menuShare,
+  });
 
   useEffect(() => {
     if (location) setLastOpenedLocation(location);
@@ -325,13 +349,7 @@ const Location = () => {
         options={{
           title: displayName,
           ...pushedScreenHeaderOptions(theme),
-          headerRight: () => (
-            <LocationHeaderButtons
-              location={location}
-              selecting={selecting}
-              onDoneSelecting={stopSelecting}
-            />
-          ),
+          unstable_headerRightItems: headerRightItems,
         }}
       />
       <FlatList

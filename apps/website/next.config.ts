@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   ...(staticExport ? { output: 'export' as const, images: { unoptimized: true } } : {}),
   basePath,
   trailingSlash: true,
+  pageExtensions: staticExport ? ['tsx', 'ts'] : ['tsx', 'ts', 'dynamic.tsx'],
   poweredByHeader: false,
   transpilePackages: ['@ut-dining/core'],
   env: { NEXT_PUBLIC_BASE_PATH: basePath },

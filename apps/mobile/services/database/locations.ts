@@ -67,3 +67,15 @@ export const getAppInformation = async (
     return null;
   }
 };
+
+export const getShareLocations = async (
+  db: ExpoSQLiteDatabase<typeof schema>,
+): Promise<{ name: string; hasMenus: boolean }[]> => {
+  const rows = await db
+    .select({ name: schema.location.name, hasMenus: schema.location.has_menus })
+    .from(schema.location)
+    .execute();
+  return rows.flatMap((row) =>
+    row.name ? [{ name: row.name, hasMenus: row.hasMenus === true }] : [],
+  );
+};
