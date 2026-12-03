@@ -64,19 +64,20 @@ export function ArchiveCalendar({
                 <div className="grid grid-cols-7 gap-0.5">
                   {month.dates.map((date) => {
                     const picked = date >= from && date <= to;
-                    const has =
-                      available === null ? date >= first && date <= today : available.has(date);
+                    const has = available?.has(date) ?? false;
                     const some = partial.has(date);
                     const tone =
-                      picked && has
-                        ? some
-                          ? 'ring-accent bg-[linear-gradient(135deg,var(--accent)_50%,transparent_50%)] ring-1 ring-inset'
-                          : 'bg-accent'
-                        : has
+                      available === null
+                        ? 'bg-line/70 animate-pulse'
+                        : picked && has
                           ? some
-                            ? 'bg-[linear-gradient(135deg,#e7d9cc_50%,transparent_50%)] ring-1 ring-[#e7d9cc] ring-inset dark:bg-[linear-gradient(135deg,#4a3424_50%,transparent_50%)] dark:ring-[#4a3424]'
-                            : 'bg-[#e7d9cc] dark:bg-[#4a3424]'
-                          : 'ring-line ring-1 ring-inset';
+                            ? 'ring-accent bg-[linear-gradient(135deg,var(--accent)_50%,transparent_50%)] ring-1 ring-inset'
+                            : 'bg-accent'
+                          : has
+                            ? some
+                              ? 'bg-[linear-gradient(135deg,#e7d9cc_50%,transparent_50%)] ring-1 ring-[#e7d9cc] ring-inset dark:bg-[linear-gradient(135deg,#4a3424_50%,transparent_50%)] dark:ring-[#4a3424]'
+                              : 'bg-[#e7d9cc] dark:bg-[#4a3424]'
+                            : 'ring-line ring-1 ring-inset';
                     const day = formatCentralDateKey(date, {
                       month: 'long',
                       day: 'numeric',
@@ -88,7 +89,7 @@ export function ArchiveCalendar({
                         type="button"
                         disabled={!has}
                         title={some ? `${day}, some places only` : day}
-                        aria-label={`${day}${date === today ? ', today' : ''}${some ? ', some places only' : ''}`}
+                        aria-label={`${day}${date === today && available !== null ? ', today' : ''}${some ? ', some places only' : ''}`}
                         aria-pressed={picked}
                         onClick={() => onPick(date)}
                         style={
@@ -98,7 +99,7 @@ export function ArchiveCalendar({
                         }
                         className={`relative flex aspect-square items-center justify-center rounded-[3px] ${tone}`}
                       >
-                        {date === today && (
+                        {date === today && available !== null && (
                           <span
                             aria-hidden
                             className={`size-1.5 rounded-full ${picked && has ? 'bg-white' : 'bg-accent'}`}

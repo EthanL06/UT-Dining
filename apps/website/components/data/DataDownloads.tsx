@@ -20,6 +20,11 @@ import { ArchiveCalendar } from './ArchiveCalendar';
 import { type ArchiveDates, buildArchiveRows, loadArchiveDates } from './archive';
 
 const MAX_DAYS = 186;
+const LAYOUT_FIRST_DATE = '2023-11-01';
+const LAYOUT_DAYS_AHEAD = 15;
+
+const minDate = (a: string, b: string) => (a < b ? a : b);
+const maxDate = (a: string, b: string) => (a > b ? a : b);
 
 type Range = { from: string; to: string; anchor: string | null };
 type Job =
@@ -30,10 +35,10 @@ type Job =
 
 const short = (date: string) => formatCentralDateKey(date, { month: 'short', day: 'numeric' });
 
-export function DataDownloads({ places }: { places: Place[] }) {
+export function DataDownloads({ places, builtOn }: { places: Place[]; builtOn: string }) {
   const [today, setToday] = useState<string | null>(null);
   const [archive, setArchive] = useState<LoadState<ArchiveDates>>({ status: 'loading' });
-  const [range, setRange] = useState<Range | null>(null);
+  const [chosenRange, setRange] = useState<Range | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [format, setFormat] = useState<DownloadFormat>('csv');
   const [job, setJob] = useState<Job>({ status: 'idle' });
@@ -41,7 +46,6 @@ export function DataDownloads({ places }: { places: Place[] }) {
   useEffect(() => {
     const now = toCentralTime().date;
     setToday(now);
-    setRange({ from: addDaysToKey(now, -6), to: now, anchor: null });
     let live = true;
     loadArchiveDates(now)
       .then((value) => {
@@ -66,24 +70,28 @@ export function DataDownloads({ places }: { places: Place[] }) {
     () => new Set(archive.status === 'ready' ? archive.value.partial : []),
     [archive],
   );
-  const first =
+  const day = today ?? builtOn;
+  const loading = today === null || available === null;
+  const first = minDate(
     archive.status === 'ready'
       ? (archive.value.partial[0] ?? ARCHIVE_FIRST_DATE)
-      : ARCHIVE_FIRST_DATE;
-  const last = archive.status === 'ready' ? (archive.value.full.at(-1) ?? today) : today;
+      : ARCHIVE_FIRST_DATE,
+    LAYOUT_FIRST_DATE,
+  );
+  const last = archive.status === 'ready' ? (archive.value.full.at(-1) ?? day) : day;
+  const shownLast = maxDate(last, addDaysToKey(day, LAYOUT_DAYS_AHEAD));
+  const range = chosenRange ?? { from: addDaysToKey(day, -6), to: day, anchor: null };
 
-  if (!today || !range || !last) {
-    return <div aria-busy="true" className="bg-tile h-130 animate-pulse rounded-[28px]" />;
-  }
-
-  const picked = datesInRange(range.from, range.to).filter((date) => available?.has(date) ?? true);
+  const picked = loading
+    ? []
+    : datesInRange(range.from, range.to).filter((date) => available.has(date));
   const tooMany = picked.length > MAX_DAYS;
   const pickedPartial = picked.some((date) => partial.has(date));
   const presets = [
-    { label: 'Today', from: today, to: today },
-    { label: 'Last 7 Days', from: addDaysToKey(today, -6), to: today },
-    { label: 'Last 30 Days', from: addDaysToKey(today, -29), to: today },
-    { label: 'Coming Days', from: addDaysToKey(today, 1), to: last },
+    { label: 'Today', from: day, to: day },
+    { label: 'Last 7 Days', from: addDaysToKey(day, -6), to: day },
+    { label: 'Last 30 Days', from: addDaysToKey(day, -29), to: day },
+    { label: 'Coming Days', from: addDaysToKey(day, 1), to: last },
   ];
 
   const pick = (date: string) =>
@@ -126,6 +134,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
       case 'idle':
       case 'failed':
       case 'empty':
+        if (loading) return 'Download';
         return picked.length === 1 ? 'Download 1 Day' : `Download ${picked.length} Days`;
     }
   })();
@@ -153,8 +162,8 @@ export function DataDownloads({ places }: { places: Place[] }) {
         </div>
         <ArchiveCalendar
           first={first}
-          last={last}
-          today={today}
+          last={shownLast}
+          today={day}
           available={available}
           partial={partial}
           from={range.from}
