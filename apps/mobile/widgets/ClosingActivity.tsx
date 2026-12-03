@@ -9,10 +9,11 @@ import {
   ZStack,
 } from '@expo/ui/swift-ui';
 import {
-  activityBackgroundTint,
   font,
   foregroundStyle,
   frame,
+  labelsHidden,
+  layoutPriority,
   lineLimit,
   minimumScaleFactor,
   monospacedDigit,
@@ -24,31 +25,27 @@ import {
 import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets';
 import type { ClosingActivityProps } from '~/utils/closingActivity';
 
+type Palette = {
+  text: string | { type: 'hierarchical'; style: 'primary' };
+  soft: string | { type: 'hierarchical'; style: 'secondary' };
+  ring: string | { type: 'hierarchical'; style: 'primary' };
+  disc: string;
+};
+
 const ClosingActivity = (props: ClosingActivityProps, env: LiveActivityEnvironment) => {
   'widget';
-  const c =
-    env.colorScheme === 'dark'
-      ? {
-          card: '#1C1C1EEB',
-          text: '#FFFFFF',
-          soft: '#98989F',
-          ring: '#FFFFFF',
-          disc: '#E8762B',
-          muted: '#48484A',
-        }
-      : {
-          card: '#FFFFFFE0',
-          text: '#000000',
-          soft: '#6C6C70',
-          ring: '#1C1C1E',
-          disc: '#BF5700',
-          muted: '#8E8E93',
-        };
-  const island = { text: '#FFFFFF', soft: '#98989F', ring: '#FFFFFF', disc: '#E8762B' };
+  const lockScreen: Palette = {
+    text: { type: 'hierarchical', style: 'primary' },
+    soft: { type: 'hierarchical', style: 'secondary' },
+    ring: { type: 'hierarchical', style: 'primary' },
+    disc: '#BF5700',
+  };
+  const island: Palette = { text: '#FFFFFF', soft: '#98989F', ring: '#FFFFFF', disc: '#E8762B' };
+  const muted = '#8E8E93';
   const closed = env.isStale === true || Date.now() >= props.closesAt;
   const interval = { lower: new Date(props.startedAt), upper: new Date(props.closesAt) };
 
-  const ring = (size: number, disc: string, ringColor: string) => (
+  const ring = (size: number, p: Palette) => (
     <ZStack modifiers={[frame({ width: size, height: size })]}>
       {closed ? null : (
         <ProgressView
@@ -56,14 +53,16 @@ const ClosingActivity = (props: ClosingActivityProps, env: LiveActivityEnvironme
           countsDown
           modifiers={[
             progressViewStyle('circular'),
-            tint(ringColor),
+            labelsHidden(),
+            font({ size: 1 }),
+            tint(p.ring),
             frame({ width: size, height: size }),
           ]}
         />
       )}
       <Circle
         modifiers={[
-          foregroundStyle(closed ? c.muted : disc),
+          foregroundStyle(closed ? muted : p.disc),
           frame({ width: size * 0.8, height: size * 0.8 }),
         ]}
       />
@@ -71,12 +70,13 @@ const ClosingActivity = (props: ClosingActivityProps, env: LiveActivityEnvironme
     </ZStack>
   );
 
-  const timer = (size: number, color: string, width: number) =>
+  const timer = (size: number, p: Palette, width: number) =>
     closed ? (
       <Text
         modifiers={[
           font({ size: Math.max(15, size * 0.6), weight: 'semibold' }),
-          foregroundStyle(c.soft),
+          foregroundStyle(p.soft),
+          lineLimit(1),
         ]}
       >
         Closed
@@ -88,7 +88,7 @@ const ClosingActivity = (props: ClosingActivityProps, env: LiveActivityEnvironme
         modifiers={[
           font({ size, weight: 'semibold' }),
           monospacedDigit(),
-          foregroundStyle(color),
+          foregroundStyle(p.text),
           multilineTextAlignment('trailing'),
           lineLimit(1),
           minimumScaleFactor(0.6),
@@ -97,48 +97,52 @@ const ClosingActivity = (props: ClosingActivityProps, env: LiveActivityEnvironme
       />
     );
 
-  const title = (text: string, soft: string) => (
-    <VStack alignment="leading" spacing={2}>
+  const title = (p: Palette) => (
+    <VStack alignment="leading" spacing={2} modifiers={[layoutPriority(1)]}>
       <Text
-        modifiers={[font({ size: 17, weight: 'semibold' }), foregroundStyle(text), lineLimit(1)]}
+        modifiers={[
+          font({ size: 17, weight: 'semibold' }),
+          foregroundStyle(p.text),
+          lineLimit(1),
+          minimumScaleFactor(0.8),
+        ]}
       >
         {props.name}
       </Text>
-      <Text modifiers={[font({ size: 15 }), foregroundStyle(soft), lineLimit(1)]}>
+      <Text
+        modifiers={[
+          font({ size: 15 }),
+          foregroundStyle(p.soft),
+          lineLimit(1),
+          minimumScaleFactor(0.8),
+        ]}
+      >
         {closed ? props.opensLabel : props.closesLabel}
       </Text>
     </VStack>
   );
 
+  const row = (p: Palette, ringSize: number, timerSize: number, timerWidth: number) => (
+    <HStack spacing={12}>
+      {ring(ringSize, p)}
+      {title(p)}
+      <Spacer />
+      {timer(timerSize, p, timerWidth)}
+    </HStack>
+  );
+
   return {
     banner: (
-      <HStack
-        spacing={14}
-        modifiers={[padding({ horizontal: 18, vertical: 16 }), activityBackgroundTint(c.card)]}
-      >
-        {ring(56, c.disc, c.ring)}
-        {title(c.text, c.soft)}
-        <Spacer />
-        {timer(34, c.text, 120)}
+      <HStack modifiers={[padding({ horizontal: 16, vertical: 14 })]}>
+        {row(lockScreen, 50, 30, 104)}
       </HStack>
     ),
-    expandedLeading: (
-      <HStack modifiers={[padding({ leading: 6, top: 6 })]}>
-        {ring(48, island.disc, island.ring)}
-      </HStack>
+    expandedBottom: (
+      <HStack modifiers={[padding({ horizontal: 4, bottom: 4 })]}>{row(island, 46, 28, 96)}</HStack>
     ),
-    expandedCenter: (
-      <HStack modifiers={[padding({ top: 6 })]}>
-        {title(island.text, island.soft)}
-        <Spacer />
-      </HStack>
-    ),
-    expandedTrailing: (
-      <HStack modifiers={[padding({ trailing: 6, top: 6 })]}>{timer(32, island.text, 110)}</HStack>
-    ),
-    compactLeading: ring(24, island.disc, island.ring),
-    compactTrailing: timer(15, island.text, 56),
-    minimal: ring(24, island.disc, island.ring),
+    compactLeading: ring(24, island),
+    compactTrailing: timer(15, island, 56),
+    minimal: ring(24, island),
   };
 };
 
