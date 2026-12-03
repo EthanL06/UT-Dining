@@ -1,8 +1,11 @@
 # apps/website
 
-Public site, changelog and privacy policy. Next.js 16 on Vercel, server-rendered with ISR. Read the root `AGENTS.md` first and `README.md` here.
+Public site, changelog and privacy policy. Next.js 16, server-rendered with ISR, deployed as a Cloudflare Worker through OpenNext (Vercel serves `utdining.app` until the DNS cutover). Read the root `AGENTS.md` first and `README.md` here.
 
-- Vercel serves the site from `/` at `utdining.app`. `WEBSITE_STATIC_EXPORT=1` builds a static copy in `apps/website/out`, which the Cloudflare PR previews (`website-preview.yml`) and `scripts/qa/size-report.sh` use. `WEBSITE_BASE_PATH` can serve it under a sub-path; links and assets go through `asset` in `lib/site.ts`. The App Store privacy link is `https://utdining.app/privacy-policy/`, so `/privacy-policy/` must not move. `make website` serves it at http://localhost:3001/.
+- Until the DNS cutover, Vercel serves the site at `utdining.app`. `WEBSITE_STATIC_EXPORT=1` builds a static copy in `apps/website/out`, which the Cloudflare PR previews (`website-preview.yml`) and `scripts/qa/size-report.sh` use. `WEBSITE_BASE_PATH` can serve it under a sub-path; links and assets go through `asset` in `lib/site.ts`. The App Store privacy link is `https://utdining.app/privacy-policy/`, so `/privacy-policy/` must not move. `make website` serves it at http://localhost:3001/.
+- Cloudflare: `website-deploy.yml` builds with `opennextjs-cloudflare build --config wrangler.server.jsonc` and deploys on every push to `staging` (Worker `ut-dining-website-staging`, dev Supabase, noindex) and `main` (Worker `ut-dining-website`, prod Supabase, `--env production`). ISR pages live in an R2 bucket per Worker (`open-next.config.ts`). `wrangler.jsonc` is only the static PR preview Worker. Run wrangler from its own install (`npx wrangler@<version>`), because the workspace's pinned esbuild breaks `wrangler deploy` inside the repo.
+- The Worker has no file system at runtime, so never read files with `node:fs` in a page. Import them instead: `.md` files import as strings (`turbopack.rules` in `next.config.ts`), as `app/privacy-policy/page.tsx` does.
+- Production checks go through `siteEnvironment()` in `lib/environment.ts` (`WEBSITE_ENV`, falling back to `VERCEL_ENV`), never `VERCEL_ENV` directly. It hides draft blog posts and blocks crawlers on previews.
 - `next dev` keeps the block below up to date. Commit it when it changes.
 
 <!-- BEGIN:nextjs-agent-rules -->
