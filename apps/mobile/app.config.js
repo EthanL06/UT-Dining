@@ -1,4 +1,7 @@
 import { execSync } from 'node:child_process';
+import configPlugins from 'expo/config-plugins';
+
+const { withPodfile } = configPlugins;
 
 const VARIANT = process.env.APP_VARIANT ?? 'production';
 const IS_DEV = VARIANT !== 'production';
@@ -96,6 +99,15 @@ const updatesConfig = () => {
   };
 };
 
+const withoutInsights = (config) =>
+  withPodfile(config, (podfile) => {
+    podfile.modResults.contents = podfile.modResults.contents.replace(
+      /use_expo_modules!(?!\()/,
+      "use_expo_modules!(exclude: ['expo-insights'])",
+    );
+    return podfile;
+  });
+
 const readGitCommit = () => {
   if (process.env.EAS_BUILD_GIT_COMMIT_HASH) {
     return process.env.EAS_BUILD_GIT_COMMIT_HASH.slice(0, 7);
@@ -168,6 +180,7 @@ export default {
           isAccessMediaLocationEnabled: false,
         },
       ],
+      ...(IS_DEV ? [withoutInsights] : []),
     ],
     experiments: {
       typedRoutes: true,
