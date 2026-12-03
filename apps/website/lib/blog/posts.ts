@@ -1,3 +1,4 @@
+import { siteEnvironment } from '../environment';
 import { dietaryFilters } from './posts/dietary-filters';
 import { diningHalls } from './posts/dining-halls';
 import { favoriteAlerts } from './posts/favorite-alerts';
@@ -21,7 +22,7 @@ export const allPosts: Post[] = [
   twoWeeks,
 ];
 
-export function publishedPosts(list: Post[], environment = process.env.VERCEL_ENV) {
+export function publishedPosts(list: Post[], environment: string | undefined = siteEnvironment()) {
   return environment === 'production' ? list.filter((post) => !post.draft) : list;
 }
 
