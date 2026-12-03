@@ -60,6 +60,16 @@ describe('getHourProblems', () => {
     );
   });
 
+  it('flags hours stored as something other than clock times', () => {
+    const hours = {
+      ...(location().regular_service_hours as object),
+      tuesday: { isClosed: false, timeRanges: [{ open: '7:00', close: 1400 }] },
+    };
+    expect(getHourProblems(location({ regular_service_hours: hours }))).toContain(
+      'Hours on Tuesday are not valid times',
+    );
+  });
+
   it('flags a menu location with no meal times', () => {
     expect(getHourProblems(location({ has_menus: true }))).toEqual(['Has menus but no meal times']);
   });

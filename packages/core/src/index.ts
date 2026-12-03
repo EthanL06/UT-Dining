@@ -4,6 +4,7 @@ export * from './changelog.ts';
 export * from './data-report-inbox.ts';
 export * from './data-reports.ts';
 export * from './hours.ts';
+export * from './hours-check.ts';
 export * from './menu-calendar.ts';
 export * from './menu-export.ts';
 export * from './menu-sync.ts';

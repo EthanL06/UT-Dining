@@ -30,6 +30,25 @@ export interface MealTime {
   end_time: Hhmm;
 }
 
+export const isHhmm = (value: unknown): value is Hhmm =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= 0 &&
+  value <= 2359 &&
+  value % 100 <= 59;
+
+export const END_OF_DAY: Hhmm = 2400;
+
+export const isClosingHhmm = (value: unknown): value is Hhmm =>
+  isHhmm(value) || value === END_OF_DAY;
+
+export const isTimeRange = (value: unknown): value is TimeRange =>
+  typeof value === 'object' &&
+  value !== null &&
+  isHhmm((value as TimeRange).open) &&
+  isClosingHhmm((value as TimeRange).close) &&
+  (value as TimeRange).close > (value as TimeRange).open;
+
 export const toMinutes = (time: Hhmm): number => Math.floor(time / 100) * 60 + (time % 100);
 
 export const formatHhmm = (time: Hhmm): string => {
@@ -46,7 +65,10 @@ export const getOpenRanges = (
 ): TimeRange[] | null => {
   const schedule = hours?.[day];
   if (!schedule || schedule.isClosed || !Array.isArray(schedule.timeRanges)) return null;
-  return schedule.timeRanges.length > 0 ? schedule.timeRanges : null;
+  const stored: unknown[] = schedule.timeRanges;
+  const valid = stored.filter(isTimeRange);
+  if (valid.length === 0) return null;
+  return valid.length === stored.length ? schedule.timeRanges : valid;
 };
 
 export const isWithinRanges = (ranges: TimeRange[] | null, time: Hhmm): boolean => {
