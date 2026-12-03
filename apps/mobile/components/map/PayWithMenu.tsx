@@ -1,21 +1,10 @@
 import { MenuView } from '@expo/ui/community/menu';
-import {
-  Host,
-  HStack,
-  Menu,
-  Section,
-  Image as SwiftImage,
-  Text as SwiftText,
-  Toggle,
-} from '@expo/ui/swift-ui';
+import { Host, HStack, Menu, Section, Spacer, Toggle } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel,
-  background,
   buttonStyle,
-  font,
-  foregroundStyle,
+  contentShape,
   frame,
-  lineLimit,
   shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import { ChevronDown } from 'lucide-react-native';
@@ -30,19 +19,33 @@ import { isPayWith, PAY_WITH_OPTIONS, type PayWith, payWithLabel } from '~/utils
 import { useTheme } from '~/utils/theme';
 
 const MENU_TITLE = 'Show places that take';
+const CHIP_HEIGHT = 34;
 
-const PayWithChip = ({ payWith }: { payWith: PayWith }) => {
+const chipAccessibilityLabel = (payWith: PayWith) =>
+  payWith === 'any' ? 'Pay with' : `Pay with, ${payWithLabel(payWith)}`;
+
+const PayWithChip = ({
+  payWith,
+  hidden = false,
+  onWidth,
+}: {
+  payWith: PayWith;
+  hidden?: boolean;
+  onWidth?: (width: number) => void;
+}) => {
   const theme = useTheme();
   const isOn = payWith !== 'any';
-  const label = payWithLabel(payWith);
   return (
     <View
-      accessible
+      accessible={!hidden}
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
       accessibilityRole="button"
-      accessibilityLabel={isOn ? `Pay with, ${label}` : 'Pay with'}
+      accessibilityLabel={chipAccessibilityLabel(payWith)}
       accessibilityState={{ selected: isOn }}
-      className="h-[34px] flex-row items-center gap-x-1.5 rounded-full px-3.5"
-      style={{ backgroundColor: isOn ? theme.tint : theme.fill }}
+      onLayout={({ nativeEvent }) => onWidth?.(Math.ceil(nativeEvent.layout.width))}
+      className="flex-row items-center gap-x-1.5 rounded-full px-3.5"
+      style={{ height: CHIP_HEIGHT, backgroundColor: isOn ? theme.tint : theme.fill }}
     >
       {isOn && (
         <Image
@@ -52,7 +55,7 @@ const PayWithChip = ({ payWith }: { payWith: PayWith }) => {
         />
       )}
       <Text variant="subheadline" emphasized tone={isOn ? 'onTint' : 'primary'}>
-        {label}
+        {payWithLabel(payWith)}
       </Text>
       <ChevronDown size={14} strokeWidth={2.8} color={isOn ? '#FFFFFF' : theme.label} />
     </View>
@@ -67,74 +70,28 @@ const pick = ({ payWith, onChange }: PayWithMenuProps, next: string) => {
   onChange(next);
 };
 
-const CHIP_HEIGHT = 34;
-const CHIP_PADDING = 27;
-const CHEVRON_WIDTH = 16;
-
-const useLabelWidths = () => {
-  const [widths, setWidths] = useState<Partial<Record<PayWith, number>>>({});
-  const measure = (
-    <View
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{ position: 'absolute', top: 0, left: 0, width: 1000, opacity: 0 }}
-    >
-      {PAY_WITH_OPTIONS.map((option) => (
-        <Text
-          key={option.id}
-          variant="subheadline"
-          emphasized
-          numberOfLines={1}
-          style={{ position: 'absolute', top: 0, left: 0 }}
-          onLayout={({ nativeEvent }) => {
-            const width = Math.ceil(nativeEvent.layout.width);
-            setWidths((current) =>
-              current[option.id] === width ? current : { ...current, [option.id]: width },
-            );
-          }}
-        >
-          {payWithLabel(option.id)}
-        </Text>
-      ))}
-    </View>
-  );
-  return { widths, measure };
-};
-
 const IosPayWithMenu = (props: PayWithMenuProps) => {
-  const theme = useTheme();
-  const { widths, measure } = useLabelWidths();
-  const isOn = props.payWith !== 'any';
-  const color = isOn ? '#FFFFFF' : theme.label;
-  const labelWidth = widths[props.payWith];
-  const width = labelWidth === undefined ? undefined : labelWidth + CHIP_PADDING + CHEVRON_WIDTH;
+  const [width, setWidth] = useState<number | undefined>(undefined);
   return (
-    <View style={{ width, height: CHIP_HEIGHT }}>
-      {measure}
+    <View style={{ height: CHIP_HEIGHT }}>
+      <PayWithChip payWith={props.payWith} hidden onWidth={setWidth} />
       {width !== undefined && (
-        <Host testID="map-filter-pay" ignoreSafeArea="all" style={{ width, height: CHIP_HEIGHT }}>
+        <Host
+          testID="map-filter-pay"
+          ignoreSafeArea="all"
+          style={{ position: 'absolute', top: 0, left: 0, width, height: CHIP_HEIGHT }}
+        >
           <Menu
             modifiers={[buttonStyle('plain')]}
             label={
               <HStack
-                spacing={5}
                 modifiers={[
                   frame({ width, height: CHIP_HEIGHT }),
-                  background(isOn ? theme.tint : theme.fill, shapes.capsule()),
-                  accessibilityLabel(isOn ? `Pay with, ${props.payWith}` : 'Pay with'),
+                  contentShape(shapes.capsule()),
+                  accessibilityLabel(chipAccessibilityLabel(props.payWith)),
                 ]}
               >
-                <SwiftText
-                  modifiers={[
-                    font({ textStyle: 'subheadline', weight: 'semibold' }),
-                    foregroundStyle(color),
-                    lineLimit(1),
-                  ]}
-                >
-                  {payWithLabel(props.payWith)}
-                </SwiftText>
-                <SwiftImage systemName="chevron.down" size={11} color={color} />
+                <Spacer />
               </HStack>
             }
           >
