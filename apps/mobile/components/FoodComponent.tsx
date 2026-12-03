@@ -1,6 +1,6 @@
 import { canRateDish, conflictText, type MenuScoreView } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
-import { Check, ChevronRight, Heart } from 'lucide-react-native';
+import { Check, Heart } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { AllergyWarning } from '~/components/allergies/AllergyWarning';
@@ -172,7 +172,7 @@ const FoodComponent = ({
           </Text>
         )}
         {showExtraInfo && subtitle === undefined && (
-          <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-[3px]">
+          <View className="items-start gap-y-[3px]">
             <Text variant="footnote" tone="secondary">
               {displayNutrient(food.nutrition?.calories)} kcal ·{' '}
               {displayNutrient(food.nutrition?.protein)} protein ·{' '}
@@ -180,7 +180,7 @@ const FoodComponent = ({
               {displayNutrient(food.nutrition?.total_fat)} fat
             </Text>
             {food.allergens && Object.values(food.allergens).some((value) => value === true) && (
-              <View className="flex-row items-center gap-x-1.5">
+              <View className="flex-row flex-wrap items-center gap-1.5">
                 {Object.entries(food.allergens).map(([key, value]) =>
                   value === true ? (
                     <Image
@@ -197,10 +197,9 @@ const FoodComponent = ({
         )}
         <AllergyWarning conflict={conflict} />
       </View>
-      {showExtraInfo && <MenuScore view={score} />}
       {showExtraInfo && isFavorite && <Heart size={15} color={theme.tint} fill={theme.tint} />}
       {showExtraInfo && isMealPlan && <MealPlanIcon size={15} color={theme.tint} filled />}
-      {!selection?.selecting && <ChevronRight size={17} color={theme.tertiaryLabel} />}
+      {showExtraInfo && <MenuScore view={score} />}
     </View>
   );
 

@@ -1,5 +1,5 @@
-import { formatCentralDateKey, toCentralTime } from '@ut-dining/core';
-import type { Health } from './menu-health';
+import { formatCentralDateKey, toCentralTime } from './central-time.ts';
+import type { PublicHealth } from './service-status.ts';
 
 export interface FavoriteAlertRun {
   ran_at: string;
@@ -17,7 +17,7 @@ export interface FavoriteAlertStatus {
 }
 
 export interface FavoriteAlertCheck {
-  health: Health;
+  health: PublicHealth;
   state: string;
   detail: string;
 }

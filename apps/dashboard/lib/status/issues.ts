@@ -1,4 +1,4 @@
-import type { FavoriteAlertCheck } from './favorite-alerts';
+import type { FavoriteAlertCheck } from '@ut-dining/core';
 import type { CheckedLocation } from './location-checks';
 import type { Health } from './menu-health';
 import type { MenuStatus } from './menu-status';

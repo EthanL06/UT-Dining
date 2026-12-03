@@ -1,6 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
-import { toCentralTime } from '@ut-dining/core';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve, sep } from 'node:path';
+import { datesManifestFromTree, toCentralTime } from '@ut-dining/core';
 import {
   buildDay,
   type Dish,
@@ -91,6 +91,16 @@ const write = async (path: string, contents: string) => {
   await writeFile(path, contents);
 };
 
+const listFiles = async (dir: string, sub: string): Promise<string[]> => {
+  try {
+    const entries = await readdir(join(dir, sub), { recursive: true });
+    return entries.map((entry) => `${sub}/${entry.split(sep).join('/')}`);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
+};
+
 const main = async () => {
   const started = performance.now();
   const outDir = process.env.EXPORT_DIR;
@@ -124,6 +134,12 @@ const main = async () => {
   const locations = (await loadLocations(supabase)).map(exportLocation);
   await write(join(dir, 'locations.json'), `${JSON.stringify(locations, null, 2)}\n`);
   await write(join(dir, 'locations.csv'), locationsCsv(locations));
+
+  const manifest = datesManifestFromTree([
+    ...(await listFiles(dir, 'menus')),
+    ...(await listFiles(dir, 'archive/wayback')),
+  ]);
+  await write(join(dir, 'dates.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
   log.info(
     `Exported ${items} menu items, ${allDishes.length} dishes (${allDishes.length - before} new) and ${locations.length} locations in ${((performance.now() - started) / 1000).toFixed(1)}s`,

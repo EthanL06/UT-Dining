@@ -196,6 +196,31 @@ export const archiveDatesFromTree = (paths: readonly string[]): string[] =>
 export const waybackDatesFromTree = (paths: readonly string[]): string[] =>
   datesUnder(paths, /^archive\/wayback\/\d{4}\/(\d{4}-\d{2}-\d{2})\.json$/);
 
+export interface DatesManifest {
+  menus: string[];
+  wayback: string[];
+}
+
+export const datesManifestFromTree = (paths: readonly string[]): DatesManifest => ({
+  menus: archiveDatesFromTree(paths),
+  wayback: waybackDatesFromTree(paths),
+});
+
+const dateKeys = (value: unknown): string[] | null =>
+  Array.isArray(value) &&
+  value.every((date) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date))
+    ? [...value].sort()
+    : null;
+
+export const parseDatesManifest = (value: unknown): DatesManifest | null => {
+  if (typeof value !== 'object' || value === null) return null;
+  const record = value as Record<string, unknown>;
+  const menus = dateKeys(record.menus);
+  const wayback = dateKeys(record.wayback ?? []);
+  if (menus === null || wayback === null || menus.length === 0) return null;
+  return { menus, wayback };
+};
+
 export const datesInRange = (from: string, to: string): string[] => {
   const dates: string[] = [];
   const start = Date.parse(`${from}T00:00:00Z`);
