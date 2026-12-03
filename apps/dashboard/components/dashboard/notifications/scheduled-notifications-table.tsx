@@ -85,6 +85,7 @@ export function ScheduledNotificationsTable({
                   <Group gap="xs">
                     <Tooltip label={notification.redirect_url}>
                       <ActionIcon
+                        aria-label="Open link"
                         variant="subtle"
                         size="sm"
                         component="a"
@@ -118,6 +119,7 @@ export function ScheduledNotificationsTable({
                 <Group gap="xs">
                   <Tooltip label="Delete notification">
                     <ActionIcon
+                      aria-label="Delete notification"
                       variant="subtle"
                       color="red"
                       size="sm"

@@ -122,6 +122,7 @@ export function HelpSupportSection({ initialConfig }: HelpSupportSectionProps) {
                   Reset to Defaults
                 </Button>
                 <ActionIcon
+                  aria-label="Add link"
                   variant="white"
                   c={'var(--color-UTColors)'}
                   onClick={handleAddLink}
@@ -163,6 +164,7 @@ export function HelpSupportSection({ initialConfig }: HelpSupportSectionProps) {
                       </Stack>
 
                       <ActionIcon
+                        aria-label="Remove link"
                         variant="subtle"
                         color="red"
                         onClick={() => handleDeleteLink(link.id)}

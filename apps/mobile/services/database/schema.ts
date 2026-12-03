@@ -207,6 +207,14 @@ export const app_information = sqliteTable('app_information', {
   app_version: text('app_version'),
 });
 
+export const dish_score = sqliteTable('dish_score', {
+  id: text('id').primaryKey(),
+  location_id: text('location_id').notNull(),
+  dish: text('dish').notNull(),
+  liked: integer('liked').notNull(),
+  total: integer('total').notNull(),
+});
+
 export type Location = typeof location.$inferSelect;
 export type LocationType = typeof location_type.$inferSelect;
 export type Menu = typeof menu.$inferSelect;

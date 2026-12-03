@@ -12,6 +12,7 @@ import {
   IconMessageReport,
   IconSettings,
   IconSpeakerphone,
+  IconThumbUp,
   IconUsers,
 } from '@tabler/icons-react';
 import Image from 'next/image';
@@ -43,6 +44,7 @@ function NavbarLink({ icon: Icon, label, href, active, onClick }: NavbarLinkProp
   return (
     <Tooltip label={label} position="right" transitionProps={{ duration: 0 }}>
       <UnstyledButton
+        aria-label={label}
         component={href ? 'a' : 'button'}
         onClick={handleClick}
         href={href}
@@ -81,6 +83,7 @@ const mockdata = [
     href: '/dashboard/announcements',
   },
   { icon: IconMessageReport, label: 'Reports', href: '/dashboard/reports' },
+  { icon: IconThumbUp, label: 'Dish Ratings', href: '/dashboard/ratings' },
   { icon: IconFlag, label: 'Feature Flags', href: '/dashboard/feature-flags' },
 ];
 
@@ -120,6 +123,7 @@ export function DashboardNavbar() {
         {isDevelopment && (
           <Tooltip label="Development Mode" position="right" transitionProps={{ duration: 0 }}>
             <UnstyledButton
+              aria-label="Development Mode"
               className="group flex items-center justify-center rounded-md hover:!bg-[var(--mantine-color-blue-7)]"
               h={50}
               w={50}
