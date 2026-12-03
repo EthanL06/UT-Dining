@@ -5,6 +5,7 @@ import { APP_STORE_URL, asset } from '@/lib/site';
 
 const menuLinks = [
   { href: '/#features', label: 'Features' },
+  { href: '/blog/', label: 'Blog' },
   { href: '/changelog/', label: 'Changelog' },
   { href: '/privacy-policy/', label: 'Privacy Policy' },
 ];
@@ -42,6 +43,12 @@ export function SiteHeader() {
           className="hover:text-accent-text hidden rounded-full px-3.5 py-2 sm:block"
         >
           Features
+        </Link>
+        <Link
+          href="/blog/"
+          className="hover:text-accent-text hidden rounded-full px-3.5 py-2 sm:block"
+        >
+          Blog
         </Link>
         <Link
           href="/changelog/"

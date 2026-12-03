@@ -44,6 +44,9 @@ export async function SiteFooter() {
             <a href={APP_STORE_URL} className={linkClass}>
               Download
             </a>
+            <Link href="/blog/" className={linkClass}>
+              Blog
+            </Link>
             <Link href="/changelog/" className={linkClass}>
               Changelog
             </Link>

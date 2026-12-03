@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppStoreButton } from '@/components/AppStoreButton';
+import { HomeTips } from '@/components/HomeTips';
 import { JsonLd } from '@/components/JsonLd';
 import { Phone } from '@/components/Phone';
 import { PressPill } from '@/components/PressPill';
@@ -243,6 +244,8 @@ export default async function Home() {
             </div>
           )}
         </section>
+
+        <HomeTips />
       </main>
 
       <SiteFooter />

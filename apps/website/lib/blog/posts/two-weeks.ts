@@ -1,0 +1,32 @@
+import type { Post } from '../types';
+
+export const twoWeeks: Post = {
+  slug: 'menus-two-weeks-ahead',
+  title: 'See menus two weeks ahead',
+  description:
+    "Scroll a UT dining hall's dates in UT Dining to see menus up to two weeks ahead, and look back at past days.",
+  dek: "Know what's for dinner next Thursday.",
+  category: 'How to',
+  date: '2026-12-03',
+  cover: { kind: 'dates', tone: 'soft' },
+  body: {
+    kind: 'steps',
+    numbered: true,
+    steps: [
+      {
+        title: 'Open a dining hall.',
+        visual: { kind: 'phone', src: '/screenshots/menu.jpg', alt: 'A dining hall menu' },
+      },
+      {
+        title: 'Scroll the dates.',
+        body: 'About two weeks ahead, and back through past days. Days with no menu are dimmed.',
+        visual: { kind: 'dateStrip' },
+      },
+      { title: 'Tap Today to jump back.' },
+    ],
+  },
+  next: {
+    title: 'UT posts menus as it plans them, so later days can still change.',
+    links: [],
+  },
+};
