@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from '@ut-dining/core';
 import {
   Coffee,
   type LucideIcon,
@@ -24,7 +25,7 @@ export const PLACE_COLORS: Record<string, { default: string; colorBlind: string 
   microwave: { default: '#C0392B', colorBlind: '#556B2F' },
   'Coffee Shop': { default: '#5C3A21', colorBlind: '#D2691E' },
   'Convenience Store': { default: '#36827F', colorBlind: '#004D60' },
-  'Dining Hall': { default: '#BF5700', colorBlind: '#5A2200' },
+  'Dining Hall': { default: BRAND_COLORS.burntOrange, colorBlind: '#5A2200' },
   'Food & Drink': { default: '#D97706', colorBlind: '#C2185B' },
   'Food Truck': { default: '#43A047', colorBlind: '#7B1FA2' },
 };

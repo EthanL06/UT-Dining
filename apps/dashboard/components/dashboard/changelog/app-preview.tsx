@@ -2,11 +2,11 @@
 
 import { Group, SegmentedControl, Stack, Switch } from '@mantine/core';
 import { IconChevronLeft, IconChevronRight, IconChevronUp } from '@tabler/icons-react';
-import { formatCentralDateKey } from '@ut-dining/core';
+import { BRAND_COLORS, formatCentralDateKey } from '@ut-dining/core';
 import { type CSSProperties, useState } from 'react';
 import type { ChangelogChange } from '@/types/changelog';
 
-const ACCENT = '#BF5700';
+const ACCENT = BRAND_COLORS.burntOrange;
 const PHONE_WIDTH = 390;
 const PHONE_HEIGHT = 844;
 const SCALE = 0.72;
