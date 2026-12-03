@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeBackend } from './backend';
+import { dashboardUrl, describeBackend } from './backend';
 
 describe('describeBackend', () => {
   it.each([
@@ -15,4 +15,21 @@ describe('describeBackend', () => {
   ])('%s is %s', (url, kind, host) => {
     expect(describeBackend(url)).toEqual({ kind, host });
   });
+});
+
+describe('dashboardUrl', () => {
+  it('opens the live dashboard from the App Store app', () => {
+    expect(dashboardUrl('https://yrmylgizphirqqkzgbth.supabase.co')).toBe(
+      'https://dashboard.utdining.app',
+    );
+  });
+
+  it.each(['https://bdnlfwyfgvaployvrivk.supabase.co', 'http://127.0.0.1:54321', undefined])(
+    'opens the staging dashboard for %s',
+    (url) => {
+      expect(dashboardUrl(url)).toBe(
+        'https://ut-dining-dashboard-git-staging-ethanl06s-projects.vercel.app',
+      );
+    },
+  );
 });
