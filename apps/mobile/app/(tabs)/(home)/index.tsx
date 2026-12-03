@@ -5,7 +5,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { Heart } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { Linking, RefreshControl, View } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import Reanimated, {
   runOnJS,
@@ -24,6 +24,7 @@ import { RefreshDrop } from '~/components/home/RefreshDrop';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import OnboardingScreen from '~/components/onboarding/OnboardingScreen';
 import { TabSwipe } from '~/components/TabSwipe';
+import { Button } from '~/components/ui/Button';
 import { GroupedSection } from '~/components/ui/Grouped';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
@@ -200,15 +201,12 @@ export default function Home() {
         <Text variant="subheadline" tone="secondary" className="mb-4 max-w-64 text-center">
           If you just updated the app, close and reopen the app.
         </Text>
-        <TouchableOpacity
+        <Button
+          label="Reload"
+          size="sm"
+          style={{ alignSelf: 'center' }}
           onPress={() => void syncNow()}
-          className="rounded-full px-4 py-2"
-          style={{ backgroundColor: theme.tint }}
-        >
-          <Text variant="subheadline" emphasized tone="onTint">
-            Reload
-          </Text>
-        </TouchableOpacity>
+        />
       </CenteredMessage>
     );
   }
@@ -255,15 +253,12 @@ export default function Home() {
             <Text variant="subheadline" tone="secondary" className="mb-4 text-center">
               UT Dining needs a connection the first time you open it.
             </Text>
-            <TouchableOpacity
-              onPress={() => menuSync.refetch()}
-              className="rounded-full px-4 py-2"
-              style={{ backgroundColor: theme.tint }}
-            >
-              <Text variant="subheadline" emphasized tone="onTint">
-                Try again
-              </Text>
-            </TouchableOpacity>
+            <Button
+              label="Try again"
+              size="sm"
+              style={{ alignSelf: 'center' }}
+              onPress={() => void menuSync.refetch()}
+            />
           </CenteredMessage>
         ) : (
           <Reanimated.ScrollView

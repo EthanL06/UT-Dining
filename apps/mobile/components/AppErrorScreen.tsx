@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { Button } from '~/components/ui/Button';
 import { Text } from '~/components/ui/Text';
 import { reloadApp } from '~/services/qa/updates';
 import { useSettingsStore } from '~/store/useSettingsStore';
@@ -43,17 +43,14 @@ export function AppErrorScreen({ title, message, error, source, onRetry }: AppEr
       <Text variant="callout" tone="secondary" className="text-center">
         {message}
       </Text>
-      <PressableScale
+      <Button
         testID="app-error-retry"
-        accessibilityRole="button"
+        label={onRetry ? 'Try again' : 'Restart app'}
+        size="lg"
+        containerStyle={{ marginTop: 16 }}
+        style={{ alignSelf: 'center' }}
         onPress={onRetry ?? restart}
-        style={{ backgroundColor: theme.tint }}
-        className="mt-4 rounded-full px-6 py-3"
-      >
-        <Text variant="callout" emphasized tone="onTint">
-          {onRetry ? 'Try again' : 'Restart app'}
-        </Text>
-      </PressableScale>
+      />
     </View>
   );
 }
