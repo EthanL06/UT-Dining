@@ -1,3 +1,4 @@
+export * from './allergy-profile.ts';
 export * from './app-users.ts';
 export * from './brand.ts';
 export * from './central-time.ts';

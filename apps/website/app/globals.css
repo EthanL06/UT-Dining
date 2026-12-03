@@ -17,6 +17,7 @@
   --on-strong: #ffffff;
   --on-strong-muted: #c5cdd3;
   --bezel: #0f1215;
+  --danger: #c4161c;
 }
 
 :root[data-theme="dark"] {
@@ -33,6 +34,7 @@
   --on-strong: #ffffff;
   --on-strong-muted: #c5cdd3;
   --bezel: #3a3a3c;
+  --danger: #ff6961;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -50,6 +52,7 @@
     --on-strong: #ffffff;
     --on-strong-muted: #c5cdd3;
     --bezel: #3a3a3c;
+    --danger: #ff6961;
   }
 }
 
@@ -95,6 +98,7 @@
   --color-on-strong: var(--on-strong);
   --color-on-strong-muted: var(--on-strong-muted);
   --color-bezel: var(--bezel);
+  --color-danger: var(--danger);
   --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
 }
 

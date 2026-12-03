@@ -2,6 +2,7 @@ export type OnboardingScreenKey = 'home' | 'menu' | 'map' | 'food' | 'notificati
 
 export type OnboardingAction =
   | 'continue'
+  | 'allergies'
   | 'notifications'
   | 'location'
   | 'nearby'
@@ -83,6 +84,18 @@ export const ONBOARDING_FLOW: OnboardingStep[] = [
     dim: 0.45,
     action: 'continue',
     primary: 'Continue',
+    banner: null,
+  },
+  {
+    id: 'allergies',
+    title: 'Avoiding any foods?',
+    body: 'We’ll flag dishes that contain them.',
+    screen: 'menu',
+    shift: 0,
+    spotlight: rect(12, 421, 366, 124, 26),
+    dim: 0.45,
+    action: 'allergies',
+    primary: 'Save',
     banner: null,
   },
   {
@@ -168,6 +181,7 @@ export const clampStep = (step: number) =>
   Math.max(0, Math.min(ONBOARDING_FLOW.length - 1, Math.floor(step)));
 
 export const hasDecline = (step: OnboardingStep) =>
+  step.action === 'allergies' ||
   step.action === 'notifications' ||
   step.action === 'location' ||
   step.action === 'nearby' ||

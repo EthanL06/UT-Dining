@@ -92,7 +92,7 @@ const FavoriteSection = ({
               name: item.name,
               link: item.link ?? '',
               nutrition: undefined,
-              allergens: undefined,
+              allergens: item,
             }}
             categoryName={item.category_name}
             location={item.location_name}
