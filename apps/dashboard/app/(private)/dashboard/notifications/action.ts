@@ -2,7 +2,7 @@
 
 import { checkNotification, formatCentral } from '@ut-dining/core';
 import { log } from '@/lib/log';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
 
 export interface NotificationData {
   title: string;
@@ -21,7 +21,7 @@ export async function sendNotification(data: NotificationData) {
   });
   if (!checked.ok) return { success: false, message: checked.error };
 
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data: response, error } = await supabase.functions.invoke('manual-push-notification', {
     body: {
@@ -65,7 +65,7 @@ export async function scheduleNotification(data: NotificationData) {
   if (!checked.ok) return { success: false, message: checked.error };
   const scheduledAt = checked.value.scheduledAt ?? new Date(data.scheduledAt);
 
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { error } = await supabase.from('notifications').insert({
     title: checked.value.title,
@@ -92,7 +92,7 @@ export async function scheduleNotification(data: NotificationData) {
 }
 
 export async function getScheduledNotifications() {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase
     .from('notifications')
@@ -109,7 +109,7 @@ export async function getScheduledNotifications() {
 }
 
 export async function deleteScheduledNotification(id: string) {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { error } = await supabase.from('notifications').delete().eq('id', id);
 
@@ -130,7 +130,7 @@ export async function deleteScheduledNotification(id: string) {
 }
 
 export async function getNotificationTypes() {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase
     .from('notification_types')
