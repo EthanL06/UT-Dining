@@ -20,5 +20,6 @@ auditConfig:
     - GHSA-mrhx-c7xc-m3w5
 
 patchedDependencies:
+  expo-quick-actions@6.0.2: patches/expo-quick-actions@6.0.2.patch
   expo-router@58.0.26: patches/expo-router@58.0.26.patch
   react-native-screens@4.30.0: patches/react-native-screens@4.30.0.patch
