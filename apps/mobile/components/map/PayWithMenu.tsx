@@ -10,13 +10,12 @@ import {
 import { ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
+import { Chip, useChipColors } from '~/components/ui/Chip';
 import { Image } from '~/components/ui/Image';
-import { Text } from '~/components/ui/Text';
 import { PAYMENT_INFO_ICONS } from '~/data/PaymentInfo';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { haptics } from '~/utils/haptics';
 import { isPayWith, PAY_WITH_OPTIONS, type PayWith, payWithLabel } from '~/utils/mapFilters';
-import { useTheme } from '~/utils/theme';
 
 const MENU_TITLE = 'Show places that take';
 const CHIP_HEIGHT = 34;
@@ -34,8 +33,8 @@ const PayWithChip = ({
   hidden?: boolean;
   onWidth?: (width: number) => void;
 }) => {
-  const theme = useTheme();
   const isOn = payWith !== 'any';
+  const colors = useChipColors(isOn);
   return (
     <View
       accessible={!hidden}
@@ -45,24 +44,26 @@ const PayWithChip = ({
       accessibilityLabel={chipAccessibilityLabel(payWith)}
       accessibilityState={{ selected: isOn }}
       onLayout={({ nativeEvent }) => onWidth?.(Math.ceil(nativeEvent.layout.width))}
-      className="flex-row items-center gap-x-1.5 rounded-full px-3.5"
-      style={{ height: CHIP_HEIGHT, backgroundColor: isOn ? theme.tint : theme.fill }}
+      className="flex-row"
     >
-      <View className={isOn ? 'h-5 w-5 overflow-hidden' : '-mr-1.5 h-5 w-0 overflow-hidden'}>
-        {COIN_OPTIONS.map((option) => (
-          <Image
-            key={option}
-            source={PAYMENT_INFO_ICONS[option]}
-            className="absolute size-5 rounded-full"
-            contentFit="contain"
-            style={{ opacity: option === payWith ? 1 : 0 }}
-          />
-        ))}
-      </View>
-      <Text variant="subheadline" emphasized tone={isOn ? 'onTint' : 'primary'}>
-        {payWithLabel(payWith)}
-      </Text>
-      <ChevronDown size={14} strokeWidth={2.8} color={isOn ? '#FFFFFF' : theme.label} />
+      <Chip
+        label={payWithLabel(payWith)}
+        selected={isOn}
+        leading={
+          <View className={isOn ? 'h-5 w-5 overflow-hidden' : '-mr-1.5 h-5 w-0 overflow-hidden'}>
+            {COIN_OPTIONS.map((option) => (
+              <Image
+                key={option}
+                source={PAYMENT_INFO_ICONS[option]}
+                className="absolute size-5 rounded-full"
+                contentFit="contain"
+                style={{ opacity: option === payWith ? 1 : 0 }}
+              />
+            ))}
+          </View>
+        }
+        trailing={<ChevronDown size={14} strokeWidth={2.8} color={colors.foreground} />}
+      />
     </View>
   );
 };
