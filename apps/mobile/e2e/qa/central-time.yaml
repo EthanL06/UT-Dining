@@ -13,7 +13,7 @@ tags:
     element: 'Kins Dining, Temporarily closed'
     direction: DOWN
     timeout: 30000
-- assertVisible: 'J2 Dining, Open until 9:00 PM'
+- assertVisible: 'J2 Dining, Closes in 30 min'
 - assertVisible: 'JCL Dining, Opens tomorrow at 11:00 AM'
 - takeScreenshot: central-evening-home
 - runFlow:

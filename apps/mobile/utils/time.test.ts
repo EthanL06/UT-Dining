@@ -132,9 +132,9 @@ describe('getMinutesUntilClose', () => {
 });
 
 describe('statusDotTone', () => {
-  it('turns amber in the last 30 minutes', () => {
-    expect(statusDotTone(true, 31)).toBe('open');
-    expect(statusDotTone(true, 30)).toBe('closingSoon');
+  it('turns amber in the last hour', () => {
+    expect(statusDotTone(true, 61)).toBe('open');
+    expect(statusDotTone(true, 60)).toBe('closingSoon');
     expect(statusDotTone(true, 1)).toBe('closingSoon');
   });
 
