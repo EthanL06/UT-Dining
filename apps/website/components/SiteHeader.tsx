@@ -1,6 +1,9 @@
+'use client';
+
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { APP_STORE_URL, asset } from '@/lib/site';
 
 const menuLinks = [
@@ -21,10 +24,19 @@ const navLinks = [
 
 type Page = (typeof navLinks)[number]['page'];
 
-export function SiteHeader({ current, wide = false }: { current?: Page; wide?: boolean } = {}) {
+const widePages: readonly Page[] = ['menus'];
+
+function pageFor(pathname: string): Page | undefined {
+  const segment = pathname.split('/').find(Boolean);
+  return navLinks.find((link) => link.page === segment)?.page;
+}
+
+export function SiteHeader() {
+  const current = pageFor(usePathname());
+  const wide = current !== undefined && widePages.includes(current);
   return (
     <header
-      className={`relative mx-auto flex h-18 items-center justify-between gap-3 px-6 ${wide ? 'max-w-360' : 'max-w-290'}`}
+      className={`ease-spring relative mx-auto flex h-18 items-center justify-between gap-3 px-6 transition-[max-width] duration-750 motion-reduce:transition-none ${wide ? 'max-w-360' : 'max-w-290'}`}
     >
       <Link
         href="/"
