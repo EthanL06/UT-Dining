@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AppStoreButton } from '@/components/AppStoreButton';
 import { PostBody } from '@/components/blog/PostBody';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -9,7 +10,7 @@ import { formatPostDate } from '@/lib/blog/dates';
 import { getDiningHalls } from '@/lib/blog/dining-halls';
 import { getPost, postHref, posts } from '@/lib/blog/posts';
 import { postStructuredData } from '@/lib/blog/structured-data';
-import { APP_STORE_URL, pageMetadata } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -63,7 +64,7 @@ export default async function PostPage({ params }: Params) {
           <h2 className="max-w-140 text-[28px] leading-[1.1] font-bold tracking-tight md:text-[30px]">
             {post.next.title}
           </h2>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             {post.next.links.map((link) =>
               link.href.startsWith('/') ? (
                 <Link key={link.href} href={link.href} className={linkClass}>
@@ -75,12 +76,7 @@ export default async function PostPage({ params }: Params) {
                 </a>
               ),
             )}
-            <a
-              href={APP_STORE_URL}
-              className="bg-strong text-on-strong rounded-full px-5 py-3.5 font-semibold hover:opacity-90"
-            >
-              Get UT Dining
-            </a>
+            <AppStoreButton />
           </div>
         </section>
       </main>

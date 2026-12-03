@@ -1,9 +1,11 @@
 import {
   type DaySchedule,
+  formatCentralDateKey,
   formatHhmm,
   type Hhmm,
   type MealTime,
   type ServiceHours,
+  toCentralTime,
   toMinutes,
   type Weekday,
 } from '@ut-dining/core';
@@ -32,6 +34,24 @@ export const CHART_DAYS: { key: Weekday; label: string }[] = [
   { key: 'saturday', label: 'Sat' },
   { key: 'sunday', label: 'Sun' },
 ];
+
+export type ChartDay = { key: Weekday; label: string; date: string; today: boolean };
+
+const DAY_MS = 86_400_000;
+
+export function chartDays(now: Date = new Date()): ChartDay[] {
+  const todayKey = toCentralTime(now).date;
+  const noon = Date.parse(`${todayKey}T18:00:00Z`);
+  return Array.from({ length: 7 }, (_, offset) => {
+    const central = toCentralTime(new Date(noon + offset * DAY_MS));
+    return {
+      key: central.day,
+      label: CHART_DAYS.find((day) => day.key === central.day)?.label ?? '',
+      date: formatCentralDateKey(central.date, { month: 'short', day: 'numeric' }),
+      today: offset === 0,
+    };
+  });
+}
 
 const round = (value: number) => Math.round(value * 10) / 10;
 

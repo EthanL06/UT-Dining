@@ -1,3 +1,4 @@
+import { toCentralTime } from '@ut-dining/core';
 import { upcomingDays } from '@/lib/blog/dates';
 import { type DiningHall, dayBars, shortHallName } from '@/lib/blog/hours';
 import type { Cover, RankedItem } from '@/lib/blog/types';
@@ -34,7 +35,7 @@ function Hours({ halls }: { halls: DiningHall[] }) {
         <div key={hall.name} className="grid grid-cols-[38px_1fr] items-center gap-2">
           <span className="text-on-strong-muted">{shortHallName(hall.name)}</span>
           <div className="relative h-2.5 rounded-full bg-white/10">
-            {dayBars(hall.regular_service_hours?.wednesday).map((bar) => (
+            {dayBars(hall.regular_service_hours?.[toCentralTime().day]).map((bar) => (
               <div
                 key={bar.left}
                 className="absolute top-0 h-2.5 rounded-full bg-[#f08a3c]"

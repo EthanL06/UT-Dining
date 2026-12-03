@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { type DiningHall, dayBars, formatClock, groupHalls, shortHallName } from './hours';
+import {
+  chartDays,
+  type DiningHall,
+  dayBars,
+  formatClock,
+  groupHalls,
+  shortHallName,
+} from './hours';
 
 const open = (...ranges: [number, number][]) => ({
   isClosed: false,
@@ -74,5 +81,22 @@ describe('formatting', () => {
 
   it('shortens hall names', () => {
     expect(shortHallName('Kins Dining')).toBe('Kins');
+  });
+});
+
+describe('chartDays', () => {
+  it('starts on today in Central time and runs seven days', () => {
+    const days = chartDays(new Date('2026-12-04T03:00:00Z'));
+    expect(days.map((day) => day.key)).toEqual([
+      'thursday',
+      'friday',
+      'saturday',
+      'sunday',
+      'monday',
+      'tuesday',
+      'wednesday',
+    ]);
+    expect(days[0]).toMatchObject({ label: 'Thu', date: 'Dec 3', today: true });
+    expect(days[4]).toMatchObject({ label: 'Mon', date: 'Dec 7', today: false });
   });
 });

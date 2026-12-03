@@ -1,5 +1,5 @@
 import {
-  CHART_DAYS,
+  chartDays,
   type DiningHall,
   dayBars,
   formatClock,
@@ -16,14 +16,16 @@ function joinNames(names: string[]) {
 function WeekChart({ hall }: { hall: DiningHall }) {
   return (
     <div className="grid gap-2.5">
-      {CHART_DAYS.map((day) => {
+      {chartDays().map((day) => {
         const bars = dayBars(hall.regular_service_hours?.[day.key]);
         return (
           <div
             key={day.key}
-            className="text-muted grid grid-cols-[40px_1fr] items-center gap-2.5 text-[13px]"
+            className="text-muted grid grid-cols-[64px_1fr] items-center gap-2.5 text-[13px]"
           >
-            <span>{day.label}</span>
+            <span className={day.today ? 'text-ink font-semibold' : ''}>
+              {day.today ? 'Today' : `${day.label} ${day.date.split(' ')[1]}`}
+            </span>
             <div className="bg-bg relative h-4 rounded-full">
               {bars.map((bar) => (
                 <div
@@ -37,7 +39,7 @@ function WeekChart({ hall }: { hall: DiningHall }) {
           </div>
         );
       })}
-      <div className="text-muted flex justify-between pl-12.5 text-xs" aria-hidden>
+      <div className="text-muted flex justify-between pl-[74px] text-xs" aria-hidden>
         <span>7 AM</span>
         <span>Noon</span>
         <span>5 PM</span>
