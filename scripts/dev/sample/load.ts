@@ -197,3 +197,10 @@ await request('changelog?on_conflict=version', {
   body: JSON.stringify(changelog),
 });
 console.log(`  ok    ${changelog.length} changelog entries`);
+
+execFileSync(join(root, 'scripts/dev/db.sh'), ['psql', '-q', '-v', 'ON_ERROR_STOP=1'], {
+  cwd: root,
+  input: readFileSync(join(root, 'scripts/dev/sample/ratings.sql'), 'utf8'),
+  stdio: ['pipe', 'ignore', 'inherit'],
+});
+console.log('  ok    dish ratings at J2 Dining from 40 sample voters');
