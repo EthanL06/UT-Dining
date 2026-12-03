@@ -92,6 +92,13 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: pnpm turbo run typecheck test --cache-dir=.turbo/cache
 
+      - name: Tests in another time zone
+        if: steps.scope.outputs.docs_only != 'true'
+        run: pnpm -r --if-present run test
+        env:
+          TZ: Asia/Tokyo
+          TEST_TZ: Asia/Tokyo
+
       - name: Build web apps
         if: steps.scope.outputs.docs_only != 'true'
         run: pnpm turbo run build --filter=@ut-dining/dashboard --filter=@ut-dining/website --cache-dir=.turbo/cache

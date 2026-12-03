@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-process.env.TZ = 'America/Chicago';
+process.env.TZ = process.env.TEST_TZ ?? 'America/Chicago';
 
 export default defineConfig({
   resolve: {
