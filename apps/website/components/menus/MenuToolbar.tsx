@@ -15,6 +15,8 @@ import {
   NO_MENU_FILTERS,
 } from '@ut-dining/core';
 import { ArrowDownUp, SlidersHorizontal, X } from 'lucide-react';
+import { Segmented } from '@/components/ui/Segmented';
+import { ToggleChip } from '@/components/ui/ToggleChip';
 import { usePopover } from './usePopover';
 
 type Props = {
@@ -30,27 +32,6 @@ type Props = {
 const toggle = <T,>(list: T[], value: T) =>
   list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value];
 
-function Chip({
-  pressed,
-  onClick,
-  children,
-}: {
-  pressed: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className="bg-bg aria-pressed:bg-accent rounded-full px-3 py-2 text-sm aria-pressed:font-semibold aria-pressed:text-white"
-    >
-      {children}
-    </button>
-  );
-}
-
 function FilterPanel({
   filters,
   sort,
@@ -63,13 +44,15 @@ function FilterPanel({
         <h3 className="text-muted text-[13px] font-semibold">Hide Foods With</h3>
         <div className="flex flex-wrap gap-1.5">
           {ALLERGEN_KEYS.map((key: AllergenKey) => (
-            <Chip
+            <ToggleChip
+              tone="accent"
+              size="sm"
               key={key}
               pressed={filters.avoid.includes(key)}
               onClick={() => onFilters({ ...filters, avoid: toggle(filters.avoid, key) })}
             >
               {ALLERGEN_LABELS[key]}
-            </Chip>
+            </ToggleChip>
           ))}
         </div>
       </section>
@@ -77,55 +60,61 @@ function FilterPanel({
         <h3 className="text-muted text-[13px] font-semibold">Only Show</h3>
         <div className="flex flex-wrap gap-1.5">
           {DIET_KEYS.map((key: DietKey) => (
-            <Chip
+            <ToggleChip
+              tone="accent"
+              size="sm"
               key={key}
               pressed={filters.diets.includes(key)}
               onClick={() => onFilters({ ...filters, diets: toggle(filters.diets, key) })}
             >
               {DIET_LABELS[key]}
-            </Chip>
+            </ToggleChip>
           ))}
-          <Chip
+          <ToggleChip
+            tone="accent"
+            size="sm"
             pressed={filters.favoritesOnly}
             onClick={() => onFilters({ ...filters, favoritesOnly: !filters.favoritesOnly })}
           >
             Favorites
-          </Chip>
-          <Chip
+          </ToggleChip>
+          <ToggleChip
+            tone="accent"
+            size="sm"
             pressed={filters.mealPlanOnly}
             onClick={() => onFilters({ ...filters, mealPlanOnly: !filters.mealPlanOnly })}
           >
             Meal Plan
-          </Chip>
+          </ToggleChip>
         </div>
       </section>
       <section className="flex flex-col gap-2">
         <h3 className="text-muted text-[13px] font-semibold">Sort By</h3>
         <div className="flex flex-wrap gap-1.5">
           {MENU_SORT_OPTIONS.map((option) => (
-            <Chip
+            <ToggleChip
+              tone="accent"
+              size="sm"
               key={option.by}
               pressed={sort.by === option.by}
               onClick={() => onSort({ by: option.by, direction: option.direction })}
             >
               {option.label}
-            </Chip>
+            </ToggleChip>
           ))}
         </div>
         {sort.by !== 'menu' && (
-          <div className="bg-bg grid grid-cols-2 rounded-full p-1 text-sm">
-            {(['desc', 'asc'] as const).map((direction) => (
-              <button
-                key={direction}
-                type="button"
-                aria-pressed={sort.direction === direction}
-                onClick={() => onSort({ ...sort, direction })}
-                className="aria-pressed:bg-tile rounded-full py-1.5 aria-pressed:font-semibold aria-pressed:shadow-sm"
-              >
-                {direction === 'desc' ? 'High to Low' : 'Low to High'}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            legend="Sort direction"
+            size="sm"
+            fill
+            options={[
+              { value: 'desc', label: 'High to Low' },
+              { value: 'asc', label: 'Low to High' },
+            ]}
+            value={sort.direction}
+            onChange={(direction) => onSort({ ...sort, direction })}
+          />
         )}
       </section>
       <button
@@ -182,20 +171,13 @@ export function MenuToolbar(props: Props) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       {meals.length > 0 && (
-        <fieldset className="bg-line/70 flex rounded-full p-1">
-          <legend className="sr-only">Meal</legend>
-          {meals.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={name === meal}
-              onClick={() => onMeal(name)}
-              className="aria-pressed:bg-tile rounded-full px-4 py-2 aria-pressed:font-semibold aria-pressed:shadow-sm sm:px-5"
-            >
-              {name}
-            </button>
-          ))}
-        </fieldset>
+        <Segmented
+          legend="Meal"
+          track="line"
+          options={meals.map((name) => ({ value: name, label: name }))}
+          value={meal ?? ''}
+          onChange={onMeal}
+        />
       )}
       <div ref={box} className="relative">
         <button
