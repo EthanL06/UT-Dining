@@ -36,6 +36,7 @@ import { NearbyAlertsInitializer } from '~/components/nearby/NearbyAlertsInitial
 import { PersonalNotificationsInitializer } from '~/components/notifications/PersonalNotificationsInitializer';
 import { stackContainerProps } from '~/components/TabStack';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
+import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitializer';
 import { useAutoApplyUpdates } from '~/hooks/useAutoApplyUpdates';
 import { usePostHogScreens } from '~/hooks/usePostHogScreens';
 import { POSTHOG_CONFIG, posthogClient } from '~/services/analytics/posthog';
@@ -135,6 +136,7 @@ const AppContent = () => {
                   <PushNotificationsInitializer />
                   <NearbyAlertsInitializer />
                   <PersonalNotificationsInitializer />
+                  <HomeWidgetsInitializer />
                   <Stack
                     unstable_nativeProps={stackContainerProps}
                     screenOptions={{
