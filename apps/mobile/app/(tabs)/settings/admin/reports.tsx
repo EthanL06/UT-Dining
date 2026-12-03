@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { AdminError, AdminLoading } from '~/components/admin/AdminStates';
-import { NativeSegmentedControl } from '~/components/NativeSegmentedControl';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
+import { SegmentedControl } from '~/components/ui/SegmentedControl';
 import { Text } from '~/components/ui/Text';
 import { useAdminReports } from '~/hooks/useAdmin';
 import { peopleLabel, reportsByPlace } from '~/utils/adminReports';
@@ -38,7 +38,7 @@ const ReportsScreen = () => {
       {() => (
         <>
           <View className="mx-4 mb-5 flex-row">
-            <NativeSegmentedControl
+            <SegmentedControl
               testID="admin-reports-status"
               items={REPORT_STATUSES.map((id) => ({ id, title: STATUS_TITLES[id] }))}
               selectedId={status}

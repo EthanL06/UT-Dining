@@ -1,5 +1,4 @@
 import { toCentralTime } from '@ut-dining/core';
-import { GlassView } from 'expo-glass-effect';
 import { Check, CircleAlert, Utensils } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
@@ -26,7 +25,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
-import { useLiquidGlass } from '~/components/ui/Glass';
+import { AnimatedGlassView, useLiquidGlass } from '~/components/ui/Glass';
 import { Text } from '~/components/ui/Text';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import {
@@ -40,7 +39,6 @@ import { useTheme } from '~/utils/theme';
 import { formatTimeFromNumber } from '~/utils/time';
 
 const AnimatedCircle = Reanimated.createAnimatedComponent(Circle);
-const AnimatedGlassView = Reanimated.createAnimatedComponent(GlassView);
 
 const RING_RADIUS = 16;
 const RING_STROKE = 2.8;
