@@ -150,7 +150,7 @@ export function FoodPanel({
 
         {(diets.length > 0 || contains.length > 0) && (
           <div className="flex flex-wrap items-center gap-1.5 text-sm">
-            <FoodBadges flags={flags} />
+            <FoodBadges flags={flags} pop />
             <span className="text-muted">
               {[
                 ...diets.map((key) => DIET_LABELS[key]),
