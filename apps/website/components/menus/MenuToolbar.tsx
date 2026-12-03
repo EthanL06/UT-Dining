@@ -15,6 +15,8 @@ import {
   NO_MENU_FILTERS,
 } from '@ut-dining/core';
 import { ArrowDownUp, SlidersHorizontal, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { FoodFlagIcon } from '@/components/ui/FoodFlagIcon';
 import { Segmented } from '@/components/ui/Segmented';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { usePopover } from './usePopover';
@@ -31,6 +33,19 @@ type Props = {
 
 const toggle = <T,>(list: T[], value: T) =>
   list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value];
+
+const FlagChipLabel = ({
+  flag,
+  children,
+}: {
+  flag: AllergenKey | DietKey;
+  children: ReactNode;
+}) => (
+  <span className="-ml-1 flex items-center gap-1.5">
+    <FoodFlagIcon flag={flag} className="size-4.5" />
+    {children}
+  </span>
+);
 
 function FilterPanel({
   filters,
@@ -51,7 +66,7 @@ function FilterPanel({
               pressed={filters.avoid.includes(key)}
               onClick={() => onFilters({ ...filters, avoid: toggle(filters.avoid, key) })}
             >
-              {ALLERGEN_LABELS[key]}
+              <FlagChipLabel flag={key}>{ALLERGEN_LABELS[key]}</FlagChipLabel>
             </ToggleChip>
           ))}
         </div>
@@ -67,7 +82,7 @@ function FilterPanel({
               pressed={filters.diets.includes(key)}
               onClick={() => onFilters({ ...filters, diets: toggle(filters.diets, key) })}
             >
-              {DIET_LABELS[key]}
+              <FlagChipLabel flag={key}>{DIET_LABELS[key]}</FlagChipLabel>
             </ToggleChip>
           ))}
           <ToggleChip
