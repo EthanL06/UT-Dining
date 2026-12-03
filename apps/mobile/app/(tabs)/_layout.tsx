@@ -1,11 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { MealStrip, useCurrentMealStrip } from '~/components/MealStrip';
 import { TabMenuFreshnessToast } from '~/components/MenuFreshnessToast';
 import { StatusToast } from '~/components/StatusToast';
-import { SectionBoundary } from '~/components/ui/SectionBoundary';
+import { SectionBoundary, useQaBreakRevision } from '~/components/ui/SectionBoundary';
 import { useUnreadNotifications } from '~/hooks/useUnreadNotifications';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
@@ -13,7 +14,10 @@ import { useTheme } from '~/utils/theme';
 export default function Layout() {
   const theme = useTheme();
   const { unreadCount, hasUnread } = useUnreadNotifications();
-  const mealStrip = useCurrentMealStrip();
+  const currentStrip = useCurrentMealStrip();
+  const revision = useQaBreakRevision();
+  const [stripHiddenAt, setStripHiddenAt] = useState<number | null>(null);
+  const mealStrip = stripHiddenAt === revision ? null : currentStrip;
   const contentStyle = { backgroundColor: theme.background };
 
   return (
@@ -31,7 +35,7 @@ export default function Layout() {
       >
         {mealStrip && (
           <NativeTabs.BottomAccessory>
-            <SectionBoundary name="meal-strip">
+            <SectionBoundary name="meal-strip" onHide={setStripHiddenAt}>
               <MealStrip strip={mealStrip} />
             </SectionBoundary>
           </NativeTabs.BottomAccessory>

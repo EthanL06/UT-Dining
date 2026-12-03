@@ -16,4 +16,11 @@ error-screen qa-error?kind=crash .*Something went wrong.*
 migration-error qa-error?kind=migration .*Couldn.t open the menu cache.*
 search-offline e2e-setup?freshness=offline&open=search .*You.re offline.*
 j2-dining-old-menus e2e-setup?freshness=yesterday&open=location/J2%20Dining .*Menus may be out of date.*
-j2-dining-broken-parts e2e-setup?broken=ratings,allergies&allergies=milk,soy,wheat,egg&open=location/J2%20Dining .*Search this menu.*
+broken-ratings e2e-setup?broken=ratings&open=food%2FMaestro%2520Veggie%2520Burger%3Flocation%3DJ2%2520Dining%26menu%3DLunch%26category%3DMaestro%2520Grill .*Nutrition Facts.*
+broken-calories e2e-setup?broken=nutrition&open=food%2FMaestro%2520Veggie%2520Burger%3Flocation%3DJ2%2520Dining%26menu%3DLunch%26category%3DMaestro%2520Grill .*Nutrition Facts.*
+broken-allergies-menu e2e-setup?broken=allergies&allergies=milk,soy,wheat,egg&open=location/J2%20Dining .*Search this menu.*
+broken-allergies-food e2e-setup?broken=allergies&allergies=milk,soy,wheat,egg&open=food%2FMaestro%2520Veggie%2520Burger%3Flocation%3DJ2%2520Dining%26menu%3DLunch%26category%3DMaestro%2520Grill .*Nutrition Facts.*
+broken-toasts e2e-setup?serviceStatus=degraded&broken=toasts .*Favorites.*
+home-lunch e2e-setup?clock=12:30 .*Favorites.*
+broken-meal-strip e2e-setup?clock=12:30&broken=meal-strip .*Favorites.*
+broken-home-extras e2e-setup?clock=off&broken=home-extras Good .*

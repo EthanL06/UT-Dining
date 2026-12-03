@@ -7,6 +7,7 @@ interface SectionBoundaryProps {
   name: string;
   children: ReactNode;
   fallback?: ReactNode;
+  onHide?: (revision: number) => void;
 }
 
 interface BoundaryProps extends SectionBoundaryProps {
@@ -38,6 +39,7 @@ class Boundary extends Component<BoundaryProps, BoundaryState> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    this.props.onHide?.(this.props.resetKey);
     if (error instanceof QaBreakError) {
       log.warn(error.message);
       return;
@@ -65,10 +67,12 @@ const QaBreakProbe = ({ name }: { name: string }) => {
   return null;
 };
 
-export const SectionBoundary = ({ name, children, fallback }: SectionBoundaryProps) => {
-  const revision = useQaBreakStore((state) => state.revision);
+export const useQaBreakRevision = () => useQaBreakStore((state) => state.revision);
+
+export const SectionBoundary = ({ name, children, fallback, onHide }: SectionBoundaryProps) => {
+  const revision = useQaBreakRevision();
   return (
-    <Boundary name={name} fallback={fallback} resetKey={revision}>
+    <Boundary name={name} fallback={fallback} onHide={onHide} resetKey={revision}>
       <QaBreakProbe name={name} />
       {children}
     </Boundary>
