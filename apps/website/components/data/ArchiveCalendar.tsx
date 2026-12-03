@@ -1,0 +1,90 @@
+'use client';
+
+import { addDaysToKey, datesInRange, formatCentralDateKey, WEEKDAYS } from '@ut-dining/core';
+
+type Props = {
+  first: string;
+  last: string;
+  today: string;
+  available: ReadonlySet<string> | null;
+  from: string;
+  to: string;
+  onPick: (date: string) => void;
+};
+
+const monthStart = (date: string) => `${date.slice(0, 7)}-01`;
+
+const nextMonth = (start: string) => {
+  const year = Number(start.slice(0, 4));
+  const month = Number(start.slice(5, 7));
+  return month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`;
+};
+
+const weekdayIndex = (date: string) =>
+  WEEKDAYS.indexOf(
+    formatCentralDateKey(date, { weekday: 'long' }).toLowerCase() as (typeof WEEKDAYS)[number],
+  );
+
+function months(first: string, last: string) {
+  const list: { start: string; dates: string[] }[] = [];
+  for (let start = monthStart(first); start <= last; start = nextMonth(start)) {
+    list.push({ start, dates: datesInRange(start, addDaysToKey(nextMonth(start), -1)) });
+  }
+  return list;
+}
+
+export function ArchiveCalendar({ first, last, today, available, from, to, onPick }: Props) {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-4 gap-y-5">
+      {months(first, last).map((month) => (
+        <div key={month.start} className="flex flex-col gap-1.5">
+          <span className="text-muted text-xs font-semibold">
+            {formatCentralDateKey(month.start, {
+              month: 'short',
+              ...(month.start.endsWith('-01-01') || month.start === monthStart(first)
+                ? { year: 'numeric' }
+                : {}),
+            })}
+          </span>
+          <div className="grid grid-cols-7 gap-0.5">
+            {month.dates.map((date) => {
+              const picked = date >= from && date <= to;
+              const has = available === null ? date >= first && date <= today : available.has(date);
+              const tone =
+                picked && has
+                  ? 'bg-accent'
+                  : has
+                    ? 'bg-[#e7d9cc] dark:bg-[#4a3424]'
+                    : 'ring-line ring-1 ring-inset';
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  disabled={!has}
+                  title={formatCentralDateKey(date, {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
+                  aria-label={formatCentralDateKey(date, {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
+                  aria-pressed={picked}
+                  onClick={() => onPick(date)}
+                  style={
+                    date === month.start
+                      ? { gridColumnStart: weekdayIndex(month.start) + 1 }
+                      : undefined
+                  }
+                  className={`aspect-square rounded-[3px] ${tone} ${date === today ? 'outline-ink outline-2 outline-offset-1' : ''}`}
+                />
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
