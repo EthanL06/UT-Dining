@@ -110,4 +110,6 @@ It only reads. Each day goes to `menus/YYYY/YYYY-MM-DD.json` and `.csv`. Dishes 
 
 `.github/workflows/open-data.yml` runs it after every `Scrape menus` run and pushes a commit when anything changed. It catches up on missed runs: it exports from two days before the data repo's last commit (or two days ago, whichever is earlier), so a failed run or an outage of any length is filled in on the next run as long as the menus are still in the database. Because that can reach past the two days anon RLS allows, it reads with the service key, still SELECT only. It needs the `DATA_REPO_DEPLOY_KEY` secret, a deploy key with write access to `ut-dining-data`. Run it by hand with `from` set to a date or `all` to re-export further back.
 
+`archive/wayback/` in the data repo holds partial menus from before July 27, 2025, rebuilt once from Wayback Machine copies of FoodPro pages (FoodPro itself only keeps about the last two weeks). The export never writes or deletes there.
+
 Pruning old menus from the database must never delete a date newer than the data repo's last commit minus two days, or that day may never be archived.

@@ -335,7 +335,7 @@ Vercel only builds an app when its files, a workspace package it uses or a root 
 
 ## Open Data
 
-Every menu, dish, nutrition label, allergen flag and set of opening hours in the app is published as free JSON and CSV files in **[EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data)**, with every menu since July 2025. It updates after each scrape, twice a day, and its README documents the schema. The export lives in `apps/scraper/src/export.ts` and runs from `.github/workflows/open-data.yml`.
+Every menu, dish, nutrition label, allergen flag and set of opening hours in the app is published as free JSON and CSV files in **[EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data)**, with every menu since July 2025, plus the partial menus from November 2023 on that the Wayback Machine saved. It updates after each scrape, twice a day, and its README documents the schema. The export lives in `apps/scraper/src/export.ts` and runs from `.github/workflows/open-data.yml`.
 
 ## Frequently Asked Questions
 
