@@ -3,6 +3,7 @@ export type OnboardingScreenKey = 'home' | 'menu' | 'map' | 'food' | 'notificati
 export type OnboardingAction =
   | 'continue'
   | 'notifications'
+  | 'location'
   | 'nearby'
   | 'favoriteAlerts'
   | 'finish';
@@ -100,6 +101,18 @@ export const ONBOARDING_FLOW: OnboardingStep[] = [
     },
   },
   {
+    id: 'location',
+    title: 'See what’s closest first',
+    body: 'We’ll sort open places by distance. Your location never leaves your phone.',
+    screen: 'home',
+    shift: 0,
+    spotlight: rect(12, 312, 366, 230, 26),
+    dim: 0.45,
+    action: 'location',
+    primary: 'Turn On',
+    banner: null,
+  },
+  {
     id: 'nearby',
     title: 'See the menu when you walk in',
     body: 'Choose Always to see the menu as you arrive. Your location never leaves your phone.',
@@ -155,7 +168,22 @@ export const clampStep = (step: number) =>
   Math.max(0, Math.min(ONBOARDING_FLOW.length - 1, Math.floor(step)));
 
 export const hasDecline = (step: OnboardingStep) =>
-  step.action === 'notifications' || step.action === 'nearby' || step.action === 'favoriteAlerts';
+  step.action === 'notifications' ||
+  step.action === 'location' ||
+  step.action === 'nearby' ||
+  step.action === 'favoriteAlerts';
+
+export const nextOnboardingStep = (current: number, options: { locationGranted: boolean }) => {
+  let next = clampStep(current + 1);
+  while (
+    options.locationGranted &&
+    ONBOARDING_FLOW[next]?.action === 'location' &&
+    next < ONBOARDING_FLOW.length - 1
+  ) {
+    next = clampStep(next + 1);
+  }
+  return next;
+};
 
 export type OnboardingFrame = {
   shift: number;

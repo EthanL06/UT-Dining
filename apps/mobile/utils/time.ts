@@ -1,4 +1,5 @@
 import {
+  COUNTDOWN_MINUTES,
   formatHhmm,
   getNextOpening,
   getOpenRanges,
@@ -111,7 +112,7 @@ export function getLocationTimeMessage(
   return 'Closed';
 }
 
-export const CLOSING_SOON_MINUTES = 30;
+export const CLOSING_SOON_MINUTES = COUNTDOWN_MINUTES;
 
 export function getMinutesUntilClose(
   locationData: schema.Location | null,

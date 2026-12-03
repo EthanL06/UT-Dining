@@ -2,6 +2,8 @@ import { Appearance } from 'react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { HomeSort } from '~/utils/homeList';
+
 import { zustandStorage } from './rnmmkv-storage';
 
 interface SettingsState {
@@ -18,6 +20,8 @@ interface SettingsState {
   setFavoriteAlertsEnabled: (isEnabled: boolean) => void;
   isMealRemindersEnabled: boolean;
   setMealRemindersEnabled: (isEnabled: boolean) => void;
+  homeSort: HomeSort;
+  setHomeSort: (sort: HomeSort) => void;
 }
 
 const devicePrefersDarkMode = Appearance.getColorScheme() === 'dark';
@@ -57,6 +61,10 @@ export const useSettingsStore = create<SettingsState>()(
       isMealRemindersEnabled: true,
       setMealRemindersEnabled: (isMealRemindersEnabled) => {
         set({ isMealRemindersEnabled });
+      },
+      homeSort: 'default',
+      setHomeSort: (homeSort) => {
+        set({ homeSort });
       },
     }),
     {

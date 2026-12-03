@@ -36,6 +36,12 @@ tags:
 - takeScreenshot: permissions-prompt
 - runFlow: ../subflows/dismiss-alerts.yaml
 - extendedWaitUntil:
+    visible: See what.s closest first
+    timeout: 5000
+- assertNotVisible: .*to use your location.*
+- tapOn:
+    id: onboarding-not-now-button
+- extendedWaitUntil:
     visible: See the menu when you walk in
     timeout: 5000
 - assertNotVisible: .*to use your location.*
