@@ -5,6 +5,7 @@ import { BuildInfoSection } from '~/components/qa/BuildInfoSection';
 import { DataSection } from '~/components/qa/DataSection';
 import { LiveActivitySection } from '~/components/qa/LiveActivitySection';
 import { LoadingSection } from '~/components/qa/LoadingSection';
+import { MenuFreshnessSection } from '~/components/qa/MenuFreshnessSection';
 import { NearbySection } from '~/components/qa/NearbySection';
 import { PromptsSection } from '~/components/qa/PromptsSection';
 import { PushSection } from '~/components/qa/PushSection';
@@ -40,6 +41,7 @@ const QAScreen = () => {
         <DataSection />
         <LoadingSection />
         <StatusToastSection />
+        <MenuFreshnessSection />
         <LiveActivitySection />
         <PushSection />
         <NearbySection />
