@@ -21,11 +21,7 @@
         "@babel/core",
         "@babel/plugin-transform-react-jsx",
         "react-native-css-interop",
-        "@expo/ngrok",
-        "@expo/vector-icons",
-        "expo-status-bar",
-        "lottie-react-native",
-        "@shopify/flash-list"
+        "@expo/ngrok"
       ]
     },
     "apps/dashboard": {
@@ -33,9 +29,14 @@
       "ignoreDependencies": ["tailwind-preset-mantine", "tailwindcss", "postcss"]
     },
     "apps/website": {
-      "entry": ["app/**/*.dynamic.tsx"],
+      "entry": ["app/**/*.{dynamic,static}.tsx", "worker/index.ts"],
       "project": ["**/*.{ts,tsx}"],
-      "ignoreDependencies": ["tailwindcss", "@tailwindcss/typography", "postcss-load-config"]
+      "ignoreDependencies": [
+        "tailwindcss",
+        "@tailwindcss/typography",
+        "postcss-load-config",
+        "@cloudflare/workers-types"
+      ]
     },
     "packages/core": {
       "project": ["src/**/*.ts"]

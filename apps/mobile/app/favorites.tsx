@@ -8,9 +8,9 @@ import FoodComponent, { type RowPosition } from '~/components/FoodComponent';
 import { SkeletonRows } from '~/components/map/SkeletonRows';
 import { UndoToast } from '~/components/mealPlan/UndoToast';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import {
   useFavoriteActions,
@@ -185,23 +185,12 @@ const Favorites = () => {
             <SkeletonRows count={4} testID="favorites-loading" />
           </View>
         ) : view === 'empty' ? (
-          <View className="mx-8 mt-12 items-center gap-y-2">
-            <Heart size={36} color={theme.tertiaryLabel} />
-            <Text variant="headline">No Favorites Yet!</Text>
-            <Text variant="subheadline" tone="secondary" className="text-center">
-              Press and hold a food on any menu to save it here.
-            </Text>
-            <PressableScale
-              accessibilityRole="button"
-              onPress={() => router.dismissTo('/')}
-              className="mt-3 h-11 justify-center rounded-full px-5"
-              style={{ backgroundColor: theme.tint }}
-            >
-              <Text variant="subheadline" emphasized tone="onTint">
-                Browse Dining Locations
-              </Text>
-            </PressableScale>
-          </View>
+          <EmptyState
+            icon={Heart}
+            title="No Favorites Yet!"
+            body="Press and hold a food on any menu to save it here."
+            action={{ label: 'Browse Dining Locations', onPress: () => router.dismissTo('/') }}
+          />
         ) : (
           <>
             <FavoriteSection

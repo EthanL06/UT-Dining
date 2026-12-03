@@ -1,6 +1,7 @@
 import { Building2, Clock, Search, UtensilsCrossed } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { Chip } from '~/components/ui/Chip';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { Text } from '~/components/ui/Text';
 import { type Coordinates, type Place, walkFrom } from '~/utils/mapPlaces';
 import type { BuildingMatch, SearchMatch } from '~/utils/mapSearch';
@@ -33,27 +34,23 @@ const QuickSearch = ({
   type: string;
   onPress: () => void;
 }) => {
-  const theme = useTheme();
   const Icon = PLACE_ICONS[type];
   const color = usePlaceColor(type);
   return (
-    <PressableScale
+    <Chip
       testID={`map-quick-${type}`}
-      accessibilityRole="button"
+      label={label}
+      leadingCircle
+      leading={
+        <View
+          className="size-6 items-center justify-center rounded-full"
+          style={{ backgroundColor: color }}
+        >
+          {Icon && <Icon size={13} color="#FFFFFF" />}
+        </View>
+      }
       onPress={onPress}
-      className="h-[34px] flex-row items-center gap-x-1.5 rounded-full pr-3.5 pl-1.5"
-      style={{ backgroundColor: theme.fill }}
-    >
-      <View
-        className="size-6 items-center justify-center rounded-full"
-        style={{ backgroundColor: color }}
-      >
-        {Icon && <Icon size={13} color="#FFFFFF" />}
-      </View>
-      <Text variant="subheadline" emphasized>
-        {label}
-      </Text>
-    </PressableScale>
+    />
   );
 };
 
@@ -135,31 +132,16 @@ const Suggestions = ({
   );
 };
 
-const NoResults = ({ query, onClear }: { query: string; onClear: () => void }) => {
-  const theme = useTheme();
-  return (
-    <View testID="map-search-empty" className="mx-8 mt-6 items-center gap-y-2">
-      <Search size={28} color={theme.tertiaryLabel} />
-      <Text variant="headline" className="text-center">
-        {`No results for “${query}”`}
-      </Text>
-      <Text variant="subheadline" tone="secondary" className="text-center">
-        Check the spelling, or try a food like “pizza” or a building like “Union”.
-      </Text>
-      <PressableScale
-        testID="map-search-empty-clear"
-        accessibilityRole="button"
-        onPress={onClear}
-        className="mt-2 h-9 justify-center rounded-full px-4"
-        style={{ backgroundColor: theme.fill }}
-      >
-        <Text variant="subheadline" emphasized>
-          Clear search
-        </Text>
-      </PressableScale>
-    </View>
-  );
-};
+const NoResults = ({ query, onClear }: { query: string; onClear: () => void }) => (
+  <EmptyState
+    testID="map-search-empty"
+    placement="sheet"
+    icon={Search}
+    title={`No results for “${query}”`}
+    body="Check the spelling, or try a food like “pizza” or a building like “Union”."
+    action={{ label: 'Clear search', onPress: onClear, testID: 'map-search-empty-clear' }}
+  />
+);
 
 const matchDetail = (match: SearchMatch<Place>, walk: number | null) =>
   match.reason === 'building' && match.building
