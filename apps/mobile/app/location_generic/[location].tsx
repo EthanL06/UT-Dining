@@ -3,6 +3,7 @@ import { Link, router, useLocalSearchParams } from 'expo-router';
 import { MapPin, Navigation, X } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
 import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -12,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PLACE_ICONS, usePlaceColor } from '~/components/map/MapSheet';
 import PlaceDetails, { openPlaceDirections } from '~/components/PlaceDetails';
 import { PlaceDetailsSkeleton } from '~/components/PlaceDetailsSkeleton';
+import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { GlassButton, useLiquidGlass } from '~/components/ui/Glass';
 import { Image } from '~/components/ui/Image';
 import { PressableScale } from '~/components/ui/PressableScale';
@@ -123,103 +125,114 @@ export default function LocationGenericScreen() {
   const openDirections = () => openPlaceDirections(locationData);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <Animated.ScrollView
-        testID="place-scroll"
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        alwaysBounceVertical={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
-      >
-        <View style={{ height: COVER_HEIGHT, zIndex: 1 }}>
-          <Animated.View
-            testID="place-cover"
-            style={[{ width, height: COVER_HEIGHT, backgroundColor: typeColor }, coverStyle]}
-          >
-            {showImage ? (
-              <Image
-                source={{ uri: locationData.image as string }}
-                style={{ width, height: COVER_HEIGHT }}
-                contentFit="cover"
-                transition={150}
-                cachePolicy="memory-disk"
-                onError={() => setImageFailed(true)}
-              />
-            ) : (
-              <View className="flex-1 items-center justify-center">
-                <TypeIcon size={72} color="rgba(255,255,255,0.75)" />
+    <SheetProvider context="place">
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
+        <Animated.ScrollView
+          testID="place-scroll"
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          alwaysBounceVertical={false}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+        >
+          <View style={{ height: COVER_HEIGHT, zIndex: 1 }}>
+            <Animated.View
+              testID="place-cover"
+              style={[{ width, height: COVER_HEIGHT, backgroundColor: typeColor }, coverStyle]}
+            >
+              {showImage ? (
+                <Image
+                  source={{ uri: locationData.image as string }}
+                  style={{ width, height: COVER_HEIGHT }}
+                  contentFit="cover"
+                  transition={150}
+                  cachePolicy="memory-disk"
+                  onError={() => setImageFailed(true)}
+                />
+              ) : (
+                <View className="flex-1 items-center justify-center">
+                  <TypeIcon size={72} color="rgba(255,255,255,0.75)" />
+                </View>
+              )}
+            </Animated.View>
+            <Animated.View className="absolute top-4 left-4" style={closeStyle}>
+              <GlassButton
+                testID="back-button"
+                accessibilityLabel="Close"
+                size={44}
+                fallbackColor="rgba(0,0,0,0.35)"
+                onPress={() => router.back()}
+              >
+                <X size={20} color={hasGlass ? theme.label : '#FFFFFF'} />
+              </GlassButton>
+            </Animated.View>
+          </View>
+
+          <View className="px-5 pt-4 pb-3">
+            {locationData.force_close && (
+              <View className="mb-3 rounded-2xl bg-red-600 px-4 py-2.5">
+                <Text variant="subheadline" emphasized tone="onTint" className="text-center">
+                  Temporarily closed
+                </Text>
               </View>
             )}
-          </Animated.View>
-          <Animated.View className="absolute top-4 left-4" style={closeStyle}>
-            <GlassButton
-              testID="back-button"
-              accessibilityLabel="Close"
-              size={44}
-              fallbackColor="rgba(0,0,0,0.35)"
-              onPress={() => router.back()}
-            >
-              <X size={20} color={hasGlass ? theme.label : '#FFFFFF'} />
-            </GlassButton>
-          </Animated.View>
-        </View>
-
-        <View className="px-5 pt-4 pb-3">
-          {locationData.force_close && (
-            <View className="mb-3 rounded-2xl bg-red-600 px-4 py-2.5">
-              <Text variant="subheadline" emphasized tone="onTint" className="text-center">
-                Temporarily closed
-              </Text>
-            </View>
-          )}
-          <Link.AppleZoomTarget>
-            <View collapsable={false}>
-              <Text variant="title1">{displayName}</Text>
-              <Text variant="subheadline" tone="secondary" className="mt-0.5">
-                <Text
-                  variant="subheadline"
-                  emphasized
-                  color={isOpen ? theme.tint : theme.secondaryLabel}
-                >
-                  {isOpen ? 'Open' : status}
+            <Link.AppleZoomTarget>
+              <View collapsable={false}>
+                <Text variant="title1">{displayName}</Text>
+                <Text variant="subheadline" tone="secondary" className="mt-0.5">
+                  <Text
+                    variant="subheadline"
+                    emphasized
+                    color={isOpen ? theme.tint : theme.secondaryLabel}
+                  >
+                    {isOpen ? 'Open' : status}
+                  </Text>
+                  {isOpen ? status.replace(/^Open/, '') : ''}
+                  {locationData.type ? ` · ${locationData.type}` : ''}
                 </Text>
-                {isOpen ? status.replace(/^Open/, '') : ''}
-                {locationData.type ? ` · ${locationData.type}` : ''}
+              </View>
+            </Link.AppleZoomTarget>
+          </View>
+
+          <View className="mx-4 mb-5">
+            <PressableScale
+              testID="generic-directions-button"
+              accessibilityRole="button"
+              onPress={openDirections}
+              className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
+              style={{ backgroundColor: theme.tint }}
+            >
+              <Navigation size={17} color="#FFFFFF" />
+              <Text variant="callout" emphasized tone="onTint">
+                Directions
               </Text>
-            </View>
-          </Link.AppleZoomTarget>
-        </View>
+            </PressableScale>
+          </View>
 
-        <View className="mx-4 mb-5">
-          <PressableScale
-            testID="generic-directions-button"
-            accessibilityRole="button"
-            onPress={openDirections}
-            className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-            style={{ backgroundColor: theme.tint }}
-          >
-            <Navigation size={17} color="#FFFFFF" />
-            <Text variant="callout" emphasized tone="onTint">
-              Directions
-            </Text>
-          </PressableScale>
-        </View>
+          <PlaceDetails
+            place={locationData}
+            onReport={() => {
+              void SheetManager.show('report-wrong-info', {
+                context: 'place',
+                payload: { location: locationData.name ?? location, start: 'place' },
+              });
+            }}
+          />
 
-        <PlaceDetails place={locationData} />
-
-        {isTablet && (
-          <PressableScale
-            accessibilityRole="button"
-            onPress={() => router.dismissTo('/')}
-            className="mx-4 mt-2 h-12 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.fill }}
-          >
-            <Text variant="callout" emphasized>
-              Back to Home
-            </Text>
-          </PressableScale>
-        )}
-      </Animated.ScrollView>
-    </View>
+          {isTablet && (
+            <PressableScale
+              accessibilityRole="button"
+              onPress={() => router.dismissTo('/')}
+              className="mx-4 mt-2 h-12 items-center justify-center rounded-full"
+              style={{ backgroundColor: theme.fill }}
+            >
+              <Text variant="callout" emphasized>
+                Back to Home
+              </Text>
+            </PressableScale>
+          )}
+        </Animated.ScrollView>
+        <ReportSentToast bottom={insets.bottom + 12} />
+      </View>
+    </SheetProvider>
   );
 }

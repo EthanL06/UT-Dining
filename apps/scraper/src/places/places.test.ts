@@ -376,6 +376,30 @@ describe('planPlaces', () => {
     expect(formatPlacesReport(report)).toContain('### New on UT’s sites, not synced yet');
   });
 
+  it('opens the issue when one place gets 3 app reports in a day', () => {
+    const line = 'J2 Dining: 3 people reported wrong hours in the last 24 h';
+    const quiet = buildPlacesReport({
+      today: '2026-11-27',
+      synced: 1,
+      changes: [],
+      problems: [],
+      userReports: [{ location: 'J2 Dining', kind: 'hours', count: 2, line }],
+      checkedAt: 'now',
+    });
+    expect(quiet.healthy).toBe(true);
+    const busy = buildPlacesReport({
+      today: '2026-11-27',
+      synced: 1,
+      changes: [],
+      problems: [],
+      userReports: [{ location: 'J2 Dining', kind: 'hours', count: 3, line }],
+      checkedAt: 'now',
+    });
+    expect(busy.healthy).toBe(false);
+    expect(busy.failed).toBe(false);
+    expect(formatPlacesReport(busy)).toContain(`### Reported in the app\n\n- ${line}`);
+  });
+
   it('changes nothing when the database already matches', () => {
     const first = planPlaces({ pages, sources, locations: [panda], today: '2026-11-27' });
     const synced = {
