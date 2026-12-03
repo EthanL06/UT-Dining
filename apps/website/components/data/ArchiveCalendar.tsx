@@ -9,6 +9,7 @@ type Props = {
   last: string;
   today: string;
   available: ReadonlySet<string> | null;
+  partial: ReadonlySet<string>;
   range: Range;
   onPick: (date: string) => void;
 };
@@ -26,6 +27,11 @@ const weekdayIndex = (date: string) =>
     formatCentralDateKey(date, { weekday: 'long' }).toLowerCase() as (typeof WEEKDAYS)[number],
   );
 
+const HALF =
+  'bg-[linear-gradient(135deg,#e7d9cc_50%,transparent_50%)] ring-1 ring-[#e7d9cc] ring-inset dark:bg-[linear-gradient(135deg,#4a3424_50%,transparent_50%)] dark:ring-[#4a3424]';
+const HALF_PICKED =
+  'ring-accent bg-[linear-gradient(135deg,var(--accent)_50%,transparent_50%)] ring-1 ring-inset';
+
 type Month = { start: string; dates: string[] };
 
 function years(first: string, last: string) {
@@ -40,7 +46,7 @@ function years(first: string, last: string) {
   return list;
 }
 
-export function ArchiveCalendar({ first, last, today, available, range, onPick }: Props) {
+export function ArchiveCalendar({ first, last, today, available, partial, range, onPick }: Props) {
   const [hovered, setHovered] = useState<string | null>(null);
   const anchor = range.kind === 'days' ? range.anchor : null;
   const preview = anchor !== null && hovered !== null ? span(hovered, anchor) : null;
@@ -60,31 +66,38 @@ export function ArchiveCalendar({ first, last, today, available, range, onPick }
                     const picked = rangeHas(range, date);
                     const previewed =
                       preview !== null && date >= preview.from && date <= preview.to;
-                    const has =
-                      available === null ? date >= first && date <= today : available.has(date);
+                    const has = available?.has(date) ?? false;
+                    const some = partial.has(date);
+                    const isToday = date === today && available !== null;
                     const tone =
-                      picked && has
-                        ? 'bg-accent'
-                        : previewed && has
-                          ? 'bg-accent/45'
-                          : has
-                            ? 'bg-[#e7d9cc] dark:bg-[#4a3424]'
-                            : 'ring-line ring-1 ring-inset';
+                      available === null
+                        ? 'bg-line/70 animate-pulse'
+                        : picked && has
+                          ? some
+                            ? HALF_PICKED
+                            : 'bg-accent'
+                          : previewed && has
+                            ? some
+                              ? `${HALF_PICKED} opacity-60`
+                              : 'bg-accent/45'
+                            : has
+                              ? some
+                                ? HALF
+                                : 'bg-[#e7d9cc] dark:bg-[#4a3424]'
+                              : 'ring-line ring-1 ring-inset';
+                    const day = formatCentralDateKey(date, {
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
+                    });
+                    const label = `${day}${isToday ? ', today' : ''}${some ? ', some places only' : ''}`;
                     return (
                       <button
                         key={date}
                         type="button"
                         disabled={!has}
-                        title={formatCentralDateKey(date, {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
-                        aria-label={formatCentralDateKey(date, {
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                        title={label}
+                        aria-label={label}
                         aria-pressed={picked}
                         onClick={() => onPick(date)}
                         onPointerEnter={() => setHovered(date)}
@@ -94,8 +107,15 @@ export function ArchiveCalendar({ first, last, today, available, range, onPick }
                             ? { gridColumnStart: weekdayIndex(month.start) + 1 }
                             : undefined
                         }
-                        className={`aspect-square rounded-[3px] transition-[background-color,scale] duration-150 enabled:hover:scale-125 ${tone} ${date === today ? 'outline-ink outline-2 outline-offset-1' : ''}`}
-                      />
+                        className={`flex aspect-square items-center justify-center rounded-[3px] transition-[background-color,scale,opacity] duration-150 enabled:hover:scale-125 enabled:active:scale-95 ${tone}`}
+                      >
+                        {isToday && (
+                          <span
+                            aria-hidden
+                            className={`animate-pop-in size-1.5 rounded-full transition-colors duration-150 ${picked && has ? 'bg-white' : 'bg-accent'}`}
+                          />
+                        )}
+                      </button>
                     );
                   })}
                 </div>

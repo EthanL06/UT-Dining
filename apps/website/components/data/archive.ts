@@ -8,6 +8,9 @@ import {
   datesInRange,
   type ExportRow,
   rowsFromArchiveDay,
+  rowsFromWaybackDay,
+  type WaybackDay,
+  waybackDatesFromTree,
 } from '@ut-dining/core';
 
 const RAW = 'https://raw.githubusercontent.com/EthanL06/ut-dining-data/main';
@@ -17,7 +20,12 @@ const rawUrl = (path: string) => `${RAW}/${path}`;
 
 const dayPath = (date: string) => `menus/${date.slice(0, 4)}/${date}.json`;
 
-export async function loadArchiveDates(today: string): Promise<string[]> {
+const waybackPath = (date: string) => `archive/wayback/${date.slice(0, 4)}/${date}.json`;
+
+export type ArchiveDates = { full: string[]; partial: string[] };
+
+export async function loadArchiveDates(today: string): Promise<ArchiveDates> {
+  const fallback = { full: datesInRange(ARCHIVE_FIRST_DATE, today), partial: [] };
   try {
     const res = await fetch(TREE);
     if (!res.ok) throw new Error(`Tree failed with ${res.status}`);
@@ -25,12 +33,12 @@ export async function loadArchiveDates(today: string): Promise<string[]> {
     const paths = (body.tree ?? []).flatMap((entry) =>
       typeof entry.path === 'string' ? [entry.path] : [],
     );
-    const dates = archiveDatesFromTree(paths);
-    if (dates.length > 0) return dates;
+    const full = archiveDatesFromTree(paths);
+    if (full.length > 0) return { full, partial: waybackDatesFromTree(paths) };
   } catch {
-    return datesInRange(ARCHIVE_FIRST_DATE, today);
+    return fallback;
   }
-  return datesInRange(ARCHIVE_FIRST_DATE, today);
+  return fallback;
 }
 
 let dishes: Promise<Map<string, ArchiveDish>> | null = null;
@@ -50,19 +58,36 @@ function loadDishes(): Promise<Map<string, ArchiveDish>> {
   return request;
 }
 
-async function loadDay(date: string): Promise<ArchiveDay | null> {
-  const res = await fetch(rawUrl(dayPath(date)));
+async function loadJson<T>(path: string): Promise<T | null> {
+  const res = await fetch(rawUrl(path));
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`${date} failed with ${res.status}`);
-  return (await res.json()) as ArchiveDay;
+  if (!res.ok) throw new Error(`${path} failed with ${res.status}`);
+  return (await res.json()) as T;
+}
+
+async function loadRows(
+  date: string,
+  partial: boolean,
+  dishMap: ReadonlyMap<string, ArchiveDish>,
+  placeIds: ReadonlySet<string> | null,
+): Promise<ExportRow[]> {
+  if (partial) {
+    const day = await loadJson<WaybackDay>(waybackPath(date));
+    return day ? rowsFromWaybackDay(day, placeIds) : [];
+  }
+  const day = await loadJson<ArchiveDay>(dayPath(date));
+  return day ? rowsFromArchiveDay(day, dishMap, placeIds) : [];
 }
 
 export async function buildArchiveRows(
   dates: string[],
+  partial: ReadonlySet<string>,
   placeIds: ReadonlySet<string> | null,
   onProgress: (done: number) => void,
 ): Promise<ExportRow[]> {
-  const dishMap = await loadDishes();
+  const dishMap = dates.every((date) => partial.has(date))
+    ? new Map<string, ArchiveDish>()
+    : await loadDishes();
   const results: ExportRow[][] = new Array(dates.length);
   let next = 0;
   let done = 0;
@@ -70,8 +95,8 @@ export async function buildArchiveRows(
     while (next < dates.length) {
       const index = next;
       next += 1;
-      const day = await loadDay(dates[index]);
-      results[index] = day ? rowsFromArchiveDay(day, dishMap, placeIds) : [];
+      const date = dates[index];
+      results[index] = await loadRows(date, partial.has(date), dishMap, placeIds);
       done += 1;
       onProgress(done);
     }

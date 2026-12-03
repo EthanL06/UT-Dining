@@ -1,3 +1,4 @@
+import { toCentralTime } from '@ut-dining/core';
 import type { Metadata } from 'next';
 import { DataDownloads } from '@/components/data/DataDownloads';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -24,7 +25,7 @@ export default async function DataPage() {
           <br />
           July 2025
         </h1>
-        <DataDownloads places={places} />
+        <DataDownloads places={places} builtOn={toCentralTime().date} />
         <p className="text-muted text-[13px]">From UT's public menus, updated twice a day.</p>
       </main>
       <SiteFooter />
