@@ -12,7 +12,9 @@ import {
 } from '@ut-dining/core';
 import { Download } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { downloadText } from '@/components/menus/format';
+import { type DownloadFormat, downloadText, FORMAT_OPTIONS } from '@/components/menus/format';
+import { Segmented } from '@/components/ui/Segmented';
+import { ToggleChip } from '@/components/ui/ToggleChip';
 import type { Place } from '@/lib/menus';
 import { ArchiveCalendar } from './ArchiveCalendar';
 import { buildArchiveRows, loadArchiveDates } from './archive';
@@ -33,7 +35,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
   const [archive, setArchive] = useState<LoadState<string[]>>({ status: 'loading' });
   const [range, setRange] = useState<Range | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
-  const [format, setFormat] = useState<'csv' | 'json'>('csv');
+  const [format, setFormat] = useState<DownloadFormat>('csv');
   const [job, setJob] = useState<Job>({ status: 'idle' });
 
   useEffect(() => {
@@ -115,24 +117,19 @@ export function DataDownloads({ places }: { places: Place[] }) {
     }
   })();
 
-  const pillClass =
-    'bg-bg aria-pressed:bg-ink aria-pressed:text-bg h-9.5 rounded-full px-3.5 aria-pressed:font-semibold';
-
   return (
     <div className="flex flex-wrap items-start gap-5">
       <section className="bg-tile flex min-w-0 flex-[999_1_560px] flex-col gap-4 rounded-[28px] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {presets.map((preset) => (
-              <button
+              <ToggleChip
                 key={preset.label}
-                type="button"
-                aria-pressed={range.from === preset.from && range.to === preset.to}
+                pressed={range.from === preset.from && range.to === preset.to}
                 onClick={() => setRange({ from: preset.from, to: preset.to, anchor: null })}
-                className={pillClass}
               >
                 {preset.label}
-              </button>
+              </ToggleChip>
             ))}
           </div>
           <span className="text-muted text-sm font-semibold">
@@ -159,19 +156,13 @@ export function DataDownloads({ places }: { places: Place[] }) {
         <div className="bg-tile flex flex-col gap-3.5 rounded-[28px] p-5">
           <span className="text-muted text-[13px]">Places</span>
           <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              aria-pressed={chosen.length === 0}
-              onClick={() => setChosen([])}
-              className={pillClass}
-            >
+            <ToggleChip pressed={chosen.length === 0} onClick={() => setChosen([])}>
               All
-            </button>
+            </ToggleChip>
             {places.map((place) => (
-              <button
+              <ToggleChip
                 key={place.id}
-                type="button"
-                aria-pressed={chosen.includes(place.id)}
+                pressed={chosen.includes(place.id)}
                 onClick={() =>
                   setChosen(
                     chosen.includes(place.id)
@@ -179,27 +170,19 @@ export function DataDownloads({ places }: { places: Place[] }) {
                       : [...chosen, place.id],
                   )
                 }
-                className={pillClass}
               >
                 {place.shortName}
-              </button>
+              </ToggleChip>
             ))}
           </div>
           <span className="text-muted text-[13px]">Format</span>
-          <fieldset className="bg-bg grid grid-cols-2 rounded-full p-0.75">
-            <legend className="sr-only">Format</legend>
-            {(['csv', 'json'] as const).map((entry) => (
-              <button
-                key={entry}
-                type="button"
-                aria-pressed={format === entry}
-                onClick={() => setFormat(entry)}
-                className="aria-pressed:bg-tile rounded-full py-2 uppercase aria-pressed:font-semibold aria-pressed:shadow-sm"
-              >
-                {entry}
-              </button>
-            ))}
-          </fieldset>
+          <Segmented
+            legend="Format"
+            fill
+            options={FORMAT_OPTIONS}
+            value={format}
+            onChange={setFormat}
+          />
           <button
             type="button"
             disabled={job.status === 'working' || picked.length === 0 || tooMany}
