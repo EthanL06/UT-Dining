@@ -11,6 +11,7 @@ import {
 import { useReducer } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import { SheetHeader } from '~/components/sheets/SheetParts';
+import { Chip } from '~/components/ui/Chip';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text, TextInput } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
@@ -79,7 +80,7 @@ const notePlaceholder = (start: ReportStart, report: ReportKind) => {
   }
 };
 
-const Chip = ({
+const ReportChip = ({
   testID,
   label,
   Icon,
@@ -98,20 +99,17 @@ const Chip = ({
   const color = selected ? '#FFFFFF' : theme.label;
 
   return (
-    <PressableScale
+    <Chip
       testID={testID}
-      accessibilityRole="radio"
-      accessibilityState={{ selected, disabled }}
+      label={label}
+      selected={selected}
       disabled={disabled}
+      size="md"
+      surface="sheet"
+      role="radio"
+      leading={Icon && <Icon size={17} color={color} strokeWidth={2.2} />}
       onPress={onPress}
-      className="h-10 flex-row items-center gap-x-1.5 rounded-full px-3.5"
-      style={{ backgroundColor: selected ? theme.tint : theme.sheetCard }}
-    >
-      {Icon && <Icon size={17} color={color} strokeWidth={2.2} />}
-      <Text variant="subheadline" emphasized color={color}>
-        {label}
-      </Text>
-    </PressableScale>
+    />
   );
 };
 
@@ -179,7 +177,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                   {reportKinds(locationData?.has_menus ?? false).map((choice) => {
                     const kind = choice.id as ReportKind;
                     return (
-                      <Chip
+                      <ReportChip
                         key={kind}
                         testID={`report-kind-${kind}`}
                         label={choice.label}
@@ -203,7 +201,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                   </Text>
                   <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
                     {detailChoices(step.report, start).map((choice) => (
-                      <Chip
+                      <ReportChip
                         key={choice.id}
                         testID={`report-detail-${choice.id}`}
                         label={choice.label}
