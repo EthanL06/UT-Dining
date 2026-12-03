@@ -2,6 +2,7 @@
 
 import { placeStatus, placeStatusText, type ZonedNow } from '@ut-dining/core';
 import { Search, X } from 'lucide-react';
+import { ToggleChip } from '@/components/ui/ToggleChip';
 import type { Place } from '@/lib/menus';
 
 type Props = {
@@ -61,15 +62,15 @@ export function PlaceList({ places, selectedId, now, search, onSearch, onSelect 
         className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 lg:hidden [&::-webkit-scrollbar]:hidden"
       >
         {places.map((place) => (
-          <button
+          <ToggleChip
             key={place.id}
-            type="button"
-            aria-pressed={place.id === selectedId}
+            surface="tile"
+            size="lg"
+            pressed={place.id === selectedId}
             onClick={() => onSelect(place.id)}
-            className="bg-tile aria-pressed:bg-ink aria-pressed:text-bg shrink-0 rounded-full px-4 py-2.5 font-semibold whitespace-nowrap"
           >
             {place.shortName}
-          </button>
+          </ToggleChip>
         ))}
       </nav>
 
