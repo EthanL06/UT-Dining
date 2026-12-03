@@ -34,7 +34,7 @@ export function SiteHeader() {
   const wide = current !== undefined && widePages.includes(current);
   return (
     <header
-      className={`relative mx-auto flex h-18 items-center justify-between gap-3 px-6 transition-[max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${wide ? 'max-w-360' : 'max-w-290'}`}
+      className={`ease-spring relative mx-auto flex h-18 items-center justify-between gap-3 px-6 transition-[max-width] duration-750 motion-reduce:transition-none ${wide ? 'max-w-360' : 'max-w-290'}`}
     >
       <Link
         href="/"
