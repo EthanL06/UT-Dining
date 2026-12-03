@@ -7,7 +7,6 @@ import {
   defaultDirection,
   isSorting,
   type MenuSort,
-  nutrientAmount,
   parseMenuSort,
   sortFoods,
   sortHeading,
@@ -36,26 +35,6 @@ const names = (result: FoodItem[]) => result.map((item) => item.name);
 const sort = (overrides: Partial<MenuSort>): MenuSort => ({ ...DEFAULT_MENU_SORT, ...overrides });
 const sorted = (overrides: Partial<MenuSort>, favorites: string[] = []) =>
   names(sortFoods(items, sort(overrides), (item) => item, new Set(favorites)));
-
-describe('nutrientAmount', () => {
-  it('reads grams and plain numbers', () => {
-    expect(nutrientAmount('12g')).toBe(12);
-    expect(nutrientAmount('1.5 g')).toBe(1.5);
-    expect(nutrientAmount('1,200')).toBe(1200);
-    expect(nutrientAmount('240')).toBe(240);
-  });
-
-  it('counts less than amounts as half', () => {
-    expect(nutrientAmount('<1g')).toBe(0.5);
-  });
-
-  it('returns null when there is no number', () => {
-    expect(nutrientAmount(null)).toBeNull();
-    expect(nutrientAmount(undefined)).toBeNull();
-    expect(nutrientAmount('')).toBeNull();
-    expect(nutrientAmount('--')).toBeNull();
-  });
-});
 
 describe('sortFoods', () => {
   it('keeps the menu order by default', () => {

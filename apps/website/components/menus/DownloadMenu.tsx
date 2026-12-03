@@ -4,12 +4,12 @@ import { type MenuDay, rowsFromMenuDay, toCsv, toJson } from '@ut-dining/core';
 import { CalendarDays, Download, LayoutList, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Segmented } from '@/components/ui/Segmented';
 import type { Place } from '@/lib/menus';
-import { downloadText } from './format';
+import { type DownloadFormat, downloadText, FORMAT_OPTIONS } from './format';
 import { usePopover } from './usePopover';
 
 type Scope = 'meal' | 'place' | 'day';
-type Format = 'csv' | 'json';
 
 type Props = {
   day: MenuDay | null;
@@ -22,7 +22,7 @@ type Props = {
 export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
   const { open, setOpen, box } = usePopover();
   const [scope, setScope] = useState<Scope>('meal');
-  const [format, setFormat] = useState<Format>('csv');
+  const [format, setFormat] = useState<DownloadFormat>('csv');
 
   const hasPlaceMenu = day !== null && (day.places[place.id]?.length ?? 0) > 0;
   const scopes = [
@@ -113,20 +113,12 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
             );
           })}
           <div className="flex items-center gap-2 px-1.5 pt-2 pb-1.5">
-            <fieldset className="bg-bg flex rounded-full p-0.75">
-              <legend className="sr-only">Format</legend>
-              {(['csv', 'json'] as const).map((entry) => (
-                <button
-                  key={entry}
-                  type="button"
-                  aria-pressed={format === entry}
-                  onClick={() => setFormat(entry)}
-                  className="aria-pressed:bg-tile rounded-full px-4 py-2 uppercase aria-pressed:font-semibold aria-pressed:shadow-sm"
-                >
-                  {entry}
-                </button>
-              ))}
-            </fieldset>
+            <Segmented
+              legend="Format"
+              options={FORMAT_OPTIONS}
+              value={format}
+              onChange={setFormat}
+            />
             <button
               type="button"
               disabled={!chosen}
