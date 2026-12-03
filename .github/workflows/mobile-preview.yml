@@ -28,7 +28,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: mobile-preview-${{ github.event.pull_request.number || github.ref }}
+  group: >-
+    ${{ github.event.action == 'labeled' && github.event.label.name != 'dev-build'
+    && format('mobile-preview-label-{0}', github.run_id)
+    || format('mobile-preview-{0}', github.event.pull_request.number || github.ref) }}
   cancel-in-progress: true
 
 env:

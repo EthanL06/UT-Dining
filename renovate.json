@@ -97,9 +97,7 @@
         "react-native-svg",
         "react-native-web",
         "react-native-worklets",
-        "@react-native-async-storage/async-storage",
-        "@shopify/flash-list",
-        "lottie-react-native"
+        "@react-native-async-storage/async-storage"
       ],
       "enabled": false
     },

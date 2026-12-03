@@ -1,6 +1,7 @@
-import { Navigation, X } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { Navigation } from 'lucide-react-native';
+import { View } from 'react-native';
+import { Button } from '~/components/ui/Button';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
@@ -35,29 +36,20 @@ export const NearestPrompt = ({
             ? "Allow location and we'll sort open places by distance. Your location never leaves your phone."
             : "Allow location in Settings and we'll sort open places by distance. Your location never leaves your phone."}
         </Text>
-        <PressableScale
+        <Button
           testID="home-nearest-allow"
-          accessibilityRole="button"
+          label={canAsk ? 'Allow Location' : 'Open Settings'}
+          size="sm"
           onPress={onAllow}
-          className="h-9 justify-center self-start rounded-full px-4"
-          style={{ backgroundColor: theme.tint }}
-        >
-          <Text variant="subheadline" emphasized tone="onTint">
-            {canAsk ? 'Allow Location' : 'Open Settings'}
-          </Text>
-        </PressableScale>
+        />
       </View>
-      <Pressable
+      <CloseButton
         testID="home-nearest-dismiss"
-        accessibilityRole="button"
         accessibilityLabel="Dismiss"
-        hitSlop={8}
+        size="sm"
         onPress={onDismiss}
-        className="absolute top-2.5 right-2.5 size-[30px] items-center justify-center rounded-full"
-        style={{ backgroundColor: theme.fill }}
-      >
-        <X size={14} color={theme.secondaryLabel} strokeWidth={3} />
-      </Pressable>
+        style={{ position: 'absolute', top: 10, right: 10 }}
+      />
     </View>
   );
 };

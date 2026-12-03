@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import ReactMarkdown from 'react-markdown';
 import { SiteFooter } from '@/components/SiteFooter';
-import { getMarkdownContent } from '@/lib/markdown';
+import policy from '@/content/privacy-policy.md';
 import { pageMetadata } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -13,12 +13,15 @@ export const metadata: Metadata = pageMetadata({
 
 const summary = [
   { title: 'No account', body: 'UT Dining never asks for your name, email or phone number.' },
-  { title: 'On your phone', body: 'Favorites and your Meal Plan stay on your device.' },
+  {
+    title: 'On your phone',
+    body: 'Your Meal Plan and favorites stay on your phone, unless you turn on Favorite Alerts.',
+  },
   { title: 'No ads', body: 'Nothing is shared for marketing or advertising.' },
 ];
 
-export default async function PrivacyPolicy() {
-  const content = (await getMarkdownContent('privacy-policy.md')).replace(/^# .*\n+/, '');
+export default function PrivacyPolicy() {
+  const content = policy.replace(/^# .*\n+/, '');
 
   return (
     <div className="min-h-screen">

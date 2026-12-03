@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
-    "typecheck": "next typegen && node ../../node_modules/tsgo/bin/tsc --noEmit",
+    "typecheck": "next typegen && node ../../node_modules/tsgo/bin/tsc --noEmit && node ../../node_modules/tsgo/bin/tsc --noEmit -p worker",
     "test": "vitest run"
   },
   "dependencies": {
@@ -20,6 +20,7 @@
     "react-markdown": "^10.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/typography": "^0.5.16",
     "@types/node": "catalog:",

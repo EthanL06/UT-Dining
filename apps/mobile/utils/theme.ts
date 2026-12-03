@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from '@ut-dining/core';
 import { useSettingsStore } from '~/store/useSettingsStore';
 
 const LIGHT = {
@@ -10,8 +11,10 @@ const LIGHT = {
   tertiaryLabel: 'rgba(60, 60, 67, 0.3)',
   separator: 'rgba(60, 60, 67, 0.18)',
   fill: 'rgba(120, 120, 128, 0.14)',
-  tint: '#BF5700',
+  tint: BRAND_COLORS.burntOrange,
   tintSoft: 'rgba(191, 87, 0, 0.12)',
+  onTint: '#FFFFFF',
+  shadow: '#000000',
   toast: '#FFFFFF',
   toastLabel: '#000000',
   toastBorder: 'rgba(60, 60, 67, 0.18)',
@@ -32,8 +35,10 @@ const DARK: typeof LIGHT = {
   tertiaryLabel: 'rgba(235, 235, 245, 0.3)',
   separator: 'rgba(84, 84, 88, 0.6)',
   fill: 'rgba(120, 120, 128, 0.26)',
-  tint: '#E8782A',
+  tint: BRAND_COLORS.burntOrangeOnDark,
   tintSoft: 'rgba(232, 120, 42, 0.18)',
+  onTint: '#FFFFFF',
+  shadow: '#000000',
   toast: '#3A3A3C',
   toastLabel: '#FFFFFF',
   toastBorder: 'rgba(84, 84, 88, 0.6)',

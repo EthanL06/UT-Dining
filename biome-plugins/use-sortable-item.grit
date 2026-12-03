@@ -1,0 +1,10 @@
+language js
+
+`import { $specifiers } from $source` where {
+  $source <: or {
+    `"@dnd-kit/sortable"`,
+    `'@dnd-kit/sortable'`
+  },
+  $specifiers <: contains `useSortable` as $hook,
+  register_diagnostic(span=$hook, message="Wrap the row in SortableItem from components/dashboard/sortable-item.tsx instead of calling useSortable.", severity="error")
+}

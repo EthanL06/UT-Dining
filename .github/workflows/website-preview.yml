@@ -10,16 +10,6 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - .github/workflows/website-preview.yml
-  push:
-    branches: [staging]
-    paths:
-      - apps/website/**
-      - packages/core/**
-      - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-      - .github/workflows/website-preview.yml
-  workflow_dispatch:
 
 concurrency:
   group: website-preview-${{ github.event.pull_request.number || github.ref }}
@@ -36,7 +26,7 @@ jobs:
     name: Cloudflare preview
     if: >-
       github.event.action != 'closed' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -81,13 +71,9 @@ jobs:
             echo "::error::This Cloudflare account has no workers.dev subdomain yet. Open Workers & Pages in the Cloudflare dashboard once to pick one."
             exit 1
           fi
-          if [ -n "$PR_NUMBER" ]; then
-            alias="pr-$PR_NUMBER"
-            echo "alias=$alias" >> "$GITHUB_OUTPUT"
-            echo "url=https://$alias-$WORKER_NAME.$subdomain.workers.dev" >> "$GITHUB_OUTPUT"
-          else
-            echo "url=https://$WORKER_NAME.$subdomain.workers.dev" >> "$GITHUB_OUTPUT"
-          fi
+          alias="pr-$PR_NUMBER"
+          echo "alias=$alias" >> "$GITHUB_OUTPUT"
+          echo "url=https://$alias-$WORKER_NAME.$subdomain.workers.dev" >> "$GITHUB_OUTPUT"
 
       - if: steps.secrets.outputs.ready == 'true'
         run: pnpm install --frozen-lockfile --filter @ut-dining/website...
@@ -106,10 +92,10 @@ jobs:
         working-directory: apps/website/out
         run: |
           printf 'User-agent: *\nDisallow: /\n' > robots.txt
-          printf '/*\n  X-Robots-Tag: noindex\n' > _headers
+          printf '/*\n  X-Robots-Tag: noindex\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n' > _headers
 
       - name: Create the preview Worker if it does not exist yet
-        if: steps.secrets.outputs.ready == 'true' && steps.target.outputs.alias != ''
+        if: steps.secrets.outputs.ready == 'true'
         working-directory: apps/website
         run: |
           status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
@@ -119,7 +105,7 @@ jobs:
           fi
 
       - name: Upload PR preview
-        if: steps.secrets.outputs.ready == 'true' && steps.target.outputs.alias != ''
+        if: steps.secrets.outputs.ready == 'true'
         working-directory: apps/website
         env:
           ALIAS: ${{ steps.target.outputs.alias }}
@@ -130,13 +116,8 @@ jobs:
             --tag "${HEAD_SHA:0:7}" \
             --message "PR #${ALIAS#pr-} at ${HEAD_SHA:0:7}"
 
-      - name: Deploy staging preview
-        if: steps.secrets.outputs.ready == 'true' && steps.target.outputs.alias == ''
-        working-directory: apps/website
-        run: npx --yes "wrangler@$WRANGLER_VERSION" deploy --message "${GITHUB_REF_NAME} at ${GITHUB_SHA:0:7}"
-
       - name: Comment the preview URL
-        if: steps.secrets.outputs.ready == 'true' && steps.target.outputs.alias != ''
+        if: steps.secrets.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

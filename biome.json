@@ -36,6 +36,22 @@
         "apps/mobile/components/**/*.tsx",
         "!apps/mobile/app/_layout.tsx"
       ]
+    },
+    {
+      "path": "./biome-plugins/no-hand-built-controls.grit",
+      "includes": [
+        "apps/mobile/app/**/*.tsx",
+        "apps/mobile/components/**/*.tsx",
+        "!apps/mobile/components/ui/**",
+        "!apps/mobile/components/sheets/SheetParts.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/use-sortable-item.grit",
+      "includes": [
+        "apps/dashboard/**/*.tsx",
+        "!apps/dashboard/components/dashboard/sortable-item.tsx"
+      ]
     }
   ],
   "formatter": {

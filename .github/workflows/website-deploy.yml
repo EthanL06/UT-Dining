@@ -1,0 +1,138 @@
+name: Website deploy
+
+on:
+  push:
+    branches: [staging, main]
+    paths:
+      - apps/website/**
+      - packages/core/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/website-deploy.yml
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+
+env:
+  WRANGLER_VERSION: 4.168.0
+
+jobs:
+  deploy:
+    name: Cloudflare deploy (${{ matrix.branch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: >-
+          ${{ fromJSON(
+            (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+              && format('["{0}"]', github.ref_name)
+              || '["main","staging"]'
+          ) }}
+    concurrency:
+      group: website-deploy-${{ matrix.branch }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BRANCH: ${{ matrix.branch }}
+      PRODUCTION: ${{ matrix.branch == 'main' }}
+      WEBSITE_STATIC_EXPORT: '1'
+      WEBSITE_SHARE_IMAGES: '1'
+      WEBSITE_ENV: ${{ matrix.branch == 'main' && 'production' || 'preview' }}
+      WEBSITE_SUPABASE_URL: ${{ matrix.branch == 'main' && secrets.SUPABASE_URL || secrets.SUPABASE_DEV_URL }}
+      WEBSITE_SUPABASE_ANON_KEY: ${{ matrix.branch == 'main' && secrets.SUPABASE_PROD_ANON_KEY || secrets.SUPABASE_DEV_ANON_KEY }}
+    steps:
+      - name: Check the branch and secrets
+        id: ready
+        run: |
+          if [ "$BRANCH" != "main" ] && [ "$BRANCH" != "staging" ]; then
+            echo "::notice::Only staging and main deploy the website."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID WEBSITE_SUPABASE_URL WEBSITE_SUPABASE_ANON_KEY; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing for the $BRANCH deploy:$missing. On main the Supabase values come from SUPABASE_URL and SUPABASE_PROD_ANON_KEY."
+            exit 1
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.ready.outputs.go == 'true'
+        with:
+          ref: ${{ matrix.branch }}
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        if: steps.ready.outputs.go == 'true'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Work out the site URL
+        if: steps.ready.outputs.go == 'true'
+        id: target
+        run: |
+          if [ "$PRODUCTION" = "true" ]; then
+            echo "env_args=--env production" >> "$GITHUB_OUTPUT"
+            echo "url=https://utdining.app" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          subdomain=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            | jq -r '.result.subdomain // empty')
+          if [ -z "$subdomain" ]; then
+            echo "::error::This Cloudflare account has no workers.dev subdomain yet."
+            exit 1
+          fi
+          echo "env_args=" >> "$GITHUB_OUTPUT"
+          echo "url=https://ut-dining-website-staging.$subdomain.workers.dev" >> "$GITHUB_OUTPUT"
+
+      - if: steps.ready.outputs.go == 'true'
+        run: pnpm install --frozen-lockfile --filter @ut-dining/website...
+
+      - name: Build the site, share pages and preview images
+        if: steps.ready.outputs.go == 'true'
+        env:
+          WEBSITE_SITE_URL: ${{ steps.target.outputs.url }}
+        run: pnpm --filter @ut-dining/website build
+
+      - name: Add response headers
+        if: steps.ready.outputs.go == 'true'
+        working-directory: apps/website/out
+        run: |
+          printf '/.well-known/apple-app-site-association\n  Content-Type: application/json\n' > _headers
+          if [ "$PRODUCTION" != "true" ]; then
+            printf '/*\n  X-Robots-Tag: noindex\n' >> _headers
+          fi
+
+      - name: Deploy
+        if: steps.ready.outputs.go == 'true'
+        working-directory: apps/website
+        env:
+          ENV_ARGS: ${{ steps.target.outputs.env_args }}
+          WEBSITE_SITE_URL: ${{ steps.target.outputs.url }}
+        run: |
+          sha=$(git rev-parse --short HEAD)
+          npx --yes "wrangler@$WRANGLER_VERSION" deploy --config wrangler.site.jsonc $ENV_ARGS \
+            --var "WEBSITE_ENV:$WEBSITE_ENV" \
+            --var "WEBSITE_SITE_URL:$WEBSITE_SITE_URL" \
+            --var "WEBSITE_SUPABASE_URL:$WEBSITE_SUPABASE_URL" \
+            --var "WEBSITE_SUPABASE_ANON_KEY:$WEBSITE_SUPABASE_ANON_KEY" \
+            --message "$BRANCH at $sha ($GITHUB_EVENT_NAME)"
+
+      - name: Summary
+        if: steps.ready.outputs.go == 'true'
+        env:
+          URL: ${{ steps.target.outputs.url }}
+        run: echo "Website deployed for $BRANCH. Site URL $URL/" >> "$GITHUB_STEP_SUMMARY"
