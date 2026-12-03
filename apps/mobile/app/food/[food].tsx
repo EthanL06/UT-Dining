@@ -10,11 +10,11 @@ import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { HeartPop } from '~/components/motion/HeartPop';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
+import { Button } from '~/components/ui/Button';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
 import { CloseButton, IconButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import {
   ALLERGEN_ICONS,
@@ -320,52 +320,50 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
               shadowOffset: { width: 0, height: 6 },
             }}
           >
-            <PressableScale
+            <Button
               testID="food-favorite-button"
               accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              accessibilityRole="button"
-              onPress={async () => {
+              label={isFavorite ? 'Favorited' : 'Favorite'}
+              size="lg"
+              variant="secondary"
+              fullWidth
+              containerStyle={{ flex: 1 }}
+              icon={
+                <HeartPop
+                  filled={isFavorite}
+                  size={18}
+                  color={isFavorite ? theme.tint : theme.label}
+                  fillColor={theme.tint}
+                />
+              }
+              onPress={() => {
                 if (isFavorite) haptics.remove();
                 else haptics.success();
-                await favoriteActions.toggle(foodItem, context);
+                void favoriteActions.toggle(foodItem, context);
               }}
-              containerStyle={{ flex: 1 }}
-              className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-              style={{ backgroundColor: theme.fill }}
-            >
-              <HeartPop
-                filled={isFavorite}
-                size={18}
-                color={isFavorite ? theme.tint : theme.label}
-                fillColor={theme.tint}
-              />
-              <Text variant="callout" emphasized>
-                {isFavorite ? 'Favorited' : 'Favorite'}
-              </Text>
-            </PressableScale>
+            />
             {canMealPlan && (
-              <PressableScale
+              <Button
                 testID="food-meal-plan-button"
                 accessibilityLabel={isMealPlan ? 'Remove from meal plan' : 'Add to meal plan'}
-                accessibilityRole="button"
+                label={isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
+                size="lg"
+                variant={isMealPlan ? 'tinted' : 'primary'}
+                fullWidth
+                containerStyle={{ flex: 1.4 }}
+                icon={
+                  <MealPlanIcon
+                    size={18}
+                    color={isMealPlan ? theme.tint : '#FFFFFF'}
+                    filled={isMealPlan}
+                  />
+                }
                 onPress={() => {
                   if (isMealPlan) haptics.remove();
                   else haptics.success();
                   toggleMealPlanForFood(foodItem, context);
                 }}
-                containerStyle={{ flex: 1.4 }}
-                className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-                style={{ backgroundColor: isMealPlan ? theme.tintSoft : theme.tint }}
-              >
-                <MealPlanIcon
-                  size={18}
-                  color={isMealPlan ? theme.tint : '#FFFFFF'}
-                  filled={isMealPlan}
-                />
-                <Text variant="callout" emphasized color={isMealPlan ? theme.tint : '#FFFFFF'}>
-                  {isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
-                </Text>
-              </PressableScale>
+              />
             )}
           </View>
         )}
