@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Activity, LogOut, MapPin, RefreshCw } from 'lucide-react-native';
+import { Activity, LogOut, MapPin, RefreshCw, Users } from 'lucide-react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { ActionRow, COLORS } from '~/components/qa/shared';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
@@ -41,6 +41,14 @@ const AdminHomeScreen = () => {
               Icon={Activity}
               color={COLORS.green}
               onPress={() => router.push('/settings/admin/health')}
+            />
+            <ActionRow
+              testID="admin-users"
+              title="App Users"
+              subtitle="People using each app version"
+              Icon={Users}
+              color={COLORS.purple}
+              onPress={() => router.push('/settings/admin/users')}
             />
           </GroupedSection>
           <GroupedSection header="Account" footer={`Signed in as ${email}`}>
