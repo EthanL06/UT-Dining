@@ -15,10 +15,11 @@ import {
   font,
   foregroundStyle,
   frame,
-  padding,
+  lineLimit,
   shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import { ChevronDown } from 'lucide-react-native';
+import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
@@ -66,48 +67,91 @@ const pick = ({ payWith, onChange }: PayWithMenuProps, next: string) => {
   onChange(next);
 };
 
+const CHIP_HEIGHT = 34;
+const CHIP_PADDING = 27;
+const CHEVRON_WIDTH = 16;
+
+const useLabelWidths = () => {
+  const [widths, setWidths] = useState<Partial<Record<PayWith, number>>>({});
+  const measure = (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ position: 'absolute', top: 0, left: 0, width: 1000, opacity: 0 }}
+    >
+      {PAY_WITH_OPTIONS.map((option) => (
+        <Text
+          key={option.id}
+          variant="subheadline"
+          emphasized
+          numberOfLines={1}
+          style={{ position: 'absolute', top: 0, left: 0 }}
+          onLayout={({ nativeEvent }) => {
+            const width = Math.ceil(nativeEvent.layout.width);
+            setWidths((current) =>
+              current[option.id] === width ? current : { ...current, [option.id]: width },
+            );
+          }}
+        >
+          {payWithLabel(option.id)}
+        </Text>
+      ))}
+    </View>
+  );
+  return { widths, measure };
+};
+
 const IosPayWithMenu = (props: PayWithMenuProps) => {
   const theme = useTheme();
+  const { widths, measure } = useLabelWidths();
   const isOn = props.payWith !== 'any';
   const color = isOn ? '#FFFFFF' : theme.label;
+  const labelWidth = widths[props.payWith];
+  const width = labelWidth === undefined ? undefined : labelWidth + CHIP_PADDING + CHEVRON_WIDTH;
   return (
-    <Host testID="map-filter-pay" matchContents ignoreSafeArea="all" style={{ minHeight: 34 }}>
-      <Menu
-        modifiers={[buttonStyle('plain')]}
-        label={
-          <HStack
-            spacing={5}
-            modifiers={[
-              frame({ height: 34 }),
-              padding({ leading: 14, trailing: 13 }),
-              background(isOn ? theme.tint : theme.fill, shapes.capsule()),
-              accessibilityLabel(isOn ? `Pay with, ${props.payWith}` : 'Pay with'),
-            ]}
+    <View style={{ width, height: CHIP_HEIGHT }}>
+      {measure}
+      {width !== undefined && (
+        <Host testID="map-filter-pay" ignoreSafeArea="all" style={{ width, height: CHIP_HEIGHT }}>
+          <Menu
+            modifiers={[buttonStyle('plain')]}
+            label={
+              <HStack
+                spacing={5}
+                modifiers={[
+                  frame({ width, height: CHIP_HEIGHT }),
+                  background(isOn ? theme.tint : theme.fill, shapes.capsule()),
+                  accessibilityLabel(isOn ? `Pay with, ${props.payWith}` : 'Pay with'),
+                ]}
+              >
+                <SwiftText
+                  modifiers={[
+                    font({ textStyle: 'subheadline', weight: 'semibold' }),
+                    foregroundStyle(color),
+                    lineLimit(1),
+                  ]}
+                >
+                  {payWithLabel(props.payWith)}
+                </SwiftText>
+                <SwiftImage systemName="chevron.down" size={11} color={color} />
+              </HStack>
+            }
           >
-            <SwiftText
-              modifiers={[
-                font({ textStyle: 'subheadline', weight: 'semibold' }),
-                foregroundStyle(color),
-              ]}
-            >
-              {payWithLabel(props.payWith)}
-            </SwiftText>
-            <SwiftImage systemName="chevron.down" size={11} color={color} />
-          </HStack>
-        }
-      >
-        <Section title={MENU_TITLE}>
-          {PAY_WITH_OPTIONS.map((option) => (
-            <Toggle
-              key={option.id}
-              label={option.title}
-              isOn={option.id === props.payWith}
-              onIsOnChange={() => pick(props, option.id)}
-            />
-          ))}
-        </Section>
-      </Menu>
-    </Host>
+            <Section title={MENU_TITLE}>
+              {PAY_WITH_OPTIONS.map((option) => (
+                <Toggle
+                  key={option.id}
+                  label={option.title}
+                  isOn={option.id === props.payWith}
+                  onIsOnChange={() => pick(props, option.id)}
+                />
+              ))}
+            </Section>
+          </Menu>
+        </Host>
+      )}
+    </View>
   );
 };
 
