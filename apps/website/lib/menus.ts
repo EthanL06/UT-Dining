@@ -1,4 +1,4 @@
-import type { DaySchedule, MealTime, Weekday } from '@ut-dining/core';
+import { type DaySchedule, type MealTime, slugify, type Weekday } from '@ut-dining/core';
 import { log } from '@/lib/log';
 
 export type MenuSource = { url: string; key: string };
@@ -30,13 +30,6 @@ export function menuSource(): MenuSource | null {
   const key = process.env.WEBSITE_SUPABASE_ANON_KEY;
   return url && key ? { url, key } : null;
 }
-
-const slugify = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 
 export function toPlace(row: PlaceRow): Place {
   const shortName = row.colloquial_name?.trim() || row.name;

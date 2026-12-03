@@ -76,6 +76,28 @@ const PlaceBody = ({ place, note }: { place: Place; note: string | null }) => (
   </div>
 );
 
+const menusHref = (place: Place, date?: string, meal?: string) => {
+  const params = new URLSearchParams({ place: place.slug });
+  if (date) params.set('date', date);
+  if (meal) params.set('meal', meal);
+  return `/menus/?${params}`;
+};
+
+const fullMenuLink = (view: Exclude<ShareView, { kind: 'missing' }>) => {
+  switch (view.kind) {
+    case 'dish':
+    case 'menu':
+      return {
+        href: menusHref(view.place, view.date, view.meal),
+        label: `See the full ${view.meal.toLowerCase()} menu`,
+      };
+    case 'place':
+      return view.place.hasMenus
+        ? { href: menusHref(view.place), label: "See today's menu" }
+        : null;
+  }
+};
+
 const heading = (view: Exclude<ShareView, { kind: 'missing' }>) => {
   switch (view.kind) {
     case 'dish':
@@ -92,6 +114,7 @@ const heading = (view: Exclude<ShareView, { kind: 'missing' }>) => {
 
 export function SharePage({ view }: { view: Exclude<ShareView, { kind: 'missing' }> }) {
   const { title, subtitle } = heading(view);
+  const menuLink = fullMenuLink(view);
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -103,6 +126,14 @@ export function SharePage({ view }: { view: Exclude<ShareView, { kind: 'missing'
         {view.kind === 'dish' && <DishBody dish={view.dish} />}
         {view.kind === 'menu' && <MenuBody categories={view.categories} />}
         {view.kind === 'place' && <PlaceBody place={view.place} note={view.note} />}
+        {menuLink && (
+          <Link
+            href={menuLink.href}
+            className="bg-accent self-start rounded-full px-5 py-2.5 text-[16px] font-semibold text-white"
+          >
+            {menuLink.label}
+          </Link>
+        )}
         {view.kind !== 'place' && (
           <Link
             href={sharePath(placeShareTarget(view.place.name))}
