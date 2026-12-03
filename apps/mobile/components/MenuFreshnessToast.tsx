@@ -1,6 +1,7 @@
 import { useSegments } from 'expo-router';
 import { CircleAlert, Clock, WifiOff } from 'lucide-react-native';
 import { useState } from 'react';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Toast } from '~/components/ui/Toast';
 import { useMenuFreshness, useRetryMenuSync } from '~/hooks/useMenuFreshness';
 import { type FreshnessToast, freshnessToast } from '~/utils/menuFreshness';
@@ -13,7 +14,7 @@ export const useMenuFreshnessToast = (): FreshnessToast | null => {
   return freshnessToast(freshness, now);
 };
 
-export const MenuFreshnessToast = ({
+const MenuFreshnessToastContent = ({
   toast,
   bottom,
 }: {
@@ -48,7 +49,7 @@ export const MenuFreshnessToast = ({
 
 const TABS_WITH_TOAST: readonly string[] = ['search'];
 
-export const TabMenuFreshnessToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
+const TabMenuFreshnessToastContent = ({ hasAccessory }: { hasAccessory: boolean }) => {
   const segments: readonly string[] = useSegments();
   const bottom = useTabToastBottom(hasAccessory);
   const statusShown = useStatusToastShown();
@@ -57,3 +58,13 @@ export const TabMenuFreshnessToast = ({ hasAccessory }: { hasAccessory: boolean 
   if (statusShown || tab === undefined || !TABS_WITH_TOAST.includes(tab)) return null;
   return <MenuFreshnessToast toast={toast} bottom={bottom} />;
 };
+
+export const MenuFreshnessToast = withSectionBoundary(
+  'menu-freshness-toast',
+  MenuFreshnessToastContent,
+);
+
+export const TabMenuFreshnessToast = withSectionBoundary(
+  'tab-menu-freshness-toast',
+  TabMenuFreshnessToastContent,
+);

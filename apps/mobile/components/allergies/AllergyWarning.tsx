@@ -1,10 +1,11 @@
 import { type AllergenConflict, conflictText } from '@ut-dining/core';
 import { Info, TriangleAlert } from 'lucide-react-native';
 import { View } from 'react-native';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
-export const AllergyWarning = ({ conflict }: { conflict: AllergenConflict }) => {
+const AllergyWarningContent = ({ conflict }: { conflict: AllergenConflict }) => {
   const theme = useTheme();
   const text = conflictText(conflict);
   if (text === null) return null;
@@ -23,3 +24,5 @@ export const AllergyWarning = ({ conflict }: { conflict: AllergenConflict }) => 
     </View>
   );
 };
+
+export const AllergyWarning = withSectionBoundary('allergy-warning', AllergyWarningContent);
