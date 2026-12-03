@@ -49,6 +49,7 @@
     "make",
     "scripts/dev/check-comments.sh",
     "scripts/dev/check-file-size.sh",
-    "scripts/dev/check-state-machines.sh"
+    "scripts/dev/check-state-machines.sh",
+    "scripts/dev/check-ui-rules.sh"
   ]
 }

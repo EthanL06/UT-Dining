@@ -36,6 +36,9 @@ scripts/dev/check-file-size.sh || failed=1
 step "Explicit state machines"
 scripts/dev/check-state-machines.sh || failed=1
 
+step "UI rules"
+scripts/dev/check-ui-rules.sh || failed=1
+
 step "Unused files, exports and dependencies"
 pnpm exec knip --no-progress --no-config-hints || failed=1
 

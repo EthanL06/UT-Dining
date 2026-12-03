@@ -1,0 +1,249 @@
+{
+  "apps/dashboard/app/(private)/dashboard/status/page.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/dashboard/components/dashboard/changelog/app-preview.tsx": {
+    "color-literal": 31,
+    "static-inline-style": 15
+  },
+  "apps/dashboard/components/dashboard/changelog/changelog-manager.tsx": {
+    "static-inline-style": 2
+  },
+  "apps/dashboard/components/dashboard/configuration/draggable-contributor-item.tsx": {
+    "icon-button-label": 3,
+    "static-inline-style": 5
+  },
+  "apps/dashboard/components/dashboard/configuration/help-support-section.tsx": {
+    "static-inline-style": 2
+  },
+  "apps/dashboard/components/dashboard/locations/empty-state.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/dashboard/components/dashboard/locations/location-image-field.tsx": {
+    "static-inline-style": 4
+  },
+  "apps/dashboard/components/dashboard/locations/location-row.tsx": {
+    "static-inline-style": 5
+  },
+  "apps/dashboard/components/dashboard/locations/locations-table.tsx": {
+    "static-inline-style": 2
+  },
+  "apps/dashboard/components/dashboard/locations/meal-times-fields.tsx": {
+    "static-inline-style": 2
+  },
+  "apps/dashboard/components/dashboard/locations/payment-methods-field.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/dashboard/components/dashboard/locations/service-hours-fields.tsx": {
+    "static-inline-style": 4
+  },
+  "apps/dashboard/components/dashboard/notifications/confirmation-modal.tsx": {
+    "static-inline-style": 2
+  },
+  "apps/dashboard/components/dashboard/notifications/iphone-notification-preview.tsx": {
+    "color-literal": 7,
+    "static-inline-style": 20
+  },
+  "apps/dashboard/components/dashboard/notifications/notification-form.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/dashboard/components/dashboard/notifications/scheduled-notifications-table.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/dashboard/components/dashboard/reports/reports-view.tsx": {
+    "static-inline-style": 2
+  },
+  "apps/dashboard/components/dashboard/status/status-parts.tsx": {
+    "static-inline-style": 2
+  },
+  "apps/dashboard/components/dashboard/users/users-parts.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/dashboard/components/status/verdict.tsx": {
+    "static-inline-style": 2
+  },
+  "apps/mobile/app/(tabs)/(home)/index.tsx": {
+    "spacing-literal": 2,
+    "static-inline-style": 2
+  },
+  "apps/mobile/app/(tabs)/_layout.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/app/(tabs)/map.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/app/(tabs)/notifications/index.tsx": {
+    "color-literal": 8,
+    "spacing-literal": 2
+  },
+  "apps/mobile/app/(tabs)/search/index.tsx": {
+    "spacing-literal": 2
+  },
+  "apps/mobile/app/(tabs)/settings/index.tsx": {
+    "color-literal": 8,
+    "spacing-literal": 2
+  },
+  "apps/mobile/app/(tabs)/settings/qa.tsx": {
+    "spacing-literal": 2
+  },
+  "apps/mobile/app/changelog.tsx": {
+    "spacing-literal": 3
+  },
+  "apps/mobile/app/favorites.tsx": {
+    "spacing-literal": 1
+  },
+  "apps/mobile/app/food/[food].tsx": {
+    "color-literal": 2
+  },
+  "apps/mobile/app/location/components/LocationHeader.tsx": {
+    "color-literal": 1
+  },
+  "apps/mobile/app/location/components/SelectionBar.tsx": {
+    "color-literal": 1
+  },
+  "apps/mobile/app/location_generic/[location].tsx": {
+    "color-literal": 1,
+    "spacing-literal": 4,
+    "static-inline-style": 1
+  },
+  "apps/mobile/app/meal-plan.tsx": {
+    "spacing-literal": 1,
+    "static-inline-style": 1
+  },
+  "apps/mobile/app/shared.tsx": {
+    "spacing-literal": 2,
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/AppErrorScreen.tsx": {
+    "spacing-literal": 1,
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/DayStrip.tsx": {
+    "color-literal": 1
+  },
+  "apps/mobile/components/FilterBar.tsx": {
+    "color-literal": 1
+  },
+  "apps/mobile/components/FoodComponent.tsx": {
+    "color-literal": 1
+  },
+  "apps/mobile/components/PlaceDetailsSkeleton.tsx": {
+    "spacing-literal": 2,
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/admin/AdminScreen.tsx": {
+    "spacing-literal": 2
+  },
+  "apps/mobile/components/admin/RunsSection.tsx": {
+    "color-literal": 2
+  },
+  "apps/mobile/components/changelog/ChangelogEntryView.tsx": {
+    "color-literal": 18
+  },
+  "apps/mobile/components/changelog/ChangelogModal.tsx": {
+    "color-literal": 4,
+    "spacing-literal": 2,
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/changelog/ChangelogSkeleton.tsx": {
+    "spacing-literal": 1,
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/changelog/PromptSheet.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/home/HomeChips.tsx": {
+    "color-literal": 2
+  },
+  "apps/mobile/components/home/HomeSkeleton.tsx": {
+    "spacing-literal": 6,
+    "static-inline-style": 3
+  },
+  "apps/mobile/components/home/NearestPrompt.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/home/RefreshDrop.tsx": {
+    "color-literal": 2,
+    "spacing-literal": 1
+  },
+  "apps/mobile/components/map/MapPins.tsx": {
+    "color-literal": 10
+  },
+  "apps/mobile/components/map/MapSheet.tsx": {
+    "color-literal": 1,
+    "static-inline-style": 2
+  },
+  "apps/mobile/components/map/SearchPanel.tsx": {
+    "color-literal": 1
+  },
+  "apps/mobile/components/map/SheetLayer.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/map/placeStyle.tsx": {
+    "color-literal": 15
+  },
+  "apps/mobile/components/mealPlan/PlanRow.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/motion/RollingNumber.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/motion/RollingText.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/nearby/NearbyAlertsRow.tsx": {
+    "color-literal": 1
+  },
+  "apps/mobile/components/onboarding/OnboardingBackdrop.tsx": {
+    "color-literal": 3
+  },
+  "apps/mobile/components/onboarding/OnboardingBanner.tsx": {
+    "color-literal": 6,
+    "spacing-literal": 4
+  },
+  "apps/mobile/components/onboarding/OnboardingSheet.tsx": {
+    "color-literal": 9,
+    "spacing-literal": 4
+  },
+  "apps/mobile/components/qa/shared.tsx": {
+    "color-literal": 8
+  },
+  "apps/mobile/components/report/ReportForm.tsx": {
+    "color-literal": 1,
+    "spacing-literal": 3
+  },
+  "apps/mobile/components/settings/PersonalAlertRows.tsx": {
+    "color-literal": 2
+  },
+  "apps/mobile/components/share/ShareCard.tsx": {
+    "color-literal": 15,
+    "static-inline-style": 5
+  },
+  "apps/mobile/components/sheets/FiltersSheet.tsx": {
+    "color-literal": 3,
+    "spacing-literal": 1
+  },
+  "apps/mobile/components/sheets/LocationAboutSheet.tsx": {
+    "spacing-literal": 1,
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/sheets/ShareSheet.tsx": {
+    "color-literal": 4
+  },
+  "apps/mobile/components/sheets/SheetParts.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/mobile/components/sheets/SortSection.tsx": {
+    "static-inline-style": 1
+  },
+  "apps/website/app/layout.tsx": {
+    "color-literal": 2
+  },
+  "apps/website/app/og/[...slug]/route.dynamic.tsx": {
+    "color-literal": 13,
+    "static-inline-style": 9
+  },
+  "apps/website/components/StatusPill.tsx": {
+    "color-literal": 1
+  }
+}
