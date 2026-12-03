@@ -1,8 +1,10 @@
 import type { DishVote } from '@ut-dining/core';
+import { Heart } from 'lucide-react-native';
 import { View } from 'react-native';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { HeartPop } from '~/components/motion/HeartPop';
 import { VoteButton } from '~/components/ratings/VoteButton';
+import { IconButton } from '~/components/ui/IconButton';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
@@ -32,7 +34,7 @@ export const FoodActionBar = ({
   const compactFavorite = canRate && canMealPlan;
   return (
     <View
-      className="absolute right-4 left-4 flex-row items-center gap-x-1.5 rounded-full p-1.5"
+      className="absolute right-4 left-4 flex-row items-center gap-x-1.5 rounded-full p-2"
       style={{
         bottom,
         backgroundColor: theme.card,
@@ -49,31 +51,38 @@ export const FoodActionBar = ({
           <View className="mx-0.5 h-7" style={{ width: 0.5, backgroundColor: theme.separator }} />
         </>
       )}
-      <PressableScale
-        testID="food-favorite-button"
-        accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-        accessibilityRole="button"
-        onPress={onFavorite}
-        containerStyle={compactFavorite ? undefined : { flex: 1 }}
-        className={
-          compactFavorite
-            ? 'size-12 items-center justify-center rounded-full'
-            : 'h-12 flex-row items-center justify-center gap-x-2 rounded-full'
-        }
-        style={{ backgroundColor: theme.fill }}
-      >
-        <HeartPop
-          filled={isFavorite}
-          size={compactFavorite ? 20 : 18}
-          color={isFavorite ? theme.tint : theme.label}
-          fillColor={theme.tint}
+      {compactFavorite ? (
+        <IconButton
+          icon={Heart}
+          testID="food-favorite-button"
+          accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          onPress={onFavorite}
+          size="lg"
+          surface="fill"
+          iconColor={isFavorite ? theme.tint : theme.label}
+          iconFill={isFavorite ? theme.tint : undefined}
         />
-        {!compactFavorite && (
+      ) : (
+        <PressableScale
+          testID="food-favorite-button"
+          accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          accessibilityRole="button"
+          onPress={onFavorite}
+          containerStyle={{ flex: 1 }}
+          className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
+          style={{ backgroundColor: theme.fill }}
+        >
+          <HeartPop
+            filled={isFavorite}
+            size={18}
+            color={isFavorite ? theme.tint : theme.label}
+            fillColor={theme.tint}
+          />
           <Text variant="callout" emphasized>
             {isFavorite ? 'Favorited' : 'Favorite'}
           </Text>
-        )}
-      </PressableScale>
+        </PressableScale>
+      )}
       {canMealPlan && (
         <PressableScale
           testID="food-meal-plan-button"

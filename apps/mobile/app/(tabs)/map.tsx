@@ -15,7 +15,7 @@ import type { MapFilterId } from '~/components/map/placeStyle';
 import { SearchPanel } from '~/components/map/SearchPanel';
 import { SheetLayer } from '~/components/map/SheetLayer';
 import { TabSwipe } from '~/components/TabSwipe';
-import { GlassButton, useLiquidGlass } from '~/components/ui/Glass';
+import { IconButton } from '~/components/ui/IconButton';
 import { MICROWAVE_LOCATIONS } from '~/data/MicrowaveLocations';
 import { useCachedMenuData } from '~/hooks/useCachedMenuData';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
@@ -73,7 +73,6 @@ const NativeBottomInset = ({ onChange }: { onChange: (bottom: number) => void })
 
 const MapPage = () => {
   const theme = useTheme();
-  const hasGlass = useLiquidGlass();
   const insets = useSafeAreaInsets();
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
@@ -346,11 +345,13 @@ const MapPage = () => {
         <MapCover opacity={mapCover.opacity} />
 
         {hasLocationPermission && userCoordinates && !isSheetAboveHalf && (
-          <GlassButton
+          <IconButton
+            icon={LocateFixed}
             testID="map-locate-button"
             accessibilityLabel="Show my location"
-            size={44}
-            fallbackColor={theme.card}
+            size="lg"
+            surface="glass"
+            iconColor={theme.tint}
             onPress={() => {
               haptics.tap();
               mapRef.current?.animateToRegion(
@@ -358,18 +359,13 @@ const MapPage = () => {
                 450,
               );
             }}
-            style={[
-              { position: 'absolute', right: 16, bottom: bottomOffset + mapControlsHeight + 12 },
-              !hasGlass && {
-                shadowColor: '#000',
-                shadowOpacity: 0.18,
-                shadowRadius: 8,
-                shadowOffset: { width: 0, height: 2 },
-              },
-            ]}
-          >
-            <LocateFixed size={20} color={theme.tint} />
-          </GlassButton>
+            elevated
+            style={{
+              position: 'absolute',
+              right: 16,
+              bottom: bottomOffset + mapControlsHeight + 12,
+            }}
+          />
         )}
 
         <MapSheet

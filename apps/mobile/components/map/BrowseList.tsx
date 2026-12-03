@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 import { ScrollView, View } from 'react-native';
+import { Chip } from '~/components/ui/Chip';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
-import { haptics } from '~/utils/haptics';
 import { emptyFiltersTitle, type PayWith } from '~/utils/mapFilters';
 import { type Coordinates, type Place, walkFrom } from '~/utils/mapPlaces';
 import { browseView } from '~/utils/mapSheetView';
@@ -64,22 +64,13 @@ export const BrowseList = ({
         {MAP_FILTERS.map((filter) => {
           const isOn = filters.has(filter.id);
           const chip = (
-            <PressableScale
+            <Chip
               key={filter.id}
               testID={`map-filter-${filter.id}`}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isOn }}
-              onPress={() => {
-                haptics.selection();
-                onToggleFilter(filter.id);
-              }}
-              className="h-[34px] justify-center rounded-full px-3.5"
-              style={{ backgroundColor: isOn ? theme.tint : theme.fill }}
-            >
-              <Text variant="subheadline" emphasized tone={isOn ? 'onTint' : 'primary'}>
-                {filter.label}
-              </Text>
-            </PressableScale>
+              label={filter.label}
+              selected={isOn}
+              onPress={() => onToggleFilter(filter.id)}
+            />
           );
           return filter.id === 'open' ? (
             <Fragment key={filter.id}>

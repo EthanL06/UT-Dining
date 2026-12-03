@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 
-import { Flag, Info, Share, X } from 'lucide-react-native';
+import { Flag, Info, Share } from 'lucide-react-native';
 import { useEffect, useEffectEvent } from 'react';
 import { View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
@@ -10,8 +10,8 @@ import { FoodActionBar } from '~/components/food/FoodActionBar';
 import { FoodSkeleton } from '~/components/food/FoodSkeleton';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
-import { GlassButton } from '~/components/ui/Glass';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { CloseButton, IconButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { Text } from '~/components/ui/Text';
@@ -124,24 +124,21 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
             className="flex-row items-center justify-between px-4 pb-2"
             style={{ paddingTop: pushed ? insets.top + 8 : 16 }}
           >
-            <GlassButton
+            <CloseButton
               testID="back-button"
-              accessibilityLabel="Close"
-              size={44}
-              fallbackColor={theme.card}
-              onPress={() => {
-                router.back();
-              }}
-            >
-              <X size={20} color={theme.label} />
-            </GlassButton>
+              size="lg"
+              surface="glass"
+              onPress={() => router.back()}
+            />
             <View className="flex-row gap-x-2">
               {foodItem?.name && location && menu && (
-                <GlassButton
+                <IconButton
+                  icon={Share}
                   testID="food-share-button"
                   accessibilityLabel="Share"
-                  size={44}
-                  fallbackColor={theme.card}
+                  size="lg"
+                  surface="glass"
+                  iconSize={19}
                   onPress={() => {
                     if (!foodItem.name) return;
                     void SheetManager.show('share', {
@@ -160,21 +157,18 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
                       },
                     });
                   }}
-                >
-                  <Share size={19} color={theme.label} />
-                </GlassButton>
+                />
               )}
-              <GlassButton
+              <IconButton
+                icon={Info}
                 testID="food-info-button"
                 accessibilityLabel="About nutrition info"
-                size={44}
-                fallbackColor={theme.card}
+                size="lg"
+                surface="glass"
                 onPress={() => {
                   void SheetManager.show('food-info', { context: 'food' });
                 }}
-              >
-                <Info size={20} color={theme.label} />
-              </GlassButton>
+              />
             </View>
           </View>
 

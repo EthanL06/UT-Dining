@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { NativeSegmentedControl } from '~/components/NativeSegmentedControl';
-import { GlassButton } from '~/components/ui/Glass';
+import { IconButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
 
 export type FilterType = 'all' | string;
@@ -166,16 +166,19 @@ const FilterButton = () => {
   const hasFilters = activeFilterCount(filters, sort) > 0;
 
   return (
-    <GlassButton
+    <IconButton
+      icon={SlidersHorizontal}
       testID="menu-filters-button"
       accessibilityLabel={hasFilters ? 'Filters, on' : 'Filters'}
-      size={36}
+      size="md"
+      surface="glass"
+      iconSize={17}
+      iconColor={hasFilters ? '#FFFFFF' : theme.label}
       fallbackColor={hasFilters ? theme.tint : theme.fill}
       tintColor={hasFilters ? theme.tint : undefined}
+      hitSlop={0}
       onPress={() => void SheetManager.show('filters')}
-    >
-      <SlidersHorizontal size={17} color={hasFilters ? '#FFFFFF' : theme.label} />
-    </GlassButton>
+    />
   );
 };
 export default FilterBar;

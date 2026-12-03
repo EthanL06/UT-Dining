@@ -1,45 +1,36 @@
 import type { DishVote } from '@ut-dining/core';
 import { ThumbsDown, ThumbsUp } from 'lucide-react-native';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { IconButton, type IconButtonSize } from '~/components/ui/IconButton';
 import { useTheme } from '~/utils/theme';
 
 export const VoteButton = ({
   value,
   vote,
   onVote,
-  size = 48,
+  size = 'lg',
   testID,
 }: {
   value: DishVote;
   vote: DishVote | null;
   onVote: (value: DishVote) => void;
-  size?: number;
+  size?: IconButtonSize;
   testID: string;
 }) => {
   const theme = useTheme();
   const selected = vote === value;
-  const Icon = value === 1 ? ThumbsUp : ThumbsDown;
-  const color = selected ? theme.tint : theme.label;
+  const label = value === 1 ? 'Liked it' : 'Not for me';
   return (
-    <PressableScale
+    <IconButton
+      icon={value === 1 ? ThumbsUp : ThumbsDown}
       testID={testID}
-      accessibilityLabel={value === 1 ? 'Liked it' : 'Not for me'}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+      accessibilityLabel={selected ? `${label}, selected` : label}
       onPress={() => onVote(value)}
-      className="items-center justify-center rounded-full"
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: selected ? theme.tintSoft : theme.fill,
-      }}
-    >
-      <Icon
-        size={size >= 48 ? 20 : 18}
-        color={color}
-        fill={selected ? color : 'transparent'}
-        strokeWidth={selected ? 1.5 : 2}
-      />
-    </PressableScale>
+      size={size}
+      surface="fill"
+      tintColor={selected ? theme.tintSoft : undefined}
+      iconColor={selected ? theme.tint : theme.label}
+      iconFill={selected ? theme.tint : undefined}
+      strokeWidth={selected ? 1.5 : 2}
+    />
   );
 };

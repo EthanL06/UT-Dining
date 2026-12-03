@@ -1,8 +1,7 @@
 import type { DishVote } from '@ut-dining/core';
-import { X } from 'lucide-react-native';
 import { View } from 'react-native';
 import { VoteButton } from '~/components/ratings/VoteButton';
-import { GlassButton } from '~/components/ui/Glass';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
 import { rateDish } from '~/services/ratings/ratings';
 import { useDishVote } from '~/store/useDishVotesStore';
@@ -39,16 +38,9 @@ const CheckinRow = ({ food, isFirst }: { food: CheckinFood; isFirst: boolean }) 
           {food.categoryName}
         </Text>
       </View>
-      <VoteButton
-        testID={`checkin-liked-${food.name}`}
-        size={44}
-        value={1}
-        vote={vote}
-        onVote={onVote}
-      />
+      <VoteButton testID={`checkin-liked-${food.name}`} value={1} vote={vote} onVote={onVote} />
       <VoteButton
         testID={`checkin-not-for-me-${food.name}`}
-        size={44}
         value={-1}
         vote={vote}
         onVote={onVote}
@@ -79,15 +71,13 @@ export const MealCheckinCard = ({
             {checkin.locationName}
           </Text>
         </View>
-        <GlassButton
+        <CloseButton
           testID="meal-checkin-dismiss"
           accessibilityLabel="Dismiss"
-          size={32}
-          fallbackColor={theme.fill}
+          size="sm"
+          surface="fill"
           onPress={onDismiss}
-        >
-          <X size={16} color={theme.label} />
-        </GlassButton>
+        />
       </View>
       {foods.map((food, index) => (
         <CheckinRow key={food.id} food={food} isFirst={index === 0} />
