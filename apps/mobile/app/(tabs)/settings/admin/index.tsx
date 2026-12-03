@@ -13,14 +13,14 @@ import { AdminScreen } from '~/components/admin/AdminScreen';
 import { ActionRow, COLORS } from '~/components/qa/shared';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
 import { useAdminSignOut } from '~/hooks/useAdmin';
-import { dashboardUrl } from '~/utils/backend';
+import { dashboardLink } from '~/utils/backend';
 import { haptics } from '~/utils/haptics';
 import { log } from '~/utils/log';
 
-const DASHBOARD_URL = dashboardUrl(process.env.EXPO_PUBLIC_SUPABASE_URL);
+const DASHBOARD = dashboardLink(process.env.EXPO_PUBLIC_SUPABASE_URL);
 
 const openDashboard = () => {
-  Linking.openURL(DASHBOARD_URL).catch((error) =>
+  Linking.openURL(DASHBOARD.url).catch((error) =>
     log.warn('Could not open the web dashboard', { error }),
   );
 };
@@ -83,7 +83,7 @@ const AdminHomeScreen = () => {
               isFirst
               testID="admin-web-dashboard"
               title="Open Web Dashboard"
-              subtitle={new URL(DASHBOARD_URL).host}
+              subtitle={DASHBOARD.label}
               Icon={LayoutDashboard}
               color={COLORS.indigo}
               onPress={openDashboard}
