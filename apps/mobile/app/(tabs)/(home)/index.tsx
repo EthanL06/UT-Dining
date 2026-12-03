@@ -1,12 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { toCentralTime } from '@ut-dining/core';
 import * as Network from 'expo-network';
-import { Link, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { Heart } from 'lucide-react-native';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { Gesture } from 'react-native-gesture-handler';
 import Reanimated, {
   runOnJS,
   useAnimatedReaction,
@@ -15,41 +15,38 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { FilterType } from '~/components/FilterBar';
+import { HomeChips } from '~/components/home/HomeChips';
 import { HomeSkeleton } from '~/components/home/HomeSkeleton';
+import { NearestPrompt } from '~/components/home/NearestPrompt';
+import { PlaceRows } from '~/components/home/PlaceRows';
 import { QuickLink } from '~/components/home/QuickLink';
 import { RefreshDrop } from '~/components/home/RefreshDrop';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import OnboardingScreen from '~/components/onboarding/OnboardingScreen';
 import { TabSwipe } from '~/components/TabSwipe';
-import { GroupedRow, GroupedSection, StatusDot } from '~/components/ui/Grouped';
+import { GroupedSection } from '~/components/ui/Grouped';
 import { Image } from '~/components/ui/Image';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { useCachedMenuData } from '~/hooks/useCachedMenuData';
 import { useDatabaseStudio } from '~/hooks/useDatabaseStudio';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
 import { forceMenuSync, useMenuSync } from '~/hooks/useMenuSync';
 import { useNow } from '~/hooks/useNow';
-import type * as schema from '~/services/database/schema';
+import { usePermission } from '~/hooks/usePermission';
+import { useUserPosition } from '~/hooks/useUserPosition';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useForcedSkeletons } from '~/store/useQaSkeletonStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { getTodayInCentralTime } from '~/utils/date';
 import { haptics } from '~/utils/haptics';
+import { buildHomeRows, nearestView } from '~/utils/homeList';
 import { homeView, toSyncStatus } from '~/utils/homeView';
-import { displayLocationName } from '~/utils/locationName';
 import { isLocationOpenNow } from '~/utils/locationStatus';
 import { log } from '~/utils/log';
 import { PULL_TRIGGER, type RefreshResult, type RefreshStatus } from '~/utils/pullRefresh';
-import { type Theme, useTheme } from '~/utils/theme';
-import {
-  formatTimeSinceSync,
-  getLocationStatusText,
-  getMinutesUntilClose,
-  statusDotTone,
-  timeOfDay,
-} from '~/utils/time';
+import { useTheme } from '~/utils/theme';
+import { formatTimeSinceSync, getLocationStatusText, timeOfDay } from '~/utils/time';
 
 const SPLASH_SCREEN_DURATION = 200;
 
@@ -58,47 +55,6 @@ SplashScreen.setOptions({
   duration: SPLASH_SCREEN_DURATION,
   fade: true,
 });
-
-type LocationEntry = {
-  location: schema.LocationWithType;
-  isOpen: boolean;
-  subtitle: string;
-  closingInMinutes: number | null;
-};
-
-const closingSoonMinutes = (location: schema.LocationWithType, isOpen: boolean, now: Date) => {
-  const minutes = getMinutesUntilClose(location, now);
-  return statusDotTone(isOpen, minutes) === 'closingSoon' ? minutes : null;
-};
-
-const sortLocationsByStatus = (
-  locations: schema.LocationWithType[],
-  locationTypes: schema.LocationType[],
-  filter: FilterType,
-  locationIdsWithMenus: Set<string>,
-  currentTime: Date,
-) => {
-  const targetType =
-    filter === 'all' ? undefined : locationTypes.find((type) => type.name === filter);
-  const filteredLocations = targetType
-    ? locations.filter((location) => location.type_id === targetType.id)
-    : locations;
-
-  const items: LocationEntry[] = filteredLocations.map((location) => {
-    const isOpen = isLocationOpenNow(location, locationIdsWithMenus, currentTime);
-    return {
-      location,
-      isOpen,
-      subtitle: getLocationStatusText(location, isOpen, currentTime),
-      closingInMinutes: closingSoonMinutes(location, isOpen, currentTime),
-    };
-  });
-
-  return {
-    open: items.filter((item) => item.isOpen),
-    closed: items.filter((item) => !item.isOpen),
-  };
-};
 
 const appIcon = require('../../../assets/image.png');
 
@@ -114,80 +70,6 @@ const greeting = (time: Date) => {
   if (hour < 18) return 'Good Afternoon!';
   return 'Good Evening!';
 };
-
-const TypeChip = ({
-  title,
-  selected,
-  onPress,
-  theme,
-}: {
-  title: string;
-  selected: boolean;
-  onPress: () => void;
-  theme: Theme;
-}) => (
-  <PressableScale
-    accessibilityRole="button"
-    accessibilityState={{ selected }}
-    onPress={() => {
-      if (!selected) haptics.selection();
-      onPress();
-    }}
-    className="h-[34px] justify-center rounded-full px-3.5"
-    style={{ backgroundColor: selected ? theme.tint : theme.fill }}
-  >
-    <Text variant="subheadline" emphasized tone={selected ? 'onTint' : 'primary'}>
-      {title}
-    </Text>
-  </PressableScale>
-);
-
-const LocationRow = memo(
-  ({
-    location,
-    isOpen,
-    subtitle,
-    closingInMinutes,
-    isFirst,
-  }: LocationEntry & { isFirst: boolean }) => {
-    const theme = useTheme();
-    const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
-    const name = location.name ?? '';
-    return (
-      <Link
-        href={{
-          pathname: location.has_menus ? '/location/[location]' : '/location_generic/[location]',
-          params: { location: name },
-        }}
-        asChild
-      >
-        <Link.Trigger>
-          <Pressable accessibilityRole="button">
-            {({ pressed }) => (
-              <Link.AppleZoom>
-                <GroupedRow
-                  pressed={pressed}
-                  isFirst={isFirst}
-                  separatorInset={37}
-                  leading={<StatusDot open={isOpen} closesInMinutes={closingInMinutes} />}
-                  title={displayLocationName(location, useColloquialNames)}
-                  titleColor={isOpen ? theme.label : theme.secondaryLabel}
-                  subtitle={subtitle}
-                  showChevron
-                />
-              </Link.AppleZoom>
-            )}
-          </Pressable>
-        </Link.Trigger>
-      </Link>
-    );
-  },
-);
-
-const LocationRows = ({ entries }: { entries: LocationEntry[] }) =>
-  entries.map((entry, index) => (
-    <LocationRow key={entry.location.id} {...entry} isFirst={index === 0} />
-  ));
 
 const CenteredMessage = ({ children }: { children: React.ReactNode }) => {
   const theme = useTheme();
@@ -213,6 +95,13 @@ export default function Home() {
   const theme = useTheme();
   const chipScroll = useMemo(() => Gesture.Native(), []);
   const swipeBlockers = useMemo(() => [chipScroll], [chipScroll]);
+  const homeSort = useSettingsStore((state) => state.homeSort);
+  const setHomeSort = useSettingsStore((state) => state.setHomeSort);
+  const locationPermission = usePermission('location');
+  const position = useUserPosition(
+    homeSort === 'nearest' && locationPermission.state === 'granted',
+  );
+  const nearest = nearestView(homeSort, locationPermission.state, position);
 
   const queryClient = useQueryClient();
 
@@ -324,13 +213,27 @@ export default function Home() {
     );
   }
 
-  const { open, closed } = sortLocationsByStatus(
-    locations,
-    locationTypes,
-    selectedFilter,
-    locationIdsWithMenus,
-    currentTime,
-  );
+  const targetType =
+    selectedFilter === 'all'
+      ? undefined
+      : locationTypes.find((type) => type.name === selectedFilter);
+  const { open, closed } = buildHomeRows({
+    places: targetType
+      ? locations.filter((location) => location.type_id === targetType.id)
+      : locations,
+    isOpen: (location) => isLocationOpenNow(location, locationIdsWithMenus, currentTime),
+    servesToday: (location) => !location.has_menus || locationIdsWithMenus.has(location.id),
+    statusText: (location, isOpen) => getLocationStatusText(location, isOpen, currentTime),
+    now: toCentralTime(currentTime),
+    view: nearest,
+  });
+  const allowLocation = () => {
+    if (nearest.kind === 'ask' && !nearest.canAsk) {
+      void Linking.openSettings();
+      return;
+    }
+    void locationPermission.request();
+  };
   const filters = [
     { id: 'all', title: 'All' },
     ...[...locationTypes]
@@ -417,32 +320,30 @@ export default function Home() {
               <HomeSkeleton />
             ) : (
               <>
-                <GestureDetector gesture={chipScroll}>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-x-2 px-4 pb-4"
-                  >
-                    {filters.map((filter) => (
-                      <TypeChip
-                        key={filter.id}
-                        title={filter.title}
-                        selected={selectedFilter === filter.id}
-                        onPress={() => setSelectedFilter(filter.id)}
-                        theme={theme}
-                      />
-                    ))}
-                  </ScrollView>
-                </GestureDetector>
+                <HomeChips
+                  gesture={chipScroll}
+                  filters={filters}
+                  selectedFilter={selectedFilter}
+                  onSelectFilter={setSelectedFilter}
+                  sort={homeSort}
+                  onToggleSort={() => setHomeSort(homeSort === 'nearest' ? 'default' : 'nearest')}
+                />
+                {nearest.kind === 'ask' && (
+                  <NearestPrompt
+                    canAsk={nearest.canAsk}
+                    onAllow={allowLocation}
+                    onDismiss={() => setHomeSort('default')}
+                  />
+                )}
 
                 {open.length > 0 && (
                   <GroupedSection header="Open now">
-                    <LocationRows entries={open} />
+                    <PlaceRows rows={open} />
                   </GroupedSection>
                 )}
                 {closed.length > 0 && (
                   <GroupedSection header="Closed">
-                    <LocationRows entries={closed} />
+                    <PlaceRows rows={closed} />
                   </GroupedSection>
                 )}
               </>

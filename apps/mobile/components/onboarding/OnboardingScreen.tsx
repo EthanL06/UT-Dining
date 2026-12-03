@@ -1,3 +1,4 @@
+import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -15,7 +16,12 @@ import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { log } from '~/utils/log';
-import { clampStep, ONBOARDING_FLOW, onboardingFrame } from '~/utils/onboardingSteps';
+import {
+  clampStep,
+  nextOnboardingStep,
+  ONBOARDING_FLOW,
+  onboardingFrame,
+} from '~/utils/onboardingSteps';
 import { OnboardingBackdrop } from './OnboardingBackdrop';
 import { OnboardingBanner } from './OnboardingBanner';
 import { OnboardingSheet } from './OnboardingSheet';
@@ -33,6 +39,7 @@ const OnboardingFlow = () => {
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
   const isNearbyEnabled = useSettingsStore((state) => state.isNearbyAlertsEnabled);
   const setFavoriteAlertsEnabled = useSettingsStore((state) => state.setFavoriteAlertsEnabled);
+  const setHomeSort = useSettingsStore((state) => state.setHomeSort);
   const savedStep = useOnboardingStore((state) => state.currentStep);
   const setCurrentStep = useOnboardingStore((state) => state.setCurrentStep);
   const completeOnboarding = useOnboardingStore((state) => state.completeOnboarding);
@@ -44,14 +51,17 @@ const OnboardingFlow = () => {
   const [phase, setPhase] = useState<Phase>('showing');
   const [choices, setChoices] = useState<{
     notifications: Choice;
+    location: Choice;
     nearby: Choice;
     favoriteAlerts: Choice;
   }>({
     notifications: 'unseen',
+    location: 'unseen',
     nearby: 'unseen',
     favoriteAlerts: 'unseen',
   });
   const [sheetHeight, setSheetHeight] = useState(205);
+  const [locationGranted, setLocationGranted] = useState(false);
   const hasTrackedStart = useRef(false);
 
   const closing = useSharedValue(0);
@@ -60,6 +70,12 @@ const OnboardingFlow = () => {
     if (hasTrackedStart.current) return;
     hasTrackedStart.current = true;
     analytics.capture('onboarding_start', { onboarding_version: '2.0' });
+  }, []);
+
+  useEffect(() => {
+    Location.getForegroundPermissionsAsync()
+      .then(({ granted }) => setLocationGranted(granted))
+      .catch((error: unknown) => log.warn('Could not check location in onboarding', { error }));
   }, []);
 
   const frame = useMemo(
@@ -76,7 +92,7 @@ const OnboardingFlow = () => {
 
   const goNext = () => {
     setPhase('showing');
-    const next = clampStep(stepIndex + 1);
+    const next = nextOnboardingStep(stepIndex, { locationGranted });
     if (previewStep === null) setCurrentStep(next);
     else setPreviewStep(next);
   };
@@ -89,6 +105,7 @@ const OnboardingFlow = () => {
     analytics.capture('onboarding_completed', {
       onboarding_version: '2.0',
       notifications_choice: choices.notifications,
+      location_choice: choices.location,
       nearby_choice: choices.nearby,
       nearby_menus_enabled: isNearbyEnabled,
       favorite_alerts_choice: choices.favoriteAlerts,
@@ -104,6 +121,19 @@ const OnboardingFlow = () => {
       log.error('Could not ask for notifications in onboarding', error);
     }
     setChoices((current) => ({ ...current, notifications: 'turned_on' }));
+    goNext();
+  };
+
+  const askLocation = async () => {
+    setPhase('asking');
+    try {
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      setLocationGranted(granted);
+      if (granted) setHomeSort('nearest');
+    } catch (error) {
+      log.error('Could not ask for location in onboarding', error);
+    }
+    setChoices((current) => ({ ...current, location: 'turned_on' }));
     goNext();
   };
 
@@ -136,6 +166,9 @@ const OnboardingFlow = () => {
       case 'notifications':
         void askNotifications();
         return;
+      case 'location':
+        void askLocation();
+        return;
       case 'nearby':
         void askNearby();
         return;
@@ -158,6 +191,7 @@ const OnboardingFlow = () => {
     if (step.action === 'notifications') {
       setChoices((current) => ({ ...current, notifications: 'not_now' }));
     }
+    if (step.action === 'location') setChoices((current) => ({ ...current, location: 'not_now' }));
     if (step.action === 'nearby') setChoices((current) => ({ ...current, nearby: 'not_now' }));
     if (step.action === 'favoriteAlerts') {
       setChoices((current) => ({ ...current, favoriteAlerts: 'not_now' }));

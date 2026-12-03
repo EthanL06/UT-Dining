@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clampStep,
   hasDecline,
+  nextOnboardingStep,
   ONBOARDING_FLOW,
   ONBOARDING_SCREENS,
   onboardingFrame,
@@ -28,18 +29,31 @@ describe('ONBOARDING_FLOW', () => {
     expect(ids).not.toContain('referral_source');
   });
 
-  it('asks for notifications, then Nearby Menus, then Favorite Alerts, each with Not Now', () => {
+  it('asks for notifications, location, Nearby Menus, then Favorite Alerts, each with Not Now', () => {
     const notifications = ONBOARDING_FLOW.findIndex((step) => step.action === 'notifications');
+    const location = ONBOARDING_FLOW.findIndex((step) => step.action === 'location');
     const nearby = ONBOARDING_FLOW.findIndex((step) => step.action === 'nearby');
     const favorites = ONBOARDING_FLOW.findIndex((step) => step.action === 'favoriteAlerts');
     expect(notifications).toBeGreaterThan(0);
-    expect(nearby).toBe(notifications + 1);
+    expect(location).toBe(notifications + 1);
+    expect(nearby).toBe(location + 1);
     expect(favorites).toBe(nearby + 1);
     expect(ONBOARDING_FLOW.filter(hasDecline).map((step) => step.id)).toEqual([
       'notifications',
+      'location',
       'nearby',
       'favorite-alerts',
     ]);
+  });
+
+  it('skips the location step when location is already on', () => {
+    const location = ONBOARDING_FLOW.findIndex((step) => step.action === 'location');
+    expect(nextOnboardingStep(location - 1, { locationGranted: false })).toBe(location);
+    expect(nextOnboardingStep(location - 1, { locationGranted: true })).toBe(location + 1);
+    expect(nextOnboardingStep(0, { locationGranted: true })).toBe(1);
+    expect(nextOnboardingStep(ONBOARDING_FLOW.length - 1, { locationGranted: false })).toBe(
+      ONBOARDING_FLOW.length - 1,
+    );
   });
 
   it('keeps every title short enough for one line and every body to two', () => {
@@ -57,7 +71,7 @@ describe('ONBOARDING_FLOW', () => {
 
 describe('clampStep', () => {
   it('keeps a saved step from the old, longer flow inside the new one', () => {
-    expect(clampStep(7)).toBe(ONBOARDING_FLOW.length - 1);
+    expect(clampStep(12)).toBe(ONBOARDING_FLOW.length - 1);
     expect(clampStep(-1)).toBe(0);
     expect(clampStep(2.6)).toBe(2);
   });

@@ -15,6 +15,7 @@ const LIGHT = {
   toastBorder: 'rgba(60, 60, 67, 0.18)',
   warning: '#945400',
   warningSoft: '#FFF1D6',
+  success: '#1D7433',
   danger: '#C4001A',
   dangerSoft: '#FDE8E7',
 };
@@ -34,6 +35,7 @@ const DARK: typeof LIGHT = {
   toastBorder: 'rgba(84, 84, 88, 0.6)',
   warning: '#F5BE6A',
   warningSoft: 'rgba(245, 177, 74, 0.2)',
+  success: '#6BD58A',
   danger: '#FF8A80',
   dangerSoft: 'rgba(255, 69, 58, 0.24)',
 };
