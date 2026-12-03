@@ -1,6 +1,23 @@
 import { MenuView } from '@expo/ui/community/menu';
-import { Host, Menu, RNHostView, Section, Toggle } from '@expo/ui/swift-ui';
-import { buttonStyle } from '@expo/ui/swift-ui/modifiers';
+import {
+  Host,
+  HStack,
+  Menu,
+  Section,
+  Image as SwiftImage,
+  Text as SwiftText,
+  Toggle,
+} from '@expo/ui/swift-ui';
+import {
+  accessibilityLabel,
+  background,
+  buttonStyle,
+  font,
+  foregroundStyle,
+  frame,
+  padding,
+  shapes,
+} from '@expo/ui/swift-ui/modifiers';
 import { ChevronDown } from 'lucide-react-native';
 import { Platform, View } from 'react-native';
 import { Image } from '~/components/ui/Image';
@@ -49,29 +66,50 @@ const pick = ({ payWith, onChange }: PayWithMenuProps, next: string) => {
   onChange(next);
 };
 
-const IosPayWithMenu = (props: PayWithMenuProps) => (
-  <Host testID="map-filter-pay" matchContents ignoreSafeArea="all">
-    <Menu
-      modifiers={[buttonStyle('plain')]}
-      label={
-        <RNHostView matchContents>
-          <PayWithChip payWith={props.payWith} />
-        </RNHostView>
-      }
-    >
-      <Section title={MENU_TITLE}>
-        {PAY_WITH_OPTIONS.map((option) => (
-          <Toggle
-            key={option.id}
-            label={option.title}
-            isOn={option.id === props.payWith}
-            onIsOnChange={() => pick(props, option.id)}
-          />
-        ))}
-      </Section>
-    </Menu>
-  </Host>
-);
+const IosPayWithMenu = (props: PayWithMenuProps) => {
+  const theme = useTheme();
+  const isOn = props.payWith !== 'any';
+  const color = isOn ? '#FFFFFF' : theme.label;
+  return (
+    <Host testID="map-filter-pay" matchContents ignoreSafeArea="all" style={{ minHeight: 34 }}>
+      <Menu
+        modifiers={[buttonStyle('plain')]}
+        label={
+          <HStack
+            spacing={5}
+            modifiers={[
+              frame({ height: 34 }),
+              padding({ leading: 14, trailing: 13 }),
+              background(isOn ? theme.tint : theme.fill, shapes.capsule()),
+              accessibilityLabel(isOn ? `Pay with, ${props.payWith}` : 'Pay with'),
+            ]}
+          >
+            <SwiftText
+              modifiers={[
+                font({ textStyle: 'subheadline', weight: 'semibold' }),
+                foregroundStyle(color),
+              ]}
+            >
+              {payWithLabel(props.payWith)}
+            </SwiftText>
+            <SwiftImage systemName="chevron.down" size={11} color={color} />
+          </HStack>
+        }
+      >
+        <Section title={MENU_TITLE}>
+          {PAY_WITH_OPTIONS.map((option) => (
+            <Toggle
+              key={option.id}
+              label={option.title}
+              isOn={option.id === props.payWith}
+              onIsOnChange={() => pick(props, option.id)}
+            />
+          ))}
+        </Section>
+      </Menu>
+    </Host>
+  );
+};
 
 const FallbackPayWithMenu = (props: PayWithMenuProps) => {
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
