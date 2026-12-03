@@ -1,4 +1,4 @@
-import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2.120.0';
 
 export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 export const PUSH_BATCH_SIZE = 100;
