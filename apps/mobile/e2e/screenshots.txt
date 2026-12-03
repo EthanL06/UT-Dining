@@ -10,3 +10,5 @@ j2-dining location/J2%20Dining .*Search this menu.*
 food-details food/Maestro%20Veggie%20Burger?location=J2%20Dining&menu=Lunch&category=Maestro%20Grill .*Nutrition Facts.*
 error-screen qa-error?kind=crash .*Something went wrong.*
 migration-error qa-error?kind=migration .*Couldn.t open the menu cache.*
+search-offline e2e-setup?freshness=offline&open=search .*You.re offline.*
+j2-dining-old-menus e2e-setup?freshness=yesterday&open=location/J2%20Dining .*Menus may be out of date.*
