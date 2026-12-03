@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostBody } from '@/components/blog/PostBody';
+import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { formatPostDate } from '@/lib/blog/dates';
 import { getDiningHalls } from '@/lib/blog/dining-halls';
 import { getPost, postHref, posts } from '@/lib/blog/posts';
+import { postStructuredData } from '@/lib/blog/structured-data';
 import { APP_STORE_URL, pageMetadata } from '@/lib/site';
 
 export const revalidate = 3600;
@@ -23,7 +25,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const post = getPost((await params).slug);
   if (!post) return {};
-  return pageMetadata({ title: post.title, description: post.description, path: postHref(post) });
+  return pageMetadata({
+    title: post.title,
+    description: post.description,
+    path: postHref(post),
+    publishedTime: post.date,
+  });
 }
 
 export default async function PostPage({ params }: Params) {
@@ -33,6 +40,7 @@ export default async function PostPage({ params }: Params) {
 
   return (
     <div className="min-h-screen">
+      <JsonLd data={postStructuredData(post)} />
       <SiteHeader />
 
       <main className="mx-auto max-w-290 px-6 pt-12 pb-6">

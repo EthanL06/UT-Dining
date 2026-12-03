@@ -34,16 +34,20 @@ export function ogImages() {
   return [{ url: absoluteUrl('/og.png'), width: 1200, height: 630, alt: OG_ALT }];
 }
 
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+
 export const OG_ALT = 'UT Dining: menus and hours for every place to eat at UT Austin';
 
 export function pageMetadata({
   title,
   description,
   path,
+  publishedTime,
 }: {
   title?: string;
   description: string;
   path: string;
+  publishedTime?: string;
 }) {
   const url = absoluteUrl(path);
   const fullTitle = title ? `${title} · ${SITE_NAME}` : undefined;
@@ -52,7 +56,9 @@ export function pageMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
-      type: 'website' as const,
+      ...(publishedTime
+        ? { type: 'article' as const, publishedTime }
+        : { type: 'website' as const }),
       siteName: SITE_NAME,
       locale: 'en_US',
       url,
