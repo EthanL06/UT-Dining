@@ -20,8 +20,7 @@ export const POSTHOG_CONFIG = {
   },
   autocapture: {
     captureScreens: false,
-    captureTouches: true,
-    customLabelProp: 'ph-label',
+    captureTouches: false,
   },
   debug: false,
 } as const;
