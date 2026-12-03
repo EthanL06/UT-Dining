@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import Reanimated, { Keyframe, LinearTransition } from 'react-native-reanimated';
+import { AllergyPicker } from '~/components/allergies/AllergyPicker';
 import { Button } from '~/components/ui/Button';
 import { Text } from '~/components/ui/Text';
 import { hasDecline, type OnboardingStep } from '~/utils/onboardingSteps';
@@ -54,6 +55,11 @@ export const OnboardingSheet = ({
         <Text variant="subheadline" paragraph color={bodyColor} className="mt-1.5">
           {step.body}
         </Text>
+        {step.action === 'allergies' && (
+          <View className="mt-4">
+            <AllergyPicker surface="fill" />
+          </View>
+        )}
         <View className="mt-[22px] flex-row gap-x-2.5">
           {hasDecline(step) && (
             <Button

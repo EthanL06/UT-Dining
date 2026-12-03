@@ -9,6 +9,8 @@ Public site, changelog and privacy policy. Next.js 16. Production is a static ex
 - Never read files with `node:fs` in a page; a Worker has no file system. Import them instead: `.md` files import as strings (`turbopack.rules` in `next.config.ts`), as `app/privacy-policy/page.tsx` does.
 - Production checks go through `siteEnvironment()` in `lib/environment.ts` (`WEBSITE_ENV`, falling back to `VERCEL_ENV`), never `VERCEL_ENV` directly. It hides draft blog posts and blocks crawlers on previews.
 - Blog posts are typed data, one file each in `lib/blog/posts/`, listed in `lib/blog/posts.ts`. `draft: true` hides a post in production until its feature ships. Screenshots go in `public/screenshots/`. Keep each post's steps and labels matching the app.
+- Microinteractions are shared, so new UI uses them instead of new ones: the `press` class on buttons, chips and pills, `useIndicator` (`components/ui/useIndicator.ts`) for a highlight that slides between options, the `animate-pop-in`, `animate-rise`, `animate-sheet-up`, `animate-fade-in`, `animate-bump`, `animate-heart-pop` and `animate-roll` utilities from `app/globals.css`, and the `reveal` class for tiles that fade up on scroll. Reduced motion is handled once in `globals.css`. Hover areas hug what they highlight, so a text link never stretches across its grid column.
+- Images can't be dragged (`theme.js` and `globals.css` handle every `img`), and drawn mockups (phone frames, fake widgets, rows and charts) get `select-none` so a drag doesn't select their text.
 - `next dev` keeps the block below up to date. Commit it when it changes.
 
 <!-- BEGIN:nextjs-agent-rules -->

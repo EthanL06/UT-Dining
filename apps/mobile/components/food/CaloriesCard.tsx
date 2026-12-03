@@ -1,10 +1,11 @@
 import type { DishRatingView } from '@ut-dining/core';
 import { Flame, ThumbsUp } from 'lucide-react-native';
 import { View } from 'react-native';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
-export const CaloriesCard = ({
+const CaloriesCardContent = ({
   servingSize,
   calories,
   rating,
@@ -60,3 +61,5 @@ export const CaloriesCard = ({
     </View>
   );
 };
+
+export const CaloriesCard = withSectionBoundary('calories-card', CaloriesCardContent);

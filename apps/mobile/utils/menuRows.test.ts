@@ -180,4 +180,31 @@ describe('foodMatcher', () => {
     expect(matches?.(food('Rice'), 'Sides')).toBe(true);
     expect(matches?.(food('Rice'), 'Entrees')).toBe(false);
   });
+
+  it('hides dishes on the allergy list only when hiding is on', () => {
+    const withSoy: FoodItem = {
+      name: 'Tofu Bowl',
+      link: null,
+      allergens: { soy: true } as FoodItem['allergens'],
+    };
+    const profile = { avoid: ['soy' as const], diets: [], hideMatches: true };
+    const matches = foodMatcher({
+      query: '',
+      filters: noFilters,
+      favorites: [],
+      isInMealPlan: () => false,
+      allergyProfile: profile,
+    });
+    expect(matches?.(withSoy, 'Entrees')).toBe(false);
+    expect(matches?.(food('Rice'), 'Sides')).toBe(true);
+    expect(
+      foodMatcher({
+        query: '',
+        filters: noFilters,
+        favorites: [],
+        isInMealPlan: () => false,
+        allergyProfile: { ...profile, hideMatches: false },
+      }),
+    ).toBeUndefined();
+  });
 });

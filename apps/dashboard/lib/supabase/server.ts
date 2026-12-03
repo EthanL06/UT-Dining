@@ -22,3 +22,10 @@ export async function createClient() {
     },
   });
 }
+
+export async function createAdminClient() {
+  const supabase = await createClient();
+  const { data: isAdmin, error } = await supabase.rpc('is_dashboard_admin');
+  if (error || !isAdmin) throw new Error('Only dashboard admins can make this change.');
+  return supabase;
+}

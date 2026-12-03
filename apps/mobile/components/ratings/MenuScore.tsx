@@ -1,10 +1,11 @@
 import type { MenuScoreView } from '@ut-dining/core';
 import { ThumbsUp } from 'lucide-react-native';
 import { View } from 'react-native';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
-export const MenuScore = ({ view }: { view: MenuScoreView }) => {
+const MenuScoreContent = ({ view }: { view: MenuScoreView }) => {
   const theme = useTheme();
   switch (view.kind) {
     case 'none':
@@ -34,3 +35,5 @@ export const menuScoreLabel = (view: MenuScoreView) => {
       return `${view.percent}% liked`;
   }
 };
+
+export const MenuScore = withSectionBoundary('menu-score', MenuScoreContent);

@@ -1,13 +1,11 @@
 import { Loader } from 'lucide-react-native';
-import { Switch } from 'react-native';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { Switch } from '~/components/ui/Switch';
 import { useQaSkeletonStore } from '~/store/useQaSkeletonStore';
 import { haptics } from '~/utils/haptics';
-import { useTheme } from '~/utils/theme';
 import { COLORS, ROW_INSET } from './shared';
 
 export const LoadingSection = () => {
-  const theme = useTheme();
   const forceSkeletons = useQaSkeletonStore((state) => state.forceSkeletons);
   const setForceSkeletons = useQaSkeletonStore((state) => state.setForceSkeletons);
 
@@ -30,7 +28,6 @@ export const LoadingSection = () => {
               haptics.selection();
               setForceSkeletons(on);
             }}
-            trackColor={{ true: theme.tint }}
           />
         }
       />

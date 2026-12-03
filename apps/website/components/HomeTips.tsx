@@ -20,7 +20,10 @@ export function HomeTips() {
         <h2 className="text-[clamp(32px,5vw,44px)] leading-none font-bold tracking-[-0.04em]">
           Get more out of it
         </h2>
-        <Link href="/blog/" className="text-accent-text font-semibold hover:opacity-80">
+        <Link
+          href="/blog/"
+          className="text-accent-text font-semibold transition-opacity hover:opacity-80"
+        >
           All tips
         </Link>
       </div>

@@ -133,7 +133,7 @@ export function SharePage({
         {menuLink && (
           <Link
             href={menuLink.href}
-            className="bg-accent self-start rounded-full px-5 py-2.5 text-[16px] font-semibold text-white"
+            className="press bg-accent self-start rounded-full px-5 py-2.5 text-[16px] font-semibold text-white"
           >
             {menuLink.label}
           </Link>

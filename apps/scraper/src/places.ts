@@ -1,6 +1,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { countRecentDataReports, type DataReportCount, toCentralTime } from '@ut-dining/core';
+import {
+  checkServiceHours,
+  countRecentDataReports,
+  type DataReportCount,
+  toCentralTime,
+} from '@ut-dining/core';
 import type { Json } from '@ut-dining/supabase';
 import { config } from './config.ts';
 import { createClient } from './http.ts';
@@ -69,6 +74,16 @@ const main = async () => {
   if (config.upload && plan.updates.length > 0) {
     const supabase = createSupabase();
     for (const { id, location, ...fields } of plan.updates) {
+      const invalid = fields.regular_service_hours
+        ? checkServiceHours(fields.regular_service_hours)
+        : [];
+      if (invalid.length > 0) {
+        plan.problems.push({
+          kind: 'layout',
+          detail: `Skipped ${location}: scraped hours are not valid (${invalid.join('; ')})`,
+        });
+        continue;
+      }
       const result = await withRetry(() =>
         supabase
           .from('location')

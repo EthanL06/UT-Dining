@@ -17,6 +17,7 @@ jobs:
     name: Check for app changes
     if: github.event_name != 'pull_request' || github.head_ref == 'staging'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       app: ${{ steps.diff.outputs.app }}
     steps:
@@ -153,6 +154,7 @@ jobs:
     needs: [changes, build, e2e]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - env:
           CHANGES: ${{ needs.changes.result }}

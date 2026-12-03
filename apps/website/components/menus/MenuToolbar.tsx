@@ -15,6 +15,8 @@ import {
   NO_MENU_FILTERS,
 } from '@ut-dining/core';
 import { ArrowDownUp, SlidersHorizontal, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { FoodFlagIcon } from '@/components/ui/FoodFlagIcon';
 import { Segmented } from '@/components/ui/Segmented';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { usePopover } from './usePopover';
@@ -31,6 +33,19 @@ type Props = {
 
 const toggle = <T,>(list: T[], value: T) =>
   list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value];
+
+const FlagChipLabel = ({
+  flag,
+  children,
+}: {
+  flag: AllergenKey | DietKey;
+  children: ReactNode;
+}) => (
+  <span className="-ml-1 flex items-center gap-1.5">
+    <FoodFlagIcon flag={flag} className="size-4.5" />
+    {children}
+  </span>
+);
 
 function FilterPanel({
   filters,
@@ -51,7 +66,7 @@ function FilterPanel({
               pressed={filters.avoid.includes(key)}
               onClick={() => onFilters({ ...filters, avoid: toggle(filters.avoid, key) })}
             >
-              {ALLERGEN_LABELS[key]}
+              <FlagChipLabel flag={key}>{ALLERGEN_LABELS[key]}</FlagChipLabel>
             </ToggleChip>
           ))}
         </div>
@@ -67,7 +82,7 @@ function FilterPanel({
               pressed={filters.diets.includes(key)}
               onClick={() => onFilters({ ...filters, diets: toggle(filters.diets, key) })}
             >
-              {DIET_LABELS[key]}
+              <FlagChipLabel flag={key}>{DIET_LABELS[key]}</FlagChipLabel>
             </ToggleChip>
           ))}
           <ToggleChip
@@ -123,7 +138,7 @@ function FilterPanel({
           onFilters(NO_MENU_FILTERS);
           onSort(DEFAULT_MENU_SORT);
         }}
-        className="text-accent-text self-start text-sm font-semibold"
+        className="press text-accent-text self-start text-sm font-semibold"
       >
         Reset
       </button>
@@ -184,18 +199,21 @@ export function MenuToolbar(props: Props) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="bg-tile flex h-10 items-center gap-1.5 rounded-full px-3.5"
+          className="press bg-tile flex h-10 items-center gap-1.5 rounded-full px-3.5"
         >
           <SlidersHorizontal size={16} aria-hidden />
           Filters
           {count > 0 && (
-            <span className="bg-accent rounded-full px-1.75 text-xs font-semibold text-white">
+            <span
+              key={count}
+              className="bg-accent animate-bump rounded-full px-1.75 text-xs font-semibold text-white"
+            >
               {count}
             </span>
           )}
         </button>
         {open && (
-          <div className="bg-tile absolute top-full left-0 z-30 mt-2 w-[min(360px,calc(100vw-48px))] rounded-3xl p-5 shadow-xl">
+          <div className="bg-tile animate-pop-in absolute top-full left-0 z-30 mt-2 w-[min(360px,calc(100vw-48px))] origin-top-left rounded-3xl p-5 shadow-xl">
             <FilterPanel filters={filters} sort={sort} onFilters={onFilters} onSort={onSort} />
           </div>
         )}
@@ -205,7 +223,7 @@ export function MenuToolbar(props: Props) {
           key={chip.key}
           type="button"
           onClick={chip.clear}
-          className="bg-accent-soft text-accent-text flex h-10 items-center gap-1 rounded-full px-3.5 font-semibold"
+          className="press bg-accent-soft text-accent-text animate-pop-in flex h-10 items-center gap-1 rounded-full px-3.5 font-semibold"
         >
           {chip.label}
           <X size={14} aria-label="Remove" />
@@ -215,7 +233,7 @@ export function MenuToolbar(props: Props) {
         <button
           type="button"
           onClick={() => onSort(DEFAULT_MENU_SORT)}
-          className="bg-tile text-accent-text flex h-10 items-center gap-1.5 rounded-full px-3.5 font-semibold"
+          className="press bg-tile text-accent-text animate-pop-in flex h-10 items-center gap-1.5 rounded-full px-3.5 font-semibold"
         >
           <ArrowDownUp size={15} aria-hidden />
           {sortLabel}

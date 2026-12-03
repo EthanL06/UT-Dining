@@ -21,7 +21,7 @@ tags:
 - repeat:
     while:
       notVisible: Know when a hall closes
-    times: 4
+    times: 5
     commands:
       - assertNotVisible: '.*Would Like to Send You Notifications.*|.*to use your location.*'
       - tapOn:
