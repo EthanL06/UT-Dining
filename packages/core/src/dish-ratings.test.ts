@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dishRatingsReport,
   dishRatingView,
   dishScoreKey,
   fanFavoriteNames,
@@ -111,5 +112,41 @@ describe('menuScoreView', () => {
       kind: 'fanFavorite',
       percent: 97,
     });
+  });
+});
+
+describe('dishRatingsReport', () => {
+  const row = (dish: string, liked: number, total: number, lastDay = { liked: 0, total: 0 }) => ({
+    location_id: 'j2',
+    location_name: 'J2 Dining',
+    dish,
+    liked,
+    total,
+    liked_last_day: lastDay.liked,
+    total_last_day: lastDay.total,
+    left_out: 1,
+  });
+
+  it('ranks dishes with 10+ counted votes and counts the rest', () => {
+    const report = dishRatingsReport([
+      row('eggs', 38, 40),
+      row('burger', 4, 12),
+      row('fries', 7, 9),
+      row('lasagna', 15, 20),
+    ]);
+    expect(report.mostLiked.map((dish) => dish.dish)).toEqual(['eggs', 'lasagna', 'burger']);
+    expect(report.leastLiked.map((dish) => dish.dish)).toEqual(['burger', 'lasagna', 'eggs']);
+    expect(report).toMatchObject({ dishes: 4, votes: 81, leftOut: 4 });
+  });
+
+  it('flags a dish whose last day differs from its score by 15 points or more', () => {
+    const report = dishRatingsReport([
+      row('eggs', 38, 40, { liked: 1, total: 6 }),
+      row('lasagna', 15, 20, { liked: 4, total: 6 }),
+      row('rice', 9, 10, { liked: 0, total: 4 }),
+    ]);
+    expect(report.swings).toEqual([
+      expect.objectContaining({ dish: 'eggs', percent: 95, lastDayPercent: 17, change: -78 }),
+    ]);
   });
 });

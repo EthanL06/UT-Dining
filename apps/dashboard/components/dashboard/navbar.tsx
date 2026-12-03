@@ -12,6 +12,7 @@ import {
   IconMessageReport,
   IconSettings,
   IconSpeakerphone,
+  IconThumbUp,
   IconUsers,
 } from '@tabler/icons-react';
 import Image from 'next/image';
@@ -81,6 +82,7 @@ const mockdata = [
     href: '/dashboard/announcements',
   },
   { icon: IconMessageReport, label: 'Reports', href: '/dashboard/reports' },
+  { icon: IconThumbUp, label: 'Dish Ratings', href: '/dashboard/ratings' },
   { icon: IconFlag, label: 'Feature Flags', href: '/dashboard/feature-flags' },
 ];
 
