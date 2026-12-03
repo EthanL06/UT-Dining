@@ -8,6 +8,7 @@ import ActionSheet, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlaceDetails from '~/components/PlaceDetails';
 import { PlaceDetailsSkeleton } from '~/components/PlaceDetailsSkeleton';
+import { openReport } from '~/components/report/openReport';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { SkeletonPulse } from '~/components/ui/Skeleton';
@@ -79,9 +80,7 @@ const LocationAboutSheet = ({ sheetId, payload }: SheetProps<'location-about'>) 
               place={locationData}
               onReport={() => {
                 void SheetManager.hide(sheetId).then(() =>
-                  SheetManager.show('report-wrong-info', {
-                    payload: { location: locationName ?? '', start: 'place' },
-                  }),
+                  openReport({ location: locationName ?? '', start: 'place' }),
                 );
               }}
             />

@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FoodSkeleton } from '~/components/food/FoodSkeleton';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { HeartPop } from '~/components/motion/HeartPop';
+import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { GlassButton } from '~/components/ui/Glass';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
@@ -299,15 +300,12 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
                   title="Report Wrong Info"
                   showChevron
                   onPress={() => {
-                    void SheetManager.show('report-wrong-info', {
-                      context: 'food',
-                      payload: {
-                        location: location ?? '',
-                        start: 'dish',
-                        foodName: food,
-                        date: planDate,
-                        meal: menu,
-                      },
+                    openReport({
+                      location: location ?? '',
+                      start: 'dish',
+                      foodName: food,
+                      date: planDate,
+                      meal: menu,
                     });
                   }}
                 />

@@ -47,7 +47,6 @@ export const useLiquidGlass = () => {
 
 export const GlassSurface = ({
   fallbackColor,
-  isRevealed = true,
   isInteractive = false,
   tintColor,
   style,
@@ -55,14 +54,13 @@ export const GlassSurface = ({
   ...rest
 }: ViewProps & {
   fallbackColor: ColorValue;
-  isRevealed?: boolean;
   isInteractive?: boolean;
   tintColor?: ColorValue;
 }) => {
   const hasGlass = useLiquidGlass();
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
 
-  if (!hasGlass || !isRevealed) {
+  if (!hasGlass) {
     return (
       <View style={[{ backgroundColor: fallbackColor }, style]} {...rest}>
         {children}
@@ -87,7 +85,6 @@ export const GlassSurface = ({
 export const GlassButton = ({
   size,
   fallbackColor,
-  isRevealed = true,
   tintColor,
   onPress,
   testID,
@@ -98,7 +95,6 @@ export const GlassButton = ({
 }: {
   size: number;
   fallbackColor: ColorValue;
-  isRevealed?: boolean;
   tintColor?: ColorValue;
   onPress: () => void;
   testID: string;
@@ -120,7 +116,6 @@ export const GlassButton = ({
     >
       <GlassSurface
         isInteractive
-        isRevealed={isRevealed}
         fallbackColor={fallbackColor}
         tintColor={tintColor}
         style={[StyleSheet.absoluteFill, { borderRadius: radius }]}

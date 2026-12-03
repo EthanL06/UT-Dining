@@ -4,12 +4,14 @@ import {
   detailChoices,
   initialReportForm,
   NOTE_LIMIT,
+  parseReportTarget,
   type ReportAction,
   type ReportForm,
   reportFormReducer,
   reportHeading,
   reportKinds,
   reportPayload,
+  reportRouteParams,
 } from './reportForm';
 
 const run = (form: ReportForm, ...actions: ReportAction[]) =>
@@ -156,5 +158,37 @@ describe('detailChoices', () => {
       'Something else',
     ]);
     expect(detailChoices('menu', 'menu')[0]?.label).toBe("A dish isn't being served");
+  });
+});
+
+describe('report route', () => {
+  it('round-trips a dish report through route params', () => {
+    const target = {
+      location: 'J2 Dining',
+      start: 'dish' as const,
+      foodName: 'Tofu Bowl',
+      date: '2026-12-03',
+      meal: 'Lunch',
+    };
+    expect(parseReportTarget(reportRouteParams(target))).toEqual(target);
+  });
+
+  it('leaves out empty optional params', () => {
+    expect(reportRouteParams({ location: 'Jester Java', start: 'place' })).toEqual({
+      location: 'Jester Java',
+      start: 'place',
+    });
+  });
+
+  it('rejects a missing place or an unknown start', () => {
+    expect(parseReportTarget({ start: 'place' })).toBeNull();
+    expect(parseReportTarget({ location: 'J2 Dining', start: 'hall' })).toBeNull();
+    expect(parseReportTarget({ location: ['J2 Dining'], start: ['menu'] })).toEqual({
+      location: 'J2 Dining',
+      start: 'menu',
+      foodName: undefined,
+      date: undefined,
+      meal: undefined,
+    });
   });
 });

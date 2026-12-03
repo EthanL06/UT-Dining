@@ -159,3 +159,41 @@ export const reportPayload = (form: ReportForm) => {
     note: note === '' ? null : note,
   };
 };
+
+export interface ReportTarget {
+  location: string;
+  start: ReportStart;
+  foodName?: string;
+  date?: string;
+  meal?: string;
+}
+
+type RouteParam = string | string[] | undefined;
+
+const firstParam = (value: RouteParam) => {
+  const first = Array.isArray(value) ? value[0] : value;
+  return first ? first : undefined;
+};
+
+const REPORT_STARTS: readonly ReportStart[] = ['place', 'menu', 'dish'];
+
+export const reportRouteParams = (target: ReportTarget): Record<string, string> => {
+  const params: Record<string, string> = { location: target.location, start: target.start };
+  if (target.foodName) params.foodName = target.foodName;
+  if (target.date) params.date = target.date;
+  if (target.meal) params.meal = target.meal;
+  return params;
+};
+
+export const parseReportTarget = (params: Record<string, RouteParam>): ReportTarget | null => {
+  const location = firstParam(params.location);
+  const start = REPORT_STARTS.find((value) => value === firstParam(params.start));
+  if (!location || !start) return null;
+  return {
+    location,
+    start,
+    foodName: firstParam(params.foodName),
+    date: firstParam(params.date),
+    meal: firstParam(params.meal),
+  };
+};

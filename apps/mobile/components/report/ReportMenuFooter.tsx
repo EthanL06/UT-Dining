@@ -1,6 +1,6 @@
 import { Flag } from 'lucide-react-native';
 import { View } from 'react-native';
-import { SheetManager } from 'react-native-actions-sheet';
+import { openReport } from '~/components/report/openReport';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
 import { useTheme } from '~/utils/theme';
 
@@ -26,9 +26,7 @@ export const ReportMenuFooter = ({
           title="Report Wrong Menu"
           showChevron
           onPress={() => {
-            void SheetManager.show('report-wrong-info', {
-              payload: { location, start: 'menu', date, meal: meal ?? undefined },
-            });
+            openReport({ location, start: 'menu', date, meal: meal ?? undefined });
           }}
         />
       </GroupedSection>
