@@ -46,7 +46,7 @@ type SortMenuProps = {
 };
 
 const IosSortMenu = ({ groups, more, summary, active, theme, onPress }: SortMenuProps) => (
-  <Host testID="filter-sort-button" matchContents ignoreSafeArea="all">
+  <Host testID="filter-sort-button" matchContents ignoreSafeArea="all" style={{ minHeight: 40 }}>
     <Menu
       modifiers={[buttonStyle('plain')]}
       label={
