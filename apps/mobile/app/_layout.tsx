@@ -186,7 +186,7 @@ const AppContent = () => {
                         sheetGrabberVisible: true,
                         sheetAllowedDetents: 'fitToContents',
                         headerShown: false,
-                        contentStyle: { backgroundColor: getTheme(isDarkMode).sheetCard },
+                        contentStyle: { backgroundColor: getTheme(isDarkMode).sheet },
                       }}
                     />
 

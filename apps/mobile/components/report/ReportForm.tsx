@@ -11,7 +11,6 @@ import {
 } from 'lucide-react-native';
 import { useReducer } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassButton } from '~/components/ui/Glass';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text, TextInput } from '~/components/ui/Text';
@@ -106,11 +105,11 @@ const Chip = ({
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      className="h-11 flex-row items-center gap-x-2 rounded-full px-4"
-      style={{ backgroundColor: selected ? theme.tint : theme.fill }}
+      className="h-10 flex-row items-center gap-x-1.5 rounded-full px-3.5"
+      style={{ backgroundColor: selected ? theme.tint : theme.sheetCard }}
     >
       {Icon && <Icon size={17} color={color} strokeWidth={2.2} />}
-      <Text variant="subheadline" emphasized={selected} color={color}>
+      <Text variant="subheadline" emphasized color={color}>
         {label}
       </Text>
     </PressableScale>
@@ -118,7 +117,6 @@ const Chip = ({
 };
 
 export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
-  const insets = useSafeAreaInsets();
   const theme = useTheme();
   const { start } = payload;
   const [form, dispatch] = useReducer(reportFormReducer, start, initialReportForm);
@@ -159,13 +157,18 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
   };
 
   return (
-    <View style={{ backgroundColor: theme.sheetCard, paddingBottom: Math.max(insets.bottom, 12) }}>
-      <View className="flex-row items-start gap-x-3 px-5 pt-5 pb-4">
+    <View style={{ backgroundColor: theme.sheet }}>
+      <View className="flex-row items-start gap-x-3 px-4 pt-6 pb-4">
         <View className="flex-1">
-          <Text variant="title2" accessibilityRole="header" lineBreakStrategyIOS="standard">
+          <Text
+            variant="title2"
+            emphasized
+            accessibilityRole="header"
+            lineBreakStrategyIOS="standard"
+          >
             {reportHeading(start, placeName)}
           </Text>
-          <Text variant="subheadline" tone="secondary" numberOfLines={1} className="mt-0.5">
+          <Text variant="subheadline" tone="secondary" numberOfLines={1} className="mt-1">
             {subtitleFor(start, placeName, payload)}
           </Text>
         </View>
@@ -173,7 +176,8 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
           testID="report-close-button"
           accessibilityLabel="Close"
           size={36}
-          fallbackColor={theme.fill}
+          fallbackColor={theme.sheetCard}
+          tintColor={theme.sheetCard}
           onPress={() => router.back()}
         >
           <X size={16} color={theme.label} strokeWidth={2.6} />
@@ -183,7 +187,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
       {step.kind === 'editing' && (
         <>
           <View>
-            <View className="gap-y-4 px-5 pb-4">
+            <View className="gap-y-4 px-4 pb-4">
               {start === 'place' && (
                 <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
                   {reportKinds(locationData?.has_menus ?? false).map((choice) => {
@@ -245,7 +249,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                     placeholder={notePlaceholder(start, step.report)}
                     style={{
                       minHeight: 48,
-                      backgroundColor: theme.fill,
+                      backgroundColor: theme.sheetCard,
                       borderRadius: 24,
                       borderCurve: 'continuous',
                       paddingHorizontal: 16,
@@ -259,7 +263,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
             </View>
           </View>
 
-          <View className="px-5 pt-1 pb-5">
+          <View className="px-4 pt-1 pb-6">
             {step.send === 'limited' && (
               <View
                 testID="report-limited"
