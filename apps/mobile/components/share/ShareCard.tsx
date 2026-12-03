@@ -124,7 +124,7 @@ export const ShareCard = ({
         backgroundColor: colors.background,
         borderRadius: 24,
         borderCurve: 'continuous',
-        borderWidth: look === 'light' ? 0.5 : 0,
+        borderWidth: look === 'orange' ? 0 : 0.5,
         borderColor: colors.rule,
       }}
     >

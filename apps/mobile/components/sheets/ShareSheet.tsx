@@ -24,6 +24,7 @@ import {
   shareImage,
   shareText,
 } from '~/services/share/shareActions';
+import { useSettingsStore } from '~/store/useSettingsStore';
 import { haptics } from '~/utils/haptics';
 import { log } from '~/utils/log';
 import { SHARE_KIND_TITLE, type ShareContent } from '~/utils/shareContent';
@@ -54,7 +55,8 @@ const DestinationButton = ({
     accessibilityRole="button"
     accessibilityLabel={label}
     onPress={onPress}
-    className="w-[64px] items-center gap-y-1.5"
+    containerStyle={{ flex: 1 }}
+    className="items-center gap-y-1.5"
   >
     <View
       className="size-14 items-center justify-center rounded-full"
@@ -62,7 +64,7 @@ const DestinationButton = ({
     >
       <Icon size={24} color={iconColor} />
     </View>
-    <Text variant="caption" numberOfLines={1}>
+    <Text variant="caption" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
       {label}
     </Text>
   </PressableScale>
@@ -71,10 +73,12 @@ const DestinationButton = ({
 const ShareSheetBody = ({ content }: { content: ShareContent }) => {
   const sheetRef = useSheetRef();
   const theme = useTheme();
+  const isDark = useSettingsStore((state) => state.isDarkMode);
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const [look, setLook] = useState<ShareLook>('orange');
   const [done, setDone] = useState<Done>('none');
   const abilities = useMemo(shareAbilities, []);
+  const buttonFill = isDark ? '#2C2C2E' : theme.card;
 
   const track = (destination: Destination) => {
     analytics.capture('share', { kind: content.kind, destination, look });
@@ -118,7 +122,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       id: 'copy' as const,
       label: done === 'copied' ? 'Copied' : 'Copy Link',
       Icon: LinkIcon,
-      background: theme.card,
+      background: buttonFill,
       iconColor: theme.label,
       shown: abilities.copy,
       action: async () => {
@@ -131,7 +135,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       id: 'save' as const,
       label: done === 'saved' ? 'Saved' : 'Save Image',
       Icon: Download,
-      background: theme.card,
+      background: buttonFill,
       iconColor: theme.label,
       shown: abilities.save,
       action: () =>
@@ -156,7 +160,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       id: 'more' as const,
       label: 'More',
       Icon: Ellipsis,
-      background: theme.card,
+      background: buttonFill,
       iconColor: theme.label,
       shown: true,
       action: () => (abilities.image ? withCard(shareImage) : shareText(content.message)),
@@ -175,7 +179,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
           hitSlop={8}
           onPress={() => sheetRef.current?.hide()}
           className="size-[30px] items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.card }}
+          style={{ backgroundColor: buttonFill }}
         >
           <X size={14} color={theme.secondaryLabel} strokeWidth={3} />
         </PressableScale>
@@ -192,19 +196,27 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
               accessibilityRole="radio"
               accessibilityLabel={SHARE_LOOKS[option].label}
               accessibilityState={{ selected: option === look }}
-              hitSlop={6}
+              hitSlop={4}
               onPress={() => {
                 if (option === look) return;
                 haptics.selection();
                 setLook(option);
               }}
-              className="size-7 rounded-full"
+              className="size-9 items-center justify-center rounded-full"
               style={{
-                backgroundColor: SHARE_LOOKS[option].swatch,
-                borderWidth: option === look ? 2.5 : 1,
-                borderColor: option === look ? theme.label : theme.separator,
+                borderWidth: 2,
+                borderColor: option === look ? theme.label : 'transparent',
               }}
-            />
+            >
+              <View
+                className="size-7 rounded-full"
+                style={{
+                  backgroundColor: SHARE_LOOKS[option].swatch,
+                  borderWidth: 1,
+                  borderColor: theme.separator,
+                }}
+              />
+            </PressableScale>
           ))}
         </View>
       )}
@@ -229,6 +241,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
 const ShareSheet = ({ sheetId, payload }: SheetProps<'share'>) => {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
+  const isDark = useSettingsStore((state) => state.isDarkMode);
   const lastContent = useRef<ShareContent | null>(null);
   if (payload?.content) lastContent.current = payload.content;
   const content = payload?.content ?? lastContent.current;
@@ -238,7 +251,7 @@ const ShareSheet = ({ sheetId, payload }: SheetProps<'share'>) => {
       id={sheetId}
       defaultOverlayOpacity={0.3}
       containerStyle={{
-        backgroundColor: theme.background,
+        backgroundColor: isDark ? theme.card : theme.background,
         borderTopLeftRadius: 34,
         borderTopRightRadius: 34,
       }}
