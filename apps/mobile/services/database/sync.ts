@@ -1,5 +1,6 @@
 import {
   chunk,
+  dishScoreKey,
   fetchAllPages,
   flattenMenuTree,
   getMenuDayVersions,
@@ -12,6 +13,7 @@ import {
 import type { SQLiteBindValue } from 'expo-sqlite';
 import migrations from '~/drizzle/migrations';
 import { getTodayInCentralTime } from '~/utils/date';
+import { log } from '~/utils/log';
 import { supabase } from '~/utils/supabase';
 import { writerDb } from './connection';
 import * as schema from './schema';
@@ -48,6 +50,28 @@ const fetchSharedTables = async () => {
     notifications: notificationResult.data ?? [],
     notification_types: typeResult.data ?? [],
   };
+};
+
+const fetchDishScores = async () => {
+  const { data, error } = await supabase.rpc('dish_scores');
+  if (error) {
+    log.warn('Dish scores did not load', { error: error.message });
+    return null;
+  }
+  return (data ?? []).map((row) => ({
+    id: dishScoreKey(row.location_id, row.dish),
+    location_id: row.location_id,
+    dish: row.dish,
+    liked: row.liked,
+    total: row.total,
+  }));
+};
+
+export const refreshDishScores = async (): Promise<boolean> => {
+  const rows = await fetchDishScores();
+  if (!rows) return false;
+  await runStatements(writerDb, dishScoreStatements(writerDb, rows));
+  return true;
 };
 
 const fetchMenuVersions = async () => {
@@ -112,6 +136,13 @@ function* deleteMenuDaysStatements(dates: string[]) {
   }
 }
 
+type DishScoreRows = NonNullable<Awaited<ReturnType<typeof fetchDishScores>>>;
+
+function* dishScoreStatements(db: DrizzleDB, rows: DishScoreRows) {
+  yield db.delete(schema.dish_score).toSQL();
+  yield* insertStatements(db, [[schema.dish_score, rows, 150]]);
+}
+
 function* sharedTableStatements(
   db: DrizzleDB,
   shared: Awaited<ReturnType<typeof fetchSharedTables>>,
@@ -157,10 +188,12 @@ interface MenuSyncOptions {
   force: boolean;
   syncedVersions: MenuDayVersions;
   syncedSharedVersion: string | null;
+  syncedScoresVersion: string | null;
   keep: () => readonly string[];
   onCachedDates: (dates: readonly string[]) => void;
   onVersionsChange: (versions: MenuDayVersions) => void;
   onSharedVersionChange: (version: string) => void;
+  onScoresVersionChange: (version: string) => void;
   onCacheChange: () => void | Promise<void>;
 }
 
@@ -174,14 +207,20 @@ export const syncCacheWithSupabase = async ({
   force,
   syncedVersions,
   syncedSharedVersion,
+  syncedScoresVersion,
   keep,
   onCachedDates,
   onVersionsChange,
   onSharedVersionChange,
+  onScoresVersionChange,
   onCacheChange,
 }: MenuSyncOptions): Promise<boolean> => {
   const db = writerDb;
-  const [shared, remote] = await Promise.all([fetchSharedTables(), fetchMenuVersions()]);
+  const [shared, remote, dishScores] = await Promise.all([
+    fetchSharedTables(),
+    fetchMenuVersions(),
+    fetchDishScores(),
+  ]);
 
   if (shared.location.length === 0) {
     throw new Error('Supabase returned no locations');
@@ -194,6 +233,16 @@ export const syncCacheWithSupabase = async ({
     onSharedVersionChange(sharedVersion);
     changed = true;
     await onCacheChange();
+  }
+
+  if (dishScores) {
+    const scoresVersion = getTablesVersion({ dish_score: dishScores });
+    if (force || scoresVersion !== syncedScoresVersion) {
+      await runStatements(db, dishScoreStatements(db, dishScores));
+      onScoresVersionChange(scoresVersion);
+      changed = true;
+      await onCacheChange();
+    }
   }
 
   const cachedDates = await readCachedMenuDates(db);

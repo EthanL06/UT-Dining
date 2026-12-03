@@ -28,6 +28,26 @@ const resetIdle = () => {
 
 type Row = Record<string, unknown>;
 
+const DISH_SCORES: Record<FixtureData, { dish: string; liked: number; total: number }[]> = {
+  e2e: [
+    { dish: 'maestro grilled chicken', liked: 199, total: 212 },
+    { dish: 'maestro veggie burger', liked: 25, total: 32 },
+  ],
+  sample: [
+    { dish: 'scrambled eggs', liked: 38, total: 40 },
+    { dish: 'grilled chicken breast', liked: 30, total: 34 },
+    { dish: 'beef lasagna', liked: 15, total: 20 },
+    { dish: 'chicken tikka masala', liked: 11, total: 14 },
+    { dish: 'black bean burger', liked: 4, total: 12 },
+  ],
+};
+
+const dishScores = () => {
+  const j2 = currentTables().location?.find((row) => row.name === 'J2 Dining');
+  if (!j2) return [];
+  return DISH_SCORES[data].map((score) => ({ location_id: j2.id, ...score }));
+};
+
 const parseList = (value: string) =>
   value
     .replace(/^\(|\)$/g, '')
@@ -133,6 +153,7 @@ const server = createServer((req, res) => {
   if (url.pathname === '/api/status') {
     return send(res, 200, { status: 'operational', label: 'Operational', components: [] });
   }
+  if (url.pathname === '/rest/v1/rpc/dish_scores') return send(res, 200, dishScores());
   if (!match) return send(res, 404, { message: `No route for ${url.pathname}` });
 
   const table = match[1];
