@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { AppStoreButton } from '@/components/AppStoreButton';
 import { HomeTips } from '@/components/HomeTips';
 import { FeatureGrid } from '@/components/home/FeatureGrid';
+import { PressBand } from '@/components/home/PressBand';
 import { tileScreenshots } from '@/components/home/tiles';
 import { JsonLd } from '@/components/JsonLd';
-import { PressPill } from '@/components/PressPill';
 import { SiteFooter } from '@/components/SiteFooter';
 import { LinkPill } from '@/components/ui/LinkPill';
 import { getChangelog } from '@/lib/changelog';
@@ -81,15 +81,16 @@ export default async function Home() {
             Hungry? Here's everything open on campus.
           </h1>
           <div className="mt-7 flex flex-wrap items-end justify-between gap-6">
-            <div className="flex max-w-full flex-col gap-5.5">
-              <p className="text-muted max-w-120 text-[19px] leading-normal">
-                Your companion for dining at UT Austin. Browse menus, check hours, and find your
-                next meal.
-              </p>
-              <PressPill />
-            </div>
+            <p className="text-muted max-w-120 text-[19px] leading-normal">
+              Your companion for dining at UT Austin. Browse menus, check hours, and find your next
+              meal.
+            </p>
             <AppStoreButton />
           </div>
+        </section>
+
+        <section className="mx-auto max-w-290 px-6">
+          <PressBand />
         </section>
 
         <section id="features" className="mx-auto max-w-290 scroll-mt-6 px-6">
