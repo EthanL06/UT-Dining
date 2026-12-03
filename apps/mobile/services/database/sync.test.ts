@@ -63,6 +63,10 @@ vi.mock('~/utils/supabase', () => ({
   },
 }));
 
+vi.mock('~/utils/log', () => ({
+  log: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
+}));
+
 vi.mock('~/drizzle/migrations', () => ({ default: { journal: { entries: [{}, {}] } } }));
 
 vi.mock('./connection', () => {
@@ -186,6 +190,7 @@ const sync = async (synced: MenuDayVersions = {}, sharedVersion: string | null =
     force: false,
     syncedVersions: synced,
     syncedSharedVersion: sharedVersion,
+    syncedScoresVersion: null,
     keep: () => [],
     onCachedDates: (dates) => {
       calls.cachedDates = dates;
@@ -196,6 +201,7 @@ const sync = async (synced: MenuDayVersions = {}, sharedVersion: string | null =
     onSharedVersionChange: (version) => {
       calls.shared = version;
     },
+    onScoresVersionChange: () => {},
     onCacheChange: () => {
       calls.cacheChanges++;
     },
@@ -290,12 +296,14 @@ describe('syncCacheWithSupabase', () => {
         force: false,
         syncedVersions: {},
         syncedSharedVersion: null,
+        syncedScoresVersion: null,
         keep: () => [],
         onCachedDates: () => {},
         onVersionsChange: (next) => {
           versions = next;
         },
         onSharedVersionChange: () => {},
+        onScoresVersionChange: () => {},
         onCacheChange: () => {},
       }),
     ).rejects.toThrow('timeout for 2026-12-04');
