@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react-native';
+import { Search } from 'lucide-react-native';
 import { type ReactNode, type Ref, useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import { Keyboard, Pressable, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -11,6 +11,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassSurface, useLiquidGlass } from '~/components/ui/Glass';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Text, TextInput } from '~/components/ui/Text';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
@@ -222,14 +223,13 @@ export const MapSheet = ({
                     returnKeyType="search"
                   />
                   {query.length > 0 && (
-                    <Pressable
+                    <CloseButton
                       testID="map-search-clear"
                       accessibilityLabel="Clear search"
-                      hitSlop={8}
+                      surface="plain"
+                      strokeWidth={2}
                       onPress={() => onQueryChange('')}
-                    >
-                      <X size={16} color={theme.secondaryLabel} />
-                    </Pressable>
+                    />
                   )}
                 </View>
                 {mode === 'search' && (
