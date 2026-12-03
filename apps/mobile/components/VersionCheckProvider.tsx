@@ -1,6 +1,7 @@
 import type React from 'react';
 
 import { ChangelogModal } from '~/components/changelog/ChangelogModal';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { useVersionCheck } from '~/hooks/useVersionCheck';
 
 interface VersionCheckProviderProps {
@@ -13,11 +14,13 @@ export const VersionCheckProvider: React.FC<VersionCheckProviderProps> = ({ chil
   return (
     <>
       {children}
-      <ChangelogModal
-        onUpdate={handleUpdate}
-        onIgnore={handleIgnore}
-        onDismissWhatsNew={handleDismissWhatsNew}
-      />
+      <SectionBoundary name="changelog-modal">
+        <ChangelogModal
+          onUpdate={handleUpdate}
+          onIgnore={handleIgnore}
+          onDismissWhatsNew={handleDismissWhatsNew}
+        />
+      </SectionBoundary>
     </>
   );
 };

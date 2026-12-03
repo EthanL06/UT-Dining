@@ -12,6 +12,7 @@ import { ReportMenuFooter } from '~/components/report/ReportMenuFooter';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
 import type { ListItem } from '~/hooks/useCategoryExpansion';
 import { useCategoryExpansion } from '~/hooks/useCategoryExpansion';
@@ -293,19 +294,21 @@ const Location = () => {
         case 'food_item': {
           return (
             <StaggerIn index={index} trigger={menuKey}>
-              <FoodItemRow
-                item={item}
-                selectedMenu={selectedMenu ?? ''}
-                location={location as string}
-                date={selectedDate}
-                isFavorite={favoriteNames.has(item.data.name ?? '')}
-                dishScore={scoreFor(location, item.data.name ?? '')}
-                canMealPlan={canMealPlan}
-                selecting={selecting}
-                selected={selectedIds.has(item.id)}
-                onToggleSelect={toggleSelected}
-                onSelectMultiple={startSelecting}
-              />
+              <SectionBoundary name="menu-food-row">
+                <FoodItemRow
+                  item={item}
+                  selectedMenu={selectedMenu ?? ''}
+                  location={location as string}
+                  date={selectedDate}
+                  isFavorite={favoriteNames.has(item.data.name ?? '')}
+                  dishScore={scoreFor(location, item.data.name ?? '')}
+                  canMealPlan={canMealPlan}
+                  selecting={selecting}
+                  selected={selectedIds.has(item.id)}
+                  onToggleSelect={toggleSelected}
+                  onSelectMultiple={startSelecting}
+                />
+              </SectionBoundary>
             </StaggerIn>
           );
         }

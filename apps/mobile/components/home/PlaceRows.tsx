@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { memo } from 'react';
 import { Pressable } from 'react-native';
 import { GroupedRow, StatusDot } from '~/components/ui/Grouped';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text } from '~/components/ui/Text';
 import type * as schema from '~/services/database/schema';
 import { useSettingsStore } from '~/store/useSettingsStore';
@@ -63,4 +64,8 @@ const PlaceRowItem = memo(({ row, isFirst }: { row: PlaceRow; isFirst: boolean }
 });
 
 export const PlaceRows = ({ rows }: { rows: PlaceRow[] }) =>
-  rows.map((row, index) => <PlaceRowItem key={row.place.id} row={row} isFirst={index === 0} />);
+  rows.map((row, index) => (
+    <SectionBoundary key={row.place.id} name="home-place-row">
+      <PlaceRowItem row={row} isFirst={index === 0} />
+    </SectionBoundary>
+  ));

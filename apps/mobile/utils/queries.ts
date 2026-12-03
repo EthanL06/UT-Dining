@@ -8,6 +8,7 @@ import { eq } from 'drizzle-orm';
 import { type DrizzleDB, syncCacheWithSupabase } from '~/services/database/database';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useMenuCalendarStore } from '~/store/useMenuCalendarStore';
+import { useQaBreakStore } from '~/store/useQaBreakStore';
 import * as schema from '../services/database/schema';
 
 const MENU_CHECK_INTERVAL_MS = 15 * 60 * 1000;
@@ -44,6 +45,7 @@ const syncWithSupabase = singleFlight(async ({ force, onCacheChange }: SyncRun) 
       onSharedVersionChange: store.setSharedTablesVersion,
       onScoresVersionChange: store.setDishScoresVersion,
       onCacheChange,
+      skipOptionalTables: useQaBreakStore.getState().broken.includes('extra-tables'),
     }),
     rejectAfter(SYNC_DEADLINE_MS),
   ]);

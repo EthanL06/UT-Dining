@@ -2,9 +2,10 @@ import { Flag } from 'lucide-react-native';
 import { View } from 'react-native';
 import { openReport } from '~/components/report/openReport';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { useTheme } from '~/utils/theme';
 
-export const ReportMenuFooter = ({
+const ReportMenuFooterContent = ({
   location,
   date,
   meal,
@@ -33,3 +34,5 @@ export const ReportMenuFooter = ({
     </View>
   );
 };
+
+export const ReportMenuFooter = withSectionBoundary('report-menu-footer', ReportMenuFooterContent);

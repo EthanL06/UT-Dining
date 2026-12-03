@@ -1,6 +1,7 @@
 import { type AllergenConflict, conflictText } from '@ut-dining/core';
 import { Info, TriangleAlert } from 'lucide-react-native';
 import { View } from 'react-native';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
@@ -17,7 +18,7 @@ const bannerBody = (conflict: AllergenConflict) => {
   }
 };
 
-export const AllergyBanner = ({ conflict }: { conflict: AllergenConflict }) => {
+const AllergyBannerContent = ({ conflict }: { conflict: AllergenConflict }) => {
   const theme = useTheme();
   const title = conflictText(conflict);
   const body = bannerBody(conflict);
@@ -49,3 +50,5 @@ export const AllergyBanner = ({ conflict }: { conflict: AllergenConflict }) => {
     </View>
   );
 };
+
+export const AllergyBanner = withSectionBoundary('allergy-banner', AllergyBannerContent);

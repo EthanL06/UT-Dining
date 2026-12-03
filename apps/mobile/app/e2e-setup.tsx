@@ -13,6 +13,7 @@ import { useFiltersStore } from '~/store/useFiltersStore';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
 import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
+import { useQaBreakStore } from '~/store/useQaBreakStore';
 import { useQaMenuFreshnessStore } from '~/store/useQaMenuFreshnessStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { isDevVariant } from '~/utils/appVariant';
@@ -21,6 +22,7 @@ import { log } from '~/utils/log';
 import { isFreshnessOverride } from '~/utils/menuFreshness';
 import { isSortBy } from '~/utils/menuSort';
 import { clampStep } from '~/utils/onboardingSteps';
+import { parseQaBreakParts } from '~/utils/qaBreak';
 import { realNow, setQaClock } from '~/utils/qaClock';
 import { parseQaClock } from '~/utils/qaClockTarget';
 import { parseServiceStatus } from '~/utils/serviceStatus';
@@ -34,6 +36,7 @@ export default function E2ESetup() {
   const setSortBy = useFiltersStore((state) => state.setSortBy);
   const setAllergyProfile = useAllergyProfileStore((state) => state.setProfile);
   const setFreshnessOverride = useQaMenuFreshnessStore((state) => state.setOverride);
+  const setBrokenParts = useQaBreakStore((state) => state.setBroken);
   const queryClient = useQueryClient();
   const {
     sort,
@@ -42,6 +45,7 @@ export default function E2ESetup() {
     theme,
     serviceStatus,
     freshness,
+    broken,
     open,
     clock,
     days,
@@ -53,6 +57,7 @@ export default function E2ESetup() {
     theme?: string;
     serviceStatus?: string;
     freshness?: string;
+    broken?: string;
     open?: string;
     clock?: string;
     days?: string;
@@ -85,6 +90,7 @@ export default function E2ESetup() {
       const status = parseServiceStatus({ status: serviceStatus });
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
       setFreshnessOverride(isFreshnessOverride(freshness) ? freshness : 'live');
+      setBrokenParts(parseQaBreakParts(broken));
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
       if (isLocal && adminAccessToken && adminRefreshToken) {
         setLocalAdminSession(adminAccessToken, adminRefreshToken).catch((error: unknown) =>
@@ -116,6 +122,8 @@ export default function E2ESetup() {
     freshness,
     open,
     setFreshnessOverride,
+    broken,
+    setBrokenParts,
     clock,
     days,
     rating,
