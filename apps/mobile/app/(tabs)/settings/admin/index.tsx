@@ -6,6 +6,7 @@ import {
   LogOut,
   MapPin,
   RefreshCw,
+  ThumbsUp,
   Users,
 } from 'lucide-react-native';
 import { Linking } from 'react-native';
@@ -62,9 +63,17 @@ const AdminHomeScreen = () => {
               onPress={() => router.push('/settings/admin/reports')}
             />
             <ActionRow
+              testID="admin-ratings"
+              title="Dish Ratings"
+              subtitle="Most and least liked, and sudden swings"
+              Icon={ThumbsUp}
+              color={COLORS.yellow}
+              onPress={() => router.push('/settings/admin/ratings')}
+            />
+            <ActionRow
               testID="admin-health"
               title="Health"
-              subtitle="Menus, app version, crashes and status"
+              subtitle="Menus, favorite alerts, crashes and status"
               Icon={Activity}
               color={COLORS.green}
               onPress={() => router.push('/settings/admin/health')}

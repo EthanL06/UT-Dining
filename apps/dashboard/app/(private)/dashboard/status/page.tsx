@@ -22,7 +22,7 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { toCentralTime } from '@ut-dining/core';
+import { checkFavoriteAlerts, type FavoriteAlertStatus, toCentralTime } from '@ut-dining/core';
 import {
   CheckRow,
   probeDetail,
@@ -33,7 +33,6 @@ import {
 } from '@/components/dashboard/status/status-parts';
 import { HealthDot } from '@/components/status/health';
 import { StatusVerdict } from '@/components/status/verdict';
-import { checkFavoriteAlerts, type FavoriteAlertStatus } from '@/lib/status/favorite-alerts';
 import {
   formatBytes,
   formatCentralDateTime,
