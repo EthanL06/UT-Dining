@@ -1,11 +1,18 @@
 'use server';
 
+import { assertMealTimes, assertServiceHours } from '@ut-dining/core';
 import type { Json } from '@ut-dining/supabase';
 import { log } from '@/lib/log';
 import { createClient } from '@/lib/supabase/server';
 import type { Location } from '@/types/location';
 
+const checkSchedule = (location: Location) => {
+  assertServiceHours(location.regular_service_hours);
+  assertMealTimes(location.meal_times ?? []);
+};
+
 export async function addLocation(location: Location) {
+  checkSchedule(location);
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -54,6 +61,7 @@ export async function deleteLocation(locationId: string) {
 }
 
 export async function updateLocation(locationId: string, location: Location) {
+  checkSchedule(location);
   const supabase = await createClient();
 
   const { data, error } = await supabase
