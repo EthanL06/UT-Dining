@@ -33,9 +33,14 @@
       "ignoreDependencies": ["tailwind-preset-mantine", "tailwindcss", "postcss"]
     },
     "apps/website": {
-      "entry": ["app/**/*.dynamic.tsx", "open-next.config.ts"],
+      "entry": ["app/**/*.{dynamic,static}.tsx", "worker/index.ts"],
       "project": ["**/*.{ts,tsx}"],
-      "ignoreDependencies": ["tailwindcss", "@tailwindcss/typography", "postcss-load-config"]
+      "ignoreDependencies": [
+        "tailwindcss",
+        "@tailwindcss/typography",
+        "postcss-load-config",
+        "@cloudflare/workers-types"
+      ]
     },
     "packages/core": {
       "project": ["src/**/*.ts"]
