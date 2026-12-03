@@ -31,6 +31,21 @@ const isAllowedCaller = createCallerCheck({ supabaseUrl, serviceRoleKey, anonKey
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+interface RunRecord {
+  alert_date: string;
+  devices: number;
+  accepted?: number;
+  rejected?: number;
+  failed_batches?: number;
+  removed_tokens?: number;
+  errors?: string[];
+}
+
+const recordRun = async (run: RunRecord) => {
+  const { error } = await supabase.from('favorite_alert_runs').insert(run);
+  if (error) log.error('Failed to record the favorite alerts run:', error);
+};
+
 interface MatchRow {
   device_id: string;
   push_token: string;
@@ -54,6 +69,9 @@ Deno.serve(async (req) => {
   const { data, error } = await supabase.rpc('favorite_alert_matches', { p_date: date });
   if (error) {
     log.error('Failed to find favorite matches:', error);
+    if (!dryRun) {
+      await recordRun({ alert_date: date, devices: 0, failed_batches: 1, errors: [error.message] });
+    }
     return json({ error: 'Failed to find favorite matches' }, 500);
   }
 
@@ -87,7 +105,10 @@ Deno.serve(async (req) => {
       preview: messages.slice(0, 5).map(({ title, body, data }) => ({ title, body, data })),
     });
   }
-  if (messages.length === 0) return json({ success: true, date, devices: 0 });
+  if (messages.length === 0) {
+    await recordRun({ alert_date: date, devices: 0 });
+    return json({ success: true, date, devices: 0 });
+  }
 
   const pushOptions = { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') };
   const { report, deadTokens, acceptedTokens, tickets } = await sendMessages(messages, pushOptions);
@@ -111,6 +132,15 @@ Deno.serve(async (req) => {
     }
   }
 
+  await recordRun({
+    alert_date: date,
+    devices: messages.length,
+    accepted: report.accepted,
+    rejected: report.rejected,
+    failed_batches: report.failedBatches,
+    removed_tokens: report.removedTokens,
+    errors: report.errors,
+  });
   log.info('Favorite alerts run:', JSON.stringify({ date, ...report }));
   return json({ success: true, date, devices: messages.length, ...report });
 });
