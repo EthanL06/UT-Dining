@@ -1,5 +1,4 @@
 import { useIsFetching } from '@tanstack/react-query';
-import { dishScoreKey, fanFavoriteNames } from '@ut-dining/core';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
@@ -122,19 +121,7 @@ const Location = () => {
   }, [location, setLastOpenedLocation]);
 
   const favorites = useLocationFavorites(location);
-  const { scores } = useDishScores();
-  const fanFavorites = useMemo(
-    () =>
-      fanFavoriteNames(
-        source.flatMap((category) =>
-          category.foods.map((food) => ({
-            name: food.data.name ?? '',
-            score: scores.get(dishScoreKey(location, food.data.name ?? '')),
-          })),
-        ),
-      ),
-    [source, scores, location],
-  );
+  const { scoreFor } = useDishScores();
 
   const foodNames = useMemo(
     () => source.flatMap((category) => category.foods.map((food) => food.data.name ?? null)),
@@ -178,8 +165,8 @@ const Location = () => {
   const skeletonItems = useSkeletonItems();
 
   const extraData = useMemo(
-    () => [favoriteNames, scores, fanFavorites, canMealPlan, selecting, selectedIds],
-    [favoriteNames, scores, fanFavorites, canMealPlan, selecting, selectedIds],
+    () => [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
+    [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
   );
 
   const listRef = useRef<FlatList<ListItem>>(null);
@@ -297,8 +284,7 @@ const Location = () => {
                 location={location as string}
                 date={selectedDate}
                 isFavorite={favoriteNames.has(item.data.name ?? '')}
-                dishScore={scores.get(dishScoreKey(location, item.data.name ?? ''))}
-                fanFavorites={fanFavorites}
+                dishScore={scoreFor(location, item.data.name ?? '')}
                 canMealPlan={canMealPlan}
                 selecting={selecting}
                 selected={selectedIds.has(item.id)}
@@ -326,8 +312,7 @@ const Location = () => {
       selectedDate,
       handleToggleCategory,
       favoriteNames,
-      scores,
-      fanFavorites,
+      scoreFor,
       canMealPlan,
       selecting,
       selectedIds,

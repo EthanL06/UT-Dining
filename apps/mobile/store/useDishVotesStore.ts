@@ -18,6 +18,10 @@ interface DishVotesState {
   pending: Record<string, PendingDishVote>;
   nextSeq: number;
   dismissedCheckins: string[];
+  accountCreatedAt: number | null;
+  scoresRevision: number;
+  setAccountCreatedAt: (createdAt: number) => void;
+  bumpScoresRevision: () => void;
   vote: (locationName: string, dish: string, value: DishVote | 0) => void;
   settle: (vote: PendingDishVote, result: DishVoteResult) => void;
   dismissCheckin: (key: string) => void;
@@ -37,6 +41,10 @@ export const useDishVotesStore = create<DishVotesState>()(
       pending: {},
       nextSeq: 1,
       dismissedCheckins: [],
+      accountCreatedAt: null,
+      scoresRevision: 0,
+      setAccountCreatedAt: (createdAt) => set({ accountCreatedAt: createdAt }),
+      bumpScoresRevision: () => set((state) => ({ scoresRevision: state.scoresRevision + 1 })),
       dismissCheckin: (key) =>
         set((state) => ({
           dismissedCheckins: [...state.dismissedCheckins.filter((item) => item !== key), key].slice(
@@ -68,6 +76,7 @@ export const useDishVotesStore = create<DishVotesState>()(
         pending: state.pending,
         nextSeq: state.nextSeq,
         dismissedCheckins: state.dismissedCheckins,
+        accountCreatedAt: state.accountCreatedAt,
       }),
     },
   ),

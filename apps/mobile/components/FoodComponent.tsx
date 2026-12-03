@@ -4,7 +4,7 @@ import { Check, ChevronRight, Heart } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
-import { FanFavoritePill, MenuScore, menuScoreLabel } from '~/components/ratings/MenuScore';
+import { MenuScore, menuScoreLabel } from '~/components/ratings/MenuScore';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
@@ -169,7 +169,6 @@ const FoodComponent = ({
         )}
         {showExtraInfo && subtitle === undefined && (
           <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-[3px]">
-            {score.kind === 'fanFavorite' && <FanFavoritePill />}
             <Text variant="footnote" tone="secondary">
               {displayNutrient(food.nutrition?.calories)} kcal ·{' '}
               {displayNutrient(food.nutrition?.protein)} protein ·{' '}

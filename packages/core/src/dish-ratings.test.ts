@@ -3,10 +3,11 @@ import {
   dishRatingsReport,
   dishRatingView,
   dishScoreKey,
-  fanFavoriteNames,
   likedPercent,
   menuScoreView,
   normalizeDishName,
+  ownVoteCounted,
+  withOwnVote,
 } from './dish-ratings.ts';
 
 describe('normalizeDishName', () => {
@@ -68,49 +69,17 @@ describe('dishRatingView', () => {
   });
 });
 
-describe('fanFavoriteNames', () => {
-  it('picks the top two with 85%+ and 20+ ratings', () => {
-    const names = fanFavoriteNames([
-      { name: 'Tacos', score: { liked: 19, total: 20 } },
-      { name: 'Pizza', score: { liked: 30, total: 31 } },
-      { name: 'Soup', score: { liked: 18, total: 20 } },
-      { name: 'Rice', score: { liked: 19, total: 19 } },
-      { name: 'Salad', score: { liked: 10, total: 20 } },
-      { name: 'Bread', score: undefined },
-    ]);
-    expect([...names]).toEqual(['pizza', 'tacos']);
-  });
-
-  it('breaks ties by more ratings, then by name', () => {
-    const names = fanFavoriteNames([
-      { name: 'B', score: { liked: 20, total: 20 } },
-      { name: 'A', score: { liked: 20, total: 20 } },
-      { name: 'C', score: { liked: 40, total: 40 } },
-    ]);
-    expect([...names]).toEqual(['c', 'a']);
-  });
-});
-
 describe('menuScoreView', () => {
-  const favorites = new Set(['pizza']);
-
   it('hides dishes under 10 ratings', () => {
-    expect(menuScoreView('Rice', { liked: 9, total: 9 }, favorites)).toEqual({ kind: 'none' });
-    expect(menuScoreView('Rice', undefined, favorites)).toEqual({ kind: 'none' });
+    expect(menuScoreView({ liked: 9, total: 9 })).toEqual({ kind: 'none' });
+    expect(menuScoreView(undefined)).toEqual({ kind: 'none' });
   });
 
   it('hides scores under 50% on the menu', () => {
-    expect(menuScoreView('Rice', { liked: 4, total: 10 }, favorites)).toEqual({ kind: 'none' });
-    expect(menuScoreView('Rice', { liked: 5, total: 10 }, favorites)).toEqual({
+    expect(menuScoreView({ liked: 4, total: 10 })).toEqual({ kind: 'none' });
+    expect(menuScoreView({ liked: 5, total: 10 })).toEqual({
       kind: 'score',
       percent: 50,
-    });
-  });
-
-  it('marks fan favorites', () => {
-    expect(menuScoreView(' PIZZA ', { liked: 30, total: 31 }, favorites)).toEqual({
-      kind: 'fanFavorite',
-      percent: 97,
     });
   });
 });
@@ -148,5 +117,25 @@ describe('dishRatingsReport', () => {
     expect(report.swings).toEqual([
       expect.objectContaining({ dish: 'eggs', percent: 95, lastDayPercent: 17, change: -78 }),
     ]);
+  });
+});
+
+describe('withOwnVote', () => {
+  it('adds your vote while the server does not count it yet', () => {
+    expect(withOwnVote({ liked: 8, total: 9 }, 1, false)).toEqual({ liked: 9, total: 10 });
+    expect(withOwnVote({ liked: 8, total: 9 }, -1, false)).toEqual({ liked: 8, total: 10 });
+    expect(withOwnVote(undefined, 1, false)).toEqual({ liked: 1, total: 1 });
+  });
+
+  it('leaves the score alone once your votes count or you have not voted', () => {
+    expect(withOwnVote({ liked: 8, total: 9 }, 1, true)).toEqual({ liked: 8, total: 9 });
+    expect(withOwnVote({ liked: 8, total: 9 }, null, false)).toEqual({ liked: 8, total: 9 });
+  });
+
+  it('counts your votes once your account is over a day old', () => {
+    const now = Date.parse('2026-12-03T12:00:00Z');
+    expect(ownVoteCounted(null, now)).toBe(false);
+    expect(ownVoteCounted(now - 23 * 3600_000, now)).toBe(false);
+    expect(ownVoteCounted(now - 25 * 3600_000, now)).toBe(true);
   });
 });

@@ -12,7 +12,6 @@ interface FoodItemRowProps {
   date: string;
   isFavorite: boolean;
   dishScore: DishScore | undefined;
-  fanFavorites: Set<string>;
   canMealPlan: boolean;
   selecting: boolean;
   selected: boolean;
@@ -27,7 +26,6 @@ const FoodItemRow = ({
   date,
   isFavorite,
   dishScore,
-  fanFavorites,
   canMealPlan,
   selecting,
   selected,
@@ -58,7 +56,7 @@ const FoodItemRow = ({
         });
       }}
       isFavorite={isFavorite}
-      score={menuScoreView(item.data.name ?? '', dishScore, fanFavorites)}
+      score={menuScoreView(dishScore)}
     />
   );
 };

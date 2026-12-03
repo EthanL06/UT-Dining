@@ -1,9 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
-import { type DishVote, singleFlight } from '@ut-dining/core';
+import { type DishVote, ownVoteCounted, singleFlight } from '@ut-dining/core';
 import type { Database } from '@ut-dining/supabase';
 import { createMMKV } from 'react-native-mmkv';
 import { writerDb } from '~/services/database/connection';
 import { getLocationIdByName } from '~/services/database/dishScores';
+import { refreshDishScores } from '~/services/database/sync';
 import {
   type DishVoteResult,
   type PendingDishVote,
@@ -35,11 +36,17 @@ const ratingsClient = createClient<Database>(
 
 const RESULTS: readonly DishVoteResult[] = ['saved', 'cleared', 'limited', 'not_served'];
 
+const signIn = async () => {
+  const { data, error } = await ratingsClient.auth.signInAnonymously();
+  if (error || !data.session) throw new Error(error?.message ?? 'No session after sign-in');
+  return data.session;
+};
+
 const ensureSession = async () => {
   const { data } = await ratingsClient.auth.getSession();
-  if (data.session) return;
-  const { error } = await ratingsClient.auth.signInAnonymously();
-  if (error) throw new Error(error.message);
+  const session = data.session ?? (await signIn());
+  const createdAt = Date.parse(session.user.created_at);
+  if (Number.isFinite(createdAt)) useDishVotesStore.getState().setAccountCreatedAt(createdAt);
 };
 
 const sendVote = async (vote: PendingDishVote): Promise<DishVoteResult> => {
@@ -59,18 +66,28 @@ const sendVote = async (vote: PendingDishVote): Promise<DishVoteResult> => {
 
 export const flushDishVotes = singleFlight(async () => {
   const tried = new Set<string>();
+  let sent = false;
   for (;;) {
     const next = Object.values(useDishVotesStore.getState().pending).find(
       (vote) => !tried.has(`${vote.key}:${vote.seq}`),
     );
-    if (!next) return;
+    if (!next) break;
     tried.add(`${next.key}:${next.seq}`);
     try {
       useDishVotesStore.getState().settle(next, await sendVote(next));
+      sent = true;
     } catch (error) {
       log.warn('Dish vote did not send', { error });
-      return;
+      break;
     }
+  }
+  if (!sent) return;
+  const { accountCreatedAt } = useDishVotesStore.getState();
+  if (!ownVoteCounted(accountCreatedAt, Date.now())) return;
+  try {
+    if (await refreshDishScores()) useDishVotesStore.getState().bumpScoresRevision();
+  } catch (error) {
+    log.warn('Dish scores did not refresh', { error });
   }
 });
 

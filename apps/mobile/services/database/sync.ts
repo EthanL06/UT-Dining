@@ -67,6 +67,13 @@ const fetchDishScores = async () => {
   }));
 };
 
+export const refreshDishScores = async (): Promise<boolean> => {
+  const rows = await fetchDishScores();
+  if (!rows) return false;
+  await runStatements(writerDb, dishScoreStatements(writerDb, rows));
+  return true;
+};
+
 const fetchMenuVersions = async () => {
   const { data, error } = await fetchAllPages((from, to) =>
     supabase.from('menu').select('id,date,updated_at').order('id').range(from, to),
