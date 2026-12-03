@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { BlogTile, tileSize } from '@/components/blog/BlogTile';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
 import { getDiningHalls } from '@/lib/blog/dining-halls';
 import { posts } from '@/lib/blog/posts';
 import { blogStructuredData } from '@/lib/blog/structured-data';
@@ -23,7 +22,6 @@ export default async function BlogPage() {
   return (
     <div className="min-h-screen">
       <JsonLd data={blogStructuredData(posts)} />
-      <SiteHeader current="blog" />
 
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-10 md:pt-18">

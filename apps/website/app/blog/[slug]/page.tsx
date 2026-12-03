@@ -5,7 +5,6 @@ import { AppStoreButton } from '@/components/AppStoreButton';
 import { PostBody } from '@/components/blog/PostBody';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
 import { formatPostDate } from '@/lib/blog/dates';
 import { getDiningHalls } from '@/lib/blog/dining-halls';
 import { getPost, postHref, posts } from '@/lib/blog/posts';
@@ -42,7 +41,6 @@ export default async function PostPage({ params }: Params) {
   return (
     <div className="min-h-screen">
       <JsonLd data={postStructuredData(post)} />
-      <SiteHeader current="blog" />
 
       <main className="mx-auto max-w-290 px-6 pt-12 pb-6">
         <Link href="/blog/" className="text-muted hover:text-accent-text text-sm">
