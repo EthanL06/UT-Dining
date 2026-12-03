@@ -25,65 +25,74 @@ const weekdayIndex = (date: string) =>
     formatCentralDateKey(date, { weekday: 'long' }).toLowerCase() as (typeof WEEKDAYS)[number],
   );
 
-function months(first: string, last: string) {
-  const list: { start: string; dates: string[] }[] = [];
+type Month = { start: string; dates: string[] };
+
+function years(first: string, last: string) {
+  const list: { year: string; months: Month[] }[] = [];
   for (let start = monthStart(first); start <= last; start = nextMonth(start)) {
-    list.push({ start, dates: datesInRange(start, addDaysToKey(nextMonth(start), -1)) });
+    const month = { start, dates: datesInRange(start, addDaysToKey(nextMonth(start), -1)) };
+    const year = start.slice(0, 4);
+    const current = list.at(-1);
+    if (current?.year === year) current.months.push(month);
+    else list.push({ year, months: [month] });
   }
   return list;
 }
 
 export function ArchiveCalendar({ first, last, today, available, from, to, onPick }: Props) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-4 gap-y-5">
-      {months(first, last).map((month) => (
-        <div key={month.start} className="flex flex-col gap-1.5">
-          <span className="text-muted text-xs font-semibold">
-            {formatCentralDateKey(month.start, {
-              month: 'short',
-              ...(month.start.endsWith('-01-01') || month.start === monthStart(first)
-                ? { year: 'numeric' }
-                : {}),
-            })}
-          </span>
-          <div className="grid grid-cols-7 gap-0.5">
-            {month.dates.map((date) => {
-              const picked = date >= from && date <= to;
-              const has = available === null ? date >= first && date <= today : available.has(date);
-              const tone =
-                picked && has
-                  ? 'bg-accent'
-                  : has
-                    ? 'bg-[#e7d9cc] dark:bg-[#4a3424]'
-                    : 'ring-line ring-1 ring-inset';
-              return (
-                <button
-                  key={date}
-                  type="button"
-                  disabled={!has}
-                  title={formatCentralDateKey(date, {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
+    <div className="flex flex-col gap-6">
+      {years(first, last).map((group) => (
+        <section key={group.year} className="flex flex-col gap-3">
+          <h3 className="text-lg font-bold">{group.year}</h3>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-4 gap-y-5">
+            {group.months.map((month) => (
+              <div key={month.start} className="flex flex-col gap-1.5">
+                <span className="text-muted text-xs font-semibold">
+                  {formatCentralDateKey(month.start, { month: 'short' })}
+                </span>
+                <div className="grid grid-cols-7 gap-0.5">
+                  {month.dates.map((date) => {
+                    const picked = date >= from && date <= to;
+                    const has =
+                      available === null ? date >= first && date <= today : available.has(date);
+                    const tone =
+                      picked && has
+                        ? 'bg-accent'
+                        : has
+                          ? 'bg-[#e7d9cc] dark:bg-[#4a3424]'
+                          : 'ring-line ring-1 ring-inset';
+                    return (
+                      <button
+                        key={date}
+                        type="button"
+                        disabled={!has}
+                        title={formatCentralDateKey(date, {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
+                        aria-label={formatCentralDateKey(date, {
+                          month: 'long',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
+                        aria-pressed={picked}
+                        onClick={() => onPick(date)}
+                        style={
+                          date === month.start
+                            ? { gridColumnStart: weekdayIndex(month.start) + 1 }
+                            : undefined
+                        }
+                        className={`aspect-square rounded-[3px] ${tone} ${date === today ? 'outline-ink outline-2 outline-offset-1' : ''}`}
+                      />
+                    );
                   })}
-                  aria-label={formatCentralDateKey(date, {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })}
-                  aria-pressed={picked}
-                  onClick={() => onPick(date)}
-                  style={
-                    date === month.start
-                      ? { gridColumnStart: weekdayIndex(month.start) + 1 }
-                      : undefined
-                  }
-                  className={`aspect-square rounded-[3px] ${tone} ${date === today ? 'outline-ink outline-2 outline-offset-1' : ''}`}
-                />
-              );
-            })}
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+        </section>
       ))}
     </div>
   );

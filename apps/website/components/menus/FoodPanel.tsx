@@ -163,7 +163,6 @@ export function FoodPanel({
           {inMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
         </button>
       </div>
-      <p className="text-muted text-xs">Not for allergy decisions. Check with dining staff.</p>
     </div>
   );
 }

@@ -27,10 +27,7 @@ export default async function DataPage() {
           July 2025
         </h1>
         <DataDownloads places={places} />
-        <p className="text-muted text-[13px]">
-          From UT's public menus, updated twice a day. Not for allergy decisions; check with dining
-          staff.
-        </p>
+        <p className="text-muted text-[13px]">From UT's public menus, updated twice a day.</p>
       </main>
       <SiteFooter />
     </div>
