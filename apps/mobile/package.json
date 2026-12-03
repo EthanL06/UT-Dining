@@ -25,7 +25,6 @@
     "@ut-dining/core": "workspace:*",
     "babel-plugin-inline-import": "^3.0.0",
     "clsx": "^2.1.1",
-    "date-fns": "^4.1.0",
     "drizzle-kit": "^0.31.4",
     "drizzle-orm": "^0.45.0",
     "expo": "~58.0.19",
@@ -101,8 +100,6 @@
         "exclude": [
           "lucide-react-native",
           "@expo/cli",
-          "date-fns",
-          "date-fns-tz",
           "drizzle-kit",
           "drizzle-orm",
           "expo-drizzle-studio-plugin"
