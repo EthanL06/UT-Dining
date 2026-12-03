@@ -1,4 +1,4 @@
-export type PlaceProblemKind = 'layout' | 'unreachable' | 'new' | 'gone' | 'missing';
+export type PlaceProblemKind = 'layout' | 'unreachable' | 'vendor' | 'new' | 'gone' | 'missing';
 
 export interface PlaceProblem {
   kind: PlaceProblemKind;
@@ -25,12 +25,15 @@ export interface PlacesReport {
 const TITLES: Record<PlaceProblemKind, string> = {
   layout: 'Pages the scraper could not read',
   unreachable: 'Pages that failed to load after retries',
+  vendor: 'Vendor sites the scraper could not read (hours kept as they are)',
   new: 'New on UT’s sites, not synced yet',
   gone: 'No longer listed by UT',
   missing: 'Synced places missing from the app',
 };
 
 const ADVICE: Partial<Record<PlaceProblemKind, string>> = {
+  vendor:
+    'Check the page by hand. If the vendor stopped posting hours there, remove its line from `apps/scraper/src/places/sources.ts` and set the hours in the dashboard.',
   new: 'Add each one with `pnpm -s admin locations create --file <place.json>` and a line in `apps/scraper/src/places/sources.ts`.',
   gone: 'Check whether the place closed. If it did, remove it from the app and from `apps/scraper/src/places/sources.ts`.',
   missing:

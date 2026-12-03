@@ -68,18 +68,19 @@ The JSON shape, location names, meal names and allergen keys are the same as the
 
 ## Restaurants, cafés, markets and food trucks
 
-`pnpm --filter @ut-dining/scraper places` (or `make places`) keeps the hours and payment methods of the places that UT runs in step with UT's own sites. Both scraper workflows run it after the menus, so production updates twice a day and dev nightly. The dining halls (J2, JCL and Kins) sync their hours the same way, so finals and break weeks show up in the app; their payment methods and meal times stay manual. The private vendors are left alone (the Dobie food court, the AT&T Center, O's Campus Café and the rest), which no UT site lists.
+`pnpm --filter @ut-dining/scraper places` (or `make places`) keeps the hours and payment methods of the places that UT runs in step with UT's own sites. Both scraper workflows run it after the menus, so production updates twice a day and dev nightly. The dining halls (J2, JCL and Kins) sync their hours the same way, so finals and break weeks show up in the app; their payment methods and meal times stay manual. Two private vendors that post their own hours sync from their sites: all four Lucky Lab campus spots (one page, [luckylabcoffee.com/locations](https://luckylabcoffee.com/locations)) and O's Campus Café at EER and POB (one page each; the parser reads the first "Hours of Operation" block, so a dated semester note above the template wins). O's at GSB and LBJ still say "Closed for Summer" and post no hours, so they stay manual with the other private vendors (the Dobie food court, the AT&T Center and the rest), which no UT site lists.
 
 | Source | What it gives |
 | --- | --- |
 | [housing.utexas.edu/dining/hours-of-operation](https://housing.utexas.edu/dining/hours-of-operation) | Hours for the dining halls and every UHD restaurant, coffee shop, market and two food trucks, one table per date range: the semester, Thanksgiving, finals, closing week |
 | housing.utexas.edu `dining-locations/<list>/<slug>` pages | Methods of payment |
 | [universityunions.utexas.edu/eat/food-trucks](https://universityunions.utexas.edu/eat/food-trucks) and each truck's page | The current trucks and their weekly hours |
+| Vendor sites in `src/places/vendors.ts` (Lucky Lab, O's Campus Café) | Weekly hours of those vendor spots |
 
 How a run works:
 
 1. Fetch the pages above (about 35 requests, under 2 seconds) and the `location` rows.
-2. For each place in `src/places/sources.ts`, build `regular_service_hours` for the next seven days, starting today. Each day comes from the shortest UHD date range that covers it and lists the place, so a break week replaces the semester hours for the days it covers and the app shows breaks without an update. Food trucks without a UHD row use their Unions weekly hours, closed on days inside a UHD range named "Break", because the Unions page says trucks close for breaks. A day no range covers (UT has not posted next semester yet) keeps its current hours. Midnight is stored as 2359, as the dashboard does.
+2. For each place in `src/places/sources.ts`, build `regular_service_hours` for the next seven days, starting today. Each day comes from the shortest UHD date range that covers it and lists the place, so a break week replaces the semester hours for the days it covers and the app shows breaks without an update. Food trucks without a UHD row use their Unions weekly hours, and vendor spots their site's weekly hours, both closed on days inside a UHD range named "Break", because the Unions page says trucks close for breaks and the campus vendors close with the buildings. A day no range covers (UT has not posted next semester yet) keeps its current hours. Midnight is stored as 2359, as the dashboard does.
 3. Payment methods come from the UHD page of each place. Bevo Pay is gone since August 2026, so it drops out of every synced place.
 4. Only rows that changed are written, with `ENABLE_SUPABASE=true`. Without it the run only prints what would change.
 5. `data/places.json` has the computed week for every place, and `data/places-health.json` and `places-health.md` list what needs a person:
@@ -88,6 +89,7 @@ How a run works:
      A truck UT lists only on the Unions [Dining Hours](https://universityunions.utexas.edu/dining-hours) page and not on its food truck list (Guatemala Love since December 2026) has `offTruckList: true`, so the run still syncs its hours from its own page without flagging it.
    - **Missing from the app**: a name in `sources.ts` with no `location` row of that name. `sources.ts` matches rows by name, so renaming a place in the dashboard needs the same change there.
    - **Pages the scraper could not read** and **pages that failed to load**: these make the run exit 1, and nothing is written for the place they belong to.
+   - **Vendor sites the scraper could not read**: a vendor page that failed to load or lists no hours. The place keeps its hours, and the run does not fail, since a vendor's own site changes more often than UT's.
 
 `scraper-dev.yml` turns that report into one issue labeled `places-health`, assigned to the repo owner, through `scripts/ci/health-issue.sh`. It comments only when the report changed and closes the issue on the first clean run. New, missing and dropped places open the issue without failing the job.
 
