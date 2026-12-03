@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { NativeSegmentedControl } from '~/components/NativeSegmentedControl';
+import { Chip } from '~/components/ui/Chip';
 import { IconButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
 
@@ -136,18 +137,13 @@ const FilterBar = ({
           {sortedItems.map((item) => {
             const isSelected = selectedItem === item.id;
             return (
-              <PressableScale
+              <Chip
                 key={item.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => onPressItem(item.id as FilterType)}
-                className="h-9 justify-center rounded-full px-3.5"
-                style={{ backgroundColor: isSelected ? theme.tint : theme.fill }}
-              >
-                <Text variant="subheadline" emphasized tone={isSelected ? 'onTint' : 'primary'}>
-                  {item.title}
-                </Text>
-              </PressableScale>
+                label={item.title}
+                role="radio"
+                selected={isSelected}
+                onPress={() => setSelectedItem(item.id as FilterType)}
+              />
             );
           })}
         </ScrollView>
