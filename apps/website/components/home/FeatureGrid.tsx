@@ -71,7 +71,7 @@ function FeatureTile({ tile }: { tile: Tile }) {
   const hero = tile.size === 'hero';
   return (
     <article
-      className={`flex flex-col gap-4 overflow-hidden rounded-[28px] p-6 ${sizeClass[tile.size]} ${toneClass[tile.tone]}`}
+      className={`reveal flex flex-col gap-4 overflow-hidden rounded-[28px] p-6 ${sizeClass[tile.size]} ${toneClass[tile.tone]}`}
     >
       <div className={tile.size === 'third' ? '' : 'min-w-0 md:flex-1'}>
         <h3 className={`font-bold tracking-tight ${hero ? 'text-[30px]' : 'text-[22px]'}`}>

@@ -198,7 +198,7 @@ export function MenusApp({ places, source }: { places: Place[]; source: MenuSour
             </p>
           </div>
           <div className="flex gap-2">
-            <label className="bg-tile text-muted flex h-11 w-56 items-center gap-2 rounded-full px-3.5">
+            <label className="bg-tile text-muted focus-within:text-accent-text focus-within:ring-accent/25 flex h-11 w-56 items-center gap-2 rounded-full px-3.5 transition-[box-shadow,color] duration-200 focus-within:ring-2">
               <Search size={16} aria-hidden />
               <span className="sr-only">Search this menu</span>
               <input
@@ -296,18 +296,19 @@ export function MenusApp({ places, source }: { places: Place[]; source: MenuSour
           type="button"
           aria-label="Close"
           onClick={() => select({})}
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          className="animate-fade-in fixed inset-0 z-30 bg-black/40 lg:hidden"
         />
       )}
       <aside
         className={
           found
-            ? 'bg-tile fixed inset-x-0 bottom-0 z-40 max-h-[85vh] overflow-y-auto rounded-t-[28px] p-5.5 lg:sticky lg:top-4 lg:z-auto lg:max-h-[calc(100vh-32px)] lg:w-85 lg:shrink-0 lg:rounded-[28px]'
+            ? 'bg-tile max-lg:animate-sheet-up fixed inset-x-0 bottom-0 z-40 max-h-[85vh] overflow-y-auto rounded-t-[28px] p-5.5 lg:sticky lg:top-4 lg:z-auto lg:max-h-[calc(100vh-32px)] lg:w-85 lg:shrink-0 lg:rounded-[28px]'
             : 'bg-tile w-full rounded-[28px] p-5.5 lg:sticky lg:top-4 lg:w-85 lg:shrink-0'
         }
       >
         {found ? (
           <FoodPanel
+            key={found.food.id}
             food={found.food}
             where={`${found.section} · ${found.meal}`}
             favorite={favorites.names.has(found.food.name)}

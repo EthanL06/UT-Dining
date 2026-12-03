@@ -22,6 +22,23 @@
       );
     }
   };
+  const reveal = (theme, from) => {
+    if (
+      !document.startViewTransition ||
+      !(from instanceof Element) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      apply(theme);
+      return;
+    }
+    const box = from.getBoundingClientRect();
+    root.style.setProperty('--reveal-x', `${box.left + box.width / 2}px`);
+    root.style.setProperty('--reveal-y', `${box.top + box.height / 2}px`);
+    root.classList.add('theme-reveal');
+    document
+      .startViewTransition(() => apply(theme))
+      .finished.finally(() => root.classList.remove('theme-reveal'));
+  };
   apply(stored() || (media.matches ? 'dark' : 'light'));
   media.addEventListener('change', (event) => {
     if (!stored()) apply(event.matches ? 'dark' : 'light');
@@ -47,17 +64,19 @@
         if (value === 'light' || value === 'dark') localStorage.setItem('theme', value);
         else localStorage.removeItem('theme');
       } catch {}
-      apply(
+      const theme =
         stored() ||
-          (value === 'light' || value === 'dark' ? value : media.matches ? 'dark' : 'light'),
-      );
+        (value === 'light' || value === 'dark' ? value : media.matches ? 'dark' : 'light');
+      if (theme === root.getAttribute('data-theme')) apply(theme);
+      else reveal(theme, choice);
       return;
     }
-    if (!event.target.closest('[data-theme-toggle]')) return;
+    const toggle = event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     try {
       localStorage.setItem('theme', next);
     } catch {}
-    apply(next);
+    reveal(next, toggle);
   });
 })();

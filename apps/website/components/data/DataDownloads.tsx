@@ -10,7 +10,7 @@ import {
   toCsv,
   toJson,
 } from '@ut-dining/core';
-import { Download } from 'lucide-react';
+import { Check, Download } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { type DownloadFormat, downloadText, FORMAT_OPTIONS } from '@/components/menus/format';
 import { Segmented } from '@/components/ui/Segmented';
@@ -25,6 +25,7 @@ type Range = { from: string; to: string; anchor: string | null };
 type Job =
   | { status: 'idle' }
   | { status: 'working'; done: number; total: number }
+  | { status: 'done' }
   | { status: 'failed' }
   | { status: 'empty' };
 
@@ -54,6 +55,12 @@ export function DataDownloads({ places }: { places: Place[] }) {
       live = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (job.status !== 'done') return;
+    const timer = setTimeout(() => setJob({ status: 'idle' }), 2200);
+    return () => clearTimeout(timer);
+  }, [job.status]);
 
   const available = useMemo(
     () => (archive.status === 'ready' ? new Set(archive.value) : null),
@@ -100,7 +107,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
       const name = `ut-dining-menus-${range.from}${range.to === range.from ? '' : `-to-${range.to}`}`;
       if (format === 'csv') downloadText(toCsv(rows), `${name}.csv`, 'text/csv');
       else downloadText(toJson(rows), `${name}.json`, 'application/json');
-      setJob({ status: 'idle' });
+      setJob({ status: 'done' });
     } catch {
       setJob({ status: 'failed' });
     }
@@ -110,6 +117,8 @@ export function DataDownloads({ places }: { places: Place[] }) {
     switch (job.status) {
       case 'working':
         return `Getting ${job.done} of ${job.total} days…`;
+      case 'done':
+        return 'Downloaded';
       case 'idle':
       case 'failed':
       case 'empty':
@@ -145,6 +154,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
           available={available}
           from={range.from}
           to={range.to}
+          anchor={range.anchor}
           onPick={pick}
         />
         <p className="text-muted text-[13px]">
@@ -187,10 +197,28 @@ export function DataDownloads({ places }: { places: Place[] }) {
             type="button"
             disabled={job.status === 'working' || picked.length === 0 || tooMany}
             onClick={() => void run()}
-            className="bg-accent flex h-13 items-center justify-center gap-2 rounded-full text-base font-bold text-white disabled:opacity-50"
+            aria-busy={job.status === 'working'}
+            className={`press bg-accent relative flex h-13 items-center justify-center gap-2 overflow-hidden rounded-full text-base font-bold text-white ${job.status === 'working' ? '' : 'disabled:opacity-50'}`}
           >
-            <Download size={18} aria-hidden />
-            {label}
+            {job.status === 'working' && (
+              <span
+                aria-hidden
+                className="absolute inset-y-0 left-0 bg-white/20 transition-[width] duration-300 ease-out"
+                style={{ width: `${job.total > 0 ? (job.done / job.total) * 100 : 0}%` }}
+              />
+            )}
+            {job.status === 'done' ? (
+              <Check
+                key="done"
+                size={18}
+                strokeWidth={2.5}
+                className="animate-pop-in relative"
+                aria-hidden
+              />
+            ) : (
+              <Download key="download" size={18} className="relative" aria-hidden />
+            )}
+            <span className="relative tabular-nums">{label}</span>
           </button>
           <p className="text-muted text-[13px] leading-snug">
             {tooMany

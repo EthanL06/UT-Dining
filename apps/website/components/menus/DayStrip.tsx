@@ -2,6 +2,7 @@
 
 import { formatCentralDateKey } from '@ut-dining/core';
 import { useEffect, useRef } from 'react';
+import { useIndicator } from '@/components/ui/useIndicator';
 
 type Props = {
   dates: string[];
@@ -13,6 +14,7 @@ type Props = {
 
 export function DayStrip({ dates, today, selected, withMenu, onSelect }: Props) {
   const strip = useRef<HTMLFieldSetElement>(null);
+  const marker = useIndicator('[aria-pressed="true"]', selected, strip);
 
   useEffect(() => {
     const box = strip.current;
@@ -32,15 +34,22 @@ export function DayStrip({ dates, today, selected, withMenu, onSelect }: Props) 
 
   return (
     <fieldset
-      ref={strip}
-      className="bg-tile flex min-w-0 gap-1 overflow-x-auto rounded-[22px] p-2 [&::-webkit-scrollbar]:hidden"
+      ref={marker.ref}
+      className="bg-tile relative flex min-w-0 gap-1 overflow-x-auto rounded-[22px] p-2 [&::-webkit-scrollbar]:hidden"
     >
       <legend className="sr-only">Day</legend>
+      {marker.shown && (
+        <span
+          aria-hidden
+          style={marker.style}
+          className="bg-accent ease-spring pointer-events-none absolute top-0 left-0 rounded-2xl transition-[translate,width] duration-500"
+        />
+      )}
       {dates.map((date) => {
         const isSelected = date === selected;
         const hasMenu = withMenu === null || withMenu.has(date);
         const tone = isSelected
-          ? 'bg-accent text-white'
+          ? `text-white ${marker.shown ? '' : 'bg-accent'}`
           : hasMenu
             ? date < today
               ? 'text-muted hover:bg-bg'
@@ -58,7 +67,7 @@ export function DayStrip({ dates, today, selected, withMenu, onSelect }: Props) 
               day: 'numeric',
             })}
             onClick={() => onSelect(date)}
-            className={`flex h-16 min-w-13 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl ${tone}`}
+            className={`press relative flex h-16 min-w-13 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl ${tone}`}
           >
             <span className="text-xs opacity-80">
               {date === today ? 'Today' : formatCentralDateKey(date, { weekday: 'narrow' })}

@@ -4,6 +4,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useIndicator } from '@/components/ui/useIndicator';
 import { APP_STORE_URL, asset } from '@/lib/site';
 
 const menuLinks = [
@@ -34,6 +35,7 @@ function pageFor(pathname: string): Page | undefined {
 export function SiteHeader() {
   const current = pageFor(usePathname());
   const wide = current !== undefined && widePages.includes(current);
+  const pill = useIndicator<HTMLDivElement>('[aria-current="page"]', current);
   return (
     <header
       className={`ease-spring relative mx-auto flex h-18 items-center justify-between gap-3 px-6 transition-[max-width] duration-750 motion-reduce:transition-none ${wide ? 'max-w-360' : 'max-w-290'}`}
@@ -58,41 +60,60 @@ export function SiteHeader() {
           data-theme-toggle
           aria-label="Dark mode"
           aria-pressed="false"
-          className="text-muted hover:text-ink hidden size-9 items-center justify-center rounded-full sm:flex"
+          className="press text-muted hover:text-ink theme-swap hidden size-9 rounded-full sm:grid"
         >
           <Moon size={18} strokeWidth={2} aria-hidden className="theme-icon-light" />
           <Sun size={18} strokeWidth={2} aria-hidden className="theme-icon-dark" />
         </button>
-        {navLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={current === link.page ? 'page' : undefined}
-            className="hover:text-accent-text aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-text hidden rounded-full px-3.5 py-2 aria-[current=page]:font-semibold sm:block"
-          >
-            {link.label}
-          </Link>
-        ))}
+        <div ref={pill.ref} className="relative hidden items-center gap-1 sm:flex">
+          {pill.shown && (
+            <span
+              aria-hidden
+              style={pill.style}
+              className="bg-accent-soft ease-spring pointer-events-none absolute top-0 left-0 rounded-full transition-[translate,width] duration-500"
+            />
+          )}
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={current === link.page ? 'page' : undefined}
+              className={`press hover:text-accent-text aria-[current=page]:text-accent-text relative rounded-full px-3.5 py-2 aria-[current=page]:font-semibold ${pill.shown ? '' : 'aria-[current=page]:bg-accent-soft'}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
         <a
           href={APP_STORE_URL}
-          className="bg-accent rounded-full px-3.5 py-2 font-semibold whitespace-nowrap text-white hover:opacity-90"
+          className="press bg-accent rounded-full px-3.5 py-2 font-semibold whitespace-nowrap text-white hover:opacity-90"
         >
           Download
         </a>
         <details data-menu className="group sm:hidden">
           <summary
             aria-label="Menu"
-            className="text-muted hover:text-ink flex size-9 cursor-pointer list-none items-center justify-center rounded-full [&::-webkit-details-marker]:hidden"
+            className="press text-muted hover:text-ink grid size-9 cursor-pointer list-none place-items-center rounded-full [&::-webkit-details-marker]:hidden"
           >
-            <Menu size={20} strokeWidth={2} aria-hidden className="group-open:hidden" />
-            <X size={20} strokeWidth={2} aria-hidden className="hidden group-open:block" />
+            <Menu
+              size={20}
+              strokeWidth={2}
+              aria-hidden
+              className="ease-spring col-start-1 row-start-1 transition-[rotate,scale,opacity] duration-400 group-open:scale-50 group-open:rotate-90 group-open:opacity-0"
+            />
+            <X
+              size={20}
+              strokeWidth={2}
+              aria-hidden
+              className="ease-spring col-start-1 row-start-1 scale-50 -rotate-90 opacity-0 transition-[rotate,scale,opacity] duration-400 group-open:scale-100 group-open:rotate-0 group-open:opacity-100"
+            />
           </summary>
-          <div className="border-line bg-tile absolute inset-x-6 top-full z-20 mt-1 flex flex-col rounded-3xl border p-2 shadow-xl">
+          <div className="border-line bg-tile group-open:animate-pop-in absolute inset-x-6 top-full z-20 mt-1 flex origin-top-right flex-col rounded-3xl border p-2 shadow-xl">
             {menuLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="hover:bg-tile rounded-2xl px-4 py-3 text-base font-semibold"
+                className="hover:bg-bg rounded-2xl px-4 py-3 text-base font-semibold transition-colors"
               >
                 {link.label}
               </Link>
@@ -101,7 +122,7 @@ export function SiteHeader() {
               type="button"
               data-theme-toggle
               aria-pressed="false"
-              className="hover:bg-tile flex items-center justify-between rounded-2xl px-4 py-3 text-left text-base font-semibold"
+              className="hover:bg-bg flex items-center justify-between rounded-2xl px-4 py-3 text-left text-base font-semibold"
             >
               <span className="theme-icon-light">Dark mode</span>
               <span className="theme-icon-dark">Light mode</span>

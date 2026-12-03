@@ -20,7 +20,7 @@ function FoodRow({ food, selected, favorite, detail, onOpen }: FoodRowProps) {
       type="button"
       aria-pressed={selected}
       onClick={onOpen}
-      className="border-line/70 hover:bg-bg/60 aria-pressed:bg-accent-soft flex w-full items-center gap-2.5 border-b px-4 py-3 text-left last:border-b-0 aria-pressed:shadow-[inset_3px_0_0_var(--accent)]"
+      className="border-line/70 hover:bg-bg/60 aria-pressed:bg-accent-soft flex w-full items-center gap-2.5 border-b px-4 py-3 text-left transition-[background-color,box-shadow] duration-200 last:border-b-0 aria-pressed:shadow-[inset_3px_0_0_var(--accent)]"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.75">
         <span className="flex items-center gap-1.5 font-medium">
@@ -119,7 +119,7 @@ function Message({
   );
 }
 
-const pill = 'h-10 rounded-full px-4 font-semibold flex items-center';
+const pill = 'press h-10 rounded-full px-4 font-semibold flex items-center';
 
 type BodyProps = {
   view: MenuPaneView;
