@@ -89,10 +89,6 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-290 px-6">
-          <PressBand />
-        </section>
-
         <section id="features" className="mx-auto max-w-290 scroll-mt-6 px-6">
           <h2 className="sr-only">Features</h2>
           <FeatureGrid />
@@ -132,6 +128,10 @@ export default async function Home() {
         </section>
 
         <HomeTips />
+
+        <section className="mx-auto mt-16 max-w-290 px-6 md:mt-20">
+          <PressBand />
+        </section>
       </main>
 
       <SiteFooter />
