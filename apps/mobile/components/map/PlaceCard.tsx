@@ -1,9 +1,9 @@
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { CircleAlert, MapPin, Navigation, Utensils, X } from 'lucide-react-native';
+import { CircleAlert, MapPin, Navigation, Utensils } from 'lucide-react-native';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
-import { GlassButton } from '~/components/ui/Glass';
 import { StatusDot } from '~/components/ui/Grouped';
+import { CloseButton } from '~/components/ui/IconButton';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { directionsUrl } from '~/utils/directions';
@@ -72,16 +72,13 @@ export const PlaceCard = ({
                 .join(' · ')}
             </Text>
           </View>
-          <GlassButton
+          <CloseButton
             testID="map-place-close"
-            accessibilityLabel="Close"
-            size={32}
-            hitSlop={8}
+            surface="glass"
             fallbackColor={theme.fill}
+            iconColor={theme.secondaryLabel}
             onPress={onClose}
-          >
-            <X size={16} color={theme.secondaryLabel} />
-          </GlassButton>
+          />
         </View>
       </View>
       <SheetScrollView

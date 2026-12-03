@@ -1,6 +1,6 @@
 import * as Device from 'expo-device';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { MapPin, Navigation, X } from 'lucide-react-native';
+import { MapPin, Navigation } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -14,7 +14,7 @@ import PlaceDetails, { openPlaceDirections } from '~/components/PlaceDetails';
 import { PlaceDetailsSkeleton } from '~/components/PlaceDetailsSkeleton';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
-import { GlassButton, useLiquidGlass } from '~/components/ui/Glass';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
@@ -31,7 +31,6 @@ const COVER_HEIGHT = 240;
 export default function LocationGenericScreen() {
   const { location } = useLocalSearchParams<{ location: string }>();
   const theme = useTheme();
-  const hasGlass = useLiquidGlass();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
@@ -79,15 +78,13 @@ export default function LocationGenericScreen() {
           <PlaceDetailsSkeleton />
         </SkeletonPulse>
         <View className="absolute top-4 left-4">
-          <GlassButton
+          <CloseButton
             testID="back-button"
-            accessibilityLabel="Close"
-            size={44}
-            fallbackColor="rgba(0,0,0,0.35)"
+            size="lg"
+            surface="glass"
+            overImage
             onPress={() => router.back()}
-          >
-            <X size={20} color={hasGlass ? theme.label : '#FFFFFF'} />
-          </GlassButton>
+          />
         </View>
       </View>
     );
@@ -154,15 +151,13 @@ export default function LocationGenericScreen() {
             )}
           </Animated.View>
           <Animated.View className="absolute top-4 left-4" style={closeStyle}>
-            <GlassButton
+            <CloseButton
               testID="back-button"
-              accessibilityLabel="Close"
-              size={44}
-              fallbackColor="rgba(0,0,0,0.35)"
+              size="lg"
+              surface="glass"
+              overImage
               onPress={() => router.back()}
-            >
-              <X size={20} color={hasGlass ? theme.label : '#FFFFFF'} />
-            </GlassButton>
+            />
           </Animated.View>
         </View>
 

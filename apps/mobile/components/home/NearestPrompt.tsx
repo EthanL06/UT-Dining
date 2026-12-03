@@ -1,5 +1,6 @@
-import { Navigation, X } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { Navigation } from 'lucide-react-native';
+import { View } from 'react-native';
+import { CloseButton } from '~/components/ui/IconButton';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
@@ -47,17 +48,13 @@ export const NearestPrompt = ({
           </Text>
         </PressableScale>
       </View>
-      <Pressable
+      <CloseButton
         testID="home-nearest-dismiss"
-        accessibilityRole="button"
         accessibilityLabel="Dismiss"
-        hitSlop={8}
+        size="sm"
         onPress={onDismiss}
-        className="absolute top-2.5 right-2.5 size-[30px] items-center justify-center rounded-full"
-        style={{ backgroundColor: theme.fill }}
-      >
-        <X size={14} color={theme.secondaryLabel} strokeWidth={3} />
-      </Pressable>
+        style={{ position: 'absolute', top: 10, right: 10 }}
+      />
     </View>
   );
 };
