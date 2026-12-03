@@ -10,7 +10,7 @@ import {
 } from 'lucide-react-native';
 import { useReducer } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
-import { CloseButton } from '~/components/ui/IconButton';
+import { SheetHeader } from '~/components/sheets/SheetParts';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text, TextInput } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
@@ -161,25 +161,12 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
       onPress={Keyboard.dismiss}
       style={{ backgroundColor: theme.sheet }}
     >
-      <View className="flex-row items-start gap-x-3 px-4 pt-6 pb-4">
-        <View className="flex-1">
-          <Text
-            variant="title2"
-            emphasized
-            accessibilityRole="header"
-            lineBreakStrategyIOS="standard"
-          >
-            {reportHeading(start, placeName)}
-          </Text>
-          <Text variant="subheadline" tone="secondary" numberOfLines={1} className="mt-1">
-            {subtitleFor(start, placeName, payload)}
-          </Text>
-        </View>
-        <CloseButton
-          testID="report-close-button"
-          surface="glass"
-          tintColor={theme.sheetCard}
-          onPress={() => router.back()}
+      <View className="pt-5">
+        <SheetHeader
+          title={reportHeading(start, placeName)}
+          subtitle={subtitleFor(start, placeName, payload)}
+          align="leading"
+          dismiss={{ kind: 'close', testID: 'report-close-button', onPress: () => router.back() }}
         />
       </View>
 

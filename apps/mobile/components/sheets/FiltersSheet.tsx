@@ -1,21 +1,25 @@
 import { Heart } from 'lucide-react-native';
 import { memo } from 'react';
 import { View } from 'react-native';
-import ActionSheet, { ScrollView, type SheetProps, useSheetRef } from 'react-native-actions-sheet';
+import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import Reanimated, { useReducedMotion, ZoomIn, ZoomOut } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { RollingNumber } from '~/components/motion/RollingNumber';
 import { Image } from '~/components/ui/Image';
-import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_EXCEPTIONS, ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { activeFilterCount } from '~/utils/filter';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
-import { Chip, SectionTitle } from './FilterChip';
+import { Chip } from './FilterChip';
+import {
+  AppSheet,
+  SheetHeader,
+  SheetScroll,
+  SheetSectionTitle,
+  SheetTextButton,
+} from './SheetParts';
 import { SortSection } from './SortSection';
 
 const formatKey = (key: string) =>
@@ -55,7 +59,6 @@ const IconChip = memo(
 );
 
 const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
-  const insets = useSafeAreaInsets();
   const sheetRef = useSheetRef();
   const theme = useTheme();
   const reduceMotion = useReducedMotion();
@@ -71,36 +74,23 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
   const activeCount = activeFilterCount(filters, sort);
 
   return (
-    <ActionSheet
-      id={sheetId}
-      defaultOverlayOpacity={0.3}
-      containerStyle={{
-        backgroundColor: theme.sheet,
-        borderTopLeftRadius: 34,
-        borderTopRightRadius: 34,
-      }}
-      indicatorStyle={{ backgroundColor: theme.tertiaryLabel, width: 36 }}
-      gestureEnabled
-      safeAreaInsets={insets}
-      useBottomSafeAreaPadding
-    >
-      <View className="flex-row items-center justify-between px-4 pt-1 pb-2">
-        <PressableScale
-          testID="filters-reset-button"
-          accessibilityRole="button"
-          disabled={activeCount === 0}
-          onPress={() => {
-            resetFilters();
-            haptics.tap();
-          }}
-          className="h-9 justify-center rounded-full px-3.5"
-          style={{ backgroundColor: theme.sheetCard, opacity: activeCount === 0 ? 0.5 : 1 }}
-        >
-          <Text variant="subheadline">Reset</Text>
-        </PressableScale>
-        <View className="flex-row items-center gap-x-1.5">
-          <Text variant="headline">Filters</Text>
-          {activeCount > 0 && (
+    <AppSheet id={sheetId}>
+      <SheetHeader
+        title="Filters"
+        align="center"
+        leading={
+          <SheetTextButton
+            label="Reset"
+            testID="filters-reset-button"
+            disabled={activeCount === 0}
+            onPress={() => {
+              resetFilters();
+              haptics.tap();
+            }}
+          />
+        }
+        titleAccessory={
+          activeCount > 0 && (
             <Reanimated.View
               entering={reduceMotion ? undefined : ZoomIn.springify().damping(14)}
               exiting={reduceMotion ? undefined : ZoomOut.duration(140)}
@@ -117,25 +107,19 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
             >
               <RollingNumber value={activeCount} variant="footnote" emphasized tone="onTint" />
             </Reanimated.View>
-          )}
-        </View>
-        <PressableScale
-          testID="filters-done-button"
-          accessibilityRole="button"
-          onPress={() => sheetRef.current?.hide()}
-          className="h-9 justify-center rounded-full px-3.5"
-          style={{ backgroundColor: theme.sheetCard }}
-        >
-          <Text variant="subheadline" emphasized tone="tint">
-            Done
-          </Text>
-        </PressableScale>
-      </View>
-      <OverflowScrollView as={ScrollView} showsVerticalScrollIndicator={false}>
+          )
+        }
+        dismiss={{
+          kind: 'done',
+          testID: 'filters-done-button',
+          onPress: () => sheetRef.current?.hide(),
+        }}
+      />
+      <SheetScroll maxHeight={null}>
         <View className="px-4 pb-6">
           <SortSection />
 
-          <SectionTitle title="My items" />
+          <SheetSectionTitle title="My items" />
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label="Favorites"
@@ -167,7 +151,7 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
             />
           </View>
 
-          <SectionTitle title="Hide foods with" subtitle="Allergens to avoid" />
+          <SheetSectionTitle title="Hide foods with" subtitle="Allergens to avoid" />
           <View className="flex-row flex-wrap gap-2">
             {allergens.map(([key, iconSource]) => (
               <IconChip
@@ -181,7 +165,7 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
             ))}
           </View>
 
-          <SectionTitle title="Only show" subtitle="Dietary preferences" />
+          <SheetSectionTitle title="Only show" subtitle="Dietary preferences" />
           <View className="flex-row flex-wrap gap-2">
             {dietaryOptions.map(([key, iconSource]) => (
               <IconChip
@@ -200,8 +184,8 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
             accurate. Use discretion when making dietary choices.
           </Text>
         </View>
-      </OverflowScrollView>
-    </ActionSheet>
+      </SheetScroll>
+    </AppSheet>
   );
 };
 

@@ -1,12 +1,10 @@
 import { View } from 'react-native';
-import ActionSheet, { ScrollView, type SheetProps, useSheetRef } from 'react-native-actions-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import { Image } from '~/components/ui/Image';
-import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_EXCEPTIONS, ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useTheme } from '~/utils/theme';
+import { AppSheet, SheetHeader, SheetScroll, SheetSectionTitle } from './SheetParts';
 
 const displayName = (key: string) =>
   key
@@ -29,11 +27,8 @@ const Section = ({
 }) => {
   const theme = useTheme();
   return (
-    <View className="mt-4">
-      <Text variant="title3">{title}</Text>
-      <Text variant="footnote" tone="secondary" className="mb-2.5">
-        {subtitle}
-      </Text>
+    <View>
+      <SheetSectionTitle title={title} subtitle={subtitle} />
       <View className="flex-row flex-wrap gap-2">
         {items.map(([key, icon]) => (
           <View
@@ -51,44 +46,20 @@ const Section = ({
 };
 
 const FoodInfoSheet = ({ sheetId }: SheetProps<'food-info'>) => {
-  const insets = useSafeAreaInsets();
   const sheetRef = useSheetRef();
-  const theme = useTheme();
 
   return (
-    <ActionSheet
-      id={sheetId}
-      defaultOverlayOpacity={0.3}
-      containerStyle={{
-        backgroundColor: theme.sheet,
-        borderTopLeftRadius: 34,
-        borderTopRightRadius: 34,
-      }}
-      indicatorStyle={{ backgroundColor: theme.tertiaryLabel, width: 36 }}
-      gestureEnabled
-      safeAreaInsets={insets}
-      useBottomSafeAreaPadding
-    >
-      <View className="flex-row items-center justify-between px-4 pt-1 pb-2">
-        <View className="w-[68px]" />
-        <Text variant="headline">Food Legend</Text>
-        <PressableScale
-          testID="food-info-done-button"
-          accessibilityRole="button"
-          onPress={() => sheetRef.current?.hide()}
-          className="h-9 w-[68px] items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.sheetCard }}
-        >
-          <Text variant="subheadline" emphasized tone="tint">
-            Done
-          </Text>
-        </PressableScale>
-      </View>
-      <OverflowScrollView
-        as={ScrollView}
-        showsVerticalScrollIndicator={false}
-        style={{ maxHeight: 560 }}
-      >
+    <AppSheet id={sheetId}>
+      <SheetHeader
+        title="Food Legend"
+        align="center"
+        dismiss={{
+          kind: 'done',
+          testID: 'food-info-done-button',
+          onPress: () => sheetRef.current?.hide(),
+        }}
+      />
+      <SheetScroll>
         <View className="px-4 pb-6">
           <Section
             title="Allergens"
@@ -105,8 +76,8 @@ const FoodInfoSheet = ({ sheetId }: SheetProps<'food-info'>) => {
             accurate. Use discretion when making dietary choices.
           </Text>
         </View>
-      </OverflowScrollView>
-    </ActionSheet>
+      </SheetScroll>
+    </AppSheet>
   );
 };
 

@@ -1,5 +1,4 @@
 import type React from 'react';
-import { View } from 'react-native';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { haptics } from '~/utils/haptics';
@@ -36,18 +35,5 @@ export const Chip = ({
         {label}
       </Text>
     </PressableScale>
-  );
-};
-
-export const SectionTitle = ({ title, subtitle }: { title: string; subtitle?: string }) => {
-  return (
-    <View className="mt-6 mb-2.5">
-      <Text variant="title3">{title}</Text>
-      {subtitle && (
-        <Text variant="footnote" tone="secondary">
-          {subtitle}
-        </Text>
-      )}
-    </View>
   );
 };

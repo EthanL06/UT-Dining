@@ -15,7 +15,7 @@ import { useFiltersStore } from '~/store/useFiltersStore';
 import { haptics } from '~/utils/haptics';
 import { isSortBy, isSorting, type SortMenuItem, sortMenu, sortSummary } from '~/utils/menuSort';
 import { useTheme } from '~/utils/theme';
-import { SectionTitle } from './FilterChip';
+import { SheetSectionTitle } from './SheetParts';
 
 const actionId = (item: SortMenuItem) => {
   switch (item.kind) {
@@ -168,7 +168,7 @@ export const SortSection = () => {
 
   return (
     <View>
-      <SectionTitle title="Sort by" />
+      <SheetSectionTitle title="Sort by" />
       <View className="flex-row">
         <SortMenu
           groups={groups}
