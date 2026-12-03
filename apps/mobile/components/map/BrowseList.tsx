@@ -1,12 +1,11 @@
 import { Fragment } from 'react';
 import { ScrollView, View } from 'react-native';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { Button } from '~/components/ui/Button';
+import { Chip } from '~/components/ui/Chip';
 import { Text } from '~/components/ui/Text';
-import { haptics } from '~/utils/haptics';
 import { emptyFiltersTitle, type PayWith } from '~/utils/mapFilters';
 import { type Coordinates, type Place, walkFrom } from '~/utils/mapPlaces';
 import { browseView } from '~/utils/mapSheetView';
-import { useTheme } from '~/utils/theme';
 import { PayWithMenu } from './PayWithMenu';
 import { SHEET_CONTENT_GAP } from './PlaceCard';
 import { PlaceRow, RowGroup } from './PlaceRow';
@@ -37,7 +36,6 @@ export const BrowseList = ({
   onClearFilters: () => void;
   onSelectPlace: (place: Place) => void;
 }) => {
-  const theme = useTheme();
   const visible = places
     .map((place) => ({ place, walk: walkFrom(userCoordinates, place) }))
     .sort((a, b) => {
@@ -64,22 +62,13 @@ export const BrowseList = ({
         {MAP_FILTERS.map((filter) => {
           const isOn = filters.has(filter.id);
           const chip = (
-            <PressableScale
+            <Chip
               key={filter.id}
               testID={`map-filter-${filter.id}`}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isOn }}
-              onPress={() => {
-                haptics.selection();
-                onToggleFilter(filter.id);
-              }}
-              className="h-[34px] justify-center rounded-full px-3.5"
-              style={{ backgroundColor: isOn ? theme.tint : theme.fill }}
-            >
-              <Text variant="subheadline" emphasized tone={isOn ? 'onTint' : 'primary'}>
-                {filter.label}
-              </Text>
-            </PressableScale>
+              label={filter.label}
+              selected={isOn}
+              onPress={() => onToggleFilter(filter.id)}
+            />
           );
           return filter.id === 'open' ? (
             <Fragment key={filter.id}>
@@ -98,17 +87,15 @@ export const BrowseList = ({
           <Text variant="headline" className="text-center">
             {emptyFiltersTitle({ chips: filters, payWith })}
           </Text>
-          <PressableScale
+          <Button
             testID="map-filters-clear"
-            accessibilityRole="button"
+            label="Clear filters"
+            size="sm"
+            variant="secondary"
+            containerStyle={{ marginTop: 4 }}
+            style={{ alignSelf: 'center' }}
             onPress={onClearFilters}
-            className="mt-1 h-9 justify-center rounded-full px-4"
-            style={{ backgroundColor: theme.fill }}
-          >
-            <Text variant="subheadline" emphasized>
-              Clear filters
-            </Text>
-          </PressableScale>
+          />
         </View>
       ) : (
         <RowGroup>

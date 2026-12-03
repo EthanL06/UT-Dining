@@ -86,17 +86,21 @@ const toWeekday = (raw: string): Weekday | null => {
 const MONDAY_FIRST: Weekday[] = [...WEEKDAYS.slice(1), WEEKDAYS[0]];
 
 export const parseDaySpec = (raw: string): Weekday[] | null => {
+  if (/^\s*(?:daily|every day)\s*:?\s*$/i.test(raw)) return [...MONDAY_FIRST];
   const days: Weekday[] = [];
   for (const part of raw.replace(/:\s*$/, '').split(/\s*(?:,|&|\band\b)\s*/)) {
     if (!part.trim()) continue;
-    const ends = part.split(/\s*[-–—]\s*|\s+to\s+|\s+through\s+/);
+    const ends = part.split(/\s*[-–—]\s*|\s+to\s+|\s+through\s+|\s+thru\s+/);
     const from = toWeekday(ends[0]);
     const to = toWeekday(ends.at(-1) ?? '');
     if (!from || !to || ends.length > 2) return null;
     const start = MONDAY_FIRST.indexOf(from);
     const end = MONDAY_FIRST.indexOf(to);
-    if (end < start) return null;
-    days.push(...MONDAY_FIRST.slice(start, end + 1));
+    days.push(
+      ...(end < start
+        ? [...MONDAY_FIRST.slice(start), ...MONDAY_FIRST.slice(0, end + 1)]
+        : MONDAY_FIRST.slice(start, end + 1)),
+    );
   }
   return days.length > 0 ? days : null;
 };

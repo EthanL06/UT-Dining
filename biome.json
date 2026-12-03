@@ -35,6 +35,13 @@
         "apps/mobile/components/**/*.tsx",
         "!apps/mobile/app/_layout.tsx"
       ]
+    },
+    {
+      "path": "./biome-plugins/use-sortable-item.grit",
+      "includes": [
+        "apps/dashboard/**/*.tsx",
+        "!apps/dashboard/components/dashboard/sortable-item.tsx"
+      ]
     }
   ],
   "formatter": {
