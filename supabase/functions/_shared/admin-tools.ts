@@ -1,9 +1,12 @@
-export type AdminRequest = { action: 'health' } | { action: 'refresh'; location: string };
+export type AdminRequest =
+  | { action: 'health' }
+  | { action: 'insights' }
+  | { action: 'refresh'; location: string };
 
 export const parseAdminRequest = (body: unknown): AdminRequest | null => {
   if (!body || typeof body !== 'object') return null;
   const { action, location } = body as Record<string, unknown>;
-  if (action === 'health') return { action };
+  if (action === 'health' || action === 'insights') return { action };
   if (action === 'refresh' && typeof location === 'string' && location.trim()) {
     return { action, location: location.trim() };
   }

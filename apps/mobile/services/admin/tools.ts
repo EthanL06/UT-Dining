@@ -1,4 +1,4 @@
-import type { ServiceHours } from '@ut-dining/core';
+import type { AppUsers, ServiceHours } from '@ut-dining/core';
 import type { Json } from '@ut-dining/supabase';
 import { adminClient } from './client';
 
@@ -100,6 +100,12 @@ export const fetchAdminHealth = async (): Promise<AdminHealth> => {
     halls,
     database,
   };
+};
+
+export const fetchAppUsers = async (): Promise<AppUsers> => {
+  const result = await invokeTools<AppUsers>({ action: 'insights' });
+  if (result?.status) return result;
+  throw new Error('Admin tools did not answer');
 };
 
 export type RefreshResult =

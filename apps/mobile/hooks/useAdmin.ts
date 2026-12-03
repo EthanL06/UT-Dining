@@ -5,6 +5,7 @@ import {
   fetchAdminHealth,
   fetchAdminPlace,
   fetchAdminPlaces,
+  fetchAppUsers,
   type PlaceChanges,
   refreshHall,
   saveAdminPlace,
@@ -13,6 +14,7 @@ import {
 const ACCESS_KEY = ['admin', 'access'];
 const HEALTH_KEY = ['admin', 'health'];
 const PLACES_KEY = ['admin', 'places'];
+const USERS_KEY = ['admin', 'users'];
 
 export const useAdminAccess = () =>
   useQuery({ queryKey: ACCESS_KEY, queryFn: checkAdminAccess, staleTime: 60_000, retry: false });
@@ -46,6 +48,9 @@ export const useAdminHealth = () =>
       return scraper?.status === 'ready' && scraper.active ? 10_000 : false;
     },
   });
+
+export const useAdminAppUsers = () =>
+  useQuery({ queryKey: USERS_KEY, queryFn: fetchAppUsers, retry: false, staleTime: 60_000 });
 
 export const useRefreshHall = () => {
   const queryClient = useQueryClient();
