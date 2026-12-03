@@ -76,7 +76,6 @@ export function MealPlanPanel({ entries, dayText, places, onRemove }: Props) {
           ))}
         </ul>
       )}
-      <p className="text-muted text-xs">Saved in this browser.</p>
     </div>
   );
 }

@@ -15,14 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { downloadText } from '@/components/menus/format';
 import type { Place } from '@/lib/menus';
 import { ArchiveCalendar } from './ArchiveCalendar';
-import {
-  ARCHIVE_ZIP_URL,
-  buildArchiveRows,
-  DATA_REPO_URL,
-  dayPath,
-  loadArchiveDates,
-  rawUrl,
-} from './archive';
+import { buildArchiveRows, loadArchiveDates } from './archive';
 
 const MAX_DAYS = 186;
 
@@ -218,39 +211,13 @@ export function DataDownloads({ places }: { places: Place[] }) {
           </button>
           <p className="text-muted text-[13px] leading-snug">
             {tooMany
-              ? `Pick up to ${MAX_DAYS} days, or get the whole archive below.`
+              ? `Pick up to ${MAX_DAYS} days at a time.`
               : job.status === 'failed'
                 ? "We couldn't get every day. Check your connection and try again."
                 : job.status === 'empty'
                   ? 'Those places had no menus on those days.'
                   : 'One row per food, with nutrition and allergens.'}
           </p>
-        </div>
-
-        <div className="bg-strong text-on-strong flex flex-col gap-3 rounded-[28px] p-5">
-          <div className="flex items-center justify-between">
-            <span className="font-bold">For developers</span>
-            <a href={DATA_REPO_URL} className="text-sm font-semibold text-[#f08a3c]">
-              GitHub
-            </a>
-          </div>
-          <code className="text-on-strong-muted rounded-2xl bg-black/25 p-3 font-mono text-xs leading-relaxed break-all">
-            curl -O {rawUrl(dayPath(today))}
-          </code>
-          <div className="flex gap-2">
-            <a
-              href={ARCHIVE_ZIP_URL}
-              className="flex h-10 flex-1 items-center justify-center rounded-full bg-white/10 text-sm font-semibold"
-            >
-              Whole Archive
-            </a>
-            <a
-              href={rawUrl('dishes.csv')}
-              className="flex h-10 flex-1 items-center justify-center rounded-full bg-white/10 text-sm font-semibold"
-            >
-              dishes.csv
-            </a>
-          </div>
         </div>
       </aside>
     </div>

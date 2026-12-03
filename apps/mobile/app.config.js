@@ -171,6 +171,15 @@ export default {
       ],
       'expo-notifications',
       'expo-localization',
+      [
+        'expo-quick-actions',
+        {
+          iosActions: [
+            { id: 'favorites', title: 'Favorites', icon: 'symbol:heart' },
+            { id: 'map', title: 'Map', icon: 'symbol:map' },
+          ],
+        },
+      ],
       ['expo-widgets', widgetsConfig],
       [
         'expo-media-library',

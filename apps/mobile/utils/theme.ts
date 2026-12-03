@@ -3,6 +3,8 @@ import { useSettingsStore } from '~/store/useSettingsStore';
 const LIGHT = {
   background: '#F2F2F7',
   card: '#FFFFFF',
+  sheet: '#F2F2F7',
+  sheetCard: '#FFFFFF',
   label: '#000000',
   secondaryLabel: 'rgba(60, 60, 67, 0.6)',
   tertiaryLabel: 'rgba(60, 60, 67, 0.3)',
@@ -23,6 +25,8 @@ const LIGHT = {
 const DARK: typeof LIGHT = {
   background: '#000000',
   card: '#1C1C1E',
+  sheet: '#1C1C1E',
+  sheetCard: '#2C2C2E',
   label: '#FFFFFF',
   secondaryLabel: 'rgba(235, 235, 245, 0.6)',
   tertiaryLabel: 'rgba(235, 235, 245, 0.3)',
