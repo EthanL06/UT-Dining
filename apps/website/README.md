@@ -28,14 +28,14 @@ WEBSITE_STATIC_EXPORT=1 pnpm --filter @ut-dining/website build   # static copy i
 
 ## Deployment
 
-The site runs as a Cloudflare Worker built with [OpenNext](https://opennext.js.org/cloudflare). `.github/workflows/website-deploy.yml` deploys `staging` to the `ut-dining-website-staging` Worker (dev Supabase, not indexed) and `main` to the `ut-dining-website` Worker (prod Supabase). Pull requests get a static preview from `website-preview.yml`, without the share pages.
+The site is a static export on Cloudflare Workers static assets, with a small Worker (`worker/index.ts`) that fills in share links. `.github/workflows/website-deploy.yml` deploys `staging` to the `ut-dining-website-staging` Worker (dev Supabase, not indexed) and `main` to the `ut-dining-website` Worker (prod Supabase), on every push and every 3 hours. Pull requests get a static preview from `website-preview.yml`, without the share pages.
 
 To try the Worker locally:
 
 ```bash
 cd apps/website
-WEBSITE_HOST=cloudflare pnpm exec opennextjs-cloudflare build --config wrangler.server.jsonc
-npx wrangler@4.168.0 dev --config wrangler.server.jsonc --var WEBSITE_SUPABASE_URL:<dev url> --var WEBSITE_SUPABASE_ANON_KEY:<dev anon key>
+WEBSITE_STATIC_EXPORT=1 WEBSITE_SHARE_IMAGES=1 WEBSITE_SUPABASE_URL=<dev url> WEBSITE_SUPABASE_ANON_KEY=<dev anon key> pnpm build
+npx wrangler@4.168.0 dev --config wrangler.site.jsonc --var WEBSITE_SUPABASE_URL:<dev url> --var WEBSITE_SUPABASE_ANON_KEY:<dev anon key>
 ```
 
 Until the DNS cutover, the Vercel project `ut-dining-website` still serves `utdining.app` from `main`. `vercel.json` runs `scripts/vercel-ignore.mjs` before each build (see the root `AGENTS.md`), and it never builds `assets/*` branches.

@@ -11,8 +11,8 @@ import {
 import { useReducer } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import { SheetHeader } from '~/components/sheets/SheetParts';
+import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text, TextInput } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
 import { submitReport } from '~/services/reports/reports';
@@ -289,25 +289,18 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                 </Text>
               </View>
             )}
-            <PressableScale
+            <Button
               testID="report-send-button"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !sendable, busy: sending }}
+              label={sending ? 'Sending…' : 'Send Report'}
+              size="xl"
+              fullWidth
               disabled={!sendable}
+              busy={sending}
+              style={{ boxShadow: sendable ? '0 8px 20px rgba(191, 87, 0, 0.3)' : undefined }}
               onPress={() => {
                 void send();
               }}
-              className="h-[52px] items-center justify-center rounded-full"
-              style={{
-                backgroundColor: theme.tint,
-                opacity: sendable || sending ? 1 : 0.4,
-                boxShadow: sendable ? '0 8px 20px rgba(191, 87, 0, 0.3)' : undefined,
-              }}
-            >
-              <Text variant="headline" color="#FFFFFF">
-                {sending ? 'Sending…' : 'Send Report'}
-              </Text>
-            </PressableScale>
+            />
           </View>
         </>
       )}
