@@ -15,6 +15,7 @@ import { PlaceDetailsSkeleton } from '~/components/PlaceDetailsSkeleton';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { Button } from '~/components/ui/Button';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { CloseButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
@@ -92,21 +93,18 @@ export default function LocationGenericScreen() {
 
   if (!locationData) {
     return (
-      <View
-        className="flex-1 items-center justify-center gap-y-4 px-8"
-        style={{ backgroundColor: theme.background }}
-      >
-        <Text variant="headline" className="text-center" testID="place-unavailable">
-          {lookup === 'error' ? "Couldn't load this place" : "This place isn't listed anymore"}
-        </Text>
-        <Button
-          testID="back-button"
-          label="Close"
-          variant="secondary"
-          style={{ alignSelf: 'center' }}
-          onPress={() => router.back()}
-        />
-      </View>
+      <EmptyState
+        placement="fill"
+        backgroundColor={theme.background}
+        titleTestID="place-unavailable"
+        title={lookup === 'error' ? "Couldn't load this place" : "This place isn't listed anymore"}
+        action={{
+          label: 'Close',
+          variant: 'secondary',
+          testID: 'back-button',
+          onPress: () => router.back(),
+        }}
+      />
     );
   }
 

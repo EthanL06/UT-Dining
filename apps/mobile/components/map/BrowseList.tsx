@@ -1,8 +1,7 @@
 import { Fragment } from 'react';
-import { ScrollView, View } from 'react-native';
-import { Button } from '~/components/ui/Button';
+import { ScrollView } from 'react-native';
 import { Chip } from '~/components/ui/Chip';
-import { Text } from '~/components/ui/Text';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { emptyFiltersTitle, type PayWith } from '~/utils/mapFilters';
 import { type Coordinates, type Place, walkFrom } from '~/utils/mapPlaces';
 import { browseView } from '~/utils/mapSheetView';
@@ -83,20 +82,12 @@ export const BrowseList = ({
       {view.kind === 'loading' ? (
         <SkeletonRows testID="map-browse-loading" />
       ) : view.kind === 'empty' ? (
-        <View testID="map-browse-empty" className="mx-8 mt-4 items-center gap-y-2">
-          <Text variant="headline" className="text-center">
-            {emptyFiltersTitle({ chips: filters, payWith })}
-          </Text>
-          <Button
-            testID="map-filters-clear"
-            label="Clear filters"
-            size="sm"
-            variant="secondary"
-            containerStyle={{ marginTop: 4 }}
-            style={{ alignSelf: 'center' }}
-            onPress={onClearFilters}
-          />
-        </View>
+        <EmptyState
+          testID="map-browse-empty"
+          placement="sheet"
+          title={emptyFiltersTitle({ chips: filters, payWith })}
+          action={{ label: 'Clear filters', onPress: onClearFilters, testID: 'map-filters-clear' }}
+        />
       ) : (
         <RowGroup>
           {visible.map(({ place, walk }, index) => (

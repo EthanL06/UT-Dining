@@ -2,9 +2,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button } from '~/components/ui/Button';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { SkeletonBar, SkeletonGroupedSection, SkeletonPulse } from '~/components/ui/Skeleton';
-import { Text } from '~/components/ui/Text';
 import { useShareLink } from '~/hooks/useShareLink';
 import { analytics } from '~/services/analytics/posthog';
 import { type ShareBase, type ShareDish, shareTargetFromParam } from '~/utils/shareLink';
@@ -61,20 +60,16 @@ export default function SharedLink() {
         );
       case 'missing':
         return (
-          <View
-            className="flex-1 items-center justify-center gap-y-4 px-8"
+          <EmptyState
+            placement="fill"
             testID="shared-link-missing"
-          >
-            <Text variant="headline" className="text-center">
-              {resolution.message}
-            </Text>
-            <Button
-              testID="shared-link-open"
-              label={resolution.base ? `Open ${resolution.base.params.location}` : 'Go to Home'}
-              style={{ alignSelf: 'center' }}
-              onPress={() => open(resolution.base, null)}
-            />
-          </View>
+            title={resolution.message}
+            action={{
+              label: resolution.base ? `Open ${resolution.base.params.location}` : 'Go to Home',
+              testID: 'shared-link-open',
+              onPress: () => open(resolution.base, null),
+            }}
+          />
         );
     }
   };
