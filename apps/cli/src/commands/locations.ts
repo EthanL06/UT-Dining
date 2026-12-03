@@ -1,4 +1,9 @@
-import type { MealTime, ServiceHours } from '@ut-dining/core';
+import {
+  assertMealTimes,
+  assertServiceHours,
+  type MealTime,
+  type ServiceHours,
+} from '@ut-dining/core';
 import type { Json, Tables } from '@ut-dining/supabase';
 import {
   arg,
@@ -328,7 +333,7 @@ export const locationCommands: Command[] = [
         throw new CliError('Pass exactly one of --ranges or --closed.');
       const ranges = rangesText ? parseRanges(rangesText) : null;
       const current = location.regular_service_hours as unknown as ServiceHours;
-      const next = applyHours(current, days, ranges);
+      const next = assertServiceHours(applyHours(current, days, ranges));
       await commit(
         ctx,
         {
@@ -365,7 +370,9 @@ export const locationCommands: Command[] = [
       if (meals.length === 0 && !opts.clear)
         throw new CliError('Pass --meal at least once, or --clear.');
       if (meals.length > 0 && opts.clear) throw new CliError('Pass --meal or --clear, not both.');
-      const mealTimes = meals.map(parseMealTime).sort((a, b) => a.start_time - b.start_time);
+      const mealTimes = assertMealTimes(
+        meals.map(parseMealTime).sort((a, b) => a.start_time - b.start_time),
+      );
       await update(
         ctx,
         location,

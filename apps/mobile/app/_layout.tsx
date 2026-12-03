@@ -36,6 +36,7 @@ import { NearbyAlertsInitializer } from '~/components/nearby/NearbyAlertsInitial
 import { PersonalNotificationsInitializer } from '~/components/notifications/PersonalNotificationsInitializer';
 import { QuickActionsInitializer } from '~/components/quickActions/QuickActionsInitializer';
 import { stackContainerProps } from '~/components/TabStack';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
 import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitializer';
 import { useAutoApplyUpdates } from '~/hooks/useAutoApplyUpdates';
@@ -134,11 +135,21 @@ const AppContent = () => {
             <ThemeProvider value={navigationTheme(isDarkMode)}>
               <SheetProvider>
                 <VersionCheckProvider>
-                  <PushNotificationsInitializer />
-                  <NearbyAlertsInitializer />
-                  <PersonalNotificationsInitializer />
-                  <HomeWidgetsInitializer />
-                  <QuickActionsInitializer />
+                  <SectionBoundary name="push-notifications">
+                    <PushNotificationsInitializer />
+                  </SectionBoundary>
+                  <SectionBoundary name="nearby-alerts">
+                    <NearbyAlertsInitializer />
+                  </SectionBoundary>
+                  <SectionBoundary name="personal-notifications">
+                    <PersonalNotificationsInitializer />
+                  </SectionBoundary>
+                  <SectionBoundary name="home-widgets">
+                    <HomeWidgetsInitializer />
+                  </SectionBoundary>
+                  <SectionBoundary name="quick-actions">
+                    <QuickActionsInitializer />
+                  </SectionBoundary>
                   <Stack
                     unstable_nativeProps={stackContainerProps}
                     screenOptions={{

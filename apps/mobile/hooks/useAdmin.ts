@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReportStatus } from '@ut-dining/core';
+import { fetchDishScores, fetchFavoriteAlertStatus } from '~/services/admin/insights';
 import { fetchAdminReports, setAdminReportStatus } from '~/services/admin/reports';
 import { checkAdminAccess, signInAsAdmin, signOutAdmin } from '~/services/admin/session';
 import {
@@ -18,6 +19,8 @@ const HEALTH_KEY = ['admin', 'health'];
 const PLACES_KEY = ['admin', 'places'];
 const USERS_KEY = ['admin', 'users'];
 const REPORTS_KEY = ['admin', 'reports'];
+const FAVORITE_ALERTS_KEY = ['admin', 'favoriteAlerts'];
+const DISH_SCORES_KEY = ['admin', 'dishScores'];
 
 export const useAdminAccess = () =>
   useQuery({ queryKey: ACCESS_KEY, queryFn: checkAdminAccess, staleTime: 60_000, retry: false });
@@ -99,3 +102,19 @@ export const useSetAdminReportStatus = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),
   });
 };
+
+export const useAdminFavoriteAlerts = () =>
+  useQuery({
+    queryKey: FAVORITE_ALERTS_KEY,
+    queryFn: fetchFavoriteAlertStatus,
+    retry: false,
+    staleTime: 60_000,
+  });
+
+export const useAdminDishScores = () =>
+  useQuery({
+    queryKey: DISH_SCORES_KEY,
+    queryFn: fetchDishScores,
+    retry: false,
+    staleTime: 60_000,
+  });

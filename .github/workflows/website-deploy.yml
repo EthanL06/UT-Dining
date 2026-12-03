@@ -6,6 +6,7 @@ on:
     paths:
       - apps/website/**
       - packages/core/**
+      - packages/food-icons/**
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -33,6 +34,7 @@ jobs:
       group: website-deploy-${{ matrix.branch }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     env:

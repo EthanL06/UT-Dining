@@ -1,5 +1,6 @@
 import { Timer, TimerOff } from 'lucide-react-native';
 import { useCallback } from 'react';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Toast, useAutoHide } from '~/components/ui/Toast';
 import { type ClosingNotice, useClosingActivityStore } from '~/store/useClosingActivityStore';
 
@@ -14,7 +15,7 @@ const noticeCopy = (kind: ClosingNotice['kind']): string => {
   }
 };
 
-const CountdownToast = ({ location, bottom }: { location: string; bottom: number }) => {
+const CountdownToastContent = ({ location, bottom }: { location: string; bottom: number }) => {
   const notice = useClosingActivityStore((state) => state.notice);
   const clearNotice = useClosingActivityStore((state) => state.clearNotice);
   const noticeId = notice?.id ?? null;
@@ -40,4 +41,4 @@ const CountdownToast = ({ location, bottom }: { location: string; bottom: number
   );
 };
 
-export default CountdownToast;
+export default withSectionBoundary('countdown-toast', CountdownToastContent);

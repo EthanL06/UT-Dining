@@ -7,6 +7,7 @@ on:
       - apps/mobile/**
       - '!apps/mobile/e2e/**'
       - packages/core/**
+      - packages/food-icons/**
       - packages/supabase/**
       - package.json
       - pnpm-lock.yaml
@@ -19,6 +20,7 @@ on:
       - apps/mobile/**
       - '!apps/mobile/e2e/**'
       - packages/core/**
+      - packages/food-icons/**
       - packages/supabase/**
       - package.json
       - pnpm-lock.yaml
@@ -36,6 +38,8 @@ concurrency:
 
 env:
   EAS_CLI_VERSION: 27.11.0
+
+permissions: {}
 
 jobs:
   preview:

@@ -1,9 +1,9 @@
 'use client';
 
 import { type MenuDay, rowsFromMenuDay, toCsv, toJson } from '@ut-dining/core';
-import { CalendarDays, Download, LayoutList, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, Check, Download, LayoutList, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Segmented } from '@/components/ui/Segmented';
 import type { Place } from '@/lib/menus';
 import { type DownloadFormat, downloadText, FORMAT_OPTIONS } from './format';
@@ -23,6 +23,13 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
   const { open, setOpen, box } = usePopover();
   const [scope, setScope] = useState<Scope>('meal');
   const [format, setFormat] = useState<DownloadFormat>('csv');
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 1800);
+    return () => clearTimeout(timer);
+  }, [saved]);
 
   const hasPlaceMenu = day !== null && (day.places[place.id]?.length ?? 0) > 0;
   const scopes = [
@@ -69,6 +76,7 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
     if (format === 'csv') downloadText(toCsv(rows), `${name}.csv`, 'text/csv');
     else downloadText(toJson(rows), `${name}.json`, 'application/json');
     setOpen(false);
+    setSaved(true);
   };
 
   return (
@@ -78,15 +86,28 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
         aria-label="Download this menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="bg-tile aria-expanded:bg-ink aria-expanded:text-bg flex size-11 items-center justify-center rounded-full"
+        className="press bg-tile aria-expanded:bg-ink aria-expanded:text-bg flex size-11 items-center justify-center rounded-full"
       >
-        <Download size={18} aria-hidden />
+        {saved ? (
+          <Check
+            key="saved"
+            size={18}
+            strokeWidth={2.5}
+            className="text-accent-text animate-pop-in"
+            aria-hidden
+          />
+        ) : (
+          <Download key="download" size={18} aria-hidden />
+        )}
       </button>
+      <span role="status" className="sr-only">
+        {saved ? 'Downloaded' : ''}
+      </span>
       {open && (
         <div
           role="dialog"
           aria-label="Download"
-          className="bg-tile absolute top-full right-0 z-30 mt-2.5 flex w-[min(380px,calc(100vw-48px))] flex-col gap-1 rounded-3xl p-2.5 shadow-xl"
+          className="bg-tile animate-pop-in absolute top-full right-0 z-30 mt-2.5 flex w-[min(380px,calc(100vw-48px))] origin-top-right flex-col gap-1 rounded-3xl p-2.5 shadow-xl"
         >
           {scopes.map((entry) => {
             const Icon = entry.icon;
@@ -98,10 +119,10 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
                 disabled={!entry.ready}
                 aria-pressed={selected}
                 onClick={() => setScope(entry.id)}
-                className="aria-pressed:bg-accent-soft flex w-full items-center gap-3 rounded-2xl p-2.5 text-left disabled:opacity-40"
+                className="press aria-pressed:bg-accent-soft flex w-full items-center gap-3 rounded-2xl p-2.5 text-left disabled:opacity-40"
               >
                 <span
-                  className={`flex size-9.5 shrink-0 items-center justify-center rounded-xl ${selected ? 'bg-accent text-white' : 'bg-bg'}`}
+                  className={`flex size-9.5 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ${selected ? 'bg-accent text-white' : 'bg-bg'}`}
                 >
                   <Icon size={18} aria-hidden />
                 </span>
@@ -123,7 +144,7 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
               type="button"
               disabled={!chosen}
               onClick={save}
-              className="bg-accent flex h-10.5 flex-1 items-center justify-center rounded-full font-semibold text-white disabled:opacity-40"
+              className="press bg-accent flex h-10.5 flex-1 items-center justify-center rounded-full font-semibold text-white disabled:opacity-40"
             >
               Download
             </button>

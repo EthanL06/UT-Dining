@@ -59,6 +59,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 ### Know what you're eating
 
 - **Nutrition and allergens**: Calories, macros, a full nutrition label and allergen icons for every dish.
+- **Allergy list**: Pick the allergens you avoid and your diet once, in onboarding or Settings. Menus, search, favorites and your meal plan then say "Contains milk" on matching dishes, the dish page shows a warning, and dishes UT didn't list allergens for say so instead of looking safe. You can also hide matching dishes. The list stays on your phone.
 - **Filters and sorting**: Hide the allergens you avoid, show only vegan, vegetarian or halal dishes, and sort any menu by protein, calories and more. Vegan dishes count as vegetarian.
 - **Meal Plan**: Add dishes to today's plan and watch calories and macros add up. Every day keeps its own plan, so you can look back at what you ate. Meal Reminders nudge you before each planned meal.
 - **Favorites**: Save the dishes you love and see which ones are on a menu today, with Undo if you remove one by mistake. Turn on Favorite Alerts to get a morning heads-up when one is served.
@@ -335,7 +336,7 @@ Vercel only builds an app when its files, a workspace package it uses or a root 
 
 ## Open Data
 
-Every menu, dish, nutrition label, allergen flag and set of opening hours in the app is published as free JSON and CSV files in **[EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data)**, with every menu since July 2025. It updates after each scrape, twice a day, and its README documents the schema. The export lives in `apps/scraper/src/export.ts` and runs from `.github/workflows/open-data.yml`.
+Every menu, dish, nutrition label, allergen flag and set of opening hours in the app is published as free JSON and CSV files in **[EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data)**, with every menu since July 2025, plus the partial menus from November 2023 on that the Wayback Machine saved. It updates after each scrape, twice a day, and its README documents the schema. The export lives in `apps/scraper/src/export.ts` and runs from `.github/workflows/open-data.yml`.
 
 ## Frequently Asked Questions
 

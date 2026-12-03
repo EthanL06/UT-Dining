@@ -1,4 +1,4 @@
-import type { AppUsers, ServiceHours } from '@ut-dining/core';
+import { type AppUsers, assertServiceHours, type ServiceHours } from '@ut-dining/core';
 import type { Json } from '@ut-dining/supabase';
 import { adminClient } from './client';
 
@@ -178,6 +178,7 @@ export interface PlaceChanges {
 }
 
 export const saveAdminPlace = async (id: string, changes: PlaceChanges): Promise<AdminPlace> => {
+  assertServiceHours(changes.hours);
   const { data, error } = await adminClient
     .from('location')
     .update({

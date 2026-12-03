@@ -1,15 +1,13 @@
-import { foodFlagLabel } from '@ut-dining/core';
 import { Heart } from 'lucide-react-native';
-import { memo } from 'react';
 import { View } from 'react-native';
 import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import Reanimated, { useReducedMotion, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { RollingNumber } from '~/components/motion/RollingNumber';
 import { Chip } from '~/components/ui/Chip';
-import { Image } from '~/components/ui/Image';
+import { FoodFlagChip } from '~/components/ui/FoodFlagChip';
 import { Text } from '~/components/ui/Text';
-import { ALLERGEN_EXCEPTIONS, FOOD_FLAG_ICONS, type FoodFlagKey } from '~/data/AllergenInfo';
+import { ALLERGEN_EXCEPTIONS, FOOD_FLAG_ICONS } from '~/data/AllergenInfo';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { activeFilterCount } from '~/utils/filter';
 import { haptics } from '~/utils/haptics';
@@ -26,33 +24,6 @@ import { SortSection } from './SortSection';
 const allergens = FOOD_FLAG_ICONS.filter(([key]) => !ALLERGEN_EXCEPTIONS.has(key));
 
 const dietaryOptions = FOOD_FLAG_ICONS.filter(([key]) => ALLERGEN_EXCEPTIONS.has(key));
-
-const IconChip = memo(
-  ({
-    id,
-    testID,
-    iconSource,
-    isOn,
-    onToggle,
-  }: {
-    id: FoodFlagKey;
-    testID: string;
-    iconSource: number;
-    isOn: boolean;
-    onToggle: (id: string) => void;
-  }) => (
-    <Chip
-      testID={testID}
-      label={foodFlagLabel(id)}
-      selected={isOn}
-      size="md"
-      surface="sheet"
-      leadingCircle
-      leading={<Image source={iconSource} className="size-7 rounded-full" contentFit="contain" />}
-      onPress={() => onToggle(id)}
-    />
-  ),
-);
 
 const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
   const sheetRef = useSheetRef();
@@ -155,13 +126,12 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
 
           <SheetSectionTitle title="Hide foods with" subtitle="Allergens to avoid" />
           <View className="flex-row flex-wrap gap-2">
-            {allergens.map(([key, iconSource]) => (
-              <IconChip
+            {allergens.map(([key]) => (
+              <FoodFlagChip
                 key={key}
-                id={key}
+                flag={key}
                 testID={`filter-allergen-${key}`}
-                iconSource={iconSource}
-                isOn={!!filters.allergens[key]}
+                selected={!!filters.allergens[key]}
                 onToggle={toggleAllergenFilter}
               />
             ))}
@@ -169,13 +139,12 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
 
           <SheetSectionTitle title="Only show" subtitle="Dietary preferences" />
           <View className="flex-row flex-wrap gap-2">
-            {dietaryOptions.map(([key, iconSource]) => (
-              <IconChip
+            {dietaryOptions.map(([key]) => (
+              <FoodFlagChip
                 key={key}
-                id={key}
+                flag={key}
                 testID={`filter-diet-${key}`}
-                iconSource={iconSource}
-                isOn={!!filters.dietary[key]}
+                selected={!!filters.dietary[key]}
                 onToggle={toggleDietaryFilter}
               />
             ))}

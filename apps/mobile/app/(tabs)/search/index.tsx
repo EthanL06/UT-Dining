@@ -1,11 +1,15 @@
+import { getAllergenConflicts, isHiddenByProfile } from '@ut-dining/core';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
+import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { GroupedRow, GroupedSection, StatusDot } from '~/components/ui/Grouped';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { Text } from '~/components/ui/Text';
 import { useDebounce } from '~/hooks/useDebounce';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
 import { SEARCH_RESULT_LIMIT, useSearchToday } from '~/hooks/useSearchToday';
+import { useAllergyProfile } from '~/store/useAllergyProfileStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { getTodayInCentralTime } from '~/utils/date';
 import { displayLocationName } from '~/utils/locationName';
@@ -19,6 +23,9 @@ export default function Search() {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query.trim(), 150);
   const results = useSearchToday(debouncedQuery);
+  const allergyProfile = useAllergyProfile();
+  const foods =
+    results?.foods.filter((food) => !isHiddenByProfile(food.allergens, allergyProfile)) ?? [];
   const locationIdsWithMenus = useLocationIdsWithMenus(getTodayInCentralTime());
   const now = new Date();
 
@@ -46,7 +53,7 @@ export default function Search() {
           <Text variant="subheadline" tone="secondary" className="mx-9 mt-2">
             Find any food on today's menus, or any place on campus.
           </Text>
-        ) : results.foods.length === 0 && results.places.length === 0 ? (
+        ) : foods.length === 0 && results.places.length === 0 ? (
           <Text variant="subheadline" tone="secondary" className="mx-9 mt-2">
             Nothing on today's menus matches "{debouncedQuery}".
           </Text>
@@ -84,7 +91,7 @@ export default function Search() {
                 })}
               </GroupedSection>
             )}
-            {results.foods.length > 0 && (
+            {foods.length > 0 && (
               <GroupedSection
                 header="On today's menus"
                 footer={
@@ -93,12 +100,26 @@ export default function Search() {
                     : undefined
                 }
               >
-                {results.foods.map((food, index) => (
+                {foods.map((food, index) => (
                   <GroupedRow
                     key={food.id}
                     isFirst={index === 0}
                     title={food.name ?? ''}
-                    subtitle={`${displayLocationName({ name: food.location, colloquial_name: food.locationColloquialName }, useColloquialNames)} · ${food.menu}`}
+                    subtitle={
+                      <View>
+                        <Text
+                          variant="subheadline"
+                          tone="secondary"
+                          numberOfLines={1}
+                          className="mt-0.5"
+                        >
+                          {`${displayLocationName({ name: food.location, colloquial_name: food.locationColloquialName }, useColloquialNames)} · ${food.menu}`}
+                        </Text>
+                        <AllergyWarning
+                          conflict={getAllergenConflicts(food.allergens, allergyProfile)}
+                        />
+                      </View>
+                    }
                     detail={food.calories ? `${food.calories} kcal` : undefined}
                     showChevron
                     onPress={() =>

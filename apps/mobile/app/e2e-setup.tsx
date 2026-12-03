@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { parseAllergyProfile } from '@ut-dining/core';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { SheetManager } from 'react-native-actions-sheet';
@@ -6,11 +7,13 @@ import { SERVICE_STATUS_QUERY_KEY } from '~/hooks/useServiceStatus';
 
 import { setLocalAdminSession } from '~/services/admin/session';
 import { currentAppVersion } from '~/services/rating/rating';
+import { useAllergyProfileStore } from '~/store/useAllergyProfileStore';
 import { useAppLaunchStore } from '~/store/useAppLaunchStore';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
 import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
+import { useQaBreakStore } from '~/store/useQaBreakStore';
 import { useQaMenuFreshnessStore } from '~/store/useQaMenuFreshnessStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { isDevVariant } from '~/utils/appVariant';
@@ -19,6 +22,7 @@ import { log } from '~/utils/log';
 import { isFreshnessOverride } from '~/utils/menuFreshness';
 import { isSortBy } from '~/utils/menuSort';
 import { clampStep } from '~/utils/onboardingSteps';
+import { parseQaBreakParts } from '~/utils/qaBreak';
 import { realNow, setQaClock } from '~/utils/qaClock';
 import { parseQaClock } from '~/utils/qaClockTarget';
 import { parseServiceStatus } from '~/utils/serviceStatus';
@@ -30,14 +34,18 @@ export default function E2ESetup() {
   const markRatingPromptShown = useAppLaunchStore((state) => state.markRatingPromptShown);
   const setVisibleSince = useNotificationsStore((state) => state.setVisibleSince);
   const setSortBy = useFiltersStore((state) => state.setSortBy);
+  const setAllergyProfile = useAllergyProfileStore((state) => state.setProfile);
   const setFreshnessOverride = useQaMenuFreshnessStore((state) => state.setOverride);
+  const setBrokenParts = useQaBreakStore((state) => state.setBroken);
   const queryClient = useQueryClient();
   const {
     sort,
     sheet,
+    allergies,
     theme,
     serviceStatus,
     freshness,
+    broken,
     open,
     clock,
     days,
@@ -49,6 +57,7 @@ export default function E2ESetup() {
     theme?: string;
     serviceStatus?: string;
     freshness?: string;
+    broken?: string;
     open?: string;
     clock?: string;
     days?: string;
@@ -58,10 +67,12 @@ export default function E2ESetup() {
     adminRefreshToken?: string;
     sort?: string;
     sheet?: string;
+    allergies?: string;
   }>();
 
   useEffect(() => {
     if (isDevVariant) {
+      SheetManager.hideAll();
       const clockRequest = parseQaClock({ clock, days }, realNow());
       if (clockRequest.kind === 'set') setQaClock(clockRequest.at);
       if (clockRequest.kind === 'off') setQaClock(null);
@@ -72,9 +83,14 @@ export default function E2ESetup() {
       setVisibleSince(0);
       if (theme === 'dark' || theme === 'light') setDarkMode(theme === 'dark');
       if (isSortBy(sort)) setSortBy(sort);
+      const allergyKeys = (allergies ?? '').split(',');
+      setAllergyProfile(
+        parseAllergyProfile({ avoid: allergyKeys, diets: allergyKeys, hideMatches: false }),
+      );
       const status = parseServiceStatus({ status: serviceStatus });
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
       setFreshnessOverride(isFreshnessOverride(freshness) ? freshness : 'live');
+      setBrokenParts(parseQaBreakParts(broken));
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
       if (isLocal && adminAccessToken && adminRefreshToken) {
         setLocalAdminSession(adminAccessToken, adminRefreshToken).catch((error: unknown) =>
@@ -86,9 +102,14 @@ export default function E2ESetup() {
     if (isDevVariant && sheet === 'filters') {
       setTimeout(() => void SheetManager.show('filters'), 600);
     }
+    if (isDevVariant && sheet === 'allergies') {
+      setTimeout(() => void SheetManager.show('allergies'), 600);
+    }
   }, [
     sort,
     sheet,
+    allergies,
+    setAllergyProfile,
     setSortBy,
     skipOnboarding,
     setOnboardingPreview,
@@ -101,6 +122,8 @@ export default function E2ESetup() {
     freshness,
     open,
     setFreshnessOverride,
+    broken,
+    setBrokenParts,
     clock,
     days,
     rating,

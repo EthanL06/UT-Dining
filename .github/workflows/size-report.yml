@@ -6,6 +6,7 @@ on:
       - apps/mobile/**
       - apps/website/**
       - packages/core/**
+      - packages/food-icons/**
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -18,6 +19,7 @@ on:
       - apps/mobile/**
       - apps/website/**
       - packages/core/**
+      - packages/food-icons/**
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -42,6 +44,7 @@ jobs:
   changes:
     name: Pick what to measure
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
@@ -72,6 +75,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.kinds != '[]'
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -150,6 +154,7 @@ jobs:
     needs: [changes, measure]
     if: always() && needs.changes.outputs.kinds != '[]' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: write
