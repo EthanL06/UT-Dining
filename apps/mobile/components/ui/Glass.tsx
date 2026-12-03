@@ -62,7 +62,7 @@ export const GlassSurface = ({
   const hasGlass = useLiquidGlass();
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
 
-  if (!hasGlass) {
+  if (!hasGlass || !isRevealed) {
     return (
       <View style={[{ backgroundColor: fallbackColor }, style]} {...rest}>
         {children}
@@ -72,11 +72,11 @@ export const GlassSurface = ({
 
   return (
     <GlassView
-      glassEffectStyle={{ style: isRevealed ? 'regular' : 'none', animate: true }}
+      glassEffectStyle="regular"
       isInteractive={isInteractive}
       tintColor={tintColor}
       colorScheme={isDarkMode ? 'dark' : 'light'}
-      style={[!isRevealed && { backgroundColor: fallbackColor }, style]}
+      style={style}
       {...rest}
     >
       {children}
