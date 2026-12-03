@@ -101,13 +101,7 @@ const PlaceDetails = ({ place, onReport }: { place: PlaceData; onReport?: () => 
       )}
 
       {onReport && (
-        <GroupedSection
-          footer={
-            place.has_menus
-              ? "Hours, menu or address don't match what you see? Tell us and we'll fix it."
-              : "Hours or address don't match what you see? Tell us and we'll fix it."
-          }
-        >
+        <GroupedSection>
           <GroupedRow
             isFirst
             testID="report-wrong-info-row"

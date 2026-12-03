@@ -290,7 +290,7 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
                 </View>
               </GroupedSection>
 
-              <GroupedSection footer="Calories, allergens or ingredients look off? Let us know.">
+              <GroupedSection>
                 <GroupedRow
                   isFirst
                   testID="report-dish-row"
