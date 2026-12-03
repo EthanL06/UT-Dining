@@ -18,8 +18,8 @@ import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { Text } from '~/components/ui/Text';
 import {
   ALLERGEN_ICONS,
-  type AllergenKey,
   DAILY_VALUES,
+  type FoodFlagKey,
   INDENTED_NUTRITION,
 } from '~/data/AllergenInfo';
 import { useFavorite } from '~/hooks/useFavorite';
@@ -39,7 +39,7 @@ const MACROS = [
   { key: 'total_fat', label: 'Fat' },
 ] as const;
 
-const iconKey = (name: string) => name.toLowerCase().replaceAll(' ', '_') as AllergenKey;
+const iconKey = (name: string) => name.toLowerCase().replaceAll(' ', '_') as FoodFlagKey;
 
 const Tile = ({ label, value, theme }: { label: string; value: string; theme: Theme }) => (
   <View
