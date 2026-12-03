@@ -1,8 +1,15 @@
 'use client';
 
-import { ALLERGEN_KEYS, DIET_KEYS, type MenuFood, nutrientAmount } from '@ut-dining/core';
+import {
+  ALLERGEN_KEYS,
+  ALLERGEN_LABELS,
+  DIET_KEYS,
+  DIET_LABELS,
+  type MenuFood,
+  nutrientAmount,
+} from '@ut-dining/core';
 import { Flame, Heart, X } from 'lucide-react';
-import { ALLERGEN_LABELS, DIET_LABELS, FoodBadges } from './FoodBadges';
+import { FoodBadges } from './FoodBadges';
 
 const FACTS = [
   { key: 'total_fat', label: 'Total Fat', daily: 78 },

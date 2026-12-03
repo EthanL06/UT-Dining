@@ -1,3 +1,4 @@
+import { PUBLIC_STATUS_LABELS } from '@ut-dining/core';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { describeTodayMenus, todayMenusNote } from './menu-copy';
 import type { Health } from './menu-health';
@@ -8,12 +9,7 @@ import { getLatestWorkflowRun, SCRAPER_WORKFLOW } from './workflows';
 
 const WEBSITE_URL = process.env.STATUS_WEBSITE_URL ?? 'https://utdining.app';
 
-export const STATUS_LABEL: Record<Health, string> = {
-  operational: 'Operational',
-  degraded: 'Partly working',
-  outage: 'Down',
-  unknown: 'No data',
-};
+export const STATUS_LABEL: Record<Health, string> = PUBLIC_STATUS_LABELS;
 
 export interface PublicComponent {
   id: 'menus' | 'app' | 'website';

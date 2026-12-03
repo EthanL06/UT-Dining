@@ -1,5 +1,6 @@
 import {
   DEFAULT_STATUS_API_URL,
+  PUBLIC_STATUS_LABELS,
   parseServiceHealth,
   SERVICE_STATUS_COLORS,
   type ServiceHealth,
@@ -18,12 +19,6 @@ export interface ServiceStatus {
   label: string;
   parts: Partial<Record<ServicePart, ServiceHealth>>;
 }
-
-const LABELS: Record<ServiceHealth, string> = {
-  operational: 'Operational',
-  degraded: 'Partly Working',
-  outage: 'Down',
-};
 
 const SERVICE_PARTS: readonly ServicePart[] = ['menus', 'app', 'website'];
 
@@ -45,7 +40,7 @@ const parseParts = (body: object): ServiceStatus['parts'] => {
 export const parseServiceStatus = (body: unknown): ServiceStatus | null => {
   const health = parseServiceHealth(body);
   if (!health || typeof body !== 'object' || body === null) return null;
-  return { health, label: LABELS[health], parts: parseParts(body) };
+  return { health, label: PUBLIC_STATUS_LABELS[health], parts: parseParts(body) };
 };
 
 export type StatusToastKind = 'menus-behind' | 'slow' | 'down';
@@ -116,11 +111,15 @@ export type StatusToastPreview = 'off' | StatusToastKind;
 export const previewServiceStatus = (preview: StatusToastPreview): ServiceStatus | null => {
   if (preview === 'off') return null;
   if (preview === 'down') {
-    return { health: 'outage', label: LABELS.outage, parts: { app: 'outage', menus: 'outage' } };
+    return {
+      health: 'outage',
+      label: PUBLIC_STATUS_LABELS.outage,
+      parts: { app: 'outage', menus: 'outage' },
+    };
   }
   return {
     health: 'degraded',
-    label: LABELS.degraded,
+    label: PUBLIC_STATUS_LABELS.degraded,
     parts: preview === 'slow' ? { app: 'degraded' } : { menus: 'degraded' },
   };
 };

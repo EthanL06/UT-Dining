@@ -1,4 +1,4 @@
-import { LUCKY_LAB_URL, type VendorPage } from './vendors.ts';
+import { ATT_HOTEL_URL, LUCKY_LAB_URL, RECSPORTS_VENDORS_URL, type VendorPage } from './vendors.ts';
 
 export interface PlaceSource {
   location: string;
@@ -23,6 +23,13 @@ const luckyLab = (building: string): VendorPage => ({
 const osCafe = (slug: string): VendorPage => ({
   kind: 'os-cafe',
   url: `https://www.oscampuscafe.com/locations/${slug}/`,
+});
+
+const attHotel = (logo: string): VendorPage => ({
+  kind: 'att-hotel',
+  url: ATT_HOTEL_URL,
+  section: logo,
+  openOnBreaks: true,
 });
 
 export const PLACE_SOURCES: PlaceSource[] = [
@@ -160,4 +167,28 @@ export const PLACE_SOURCES: PlaceSource[] = [
     vendor: osCafe('engineering-education-and-research-center-eer'),
   },
   { location: "O's Campus Café — POB", vendor: osCafe('peter-odonnell-building-pob') },
+  { location: "Gabriel's Café", vendor: attHotel('Gabriels') },
+  { location: 'One Twenty 5 Café', vendor: attHotel('One-Twenty-5') },
+  { location: 'The Carillon', vendor: attHotel('Carillon') },
+  { location: 'Moontower Café', vendor: attHotel('Moontower') },
+  {
+    location: "Wendy's",
+    vendor: {
+      kind: 'wendys',
+      url: 'https://locations.wendys.com/united-states/tx/austin/201-e-21st-st',
+      openOnBreaks: true,
+    },
+  },
+  {
+    location: 'Shake Smart',
+    vendor: { kind: 'recsports', url: RECSPORTS_VENDORS_URL, section: 'Shake Smart' },
+  },
+  {
+    location: 'Under the Oaks Café',
+    vendor: { kind: 'open-sentence', url: 'https://thompsoncenter.utexas.edu/cafe' },
+  },
+  {
+    location: 'Commons Cafe',
+    vendor: { kind: 'open-sentence', url: 'https://commons.utexas.edu/cafe' },
+  },
 ];
