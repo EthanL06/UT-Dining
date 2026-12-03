@@ -2,7 +2,7 @@ import { formatHhmm } from '@ut-dining/core';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { StatusDot } from '~/components/ui/Grouped';
 import { Text } from '~/components/ui/Text';
@@ -12,6 +12,7 @@ import { useNow } from '~/hooks/useNow';
 import type { Location as LocationRow } from '~/services/database/schema';
 import { useMealStripStore } from '~/store/useMealStripStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
+import { useTabAccessoryStore } from '~/store/useTabAccessoryStore';
 import { getTodayInCentralTime } from '~/utils/date';
 import { haptics } from '~/utils/haptics';
 import { displayLocationName } from '~/utils/locationName';
@@ -72,6 +73,8 @@ export const useCurrentMealStrip = () => {
   }, [data, withMenus, today, now, coords, lastOpenedLocation, dismissedMeal]);
 };
 
+const ACCESSORY_SETTLE_MS = 1000;
+
 export const MealStrip = ({
   strip,
 }: {
@@ -80,8 +83,35 @@ export const MealStrip = ({
   const theme = useTheme();
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const dismissMeal = useMealStripStore((state) => state.dismissMeal);
+  const setAccessoryTop = useTabAccessoryStore((state) => state.setAccessoryTop);
+  const stripRef = useRef<ComponentRef<typeof View>>(null);
+  const frameRef = useRef<number | null>(null);
   const locationName = strip.location.name ?? '';
   const displayName = displayLocationName(strip.location, useColloquialNames);
+
+  const stopTracking = () => {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+  };
+
+  const trackTop = () => {
+    stopTracking();
+    const endsAt = performance.now() + ACCESSORY_SETTLE_MS;
+    const measure = () => {
+      stripRef.current?.measureInWindow((_x, y, _width, height) => {
+        if (height > 0) setAccessoryTop(y);
+      });
+      frameRef.current = performance.now() < endsAt ? requestAnimationFrame(measure) : null;
+    };
+    measure();
+  };
+
+  useEffect(
+    () => () => {
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    },
+    [],
+  );
 
   return (
     <Pressable
@@ -91,6 +121,8 @@ export const MealStrip = ({
       onPress={() => {
         router.push({ pathname: '/location/[location]', params: { location: locationName } });
       }}
+      ref={stripRef}
+      onLayout={trackTop}
       className="h-full flex-row items-center gap-x-2.5 pr-2 pl-4"
     >
       <StatusDot open />

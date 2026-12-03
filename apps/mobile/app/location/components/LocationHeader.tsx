@@ -1,7 +1,9 @@
+import { Info, Share } from 'lucide-react-native';
 import React, { type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import FilterBar from '~/components/FilterBar';
+import { HEADER_EDGE_NUDGE, HeaderGlassButton, headerGlassItem } from '~/components/ui/HeaderGlass';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
@@ -63,34 +65,35 @@ export const useLocationHeaderItems = ({
       return [{ type: 'custom' as const, element: <DoneButton onPress={onDoneSelecting} /> }];
     }
     return [
-      {
-        type: 'button' as const,
-        label: 'Share',
-        accessibilityLabel: 'Share',
-        identifier: 'location-share-button',
-        icon: { type: 'sfSymbol' as const, name: 'square.and.arrow.up' as const },
-        tintColor: theme.label,
-        sharesBackground: false,
-        onPress: () => {
-          const content =
-            menuShare ?? (locationData ? placeShareContent(locationData, new Date()) : null);
-          if (!content) return;
-          void SheetManager.show('share', { payload: { content } });
-        },
-      },
-      {
-        type: 'button' as const,
-        label: 'Hours and info',
-        accessibilityLabel: 'Hours and info',
-        identifier: 'location-info-button',
-        icon: { type: 'sfSymbol' as const, name: 'info.circle' as const },
-        tintColor: theme.label,
-        sharesBackground: false,
-        onPress: () => {
-          if (!locationData) return;
-          void SheetManager.show('location-about', { payload: { location: locationData } });
-        },
-      },
+      headerGlassItem(
+        <View
+          className="flex-row gap-x-2"
+          style={{ transform: [{ translateX: HEADER_EDGE_NUDGE }] }}
+        >
+          <HeaderGlassButton
+            testID="location-share-button"
+            accessibilityLabel="Share"
+            onPress={() => {
+              const content =
+                menuShare ?? (locationData ? placeShareContent(locationData, new Date()) : null);
+              if (!content) return;
+              void SheetManager.show('share', { payload: { content } });
+            }}
+          >
+            <Share size={19} color={theme.label} />
+          </HeaderGlassButton>
+          <HeaderGlassButton
+            testID="location-info-button"
+            accessibilityLabel="Hours and info"
+            onPress={() => {
+              if (!locationData) return;
+              void SheetManager.show('location-about', { payload: { location: locationData } });
+            }}
+          >
+            <Info size={20} color={theme.label} />
+          </HeaderGlassButton>
+        </View>,
+      ),
     ];
   };
 };

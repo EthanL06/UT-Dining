@@ -400,6 +400,41 @@ describe('planPlaces', () => {
     expect(formatPlacesReport(busy)).toContain(`### Reported in the app\n\n- ${line}`);
   });
 
+  it('skips the food truck list check for trucks UT lists only on its hours page', () => {
+    const guatemala: PlaceSource = {
+      location: 'Guatemala Love',
+      unionsTruck: 'https://universityunions.utexas.edu/eat/food-trucks/guatemala-love',
+      offTruckList: true,
+    };
+    const listed = { ...guatemala, offTruckList: false };
+    const truckPages: Pages = new Map(pages);
+    truckPages.set(
+      guatemala.unionsTruck ?? '',
+      truckPage('<tr><td>Monday - Friday:</td><td>7:00 a.m. - 4:00 p.m.</td><td></td></tr>'),
+    );
+    const row = {
+      id: 'guatemala',
+      name: 'Guatemala Love',
+      regular_service_hours: {},
+      methods_of_payment: [],
+    };
+    const problems = (source: PlaceSource) =>
+      planPlaces({ pages: truckPages, sources: [source], locations: [row], today: '2026-11-27' })
+        .problems.filter((p) => p.kind === 'gone')
+        .map((p) => p.detail);
+    expect(problems(listed)).toEqual(['Guatemala Love (food truck list)']);
+    expect(problems(guatemala)).toEqual([]);
+    const plan = planPlaces({
+      pages: truckPages,
+      sources: [guatemala],
+      locations: [row],
+      today: '2026-11-27',
+    });
+    expect(plan.updates[0]?.regular_service_hours?.monday.timeRanges).toEqual([
+      { open: 700, close: 1600 },
+    ]);
+  });
+
   it('changes nothing when the database already matches', () => {
     const first = planPlaces({ pages, sources, locations: [panda], today: '2026-11-27' });
     const synced = {
