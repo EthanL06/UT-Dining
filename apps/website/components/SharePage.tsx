@@ -1,7 +1,7 @@
 import { placeShareTarget, sharePath } from '@ut-dining/core';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { AppStoreButton } from '@/components/AppStoreButton';
-import { SiteFooter } from '@/components/SiteFooter';
 import {
   type Dish,
   formatDay,
@@ -111,7 +111,13 @@ const heading = (view: Exclude<ShareView, { kind: 'missing' }>) => {
   }
 };
 
-export function SharePage({ view }: { view: Exclude<ShareView, { kind: 'missing' }> }) {
+export function SharePage({
+  view,
+  footer,
+}: {
+  view: Exclude<ShareView, { kind: 'missing' }>;
+  footer: ReactNode;
+}) {
   const { title, subtitle } = heading(view);
   const menuLink = fullMenuLink(view);
   return (
@@ -145,7 +151,7 @@ export function SharePage({ view }: { view: Exclude<ShareView, { kind: 'missing'
           <AppStoreButton />
         </div>
       </main>
-      <SiteFooter />
+      {footer}
     </div>
   );
 }
