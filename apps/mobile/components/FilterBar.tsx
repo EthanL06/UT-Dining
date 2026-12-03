@@ -11,7 +11,7 @@ export type FilterType = 'all' | string;
 import { PressableScale } from '~/components/ui/PressableScale';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
-import { hasActiveFilters } from '~/utils/filter';
+import { activeFilterCount } from '~/utils/filter';
 import { haptics } from '~/utils/haptics';
 import type { MealTimes } from '~/utils/locations';
 import { useTheme } from '~/utils/theme';
@@ -160,9 +160,10 @@ const FilterBar = ({
 
 const FilterButton = () => {
   const filters = useFiltersStore((state) => state.filters);
+  const sort = useFiltersStore((state) => state.sort);
   const theme = useTheme();
 
-  const hasFilters = hasActiveFilters(filters);
+  const hasFilters = activeFilterCount(filters, sort) > 0;
 
   return (
     <GlassButton

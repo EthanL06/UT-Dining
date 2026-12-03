@@ -1,6 +1,7 @@
 import type { FoodItem } from '~/services/database/database';
 import type * as schema from '~/services/database/schema';
 import type { FiltersState } from '~/store/useFiltersStore';
+import { DEFAULT_MENU_SORT, isSorting, type MenuSort } from './menuSort';
 
 type Allergens = NonNullable<FoodItem['allergens']>;
 
@@ -43,3 +44,13 @@ export const hasActiveFilters = (filters: FiltersState['filters']) =>
   filters.mealPlan ||
   Object.values(filters.allergens).some(Boolean) ||
   Object.values(filters.dietary).some(Boolean);
+
+export const activeFilterCount = (
+  filters: FiltersState['filters'],
+  sort: MenuSort = DEFAULT_MENU_SORT,
+) =>
+  Number(filters.favorites) +
+  Number(filters.mealPlan) +
+  Object.values(filters.allergens).filter(Boolean).length +
+  Object.values(filters.dietary).filter(Boolean).length +
+  Number(isSorting(sort));
