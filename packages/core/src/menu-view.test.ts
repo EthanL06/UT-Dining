@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  ALLERGEN_KEYS,
   activeFilterCount,
   applyMenuQuery,
   DEFAULT_MENU_SORT,
+  DIET_KEYS,
+  foodFlagLabel,
+  MENU_SORT_OPTIONS,
   type MenuDay,
   type MenuQuery,
   type MenuSection,
@@ -13,7 +17,9 @@ import {
   nutrientAmount,
   parseMenuDay,
   pickDefaultMeal,
+  SORT_OPTIONS,
   searchMenuDay,
+  sortLabel,
 } from './menu-view.ts';
 
 const rawFood = (id: number, name: string, protein: string | null, flags = {}) => ({
@@ -86,6 +92,28 @@ describe('parseMenuDay', () => {
   });
 });
 
+describe('food flag labels', () => {
+  it('names every allergen and diet', () => {
+    for (const key of [...ALLERGEN_KEYS, ...DIET_KEYS]) expect(foodFlagLabel(key)).not.toBe('');
+    expect(foodFlagLabel('sesame_seeds')).toBe('Sesame');
+    expect(foodFlagLabel('vegetarian')).toBe('Vegetarian');
+  });
+});
+
+describe('sort options', () => {
+  it('labels every sort and keeps the website to its five', () => {
+    expect(sortLabel('total_sugars')).toBe('Sugar');
+    expect(SORT_OPTIONS).toHaveLength(9);
+    expect(MENU_SORT_OPTIONS.map((option) => option.by)).toEqual([
+      'menu',
+      'protein',
+      'calories',
+      'total_carbohydrates',
+      'total_fat',
+    ]);
+  });
+});
+
 describe('nutrientAmount', () => {
   it('reads numbers with units and halves less-than values', () => {
     expect(nutrientAmount('16.9g')).toBe(16.9);
@@ -93,6 +121,10 @@ describe('nutrientAmount', () => {
     expect(nutrientAmount('<1g')).toBe(0.5);
     expect(nutrientAmount(null)).toBeNull();
     expect(nutrientAmount('n/a')).toBeNull();
+    expect(nutrientAmount('1.5 g')).toBe(1.5);
+    expect(nutrientAmount('1,200')).toBe(1200);
+    expect(nutrientAmount('')).toBeNull();
+    expect(nutrientAmount('--')).toBeNull();
   });
 });
 

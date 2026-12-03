@@ -9,6 +9,15 @@ export const SERVICE_STATUS_COLORS: Record<ServiceHealth, string> = {
   outage: '#E0463F',
 };
 
+export type PublicHealth = ServiceHealth | 'unknown';
+
+export const PUBLIC_STATUS_LABELS: Record<PublicHealth, string> = {
+  operational: 'Operational',
+  degraded: 'Partly working',
+  outage: 'Down',
+  unknown: 'No data',
+};
+
 export const parseServiceHealth = (body: unknown): ServiceHealth | null => {
   if (typeof body !== 'object' || body === null || !('status' in body)) return null;
   const { status } = body;

@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from '@ut-dining/core';
 import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 import { Text } from '~/components/ui/Text';
@@ -11,10 +12,10 @@ export const SHARE_LOOKS: Record<
 > = {
   orange: {
     label: 'Orange card',
-    background: '#BF5700',
+    background: BRAND_COLORS.burntOrange,
     text: '#FFFFFF',
     rule: 'rgba(255, 255, 255, 0.3)',
-    swatch: '#BF5700',
+    swatch: BRAND_COLORS.burntOrange,
     open: '#FFFFFF',
   },
   light: {
