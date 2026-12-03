@@ -6,6 +6,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/food-icons/**
       - pnpm-lock.yaml
       - scripts/qa/**
       - .github/actions/ios-sim-app/**
@@ -15,6 +16,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/food-icons/**
       - pnpm-lock.yaml
       - scripts/qa/**
       - .github/actions/ios-sim-app/**

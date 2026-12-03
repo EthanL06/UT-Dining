@@ -221,6 +221,9 @@ importers:
       '@ut-dining/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@ut-dining/food-icons':
+        specifier: workspace:*
+        version: link:../../packages/food-icons
       babel-plugin-inline-import:
         specifier: ^3.0.0
         version: 3.0.0
@@ -457,6 +460,9 @@ importers:
       '@ut-dining/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@ut-dining/food-icons':
+        specifier: workspace:*
+        version: link:../../packages/food-icons
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.3.1)
@@ -515,6 +521,8 @@ importers:
       vitest:
         specifier: ^5.0.5
         version: 5.0.5(@types/node@24.0.3)(vite@8.3.5(@types/node@24.0.3)(esbuild@0.25.6)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/food-icons: {}
 
   packages/supabase:
     devDependencies:
