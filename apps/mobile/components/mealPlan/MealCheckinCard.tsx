@@ -2,6 +2,7 @@ import type { DishVote } from '@ut-dining/core';
 import { View } from 'react-native';
 import { VoteButton } from '~/components/ratings/VoteButton';
 import { CloseButton } from '~/components/ui/IconButton';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text } from '~/components/ui/Text';
 import { rateDish } from '~/services/ratings/ratings';
 import { useDishVote } from '~/store/useDishVotesStore';
@@ -49,7 +50,7 @@ const CheckinRow = ({ food, isFirst }: { food: CheckinFood; isFirst: boolean }) 
   );
 };
 
-export const MealCheckinCard = ({
+const MealCheckinCardContent = ({
   checkin,
   onDismiss,
 }: {
@@ -85,3 +86,5 @@ export const MealCheckinCard = ({
     </View>
   );
 };
+
+export const MealCheckinCard = withSectionBoundary('meal-checkin-card', MealCheckinCardContent);
