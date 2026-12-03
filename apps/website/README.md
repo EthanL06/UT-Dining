@@ -28,7 +28,17 @@ WEBSITE_STATIC_EXPORT=1 pnpm --filter @ut-dining/website build   # static copy i
 
 ## Deployment
 
-The Vercel project `ut-dining-website` builds `apps/website` and serves it from `/`. Production builds from `main`, and other branches get previews that read dev Supabase. `vercel.json` runs `scripts/vercel-ignore.mjs` before each build (see the root `AGENTS.md`), and it never builds `assets/*` branches.
+The site runs as a Cloudflare Worker built with [OpenNext](https://opennext.js.org/cloudflare). `.github/workflows/website-deploy.yml` deploys `staging` to the `ut-dining-website-staging` Worker (dev Supabase, not indexed) and `main` to the `ut-dining-website` Worker (prod Supabase). Pull requests get a static preview from `website-preview.yml`, without the share pages.
+
+To try the Worker locally:
+
+```bash
+cd apps/website
+WEBSITE_HOST=cloudflare pnpm exec opennextjs-cloudflare build --config wrangler.server.jsonc
+npx wrangler@4.168.0 dev --config wrangler.server.jsonc --var WEBSITE_SUPABASE_URL:<dev url> --var WEBSITE_SUPABASE_ANON_KEY:<dev anon key>
+```
+
+Until the DNS cutover, the Vercel project `ut-dining-website` still serves `utdining.app` from `main`. `vercel.json` runs `scripts/vercel-ignore.mjs` before each build (see the root `AGENTS.md`), and it never builds `assets/*` branches.
 
 ## License
 
