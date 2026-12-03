@@ -12,6 +12,7 @@ import { UndoToast } from '~/components/mealPlan/UndoToast';
 import { CountUpText } from '~/components/motion/CountUpText';
 import { DaySlide } from '~/components/motion/DaySlide';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
@@ -151,6 +152,7 @@ const MealPlan = () => {
         options={{
           title: 'Meal Plan',
           ...pushedScreenHeaderOptions(theme),
+          ...headerGlassBackOptions,
           headerRight:
             editable && items.length > 0
               ? () => (
