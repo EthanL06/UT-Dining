@@ -28,6 +28,7 @@ import { haptics } from '~/utils/haptics';
 import { displayLocationName } from '~/utils/locationName';
 import { isLocationOpenNow } from '~/utils/locationStatus';
 import { log } from '~/utils/log';
+import { filterPlaces, type PayWith, paymentMethodsOf } from '~/utils/mapFilters';
 import {
   CLUSTER_ZOOM_DELTA,
   type Coordinates,
@@ -83,6 +84,7 @@ const MapPage = () => {
   const hasLocationPermission = locationAccess.status === 'granted';
   const userCoordinates = locationAccess.status === 'granted' ? locationAccess.coordinates : null;
   const [filters, setFilters] = useState<Set<MapFilterId>>(new Set());
+  const [payWith, setPayWith] = useState<PayWith>('any');
   const [sheetHeight, setSheetHeight] = useState(0);
   const [mapSafeAreaBottom, setMapSafeAreaBottom] = useState(0);
   const bottomOffset = TAB_BAR_CLEARANCE + insets.bottom - 34;
@@ -135,6 +137,7 @@ const MapPage = () => {
             : null,
         type: location.type,
         hasMenu: location.has_menus,
+        paymentMethods: paymentMethodsOf(location.methods_of_payment),
         isOpen,
         status: getLocationStatusText(location, isOpen, now),
       };
@@ -146,6 +149,7 @@ const MapPage = () => {
       ...microwave,
       type: 'microwave',
       hasMenu: false,
+      paymentMethods: [],
       isOpen: true,
       status: 'Microwave',
     }));
@@ -156,14 +160,10 @@ const MapPage = () => {
   const mapSearch = useMapSearch(places);
   const { search, selectedPlace } = mapSearch;
 
-  const filteredPlaces = useMemo(() => {
-    const typeFilters: string[] = [...filters].filter((id) => id !== 'open');
-    return places.filter(
-      (place) =>
-        (!filters.has('open') || place.isOpen) &&
-        (typeFilters.length === 0 || typeFilters.includes(place.type)),
-    );
-  }, [places, filters]);
+  const filteredPlaces = useMemo(
+    () => filterPlaces(places, { chips: filters, payWith }),
+    [places, filters, payWith],
+  );
 
   const searchQuery = search.status === 'place' ? search.query : mapSearch.query.trim() || null;
   const pinnedPlaces = useMemo(() => {
@@ -412,9 +412,14 @@ const MapPage = () => {
                 places={filteredPlaces}
                 isLoaded={isLoaded}
                 filters={filters}
+                payWith={payWith}
                 userCoordinates={userCoordinates}
                 onToggleFilter={toggleFilter}
-                onClearFilters={() => setFilters(new Set())}
+                onChangePayWith={setPayWith}
+                onClearFilters={() => {
+                  setFilters(new Set());
+                  setPayWith('any');
+                }}
                 onSelectPlace={focusPlace}
               />
             )}
