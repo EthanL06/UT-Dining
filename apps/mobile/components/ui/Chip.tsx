@@ -5,11 +5,11 @@ import { useTheme } from '~/utils/theme';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
-export type ChipSize = 'sm' | 'md';
-export type ChipSurface = 'fill' | 'sheet' | 'outlined';
+export type ChipSize = 'xs' | 'sm' | 'md';
+export type ChipSurface = 'fill' | 'sheet' | 'card' | 'outlined';
 export type ChipRole = 'button' | 'radio' | 'switch';
 
-const HEIGHT: Record<ChipSize, number> = { sm: 34, md: 40 };
+const HEIGHT: Record<ChipSize, number> = { xs: 32, sm: 34, md: 40 };
 
 export const useChipColors = (selected: boolean, surface: ChipSurface = 'fill') => {
   const theme = useTheme();
@@ -19,6 +19,8 @@ export const useChipColors = (selected: boolean, surface: ChipSurface = 'fill') 
       return { background: theme.fill, foreground: theme.label, border: undefined };
     case 'sheet':
       return { background: theme.sheetCard, foreground: theme.label, border: undefined };
+    case 'card':
+      return { background: theme.card, foreground: theme.tint, border: undefined };
     case 'outlined':
       return { background: theme.card, foreground: theme.tint, border: theme.separator };
   }
@@ -39,6 +41,7 @@ type ChipProps = {
   labelColor?: string;
   testID?: string;
   accessibilityLabel?: string;
+  hitSlop?: number;
 };
 
 export const Chip = ({
@@ -56,10 +59,11 @@ export const Chip = ({
   labelColor,
   testID,
   accessibilityLabel,
+  hitSlop,
 }: ChipProps) => {
   const colors = useChipColors(selected, surface);
-  const className = `flex-row items-center gap-x-1.5 rounded-full pr-3.5 ${
-    leading && leadingCircle ? 'pl-1.5' : 'pl-3.5'
+  const className = `flex-row items-center gap-x-1.5 rounded-full ${
+    size === 'xs' ? 'px-3' : `pr-3.5 ${leading && leadingCircle ? 'pl-1.5' : 'pl-3.5'}`
   }`;
   const style = {
     height: HEIGHT[size],
@@ -71,7 +75,11 @@ export const Chip = ({
   const content = (
     <>
       {leading}
-      <Text variant="subheadline" emphasized={emphasized} color={labelColor ?? colors.foreground}>
+      <Text
+        variant={size === 'xs' ? 'footnote' : 'subheadline'}
+        emphasized={emphasized}
+        color={labelColor ?? colors.foreground}
+      >
         {label}
       </Text>
       {trailing}
@@ -94,6 +102,7 @@ export const Chip = ({
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={state}
+      hitSlop={hitSlop}
       disabled={disabled}
       onPress={() => {
         if (!(role === 'radio' && selected)) haptics.selection();
