@@ -11,6 +11,7 @@ import { HeartPop } from '~/components/motion/HeartPop';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { Button } from '~/components/ui/Button';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
 import { CloseButton, IconButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
@@ -170,18 +171,19 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
           {status === 'loading' && <FoodSkeleton />}
 
           {(status === 'missing' || status === 'error') && (
-            <View className="mx-8 mt-16 items-center gap-y-1.5" testID="food-unavailable">
-              <Text variant="headline" className="text-center">
-                {status === 'missing'
+            <EmptyState
+              testID="food-unavailable"
+              title={
+                status === 'missing'
                   ? "This food isn't on the menu anymore"
-                  : "Couldn't load this food"}
-              </Text>
-              <Text variant="subheadline" tone="secondary" className="text-center">
-                {status === 'missing'
+                  : "Couldn't load this food"
+              }
+              body={
+                status === 'missing'
                   ? 'The menu may have changed since you opened it.'
-                  : 'Close this and try again.'}
-              </Text>
-            </View>
+                  : 'Close this and try again.'
+              }
+            />
           )}
 
           {foodItem && (
