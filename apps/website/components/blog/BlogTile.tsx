@@ -71,7 +71,7 @@ export function BlogTile({ post, size, halls, headingLevel = 'h2' }: BlogTilePro
   return (
     <Link
       href={postHref(post)}
-      className={`flex flex-col gap-7 rounded-[28px] p-7 md:min-h-64 ${wide ? 'md:flex-row md:justify-between' : ''} ${spanClass[size]} ${toneClass[tone]}`}
+      className={`flex flex-col gap-7 overflow-hidden rounded-[28px] p-7 md:min-h-64 ${wide ? 'md:flex-row md:justify-between' : ''} ${spanClass[size]} ${toneClass[tone]}`}
     >
       <div>{heading}</div>
       <div className={wide ? 'mt-auto md:w-1/2 md:max-w-xl' : 'mt-auto'}>

@@ -53,17 +53,15 @@ function Hours({ halls }: { halls: DiningHall[] }) {
 
 function Dates() {
   return (
-    <div
-      className="grid max-w-xl grid-cols-5 gap-2 text-center text-[13px] sm:grid-cols-7 sm:gap-1.5 sm:text-xs"
-      aria-hidden
-    >
-      {upcomingDays(7).map((day, index) => (
-        <div
-          key={day.key}
-          className={`rounded-2xl py-2.5 ${index >= 5 ? 'hidden sm:block' : ''} ${day.today ? 'bg-accent text-white' : 'bg-tile text-ink'}`}
-        >
-          <div className={day.today ? '' : 'text-muted'}>{day.weekday}</div>
-          <div className="text-[17px] font-bold">{day.day}</div>
+    <div className="-mr-7 flex gap-1 overflow-hidden mask-r-from-70% text-center" aria-hidden>
+      {upcomingDays(17, undefined, 2).map((day) => (
+        <div key={day.key} className={`w-11 shrink-0 ${day.past ? 'opacity-35' : ''}`}>
+          <div className="text-muted text-xs font-semibold">{day.letter}</div>
+          <div
+            className={`mx-auto mt-1.5 flex size-9.5 items-center justify-center rounded-full text-[17px] font-bold ${day.today ? 'bg-accent text-white' : ''}`}
+          >
+            {day.day}
+          </div>
         </div>
       ))}
     </div>
