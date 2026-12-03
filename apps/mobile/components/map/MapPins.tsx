@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from '@ut-dining/core';
 import { View } from 'react-native';
 import { Text } from '~/components/ui/Text';
 import type { Cluster, Place } from '~/utils/mapPlaces';
@@ -85,7 +86,7 @@ export const ClusterPin = ({ cluster }: { cluster: Cluster }) => {
       style={{
         width: size,
         height: size,
-        backgroundColor: allClosed ? CLOSED_GRAY : '#BF5700',
+        backgroundColor: allClosed ? CLOSED_GRAY : BRAND_COLORS.burntOrange,
         borderWidth: 3,
         borderColor: '#FFFFFF',
         shadowColor: '#000',

@@ -33,7 +33,7 @@
       "ignoreDependencies": ["tailwind-preset-mantine", "tailwindcss", "postcss"]
     },
     "apps/website": {
-      "entry": ["app/**/*.dynamic.tsx"],
+      "entry": ["app/**/*.dynamic.tsx", "open-next.config.ts"],
       "project": ["**/*.{ts,tsx}"],
       "ignoreDependencies": ["tailwindcss", "@tailwindcss/typography", "postcss-load-config"]
     },

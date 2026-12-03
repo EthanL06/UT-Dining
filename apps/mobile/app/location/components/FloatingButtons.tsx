@@ -1,7 +1,7 @@
 import { ArrowUp, Search } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Animated, View } from 'react-native';
-import { GlassButton, useLiquidGlass } from '~/components/ui/Glass';
+import { GlassButton } from '~/components/ui/Glass';
 import { SCROLL_TO_TOP_POSITION } from '~/hooks/useScrollToTop';
 import { useTheme } from '~/utils/theme';
 
@@ -24,7 +24,6 @@ const FloatingButton = ({
   children: ReactNode;
 }) => {
   const theme = useTheme();
-  const hasGlass = useLiquidGlass();
 
   return (
     <GlassButton
@@ -33,14 +32,7 @@ const FloatingButton = ({
       size={SCROLL_TO_TOP_POSITION.size}
       fallbackColor={theme.card}
       onPress={onPress}
-      style={
-        !hasGlass && {
-          shadowColor: '#000',
-          shadowOpacity: 0.15,
-          shadowRadius: 10,
-          shadowOffset: { width: 0, height: 2 },
-        }
-      }
+      elevated
     >
       {children}
     </GlassButton>
