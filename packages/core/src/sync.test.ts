@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { decideSync, SYNC_INTERVAL_MS, singleFlight } from './sync.ts';
 
-const now = 1_800_000_000_000;
+const now = Date.parse('2027-01-15T18:00:00Z');
 
 describe('decideSync', () => {
   it('stays on the cache while offline, even when forced or never synced', () => {
@@ -38,6 +38,15 @@ describe('decideSync', () => {
     expect(decideSync({ isConnected: true, force: false, lastSyncedAt, now })).toEqual({
       kind: 'sync',
       reason: 'stale',
+    });
+  });
+
+  it('syncs again after midnight in Central time, even right after a sync', () => {
+    const now = Date.parse('2027-01-15T06:05:00Z');
+    const lastSyncedAt = Date.parse('2027-01-15T05:58:00Z');
+    expect(decideSync({ isConnected: true, force: false, lastSyncedAt, now })).toEqual({
+      kind: 'sync',
+      reason: 'new-day',
     });
   });
 

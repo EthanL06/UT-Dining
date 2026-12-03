@@ -3,6 +3,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { View } from 'react-native';
 
 import { MealStrip, useCurrentMealStrip } from '~/components/MealStrip';
+import { TabMenuFreshnessToast } from '~/components/MenuFreshnessToast';
 import { StatusToast } from '~/components/StatusToast';
 import { useUnreadNotifications } from '~/hooks/useUnreadNotifications';
 import { haptics } from '~/utils/haptics';
@@ -89,6 +90,7 @@ export default function Layout() {
         </NativeTabs.Trigger>
       </NativeTabs>
       <StatusToast hasAccessory={Boolean(mealStrip)} />
+      <TabMenuFreshnessToast hasAccessory={Boolean(mealStrip)} />
     </View>
   );
 }

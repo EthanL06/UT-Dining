@@ -1,6 +1,8 @@
+import { toCentralTime } from './central-time.ts';
+
 export const SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
-export type SyncReason = 'manual' | 'never-synced' | 'stale';
+export type SyncReason = 'manual' | 'never-synced' | 'stale' | 'new-day';
 
 export type SyncDecision =
   | { kind: 'offline' }
@@ -27,6 +29,9 @@ export const decideSync = ({
   if (lastSyncedAt === null) return { kind: 'sync', reason: 'never-synced' };
   const ageMs = now - lastSyncedAt;
   if (ageMs < 0 || ageMs >= intervalMs) return { kind: 'sync', reason: 'stale' };
+  if (toCentralTime(new Date(lastSyncedAt)).date !== toCentralTime(new Date(now)).date) {
+    return { kind: 'sync', reason: 'new-day' };
+  }
   return { kind: 'fresh', ageMs };
 };
 
