@@ -33,6 +33,7 @@ describe('stackOverlappingPins', () => {
     coordinates: { latitude, longitude },
     type: 'Dining Hall',
     hasMenu: true,
+    paymentMethods: [],
     isOpen: true,
     status: 'Open',
   });
@@ -73,6 +74,7 @@ describe('mapMarkers', () => {
     coordinates: { latitude, longitude },
     type: 'Restaurant',
     hasMenu: false,
+    paymentMethods: [],
     isOpen,
     status: isOpen ? 'Open until 9 PM' : 'Closed',
   });

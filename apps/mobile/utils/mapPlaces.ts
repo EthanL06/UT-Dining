@@ -1,3 +1,4 @@
+import type { PaymentMethod } from '@ut-dining/core';
 import type { Region } from 'react-native-maps';
 
 export type Coordinates = { latitude: number; longitude: number };
@@ -10,6 +11,7 @@ export type Place = {
   coordinates: Coordinates | null;
   type: string;
   hasMenu: boolean;
+  paymentMethods: PaymentMethod[];
   note?: string;
   isOpen: boolean;
   status: string;
