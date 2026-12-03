@@ -2,11 +2,9 @@ import {
   DATA_REPORT_KIND_LABELS,
   type DataReportKind,
   describeDataReport,
-  getOpenRanges,
   isDataReportKind,
-  type ServiceHours,
-  WEEKDAYS,
-} from '@ut-dining/core';
+} from './data-reports.ts';
+import { getOpenRanges, type ServiceHours, WEEKDAYS } from './hours.ts';
 
 export const REPORT_STATUSES = ['open', 'resolved', 'dismissed'] as const;
 

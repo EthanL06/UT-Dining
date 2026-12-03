@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ReportStatus } from '@ut-dining/core';
+import { fetchAdminReports, setAdminReportStatus } from '~/services/admin/reports';
 import { checkAdminAccess, signInAsAdmin, signOutAdmin } from '~/services/admin/session';
 import {
   type AdminPlace,
@@ -15,6 +17,7 @@ const ACCESS_KEY = ['admin', 'access'];
 const HEALTH_KEY = ['admin', 'health'];
 const PLACES_KEY = ['admin', 'places'];
 const USERS_KEY = ['admin', 'users'];
+const REPORTS_KEY = ['admin', 'reports'];
 
 export const useAdminAccess = () =>
   useQuery({ queryKey: ACCESS_KEY, queryFn: checkAdminAccess, staleTime: 60_000, retry: false });
@@ -78,5 +81,21 @@ export const useSaveAdminPlace = (id: string) => {
       queryClient.setQueryData([...PLACES_KEY, id], place);
       return queryClient.invalidateQueries({ queryKey: PLACES_KEY, exact: true });
     },
+  });
+};
+
+export const useAdminReports = (status: ReportStatus) =>
+  useQuery({
+    queryKey: [...REPORTS_KEY, status],
+    queryFn: () => fetchAdminReports(status),
+    retry: false,
+  });
+
+export const useSetAdminReportStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, status }: { ids: number[]; status: ReportStatus }) =>
+      setAdminReportStatus(ids, status),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),
   });
 };

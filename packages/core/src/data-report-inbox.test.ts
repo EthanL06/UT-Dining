@@ -7,7 +7,7 @@ import {
   type ReportRow,
   reportHeadline,
   weeklyHours,
-} from './reports';
+} from './data-report-inbox.ts';
 
 const row = (overrides: Partial<ReportRow>): ReportRow => ({
   id: 1,

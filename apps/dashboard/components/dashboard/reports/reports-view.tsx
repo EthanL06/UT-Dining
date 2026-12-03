@@ -12,8 +12,6 @@ import {
   Title,
   UnstyledButton,
 } from '@mantine/core';
-import Link from 'next/link';
-import { ReportActions } from '@/components/dashboard/reports/report-actions';
 import {
   countByKind,
   groupReports,
@@ -22,7 +20,9 @@ import {
   type ReportStatus,
   reportHeadline,
   weeklyHours,
-} from '@/lib/reports/reports';
+} from '@ut-dining/core';
+import Link from 'next/link';
+import { ReportActions } from '@/components/dashboard/reports/report-actions';
 import { formatCentralDateTime, formatDay, formatRelative } from '@/lib/status/format';
 
 const STATUS_LABELS = { open: 'Open', resolved: 'Resolved', dismissed: 'Dismissed' } as const;

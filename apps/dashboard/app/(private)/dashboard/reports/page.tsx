@@ -1,5 +1,5 @@
+import { groupReports, parseReportStatus, type ReportRow } from '@ut-dining/core';
 import { type ReportPlace, ReportsView } from '@/components/dashboard/reports/reports-view';
-import { groupReports, parseReportStatus, type ReportRow } from '@/lib/reports/reports';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';

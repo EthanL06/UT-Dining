@@ -1,8 +1,8 @@
 'use server';
 
+import type { ReportStatus } from '@ut-dining/core';
 import { revalidatePath } from 'next/cache';
 import { log } from '@/lib/log';
-import type { ReportStatus } from '@/lib/reports/reports';
 import { createClient } from '@/lib/supabase/server';
 
 type ActionResult = { success: true } | { success: false; message: string };

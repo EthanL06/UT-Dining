@@ -1,10 +1,10 @@
 'use client';
 
 import { Button, Group, Text } from '@mantine/core';
+import type { ReportStatus } from '@ut-dining/core';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { setReportsStatus } from '@/app/(private)/dashboard/reports/action';
-import type { ReportStatus } from '@/lib/reports/reports';
 
 export function ReportActions({ ids, status }: { ids: number[]; status: ReportStatus }) {
   const router = useRouter();
