@@ -1,0 +1,262 @@
+[
+  {
+    "name": "J2 Dining",
+    "address": "201 E 21st St Austin, TX 78705",
+    "regular_service_hours": {
+      "friday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2100
+          }
+        ]
+      },
+      "monday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2200
+          }
+        ]
+      },
+      "sunday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 900,
+            "close": 1400
+          },
+          {
+            "open": 1630,
+            "close": 2200
+          }
+        ]
+      },
+      "tuesday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2100
+          },
+          {
+            "open": 2200,
+            "close": 2359
+          }
+        ]
+      },
+      "saturday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 900,
+            "close": 1400
+          },
+          {
+            "open": 1630,
+            "close": 2100
+          }
+        ]
+      },
+      "thursday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2200
+          }
+        ]
+      },
+      "wednesday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2200
+          }
+        ]
+      }
+    },
+    "meal_times": [
+      {
+        "name": "Breakfast",
+        "end_time": 1100,
+        "start_time": 700
+      },
+      {
+        "name": "Lunch",
+        "end_time": 1630,
+        "start_time": 1100
+      },
+      {
+        "name": "Dinner",
+        "end_time": 2200,
+        "start_time": 1630
+      }
+    ],
+    "methods_of_payment": ["Credit/Debit", "Dine In Dollars"]
+  },
+  {
+    "name": "JCL Dining",
+    "address": "201 E 21st St Austin, TX 78705",
+    "regular_service_hours": {
+      "friday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 1030,
+            "close": 1500
+          }
+        ]
+      },
+      "monday": {
+        "isClosed": true,
+        "timeRanges": []
+      },
+      "sunday": {
+        "isClosed": true,
+        "timeRanges": []
+      },
+      "tuesday": {
+        "isClosed": true,
+        "timeRanges": []
+      },
+      "saturday": {
+        "isClosed": true,
+        "timeRanges": []
+      },
+      "thursday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 1030,
+            "close": 2200
+          }
+        ]
+      },
+      "wednesday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 1030,
+            "close": 2200
+          }
+        ]
+      }
+    },
+    "meal_times": [
+      {
+        "name": "Lunch",
+        "end_time": 1630,
+        "start_time": 1030
+      },
+      {
+        "name": "Dinner",
+        "end_time": 2200,
+        "start_time": 1630
+      }
+    ],
+    "methods_of_payment": ["Credit/Debit", "Dine In Dollars"]
+  },
+  {
+    "name": "Kins Dining",
+    "address": "2605 Whitis Ave Austin, TX 78705",
+    "regular_service_hours": {
+      "friday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2100
+          }
+        ]
+      },
+      "monday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2200
+          }
+        ]
+      },
+      "sunday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 900,
+            "close": 1400
+          },
+          {
+            "open": 1630,
+            "close": 2200
+          }
+        ]
+      },
+      "tuesday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2100
+          },
+          {
+            "open": 2200,
+            "close": 2359
+          }
+        ]
+      },
+      "saturday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 900,
+            "close": 1400
+          },
+          {
+            "open": 1630,
+            "close": 2100
+          }
+        ]
+      },
+      "thursday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2200
+          }
+        ]
+      },
+      "wednesday": {
+        "isClosed": false,
+        "timeRanges": [
+          {
+            "open": 700,
+            "close": 2200
+          }
+        ]
+      }
+    },
+    "meal_times": [
+      {
+        "name": "Breakfast",
+        "end_time": 1100,
+        "start_time": 700
+      },
+      {
+        "name": "Lunch",
+        "end_time": 1630,
+        "start_time": 1100
+      },
+      {
+        "name": "Dinner",
+        "end_time": 2200,
+        "start_time": 1630
+      }
+    ],
+    "methods_of_payment": ["Credit/Debit", "Dine In Dollars"]
+  }
+]

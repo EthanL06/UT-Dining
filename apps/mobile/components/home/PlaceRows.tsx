@@ -1,0 +1,66 @@
+import { Link } from 'expo-router';
+import { memo } from 'react';
+import { Pressable } from 'react-native';
+import { GroupedRow, StatusDot } from '~/components/ui/Grouped';
+import { Text } from '~/components/ui/Text';
+import type * as schema from '~/services/database/schema';
+import { useSettingsStore } from '~/store/useSettingsStore';
+import { type HomeRow, statusLine } from '~/utils/homeList';
+import { displayLocationName } from '~/utils/locationName';
+import { useTheme } from '~/utils/theme';
+
+export type PlaceRow = HomeRow<schema.LocationWithType>;
+
+const PlaceRowItem = memo(({ row, isFirst }: { row: PlaceRow; isFirst: boolean }) => {
+  const theme = useTheme();
+  const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
+  const { place: location, isOpen, countdown } = row;
+  const name = location.name ?? '';
+  const line = statusLine(row);
+  const emphasisColor = line.emphasis?.kind === 'opens-in' ? theme.success : theme.warning;
+  return (
+    <Link
+      href={{
+        pathname: location.has_menus ? '/location/[location]' : '/location_generic/[location]',
+        params: { location: name },
+      }}
+      asChild
+    >
+      <Link.Trigger>
+        <Pressable accessibilityRole="button">
+          {({ pressed }) => (
+            <Link.AppleZoom>
+              <GroupedRow
+                pressed={pressed}
+                isFirst={isFirst}
+                separatorInset={37}
+                leading={
+                  <StatusDot
+                    open={isOpen}
+                    closesInMinutes={countdown?.kind === 'closes-in' ? countdown.minutes : null}
+                  />
+                }
+                title={displayLocationName(location, useColloquialNames)}
+                titleColor={isOpen ? theme.label : theme.secondaryLabel}
+                subtitle={
+                  <Text variant="subheadline" tone="secondary" numberOfLines={1} className="mt-0.5">
+                    {line.emphasis && (
+                      <Text variant="subheadline" emphasized color={emphasisColor}>
+                        {line.emphasis.text}
+                      </Text>
+                    )}
+                    {line.rest}
+                  </Text>
+                }
+                showChevron
+              />
+            </Link.AppleZoom>
+          )}
+        </Pressable>
+      </Link.Trigger>
+    </Link>
+  );
+});
+
+export const PlaceRows = ({ rows }: { rows: PlaceRow[] }) =>
+  rows.map((row, index) => <PlaceRowItem key={row.place.id} row={row} isFirst={index === 0} />);

@@ -9,6 +9,7 @@ export * from './menu-view.ts';
 export * from './notifications.ts';
 export * from './paging.ts';
 export * from './payment-methods.ts';
+export * from './place-countdown.ts';
 export * from './place-status.ts';
 export * from './service-status.ts';
 export * from './share-links.ts';

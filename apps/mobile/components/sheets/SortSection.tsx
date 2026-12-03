@@ -54,7 +54,7 @@ const IosSortMenu = ({ groups, more, summary, active, theme, onPress }: SortMenu
           spacing={6}
           modifiers={[
             padding({ leading: 12, trailing: 14, vertical: 10 }),
-            background(theme.card, shapes.capsule()),
+            background(theme.sheetCard, shapes.capsule()),
           ]}
         >
           <Image systemName="arrow.up.arrow.down" size={14} color={theme.tint} />
@@ -115,7 +115,7 @@ const FallbackSortMenu = ({ groups, more, summary, active, theme, onPress }: Sor
       accessibilityRole="button"
       accessibilityLabel={`Sort by, ${summary}`}
       className="h-10 flex-row items-center gap-x-1.5 rounded-full pr-3 pl-1.5"
-      style={{ backgroundColor: theme.card }}
+      style={{ backgroundColor: theme.sheetCard }}
     >
       <View className="size-7 items-center justify-center">
         <ArrowDownUp size={16} color={theme.tint} />

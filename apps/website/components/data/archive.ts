@@ -10,14 +10,12 @@ import {
   rowsFromArchiveDay,
 } from '@ut-dining/core';
 
-export const DATA_REPO_URL = 'https://github.com/EthanL06/ut-dining-data';
-export const ARCHIVE_ZIP_URL = `${DATA_REPO_URL}/archive/refs/heads/main.zip`;
 const RAW = 'https://raw.githubusercontent.com/EthanL06/ut-dining-data/main';
 const TREE = 'https://api.github.com/repos/EthanL06/ut-dining-data/git/trees/main?recursive=1';
 
-export const rawUrl = (path: string) => `${RAW}/${path}`;
+const rawUrl = (path: string) => `${RAW}/${path}`;
 
-export const dayPath = (date: string) => `menus/${date.slice(0, 4)}/${date}.json`;
+const dayPath = (date: string) => `menus/${date.slice(0, 4)}/${date}.json`;
 
 export async function loadArchiveDates(today: string): Promise<string[]> {
   try {

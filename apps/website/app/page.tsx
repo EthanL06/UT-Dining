@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppStoreButton } from '@/components/AppStoreButton';
+import { HomeTips } from '@/components/HomeTips';
 import { JsonLd } from '@/components/JsonLd';
 import { Phone } from '@/components/Phone';
 import { PressPill } from '@/components/PressPill';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
 import { getChangelog } from '@/lib/changelog';
 import {
   APP_STORE_URL,
@@ -183,7 +183,6 @@ export default async function Home() {
   return (
     <div className="min-h-screen">
       <JsonLd data={structuredData} />
-      <SiteHeader />
 
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-14 md:pt-18">
@@ -243,6 +242,8 @@ export default async function Home() {
             </div>
           )}
         </section>
+
+        <HomeTips />
       </main>
 
       <SiteFooter />
