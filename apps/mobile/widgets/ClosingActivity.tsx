@@ -56,6 +56,7 @@ const ClosingActivity = (props: ClosingActivityProps, env: LiveActivityEnvironme
             progressViewStyle('circular'),
             labelsHidden(),
             font({ size: 1 }),
+            foregroundStyle('transparent'),
             tint(p.ring),
             frame({ width: size, height: size }),
           ]}
