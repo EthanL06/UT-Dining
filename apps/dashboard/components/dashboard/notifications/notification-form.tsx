@@ -167,6 +167,7 @@ export function NotificationForm({
                     >
                       <Popover.Target>
                         <ActionIcon
+                          aria-label="Add emoji to title"
                           variant="subtle"
                           color="gray"
                           onClick={titleEmojiOpened ? closeTitleEmoji : openTitleEmoji}
@@ -205,6 +206,7 @@ export function NotificationForm({
                     >
                       <Popover.Target>
                         <ActionIcon
+                          aria-label="Add emoji to body"
                           variant="subtle"
                           color="gray"
                           onClick={bodyEmojiOpened ? closeBodyEmoji : openBodyEmoji}

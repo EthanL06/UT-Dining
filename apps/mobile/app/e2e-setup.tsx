@@ -13,10 +13,12 @@ import { useFiltersStore } from '~/store/useFiltersStore';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
 import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
+import { useQaMenuFreshnessStore } from '~/store/useQaMenuFreshnessStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { isDevVariant } from '~/utils/appVariant';
 import { describeBackend } from '~/utils/backend';
 import { log } from '~/utils/log';
+import { isFreshnessOverride } from '~/utils/menuFreshness';
 import { isSortBy } from '~/utils/menuSort';
 import { clampStep } from '~/utils/onboardingSteps';
 import { realNow, setQaClock } from '~/utils/qaClock';
@@ -31,14 +33,16 @@ export default function E2ESetup() {
   const setVisibleSince = useNotificationsStore((state) => state.setVisibleSince);
   const setSortBy = useFiltersStore((state) => state.setSortBy);
   const setAllergyProfile = useAllergyProfileStore((state) => state.setProfile);
+  const setFreshnessOverride = useQaMenuFreshnessStore((state) => state.setOverride);
   const queryClient = useQueryClient();
   const {
     sort,
     sheet,
     allergies,
-    go,
     theme,
     serviceStatus,
+    freshness,
+    open,
     clock,
     days,
     rating,
@@ -48,6 +52,8 @@ export default function E2ESetup() {
   } = useLocalSearchParams<{
     theme?: string;
     serviceStatus?: string;
+    freshness?: string;
+    open?: string;
     clock?: string;
     days?: string;
     rating?: string;
@@ -57,7 +63,6 @@ export default function E2ESetup() {
     sort?: string;
     sheet?: string;
     allergies?: string;
-    go?: string;
   }>();
 
   useEffect(() => {
@@ -79,6 +84,7 @@ export default function E2ESetup() {
       );
       const status = parseServiceStatus({ status: serviceStatus });
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
+      setFreshnessOverride(isFreshnessOverride(freshness) ? freshness : 'live');
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
       if (isLocal && adminAccessToken && adminRefreshToken) {
         setLocalAdminSession(adminAccessToken, adminRefreshToken).catch((error: unknown) =>
@@ -86,10 +92,7 @@ export default function E2ESetup() {
         );
       }
     }
-    router.replace('/');
-    if (isDevVariant && go) {
-      setTimeout(() => router.push(`/${go}` as Href), 600);
-    }
+    router.replace(isDevVariant && open ? (`/${open}` as Href) : '/');
     if (isDevVariant && sheet === 'filters') {
       setTimeout(() => void SheetManager.show('filters'), 600);
     }
@@ -100,7 +103,6 @@ export default function E2ESetup() {
     sort,
     sheet,
     allergies,
-    go,
     setAllergyProfile,
     setSortBy,
     skipOnboarding,
@@ -111,6 +113,9 @@ export default function E2ESetup() {
     markRatingPromptShown,
     theme,
     serviceStatus,
+    freshness,
+    open,
+    setFreshnessOverride,
     clock,
     days,
     rating,

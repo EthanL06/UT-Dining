@@ -11,6 +11,7 @@ import { Alert, Linking, View } from 'react-native';
 import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import { SHARE_LOOKS, ShareCard, type ShareLook } from '~/components/share/ShareCard';
 import { PressableScale } from '~/components/ui/PressableScale';
+import { SwatchPicker } from '~/components/ui/SwatchPicker';
 import { Text } from '~/components/ui/Text';
 import { analytics } from '~/services/analytics/posthog';
 import {
@@ -178,37 +179,16 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
         <ShareCard ref={cardRef} content={content} look={look} />
 
         {abilities.image && (
-          <View className="flex-row justify-center gap-x-2.5" accessibilityRole="radiogroup">
-            {LOOKS.map((option) => (
-              <PressableScale
-                key={option}
-                testID={`share-look-${option}`}
-                accessibilityRole="radio"
-                accessibilityLabel={SHARE_LOOKS[option].label}
-                accessibilityState={{ selected: option === look }}
-                hitSlop={4}
-                onPress={() => {
-                  if (option === look) return;
-                  haptics.selection();
-                  setLook(option);
-                }}
-                className="size-9 items-center justify-center rounded-full"
-                style={{
-                  borderWidth: 2,
-                  borderColor: option === look ? theme.label : 'transparent',
-                }}
-              >
-                <View
-                  className="size-7 rounded-full"
-                  style={{
-                    backgroundColor: SHARE_LOOKS[option].swatch,
-                    borderWidth: 1,
-                    borderColor: theme.separator,
-                  }}
-                />
-              </PressableScale>
-            ))}
-          </View>
+          <SwatchPicker
+            swatches={LOOKS.map((option) => ({
+              id: option,
+              label: SHARE_LOOKS[option].label,
+              color: SHARE_LOOKS[option].swatch,
+              testID: `share-look-${option}`,
+            }))}
+            selectedId={look}
+            onSelect={setLook}
+          />
         )}
 
         <View className="flex-row justify-between">

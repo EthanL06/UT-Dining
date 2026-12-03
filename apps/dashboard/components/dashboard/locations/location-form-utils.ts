@@ -1,14 +1,7 @@
+import { WEEKDAYS_FROM_MONDAY } from '@ut-dining/core';
 import type { Location, MealTime, TimeRange } from '@/types/location';
 
-export const daysOfWeek = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-] as const;
+export const daysOfWeek = WEEKDAYS_FROM_MONDAY;
 
 export const mealTimeOptions = [
   { value: 'Breakfast', label: 'Breakfast' },
