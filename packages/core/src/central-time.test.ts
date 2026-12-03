@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  addDaysToDateKey,
   centralDateTimeToInstant,
   daysBetweenDateKeys,
   formatCentral,
@@ -57,6 +58,22 @@ describe('formatCentralDateKey', () => {
     expect(
       formatCentralDateKey('2026-03-08', { weekday: 'long', month: 'short', day: 'numeric' }),
     ).toBe('Sunday, Mar 8');
+  });
+
+  it('gives the same text for repeated calls that share a cached formatter', () => {
+    const options = { weekday: 'narrow', day: 'numeric' } as const;
+    expect(formatCentralDateKey('2026-12-01', options)).toBe('1 T');
+    expect(formatCentralDateKey('2026-12-02', { ...options })).toBe('2 W');
+  });
+});
+
+describe('addDaysToDateKey', () => {
+  it('moves across months, years, leap days and DST changes', () => {
+    expect(addDaysToDateKey('2026-11-30', 1)).toBe('2026-12-01');
+    expect(addDaysToDateKey('2027-01-01', -1)).toBe('2026-12-31');
+    expect(addDaysToDateKey('2028-02-28', 1)).toBe('2028-02-29');
+    expect(addDaysToDateKey('2026-03-07', 2)).toBe('2026-03-09');
+    expect(addDaysToDateKey('2026-11-01', 0)).toBe('2026-11-01');
   });
 });
 

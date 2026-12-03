@@ -3,7 +3,7 @@
 import { checkChangelogChanges } from '@ut-dining/core';
 import { revalidatePath } from 'next/cache';
 import { log } from '@/lib/log';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
 import {
   type ChangelogChange,
   type ChangelogEntry,
@@ -31,7 +31,7 @@ const toChanges = (value: unknown): ChangelogChange[] =>
     : [];
 
 export async function getChangelogEntries(): Promise<ChangelogEntry[]> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
   const { data, error } = await supabase
     .from('changelog')
     .select('id, version, release_date, summary, changes, is_published, updated_at');
@@ -76,7 +76,7 @@ export async function saveChangelogEntry(input: ChangelogEntryInput): Promise<Ac
     updated_at: new Date().toISOString(),
   };
 
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
   const { error } = input.id
     ? await supabase.from('changelog').update(row).eq('id', input.id)
     : await supabase.from('changelog').insert(row);
@@ -94,7 +94,7 @@ export async function saveChangelogEntry(input: ChangelogEntryInput): Promise<Ac
 }
 
 export async function deleteChangelogEntry(id: string): Promise<ActionResult> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
   const { error } = await supabase.from('changelog').delete().eq('id', id);
 
   if (error) {
