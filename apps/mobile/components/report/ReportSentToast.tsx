@@ -1,9 +1,9 @@
-import { Check, X } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Reanimated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { GlassSurface, useLiquidGlass } from '~/components/ui/Glass';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
 import { useReportToastStore } from '~/store/useReportToastStore';
 import { useTheme } from '~/utils/theme';
@@ -65,17 +65,12 @@ export const ReportSentToast = ({ bottom }: { bottom: number }) => {
         <Text variant="subheadline" emphasized className="flex-1" color={theme.toastLabel}>
           Thanks, we'll check it.
         </Text>
-        <PressableScale
+        <CloseButton
           testID="report-sent-toast-hide"
-          accessibilityRole="button"
           accessibilityLabel="Dismiss"
+          size="sm"
           onPress={hide}
-          hitSlop={8}
-          className="size-8 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.fill }}
-        >
-          <X size={13} color={theme.secondaryLabel} strokeWidth={3} />
-        </PressableScale>
+        />
       </View>
     </Reanimated.View>
   );
