@@ -33,6 +33,7 @@ export const useClosingActivity = (
   const name = useLocationName(location, useColloquialNames);
   const tracked = useClosingActivityStore((state) => state.tracked);
   const setTracked = useClosingActivityStore((state) => state.setTracked);
+  const showNotice = useClosingActivityStore((state) => state.showNotice);
   const tracking = isTrackingPlace(tracked, location, now);
   const hours: PlaceHoursInput | null = locationData
     ? {
@@ -49,6 +50,7 @@ export const useClosingActivity = (
     if (tracking) {
       setTracked(null);
       haptics.remove();
+      showNotice('stopped', location);
       void endClosingActivities();
       return;
     }
@@ -60,6 +62,7 @@ export const useClosingActivity = (
           case 'started':
             setTracked({ location, closesAt: fresh.props.closesAt });
             haptics.success();
+            showNotice('started', location);
             return;
           case 'blocked':
             Alert.alert(

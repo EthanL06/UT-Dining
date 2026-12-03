@@ -5,6 +5,8 @@ const TRACKED_KEY = 'closing-activity-tracked';
 
 export type TrackedClosing = { location: string; closesAt: number };
 
+export type ClosingNotice = { kind: 'started' | 'stopped'; location: string; id: number };
+
 const readTracked = (): TrackedClosing | null => {
   const raw = miscStorage.getString(TRACKED_KEY);
   if (!raw) return null;
@@ -29,6 +31,9 @@ const readTracked = (): TrackedClosing | null => {
 interface ClosingActivityState {
   tracked: TrackedClosing | null;
   setTracked: (tracked: TrackedClosing | null) => void;
+  notice: ClosingNotice | null;
+  showNotice: (kind: ClosingNotice['kind'], location: string) => void;
+  clearNotice: (id: number) => void;
 }
 
 export const useClosingActivityStore = create<ClosingActivityState>((set) => ({
@@ -38,4 +43,7 @@ export const useClosingActivityStore = create<ClosingActivityState>((set) => ({
     else miscStorage.remove(TRACKED_KEY);
     set({ tracked });
   },
+  notice: null,
+  showNotice: (kind, location) => set({ notice: { kind, location, id: Date.now() } }),
+  clearNotice: (id) => set((state) => (state.notice?.id === id ? { notice: null } : state)),
 }));

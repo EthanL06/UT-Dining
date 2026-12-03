@@ -35,6 +35,7 @@ import { buildMenuRows, foodMatcher } from '~/utils/menuRows';
 import { menuFoodNames, menuShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 import CategoryHeader from './components/CategoryHeader';
+import CountdownToast from './components/CountdownToast';
 import FloatingButtons from './components/FloatingButtons';
 import FoodItemRow from './components/FoodItemRow';
 import LocationHeader, { useLocationHeaderItems } from './components/LocationHeader';
@@ -433,6 +434,7 @@ const Location = () => {
           }}
         />
       )}
+      <CountdownToast location={location} bottom={insets.bottom + 16} />
     </>
   );
 };
