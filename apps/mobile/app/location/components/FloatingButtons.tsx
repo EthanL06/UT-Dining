@@ -1,9 +1,7 @@
 import { ArrowUp, Search } from 'lucide-react-native';
-import type { ReactNode } from 'react';
 import { Animated, View } from 'react-native';
-import { GlassButton, useLiquidGlass } from '~/components/ui/Glass';
+import { IconButton } from '~/components/ui/IconButton';
 import { SCROLL_TO_TOP_POSITION } from '~/hooks/useScrollToTop';
-import { useTheme } from '~/utils/theme';
 
 interface FloatingButtonsProps {
   visible: boolean;
@@ -12,48 +10,12 @@ interface FloatingButtonsProps {
   onSearch: () => void;
 }
 
-const FloatingButton = ({
-  testID,
-  label,
-  onPress,
-  children,
-}: {
-  testID: string;
-  label: string;
-  onPress: () => void;
-  children: ReactNode;
-}) => {
-  const theme = useTheme();
-  const hasGlass = useLiquidGlass();
-
-  return (
-    <GlassButton
-      testID={testID}
-      accessibilityLabel={label}
-      size={SCROLL_TO_TOP_POSITION.size}
-      fallbackColor={theme.card}
-      onPress={onPress}
-      style={
-        !hasGlass && {
-          shadowColor: '#000',
-          shadowOpacity: 0.15,
-          shadowRadius: 10,
-          shadowOffset: { width: 0, height: 2 },
-        }
-      }
-    >
-      {children}
-    </GlassButton>
-  );
-};
-
 const FloatingButtons = ({
   visible,
   animationValue,
   onScrollToTop,
   onSearch,
 }: FloatingButtonsProps) => {
-  const theme = useTheme();
   const scale = animationValue.interpolate({
     inputRange: [0, 1],
     outputRange: [0.5, 1],
@@ -71,14 +33,27 @@ const FloatingButtons = ({
       style={{ bottom: SCROLL_TO_TOP_POSITION.bottom }}
     >
       <Animated.View style={animatedStyle}>
-        <FloatingButton testID="scroll-to-top-button" label="Scroll to top" onPress={onScrollToTop}>
-          <ArrowUp size={22} color={theme.label} />
-        </FloatingButton>
+        <IconButton
+          testID="scroll-to-top-button"
+          icon={ArrowUp}
+          accessibilityLabel="Scroll to top"
+          size="xl"
+          surface="glass"
+          elevated
+          onPress={onScrollToTop}
+        />
       </Animated.View>
       <Animated.View style={[animatedStyle, { position: 'absolute', right: 20 }]}>
-        <FloatingButton testID="menu-search-button" label="Search this menu" onPress={onSearch}>
-          <Search size={21} color={theme.label} />
-        </FloatingButton>
+        <IconButton
+          testID="menu-search-button"
+          icon={Search}
+          accessibilityLabel="Search this menu"
+          size="xl"
+          surface="glass"
+          iconSize={21}
+          elevated
+          onPress={onSearch}
+        />
       </Animated.View>
     </View>
   );

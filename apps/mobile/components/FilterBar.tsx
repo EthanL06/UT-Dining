@@ -1,16 +1,14 @@
 import { SlidersHorizontal } from 'lucide-react-native';
 import { useEffect, useMemo } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
-import { NativeSegmentedControl } from '~/components/NativeSegmentedControl';
-import { GlassButton } from '~/components/ui/Glass';
-import { Text } from '~/components/ui/Text';
+import { Chip } from '~/components/ui/Chip';
+import { IconButton } from '~/components/ui/IconButton';
+import { SegmentedControl } from '~/components/ui/SegmentedControl';
 
 export type FilterType = 'all' | string;
 
-import { PressableScale } from '~/components/ui/PressableScale';
 import { useFiltersStore } from '~/store/useFiltersStore';
-import { useSettingsStore } from '~/store/useSettingsStore';
 import { activeFilterCount } from '~/utils/filter';
 import { haptics } from '~/utils/haptics';
 import type { MealTimes } from '~/utils/locations';
@@ -40,9 +38,6 @@ const FilterBar = ({
   showFilterButton = false,
   useTimeOfDayDefault = false,
 }: FilterBarProps) => {
-  const isDarkMode = useSettingsStore((state) => state.isDarkMode);
-  const theme = useTheme();
-
   const sortedItems = useMemo(() => {
     return [...filterItems].sort((a, b) => {
       const orderA = MEAL_ORDER[a.title as keyof typeof MEAL_ORDER] || 999;
@@ -85,47 +80,13 @@ const FilterBar = ({
 
   return (
     <View className="flex-row items-center gap-x-2">
-      {segmented && Platform.OS === 'ios' ? (
-        <NativeSegmentedControl
+      {segmented ? (
+        <SegmentedControl
           testID="menu-meal-picker"
           items={sortedItems}
           selectedId={selectedItem}
           onSelect={onPressItem}
         />
-      ) : segmented ? (
-        <View
-          className="h-9 flex-1 flex-row rounded-full p-[3px]"
-          style={{ backgroundColor: theme.fill }}
-        >
-          {sortedItems.map((item) => {
-            const isSelected = selectedItem === item.id;
-            return (
-              <PressableScale
-                key={item.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => onPressItem(item.id as FilterType)}
-                containerStyle={{ flex: 1 }}
-                className="flex-1 items-center justify-center rounded-full"
-                style={
-                  isSelected
-                    ? {
-                        backgroundColor: isDarkMode ? '#636366' : '#FFFFFF',
-                        shadowColor: '#000',
-                        shadowOpacity: 0.12,
-                        shadowRadius: 4,
-                        shadowOffset: { width: 0, height: 1 },
-                      }
-                    : undefined
-                }
-              >
-                <Text variant="subheadline" emphasized={isSelected} numberOfLines={1}>
-                  {item.title}
-                </Text>
-              </PressableScale>
-            );
-          })}
-        </View>
       ) : (
         <ScrollView
           horizontal
@@ -136,18 +97,13 @@ const FilterBar = ({
           {sortedItems.map((item) => {
             const isSelected = selectedItem === item.id;
             return (
-              <PressableScale
+              <Chip
                 key={item.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => onPressItem(item.id as FilterType)}
-                className="h-9 justify-center rounded-full px-3.5"
-                style={{ backgroundColor: isSelected ? theme.tint : theme.fill }}
-              >
-                <Text variant="subheadline" emphasized tone={isSelected ? 'onTint' : 'primary'}>
-                  {item.title}
-                </Text>
-              </PressableScale>
+                label={item.title}
+                role="radio"
+                selected={isSelected}
+                onPress={() => setSelectedItem(item.id as FilterType)}
+              />
             );
           })}
         </ScrollView>
@@ -166,16 +122,19 @@ const FilterButton = () => {
   const hasFilters = activeFilterCount(filters, sort) > 0;
 
   return (
-    <GlassButton
+    <IconButton
+      icon={SlidersHorizontal}
       testID="menu-filters-button"
       accessibilityLabel={hasFilters ? 'Filters, on' : 'Filters'}
-      size={36}
+      size="md"
+      surface="glass"
+      iconSize={17}
+      iconColor={hasFilters ? '#FFFFFF' : theme.label}
       fallbackColor={hasFilters ? theme.tint : theme.fill}
       tintColor={hasFilters ? theme.tint : undefined}
+      hitSlop={0}
       onPress={() => void SheetManager.show('filters')}
-    >
-      <SlidersHorizontal size={17} color={hasFilters ? '#FFFFFF' : theme.label} />
-    </GlassButton>
+    />
   );
 };
 export default FilterBar;

@@ -1,10 +1,10 @@
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { CircleAlert, MapPin, Navigation, Utensils, X } from 'lucide-react-native';
+import { CircleAlert, MapPin, Navigation, Utensils } from 'lucide-react-native';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
-import { GlassButton } from '~/components/ui/Glass';
+import { Button } from '~/components/ui/Button';
 import { StatusDot } from '~/components/ui/Grouped';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
 import { directionsUrl } from '~/utils/directions';
 import { log } from '~/utils/log';
@@ -72,16 +72,13 @@ export const PlaceCard = ({
                 .join(' · ')}
             </Text>
           </View>
-          <GlassButton
+          <CloseButton
             testID="map-place-close"
-            accessibilityLabel="Close"
-            size={32}
-            hitSlop={8}
+            surface="glass"
             fallbackColor={theme.fill}
+            iconColor={theme.secondaryLabel}
             onPress={onClose}
-          >
-            <X size={16} color={theme.secondaryLabel} />
-          </GlassButton>
+          />
         </View>
       </View>
       <SheetScrollView
@@ -102,24 +99,25 @@ export const PlaceCard = ({
 
         <View className={stackButtons ? 'mt-4 gap-y-2' : 'mt-4 flex-row gap-x-2'}>
           {pinned && (
-            <PressableScale
+            <Button
               testID="map-directions-button"
-              accessibilityRole="button"
-              onPress={() => openDirections(place)}
-              className="min-h-12 flex-row items-center justify-center gap-x-2 rounded-full px-4 py-2.5"
+              label="Directions"
+              icon={Navigation}
+              size="lg"
+              fullWidth
               containerStyle={buttonFlex}
-              style={{ backgroundColor: theme.tint }}
-            >
-              <Navigation size={17} color="#FFFFFF" />
-              <Text variant="callout" emphasized tone="onTint">
-                Directions
-              </Text>
-            </PressableScale>
+              onPress={() => openDirections(place)}
+            />
           )}
           {place.type !== 'microwave' && (
-            <PressableScale
+            <Button
               testID="map-view-place-button"
-              accessibilityRole="button"
+              label={place.hasMenu ? 'View Menu' : 'Details'}
+              icon={place.hasMenu ? Utensils : MapPin}
+              size="lg"
+              variant={pinned ? 'secondary' : 'primary'}
+              fullWidth
+              containerStyle={buttonFlex}
               onPress={() => {
                 const name = place.locationName ?? place.name;
                 router.push({
@@ -127,19 +125,7 @@ export const PlaceCard = ({
                   params: { location: name },
                 });
               }}
-              className="min-h-12 flex-row items-center justify-center gap-x-2 rounded-full px-4 py-2.5"
-              containerStyle={buttonFlex}
-              style={{ backgroundColor: pinned ? theme.fill : theme.tint }}
-            >
-              {place.hasMenu ? (
-                <Utensils size={17} color={pinned ? theme.label : '#FFFFFF'} />
-              ) : (
-                <MapPin size={17} color={pinned ? theme.label : '#FFFFFF'} />
-              )}
-              <Text variant="callout" emphasized tone={pinned ? 'primary' : 'onTint'}>
-                {place.hasMenu ? 'View Menu' : 'Details'}
-              </Text>
-            </PressableScale>
+            />
           )}
         </View>
 

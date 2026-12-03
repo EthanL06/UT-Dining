@@ -12,9 +12,10 @@ import { UndoToast } from '~/components/mealPlan/UndoToast';
 import { CountUpText } from '~/components/motion/CountUpText';
 import { DaySlide } from '~/components/motion/DaySlide';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { Chip } from '~/components/ui/Chip';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import {
   type MealPlanItem,
@@ -192,18 +193,14 @@ const MealPlan = () => {
             labelTestID="meal-plan-day"
             labelAccessory={
               selectedDate !== today && (
-                <PressableScale
+                <Chip
                   testID="meal-plan-today"
-                  accessibilityRole="button"
+                  label="Today"
+                  size="xs"
+                  surface="card"
                   hitSlop={8}
                   onPress={() => goTo(today)}
-                  className="h-8 justify-center rounded-full px-3"
-                  style={{ backgroundColor: theme.card }}
-                >
-                  <Text variant="footnote" emphasized tone="tint">
-                    Today
-                  </Text>
-                </PressableScale>
+                />
               )
             }
             dayTestID={(date) => `meal-plan-day-${date}`}
@@ -221,15 +218,15 @@ const MealPlan = () => {
 
         <DaySlide day={selectedDate} direction={travel}>
           {items.length === 0 ? (
-            <View className="mx-8 mt-12 items-center gap-y-2">
-              <ChefHat size={36} color={theme.tertiaryLabel} />
-              <Text variant="headline">{editable ? 'Empty Meal Plan!' : 'Nothing logged'}</Text>
-              <Text variant="subheadline" paragraph tone="secondary" className="text-center">
-                {editable
+            <EmptyState
+              icon={ChefHat}
+              title={editable ? 'Empty Meal Plan!' : 'Nothing logged'}
+              body={
+                editable
                   ? 'Press and hold a food on any menu to add it here.'
-                  : 'You had nothing in your meal plan this day.'}
-              </Text>
-            </View>
+                  : 'You had nothing in your meal plan this day.'
+              }
+            />
           ) : (
             <>
               <View className="mx-4 mb-2">

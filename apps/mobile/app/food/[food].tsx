@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 
-import { Flag, Flame, Info, Share, X } from 'lucide-react-native';
+import { Flag, Flame, Info, Share } from 'lucide-react-native';
 import { useEffect, useEffectEvent } from 'react';
 import { View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
@@ -10,11 +10,12 @@ import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { HeartPop } from '~/components/motion/HeartPop';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
-import { GlassButton } from '~/components/ui/Glass';
+import { Button } from '~/components/ui/Button';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { CloseButton, IconButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import {
   ALLERGEN_ICONS,
@@ -119,24 +120,21 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
             className="flex-row items-center justify-between px-4 pb-2"
             style={{ paddingTop: pushed ? insets.top + 8 : 16 }}
           >
-            <GlassButton
+            <CloseButton
               testID="back-button"
-              accessibilityLabel="Close"
-              size={44}
-              fallbackColor={theme.card}
-              onPress={() => {
-                router.back();
-              }}
-            >
-              <X size={20} color={theme.label} />
-            </GlassButton>
+              size="lg"
+              surface="glass"
+              onPress={() => router.back()}
+            />
             <View className="flex-row gap-x-2">
               {foodItem?.name && location && menu && (
-                <GlassButton
+                <IconButton
+                  icon={Share}
                   testID="food-share-button"
                   accessibilityLabel="Share"
-                  size={44}
-                  fallbackColor={theme.card}
+                  size="lg"
+                  surface="glass"
+                  iconSize={19}
                   onPress={() => {
                     if (!foodItem.name) return;
                     void SheetManager.show('share', {
@@ -155,39 +153,37 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
                       },
                     });
                   }}
-                >
-                  <Share size={19} color={theme.label} />
-                </GlassButton>
+                />
               )}
-              <GlassButton
+              <IconButton
+                icon={Info}
                 testID="food-info-button"
                 accessibilityLabel="About nutrition info"
-                size={44}
-                fallbackColor={theme.card}
+                size="lg"
+                surface="glass"
                 onPress={() => {
                   void SheetManager.show('food-info', { context: 'food' });
                 }}
-              >
-                <Info size={20} color={theme.label} />
-              </GlassButton>
+              />
             </View>
           </View>
 
           {status === 'loading' && <FoodSkeleton />}
 
           {(status === 'missing' || status === 'error') && (
-            <View className="mx-8 mt-16 items-center gap-y-1.5" testID="food-unavailable">
-              <Text variant="headline" className="text-center">
-                {status === 'missing'
+            <EmptyState
+              testID="food-unavailable"
+              title={
+                status === 'missing'
                   ? "This food isn't on the menu anymore"
-                  : "Couldn't load this food"}
-              </Text>
-              <Text variant="subheadline" tone="secondary" className="text-center">
-                {status === 'missing'
+                  : "Couldn't load this food"
+              }
+              body={
+                status === 'missing'
                   ? 'The menu may have changed since you opened it.'
-                  : 'Close this and try again.'}
-              </Text>
-            </View>
+                  : 'Close this and try again.'
+              }
+            />
           )}
 
           {foodItem && (
@@ -326,52 +322,50 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
               shadowOffset: { width: 0, height: 6 },
             }}
           >
-            <PressableScale
+            <Button
               testID="food-favorite-button"
               accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              accessibilityRole="button"
-              onPress={async () => {
+              label={isFavorite ? 'Favorited' : 'Favorite'}
+              size="lg"
+              variant="secondary"
+              fullWidth
+              containerStyle={{ flex: 1 }}
+              icon={
+                <HeartPop
+                  filled={isFavorite}
+                  size={18}
+                  color={isFavorite ? theme.tint : theme.label}
+                  fillColor={theme.tint}
+                />
+              }
+              onPress={() => {
                 if (isFavorite) haptics.remove();
                 else haptics.success();
-                await favoriteActions.toggle(foodItem, context);
+                void favoriteActions.toggle(foodItem, context);
               }}
-              containerStyle={{ flex: 1 }}
-              className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-              style={{ backgroundColor: theme.fill }}
-            >
-              <HeartPop
-                filled={isFavorite}
-                size={18}
-                color={isFavorite ? theme.tint : theme.label}
-                fillColor={theme.tint}
-              />
-              <Text variant="callout" emphasized>
-                {isFavorite ? 'Favorited' : 'Favorite'}
-              </Text>
-            </PressableScale>
+            />
             {canMealPlan && (
-              <PressableScale
+              <Button
                 testID="food-meal-plan-button"
                 accessibilityLabel={isMealPlan ? 'Remove from meal plan' : 'Add to meal plan'}
-                accessibilityRole="button"
+                label={isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
+                size="lg"
+                variant={isMealPlan ? 'tinted' : 'primary'}
+                fullWidth
+                containerStyle={{ flex: 1.4 }}
+                icon={
+                  <MealPlanIcon
+                    size={18}
+                    color={isMealPlan ? theme.tint : '#FFFFFF'}
+                    filled={isMealPlan}
+                  />
+                }
                 onPress={() => {
                   if (isMealPlan) haptics.remove();
                   else haptics.success();
                   toggleMealPlanForFood(foodItem, context);
                 }}
-                containerStyle={{ flex: 1.4 }}
-                className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-                style={{ backgroundColor: isMealPlan ? theme.tintSoft : theme.tint }}
-              >
-                <MealPlanIcon
-                  size={18}
-                  color={isMealPlan ? theme.tint : '#FFFFFF'}
-                  filled={isMealPlan}
-                />
-                <Text variant="callout" emphasized color={isMealPlan ? theme.tint : '#FFFFFF'}>
-                  {isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
-                </Text>
-              </PressableScale>
+              />
             )}
           </View>
         )}

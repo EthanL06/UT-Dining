@@ -22,6 +22,8 @@ export const WEEKDAYS = [
 
 export type Weekday = (typeof WEEKDAYS)[number];
 
+export const WEEKDAYS_FROM_MONDAY: readonly Weekday[] = [...WEEKDAYS.slice(1), 'sunday'];
+
 export type ServiceHours = Record<Weekday, DaySchedule>;
 
 export interface MealTime {
