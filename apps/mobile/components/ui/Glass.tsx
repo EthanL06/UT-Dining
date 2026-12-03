@@ -12,6 +12,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { useSettingsStore } from '~/store/useSettingsStore';
 
 const isGlassSupported = Platform.OS === 'ios' && isLiquidGlassAvailable();
@@ -39,6 +40,8 @@ const useReduceTransparency = () => {
 
   return isReduced;
 };
+
+export const AnimatedGlassView = Reanimated.createAnimatedComponent(GlassView);
 
 export const useLiquidGlass = () => {
   const isReduced = useReduceTransparency();
@@ -91,6 +94,7 @@ export const GlassButton = ({
   accessibilityLabel,
   hitSlop,
   elevated = false,
+  disabled = false,
   style,
   children,
 }: {
@@ -102,6 +106,7 @@ export const GlassButton = ({
   accessibilityLabel: string;
   hitSlop?: number | Insets;
   elevated?: boolean;
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) => {
@@ -112,12 +117,15 @@ export const GlassButton = ({
     <Pressable
       testID={testID}
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       accessibilityRole="button"
       hitSlop={hitSlop}
       onPress={onPress}
       style={[
         { width: size, height: size, borderRadius: radius },
         elevated && !hasGlass && styles.shadow,
+        disabled && { opacity: 0.5 },
         style,
       ]}
     >

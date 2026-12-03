@@ -13,10 +13,10 @@ import { UndoToast } from '~/components/mealPlan/UndoToast';
 import { CountUpText } from '~/components/motion/CountUpText';
 import { DaySlide } from '~/components/motion/DaySlide';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { Chip } from '~/components/ui/Chip';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { useMealTimes } from '~/hooks/useMealTimes';
 import { useNow } from '~/hooks/useNow';
@@ -214,18 +214,14 @@ const MealPlan = () => {
             labelTestID="meal-plan-day"
             labelAccessory={
               selectedDate !== today && (
-                <PressableScale
+                <Chip
                   testID="meal-plan-today"
-                  accessibilityRole="button"
+                  label="Today"
+                  size="xs"
+                  surface="card"
                   hitSlop={8}
                   onPress={() => goTo(today)}
-                  className="h-8 justify-center rounded-full px-3"
-                  style={{ backgroundColor: theme.card }}
-                >
-                  <Text variant="footnote" emphasized tone="tint">
-                    Today
-                  </Text>
-                </PressableScale>
+                />
               )
             }
             dayTestID={(date) => `meal-plan-day-${date}`}
