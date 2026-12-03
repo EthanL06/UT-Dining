@@ -1,7 +1,7 @@
 import { Building2, Clock, Search, UtensilsCrossed } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
+import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { type Coordinates, type Place, walkFrom } from '~/utils/mapPlaces';
 import type { BuildingMatch, SearchMatch } from '~/utils/mapSearch';
@@ -143,17 +143,15 @@ const NoResults = ({ query, onClear }: { query: string; onClear: () => void }) =
       <Text variant="subheadline" tone="secondary" className="text-center">
         Check the spelling, or try a food like “pizza” or a building like “Union”.
       </Text>
-      <PressableScale
+      <Button
         testID="map-search-empty-clear"
-        accessibilityRole="button"
+        label="Clear search"
+        size="sm"
+        variant="secondary"
+        containerStyle={{ marginTop: 8 }}
+        style={{ alignSelf: 'center' }}
         onPress={onClear}
-        className="mt-2 h-9 justify-center rounded-full px-4"
-        style={{ backgroundColor: theme.fill }}
-      >
-        <Text variant="subheadline" emphasized>
-          Clear search
-        </Text>
-      </PressableScale>
+      />
     </View>
   );
 };

@@ -1,8 +1,8 @@
 import { ChefHat, Heart } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button } from '~/components/ui/Button';
 import { PressableScale } from '~/components/ui/PressableScale';
-import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 import { displayNutrient } from '~/utils/utils';
 
@@ -44,38 +44,30 @@ const SelectionBar = ({ count, calories, canMealPlan, onFavorite, onAddToMealPla
           >
             <Heart size={20} color={theme.label} />
           </PressableScale>
-          <PressableScale
+          <Button
             testID="select-add-meal-plan-button"
-            accessibilityRole="button"
-            disabled={empty}
-            onPress={onAddToMealPlan}
-            containerStyle={{ flex: 1 }}
-            className="h-11 flex-row items-center justify-center gap-x-2 rounded-full"
-            style={{ backgroundColor: theme.tint, opacity: empty ? 0.5 : 1 }}
-          >
-            <ChefHat size={18} color="#FFFFFF" />
-            <Text variant="subheadline" emphasized tone="onTint">
-              {empty
+            label={
+              empty
                 ? 'Select items'
-                : `Add ${count} to Meal Plan · ${displayNutrient(String(Math.round(calories)))} kcal`}
-            </Text>
-          </PressableScale>
+                : `Add ${count} to Meal Plan · ${displayNutrient(String(Math.round(calories)))} kcal`
+            }
+            icon={ChefHat}
+            fullWidth
+            disabled={empty}
+            containerStyle={{ flex: 1 }}
+            onPress={onAddToMealPlan}
+          />
         </>
       ) : (
-        <PressableScale
+        <Button
           testID="select-favorite-button"
-          accessibilityRole="button"
+          label={empty ? 'Select items' : `Add ${count} to Favorites`}
+          icon={Heart}
+          fullWidth
           disabled={empty}
-          onPress={onFavorite}
           containerStyle={{ flex: 1 }}
-          className="h-11 flex-row items-center justify-center gap-x-2 rounded-full"
-          style={{ backgroundColor: theme.tint, opacity: empty ? 0.5 : 1 }}
-        >
-          <Heart size={18} color="#FFFFFF" />
-          <Text variant="subheadline" emphasized tone="onTint">
-            {empty ? 'Select items' : `Add ${count} to Favorites`}
-          </Text>
-        </PressableScale>
+          onPress={onFavorite}
+        />
       )}
     </View>
   );

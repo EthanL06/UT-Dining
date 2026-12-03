@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { Button } from '~/components/ui/Button';
 import { SkeletonBar, SkeletonGroupedSection, SkeletonPulse } from '~/components/ui/Skeleton';
 import { Text } from '~/components/ui/Text';
 import { useShareLink } from '~/hooks/useShareLink';
@@ -68,17 +68,12 @@ export default function SharedLink() {
             <Text variant="headline" className="text-center">
               {resolution.message}
             </Text>
-            <PressableScale
+            <Button
               testID="shared-link-open"
-              accessibilityRole="button"
+              label={resolution.base ? `Open ${resolution.base.params.location}` : 'Go to Home'}
+              style={{ alignSelf: 'center' }}
               onPress={() => open(resolution.base, null)}
-              className="h-11 items-center justify-center rounded-full px-5"
-              style={{ backgroundColor: theme.tint }}
-            >
-              <Text variant="subheadline" emphasized tone="onTint">
-                {resolution.base ? `Open ${resolution.base.params.location}` : 'Go to Home'}
-              </Text>
-            </PressableScale>
+            />
           </View>
         );
     }
