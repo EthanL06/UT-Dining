@@ -11,8 +11,8 @@ import Reanimated, {
   withTiming,
 } from 'react-native-reanimated';
 import { type Theme, useTheme } from '~/utils/theme';
+import { Button } from './Button';
 import { CloseButton } from './IconButton';
-import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 export type ToastTone = 'tint' | 'success' | 'warning' | 'danger' | 'neutral';
@@ -181,18 +181,7 @@ export const Toast = ({
           <View className="flex-1">{text}</View>
         )}
         {action && (
-          <PressableScale
-            testID={action.testID}
-            accessibilityRole="button"
-            accessibilityLabel={action.label}
-            onPress={action.onPress}
-            className="h-9 justify-center rounded-full px-4"
-            style={{ backgroundColor: theme.tint }}
-          >
-            <Text variant="subheadline" emphasized tone="onTint">
-              {action.label}
-            </Text>
-          </PressableScale>
+          <Button testID={action.testID} label={action.label} size="sm" onPress={action.onPress} />
         )}
         {dismiss && (
           <CloseButton

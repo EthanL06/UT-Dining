@@ -8,9 +8,9 @@ import FoodComponent, { type RowPosition } from '~/components/FoodComponent';
 import { SkeletonRows } from '~/components/map/SkeletonRows';
 import { UndoToast } from '~/components/mealPlan/UndoToast';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { Button } from '~/components/ui/Button';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import {
   useFavoriteActions,
@@ -191,16 +191,12 @@ const Favorites = () => {
             <Text variant="subheadline" tone="secondary" className="text-center">
               Press and hold a food on any menu to save it here.
             </Text>
-            <PressableScale
-              accessibilityRole="button"
+            <Button
+              label="Browse Dining Locations"
+              containerStyle={{ marginTop: 12 }}
+              style={{ alignSelf: 'center' }}
               onPress={() => router.dismissTo('/')}
-              className="mt-3 h-11 justify-center rounded-full px-5"
-              style={{ backgroundColor: theme.tint }}
-            >
-              <Text variant="subheadline" emphasized tone="onTint">
-                Browse Dining Locations
-              </Text>
-            </PressableScale>
+            />
           </View>
         ) : (
           <>

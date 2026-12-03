@@ -1,12 +1,11 @@
 import { Fragment } from 'react';
 import { ScrollView, View } from 'react-native';
+import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { emptyFiltersTitle, type PayWith } from '~/utils/mapFilters';
 import { type Coordinates, type Place, walkFrom } from '~/utils/mapPlaces';
 import { browseView } from '~/utils/mapSheetView';
-import { useTheme } from '~/utils/theme';
 import { PayWithMenu } from './PayWithMenu';
 import { SHEET_CONTENT_GAP } from './PlaceCard';
 import { PlaceRow, RowGroup } from './PlaceRow';
@@ -37,7 +36,6 @@ export const BrowseList = ({
   onClearFilters: () => void;
   onSelectPlace: (place: Place) => void;
 }) => {
-  const theme = useTheme();
   const visible = places
     .map((place) => ({ place, walk: walkFrom(userCoordinates, place) }))
     .sort((a, b) => {
@@ -89,17 +87,15 @@ export const BrowseList = ({
           <Text variant="headline" className="text-center">
             {emptyFiltersTitle({ chips: filters, payWith })}
           </Text>
-          <PressableScale
+          <Button
             testID="map-filters-clear"
-            accessibilityRole="button"
+            label="Clear filters"
+            size="sm"
+            variant="secondary"
+            containerStyle={{ marginTop: 4 }}
+            style={{ alignSelf: 'center' }}
             onPress={onClearFilters}
-            className="mt-1 h-9 justify-center rounded-full px-4"
-            style={{ backgroundColor: theme.fill }}
-          >
-            <Text variant="subheadline" emphasized>
-              Clear filters
-            </Text>
-          </PressableScale>
+          />
         </View>
       ) : (
         <RowGroup>
