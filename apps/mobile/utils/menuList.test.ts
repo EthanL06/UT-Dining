@@ -32,6 +32,9 @@ describe('menuEmptyState', () => {
       subtitle: 'Try adjusting your filters.',
     });
     expect(menuEmptyState(base)).toMatchObject({ subtitle: 'Please try again later.' });
+    expect(menuEmptyState({ ...base, hidingAllergies: true })).toMatchObject({
+      subtitle: 'Every dish here is on your allergy list.',
+    });
   });
 
   it('says when no menu was posted for the day, unless a sync may bring one', () => {

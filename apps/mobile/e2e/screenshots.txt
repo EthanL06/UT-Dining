@@ -8,5 +8,9 @@ meal-plan meal-plan .*Each day keeps its own plan.*
 changelog changelog .*Changelog.*
 j2-dining location/J2%20Dining .*Search this menu.*
 food-details food/Maestro%20Veggie%20Burger?location=J2%20Dining&menu=Lunch&category=Maestro%20Grill .*Nutrition Facts.*
+onboarding-allergies e2e-setup?onboarding=4&allergies=milk,soy,wheat,egg .*Avoiding any foods.*
+allergies e2e-setup?allergies=milk,soy,wheat,egg&sheet=allergies .*Hide Dishes With These.*
+j2-dining-allergies e2e-setup?allergies=milk,soy,wheat,egg&go=location/J2%2520Dining .*Search this menu.*
+food-details-allergies food/Maestro%20Veggie%20Burger?location=J2%20Dining&menu=Lunch&category=Maestro%20Grill .*Nutrition Facts.*
 error-screen qa-error?kind=crash .*Something went wrong.*
 migration-error qa-error?kind=migration .*Couldn.t open the menu cache.*

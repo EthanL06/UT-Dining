@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { BRAND_COLORS } from '@ut-dining/core';
+import { allergyProfileSummary, BRAND_COLORS } from '@ut-dining/core';
 import { router, Stack } from 'expo-router';
 import {
   Accessibility,
@@ -19,6 +19,7 @@ import {
   Moon,
   RefreshCcw,
   Shield,
+  ShieldCheck,
   Star,
   Type,
   Users,
@@ -40,6 +41,7 @@ import { type PermissionState, usePermission } from '~/hooks/usePermission';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
 import type { AppInformation } from '~/services/database/schema';
 import { getOrCreateDeviceId } from '~/services/device/deviceId';
+import { useAllergyProfile } from '~/store/useAllergyProfileStore';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { showQaTools } from '~/utils/appVariant';
@@ -331,6 +333,7 @@ const SettingsPage = () => {
     toggleColorBlindMode,
   } = useSettingsStore();
   const { data: appInfo } = useAppInformation();
+  const allergyProfile = useAllergyProfile();
   const deviceId = getOrCreateDeviceId();
 
   return (
@@ -365,6 +368,15 @@ const SettingsPage = () => {
               Icon={Filter}
               color={ICON_COLORS.blue}
               onPress={() => SheetManager.show('filters', { context: 'settings' })}
+            />
+            <LinkRow
+              title="Allergies"
+              testID="settings-allergies"
+              detailTestID="settings-allergies-summary"
+              Icon={ShieldCheck}
+              color={ICON_COLORS.green}
+              detail={allergyProfileSummary(allergyProfile)}
+              onPress={() => SheetManager.show('allergies', { context: 'settings' })}
             />
           </GroupedSection>
 

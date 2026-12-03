@@ -1,11 +1,14 @@
+import { conflictText } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
 import { Check, ChevronRight, Heart } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
+import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
+import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { useFavorite } from '~/hooks/useFavorite';
 import type { FoodItem } from '~/services/database/database';
 import { todayKey, useIsMealPlanItem } from '~/store/useMealPlanStore';
@@ -74,6 +77,7 @@ const FoodComponent = ({
   );
   const isFavorite = useFavorite(food.name as string, location, savedFavorite);
   const theme = useTheme();
+  const conflict = useAllergenConflict(food.allergens);
   const context = { location, menu: selectedMenu, category: categoryName, date: planDate };
   const href = {
     pathname: '/dish/[food]' as const,
@@ -107,6 +111,7 @@ const FoodComponent = ({
   const accessibilityLabel = [
     food.name,
     showExtraInfo ? `${displayNutrient(food.nutrition?.calories)} kcal` : null,
+    conflictText(conflict),
     isFavorite ? 'favorite' : null,
     isMealPlan ? 'in meal plan' : null,
   ]
@@ -175,6 +180,7 @@ const FoodComponent = ({
             )}
           </View>
         )}
+        <AllergyWarning conflict={conflict} />
       </View>
       {showExtraInfo && isFavorite && <Heart size={15} color={theme.tint} fill={theme.tint} />}
       {showExtraInfo && isMealPlan && <MealPlanIcon size={15} color={theme.tint} filled />}

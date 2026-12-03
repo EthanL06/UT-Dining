@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { parseAllergyProfile } from '@ut-dining/core';
+import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { SheetManager } from 'react-native-actions-sheet';
 import { SERVICE_STATUS_QUERY_KEY } from '~/hooks/useServiceStatus';
 
 import { setLocalAdminSession } from '~/services/admin/session';
 import { currentAppVersion } from '~/services/rating/rating';
+import { useAllergyProfileStore } from '~/store/useAllergyProfileStore';
 import { useAppLaunchStore } from '~/store/useAppLaunchStore';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
@@ -28,10 +30,13 @@ export default function E2ESetup() {
   const markRatingPromptShown = useAppLaunchStore((state) => state.markRatingPromptShown);
   const setVisibleSince = useNotificationsStore((state) => state.setVisibleSince);
   const setSortBy = useFiltersStore((state) => state.setSortBy);
+  const setAllergyProfile = useAllergyProfileStore((state) => state.setProfile);
   const queryClient = useQueryClient();
   const {
     sort,
     sheet,
+    allergies,
+    go,
     theme,
     serviceStatus,
     clock,
@@ -51,10 +56,13 @@ export default function E2ESetup() {
     adminRefreshToken?: string;
     sort?: string;
     sheet?: string;
+    allergies?: string;
+    go?: string;
   }>();
 
   useEffect(() => {
     if (isDevVariant) {
+      SheetManager.hideAll();
       const clockRequest = parseQaClock({ clock, days }, realNow());
       if (clockRequest.kind === 'set') setQaClock(clockRequest.at);
       if (clockRequest.kind === 'off') setQaClock(null);
@@ -65,6 +73,10 @@ export default function E2ESetup() {
       setVisibleSince(0);
       if (theme === 'dark' || theme === 'light') setDarkMode(theme === 'dark');
       if (isSortBy(sort)) setSortBy(sort);
+      const allergyKeys = (allergies ?? '').split(',');
+      setAllergyProfile(
+        parseAllergyProfile({ avoid: allergyKeys, diets: allergyKeys, hideMatches: false }),
+      );
       const status = parseServiceStatus({ status: serviceStatus });
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
@@ -75,12 +87,21 @@ export default function E2ESetup() {
       }
     }
     router.replace('/');
+    if (isDevVariant && go) {
+      setTimeout(() => router.push(`/${go}` as Href), 600);
+    }
     if (isDevVariant && sheet === 'filters') {
       setTimeout(() => void SheetManager.show('filters'), 600);
+    }
+    if (isDevVariant && sheet === 'allergies') {
+      setTimeout(() => void SheetManager.show('allergies'), 600);
     }
   }, [
     sort,
     sheet,
+    allergies,
+    go,
+    setAllergyProfile,
     setSortBy,
     skipOnboarding,
     setOnboardingPreview,

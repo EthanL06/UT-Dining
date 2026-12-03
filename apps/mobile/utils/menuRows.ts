@@ -1,3 +1,4 @@
+import { type AllergyProfile, isHiddenByProfile, isHidingAllergies } from '@ut-dining/core';
 import type { RowPosition } from '~/components/FoodComponent';
 import type * as schema from '~/services/database/schema';
 import type { FoodItem, MenuCategory } from '~/services/database/types';
@@ -138,18 +139,22 @@ export const foodMatcher = ({
   filters,
   favorites,
   isInMealPlan,
+  allergyProfile,
 }: {
   query: string;
   filters: FiltersState['filters'];
   favorites: schema.Favorite[];
   isInMealPlan: (food: FoodItem, categoryId: string) => boolean;
+  allergyProfile?: AllergyProfile;
 }): ((food: FoodItem, categoryId: string) => boolean) | undefined => {
   const needle = query.trim().toLowerCase();
   const filtering = hasActiveFilters(filters);
-  if (!needle && !filtering) return undefined;
+  const hiding = allergyProfile !== undefined && isHidingAllergies(allergyProfile);
+  if (!needle && !filtering && !hiding) return undefined;
   const passesFilters = filtering ? foodFilter(filters, favorites, isInMealPlan) : null;
   return (food, categoryId) => {
     if (needle && !(food.name ?? '').toLowerCase().includes(needle)) return false;
+    if (allergyProfile && isHiddenByProfile(food.allergens, allergyProfile)) return false;
     return passesFilters === null || passesFilters(food, categoryId);
   };
 };

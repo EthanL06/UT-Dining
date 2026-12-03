@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent } from 'react';
 import { View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AllergyBanner } from '~/components/allergies/AllergyBanner';
 import { FoodSkeleton } from '~/components/food/FoodSkeleton';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { HeartPop } from '~/components/motion/HeartPop';
@@ -22,6 +23,7 @@ import {
   type FoodFlagKey,
   INDENTED_NUTRITION,
 } from '~/data/AllergenInfo';
+import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { useFavorite } from '~/hooks/useFavorite';
 import { useFavoriteActions, useIsFavoriteSaved } from '~/hooks/useFavorites';
 import { useFoodData } from '~/hooks/useFoodData';
@@ -89,6 +91,10 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
     fromFavorites: favorite === 'true',
     date,
   });
+
+  const conflict = useAllergenConflict(foodItem?.allergens);
+  const flaggedAllergens: readonly string[] =
+    conflict.kind === 'conflict' ? conflict.allergens : [];
 
   const trackScreen = useEffectEvent(() => {
     analytics.screen(`${food}`, { location, menu, category });
@@ -193,6 +199,8 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
                 </Text>
               </View>
 
+              <AllergyBanner conflict={conflict} />
+
               <View className="mx-4 mb-2">
                 <View
                   className="flex-row items-center justify-between px-4 py-3.5"
@@ -231,7 +239,11 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
                     <View
                       key={tag}
                       className="h-8 flex-row items-center gap-x-1.5 rounded-full pr-3 pl-1.5"
-                      style={{ backgroundColor: theme.card }}
+                      style={{
+                        backgroundColor: theme.card,
+                        borderWidth: flaggedAllergens.includes(iconKey(tag)) ? 1.5 : 0,
+                        borderColor: theme.danger,
+                      }}
                     >
                       <Image
                         source={ALLERGEN_ICONS[iconKey(tag)]}
