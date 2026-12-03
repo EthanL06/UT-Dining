@@ -31,7 +31,7 @@ const LocationAboutSheet = ({ sheetId, payload }: SheetProps<'location-about'>) 
       id={sheetId}
       defaultOverlayOpacity={0.3}
       containerStyle={{
-        backgroundColor: theme.background,
+        backgroundColor: theme.sheet,
         borderTopLeftRadius: 34,
         borderTopRightRadius: 34,
       }}
@@ -49,7 +49,7 @@ const LocationAboutSheet = ({ sheetId, payload }: SheetProps<'location-about'>) 
           accessibilityRole="button"
           onPress={() => sheetRef.current?.hide()}
           className="h-9 justify-center rounded-full px-3.5"
-          style={{ backgroundColor: theme.card }}
+          style={{ backgroundColor: theme.sheetCard }}
         >
           <Text variant="subheadline" emphasized tone="tint">
             Done

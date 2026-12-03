@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { MenusApp } from '@/components/menus/MenusApp';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
 import { getMenuPlaces, menuSource } from '@/lib/menus';
 import { pageMetadata } from '@/lib/site';
 
@@ -20,7 +19,6 @@ export default async function MenusPage() {
 
   return (
     <div className="min-h-screen">
-      <SiteHeader current="menus" wide />
       <MenusApp places={places} source={source} />
       <SiteFooter />
     </div>

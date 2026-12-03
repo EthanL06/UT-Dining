@@ -2,7 +2,6 @@ import { placeShareTarget, sharePath } from '@ut-dining/core';
 import Link from 'next/link';
 import { AppStoreButton } from '@/components/AppStoreButton';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
 import {
   type Dish,
   formatDay,
@@ -117,7 +116,6 @@ export function SharePage({ view }: { view: Exclude<ShareView, { kind: 'missing'
   const menuLink = fullMenuLink(view);
   return (
     <div className="min-h-screen">
-      <SiteHeader />
       <main className="mx-auto flex max-w-xl flex-col gap-6 px-6 pt-8 pb-16">
         <div>
           <p className="text-muted text-[15px]">{subtitle}</p>
