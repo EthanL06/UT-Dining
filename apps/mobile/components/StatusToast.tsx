@@ -1,9 +1,9 @@
-import { TriangleAlert, X } from 'lucide-react-native';
+import { TriangleAlert } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import Reanimated, { FadeInDown, FadeOutDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
 import { useNow } from '~/hooks/useNow';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
@@ -95,17 +95,12 @@ export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
             {toast.detail}
           </Text>
         </Pressable>
-        <PressableScale
+        <CloseButton
           testID="status-toast-hide"
-          accessibilityRole="button"
           accessibilityLabel="Hide until it changes"
+          size="sm"
           onPress={() => dismiss(toast.kind)}
-          hitSlop={8}
-          className="size-7 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.fill }}
-        >
-          <X size={13} color={theme.secondaryLabel} strokeWidth={3} />
-        </PressableScale>
+        />
       </View>
     </Reanimated.View>
   );
