@@ -15,6 +15,7 @@ import { Text, type TextInputHandle } from '~/components/ui/Text';
 import type { ListItem } from '~/hooks/useCategoryExpansion';
 import { useCategoryExpansion } from '~/hooks/useCategoryExpansion';
 import { useDebounce } from '~/hooks/useDebounce';
+import { useDishScores } from '~/hooks/useDishScores';
 import { useFavoriteActions, useLocationFavorites } from '~/hooks/useFavorites';
 import { useMenuData } from '~/hooks/useMenuData';
 import { MENU_SYNC_QUERY_KEY } from '~/hooks/useMenuSync';
@@ -123,6 +124,7 @@ const Location = () => {
   }, [location, setLastOpenedLocation]);
 
   const favorites = useLocationFavorites(location);
+  const { scoreFor } = useDishScores();
 
   const foodNames = useMemo(
     () => source.flatMap((category) => category.foods.map((food) => food.data.name ?? null)),
@@ -166,8 +168,8 @@ const Location = () => {
   const skeletonItems = useSkeletonItems();
 
   const extraData = useMemo(
-    () => [favoriteNames, canMealPlan, selecting, selectedIds],
-    [favoriteNames, canMealPlan, selecting, selectedIds],
+    () => [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
+    [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
   );
 
   const listRef = useRef<FlatList<ListItem>>(null);
@@ -285,6 +287,7 @@ const Location = () => {
                 location={location as string}
                 date={selectedDate}
                 isFavorite={favoriteNames.has(item.data.name ?? '')}
+                dishScore={scoreFor(location, item.data.name ?? '')}
                 canMealPlan={canMealPlan}
                 selecting={selecting}
                 selected={selectedIds.has(item.id)}
@@ -312,6 +315,7 @@ const Location = () => {
       selectedDate,
       handleToggleCategory,
       favoriteNames,
+      scoreFor,
       canMealPlan,
       selecting,
       selectedIds,

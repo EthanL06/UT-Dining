@@ -35,12 +35,14 @@ const syncWithSupabase = singleFlight(async ({ force, onCacheChange }: SyncRun) 
       force,
       syncedVersions: store.menuDayVersions,
       syncedSharedVersion: store.sharedTablesVersion,
+      syncedScoresVersion: store.dishScoresVersion,
       keep,
       onCachedDates: (dates) => {
         cache.dates = dates;
       },
       onVersionsChange: store.setMenuDayVersions,
       onSharedVersionChange: store.setSharedTablesVersion,
+      onScoresVersionChange: store.setDishScoresVersion,
       onCacheChange,
     }),
     rejectAfter(SYNC_DEADLINE_MS),
