@@ -16,3 +16,4 @@ error-screen qa-error?kind=crash .*Something went wrong.*
 migration-error qa-error?kind=migration .*Couldn.t open the menu cache.*
 search-offline e2e-setup?freshness=offline&open=search .*You.re offline.*
 j2-dining-old-menus e2e-setup?freshness=yesterday&open=location/J2%20Dining .*Menus may be out of date.*
+j2-dining-broken-parts e2e-setup?broken=ratings,allergies&allergies=milk,soy,wheat,egg&open=location/J2%20Dining .*Search this menu.*
