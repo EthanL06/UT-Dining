@@ -2,7 +2,7 @@ import { ChefHat, Heart } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '~/components/ui/Button';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { IconButton } from '~/components/ui/IconButton';
 import { useTheme } from '~/utils/theme';
 import { displayNutrient } from '~/utils/utils';
 
@@ -33,17 +33,15 @@ const SelectionBar = ({ count, calories, canMealPlan, onFavorite, onAddToMealPla
     >
       {canMealPlan ? (
         <>
-          <PressableScale
+          <IconButton
             testID="select-favorite-button"
+            icon={Heart}
             accessibilityLabel="Add selected to favorites"
-            accessibilityRole="button"
+            size="lg"
+            iconColor={theme.label}
             disabled={empty}
             onPress={onFavorite}
-            className="size-11 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.fill }}
-          >
-            <Heart size={20} color={theme.label} />
-          </PressableScale>
+          />
           <Button
             testID="select-add-meal-plan-button"
             label={
