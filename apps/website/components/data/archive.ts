@@ -7,6 +7,7 @@ import {
   archiveDatesFromTree,
   datesInRange,
   type ExportRow,
+  parseDatesManifest,
   rowsFromArchiveDay,
   rowsFromWaybackDay,
   type WaybackDay,
@@ -24,21 +25,34 @@ const waybackPath = (date: string) => `archive/wayback/${date.slice(0, 4)}/${dat
 
 export type ArchiveDates = { full: string[]; partial: string[] };
 
+async function datesFromManifest(): Promise<ArchiveDates | null> {
+  const res = await fetch(rawUrl('dates.json'));
+  if (!res.ok) return null;
+  const manifest = parseDatesManifest(await res.json());
+  return manifest ? { full: manifest.menus, partial: manifest.wayback } : null;
+}
+
+async function datesFromTree(): Promise<ArchiveDates | null> {
+  const res = await fetch(TREE);
+  if (!res.ok) return null;
+  const body = (await res.json()) as { tree?: { path?: unknown }[] };
+  const paths = (body.tree ?? []).flatMap((entry) =>
+    typeof entry.path === 'string' ? [entry.path] : [],
+  );
+  const full = archiveDatesFromTree(paths);
+  return full.length > 0 ? { full, partial: waybackDatesFromTree(paths) } : null;
+}
+
+const attempt = (load: () => Promise<ArchiveDates | null>) => load().catch(() => null);
+
 export async function loadArchiveDates(today: string): Promise<ArchiveDates> {
-  const fallback = { full: datesInRange(ARCHIVE_FIRST_DATE, today), partial: [] };
-  try {
-    const res = await fetch(TREE);
-    if (!res.ok) throw new Error(`Tree failed with ${res.status}`);
-    const body = (await res.json()) as { tree?: { path?: unknown }[] };
-    const paths = (body.tree ?? []).flatMap((entry) =>
-      typeof entry.path === 'string' ? [entry.path] : [],
-    );
-    const full = archiveDatesFromTree(paths);
-    if (full.length > 0) return { full, partial: waybackDatesFromTree(paths) };
-  } catch {
-    return fallback;
-  }
-  return fallback;
+  return (
+    (await attempt(datesFromManifest)) ??
+    (await attempt(datesFromTree)) ?? {
+      full: datesInRange(ARCHIVE_FIRST_DATE, today),
+      partial: [],
+    }
+  );
 }
 
 let dishes: Promise<Map<string, ArchiveDish>> | null = null;

@@ -14,6 +14,7 @@ This is not an official University of Texas source. See [Source and terms](#sour
 | `dishes.json` and `dishes.csv`         | Every dish ever served, with nutrition, ingredients and allergens               |
 | `locations.json` and `locations.csv`   | Every location with its type, address, map pin, payment methods and hours       |
 | `archive/wayback/YYYY/YYYY-MM-DD.json` and `.csv` | Partial menus from before July 27, 2025, saved by the Wayback Machine |
+| `dates.json`                           | Every date that has a file, as `{ "menus": [...], "wayback": [...] }`           |
 
 Menus and dishes are split so that a dish served 200 times is stored once. Join a menu row to `dishes` on `dish_id`.
 

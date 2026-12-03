@@ -6,7 +6,9 @@ import {
   addDaysToKey,
   archiveDatesFromTree,
   datesInRange,
+  datesManifestFromTree,
   EXPORT_COLUMNS,
+  parseDatesManifest,
   rowsFromArchiveDay,
   rowsFromMenuDay,
   rowsFromWaybackDay,
@@ -171,6 +173,24 @@ describe('dates', () => {
     ];
     expect(waybackDatesFromTree(paths)).toEqual(['2023-11-26', '2024-08-26']);
     expect(archiveDatesFromTree(paths)).toEqual(['2025-07-27']);
+  });
+
+  it('builds and reads the dates manifest', () => {
+    const manifest = datesManifestFromTree([
+      'menus/2026/2026-11-28.json',
+      'archive/wayback/2024/2024-08-26.json',
+      'menus/2025/2025-07-27.json',
+      'dishes.json',
+    ]);
+    expect(manifest).toEqual({ menus: ['2025-07-27', '2026-11-28'], wayback: ['2024-08-26'] });
+    expect(parseDatesManifest(JSON.parse(JSON.stringify(manifest)))).toEqual(manifest);
+    expect(parseDatesManifest({ menus: ['2026-11-28', '2025-07-27'] })).toEqual({
+      menus: ['2025-07-27', '2026-11-28'],
+      wayback: [],
+    });
+    expect(parseDatesManifest({ menus: [] })).toBeNull();
+    expect(parseDatesManifest({ menus: ['soon'] })).toBeNull();
+    expect(parseDatesManifest('<html>')).toBeNull();
   });
 
   it('lists days in a range and adds days', () => {
