@@ -1,12 +1,16 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { syncMenuData } from '~/utils/queries';
+import { MENU_DAY_DOWNLOAD_KEY } from './useMenuDayDownload';
 
 export const MENU_SYNC_QUERY_KEY = ['menuSync'];
 
 const SYNC_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
 const refreshLocalQueries = (queryClient: QueryClient) =>
-  queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'menuSync' });
+  queryClient.invalidateQueries({
+    predicate: (query) =>
+      query.queryKey[0] !== 'menuSync' && query.queryKey[0] !== MENU_DAY_DOWNLOAD_KEY,
+  });
 
 export const forceMenuSync = async (queryClient: QueryClient) => {
   await syncMenuData({ force: true, onCacheChange: () => refreshLocalQueries(queryClient) });

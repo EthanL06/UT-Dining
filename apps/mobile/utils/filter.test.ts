@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { FoodItem } from '~/services/database/database';
 import type * as schema from '~/services/database/schema';
 import type { FiltersState } from '~/store/useFiltersStore';
-
-import { filterFoodItems, foodFilter, hasActiveFilters } from './filter';
+import { activeFilterCount, filterFoodItems, foodFilter, hasActiveFilters } from './filter';
+import { DEFAULT_MENU_SORT } from './menuSort';
 
 const item = (name: string, allergens: Record<string, boolean> = {}): FoodItem =>
   ({ name, link: '', allergens }) as unknown as FoodItem;
@@ -109,5 +109,25 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters({ ...noFilters, mealPlan: true })).toBe(true);
     expect(hasActiveFilters({ ...noFilters, allergens: { egg: true } })).toBe(true);
     expect(hasActiveFilters({ ...noFilters, dietary: { vegan: true } })).toBe(true);
+  });
+});
+
+describe('activeFilterCount', () => {
+  it('counts each chosen filter', () => {
+    expect(activeFilterCount(noFilters)).toBe(0);
+    expect(
+      activeFilterCount({ ...noFilters, favorites: true, allergens: { egg: true, soy: false } }),
+    ).toBe(2);
+  });
+
+  it('counts a sort as one', () => {
+    expect(activeFilterCount(noFilters, DEFAULT_MENU_SORT)).toBe(0);
+    expect(activeFilterCount(noFilters, { ...DEFAULT_MENU_SORT, by: 'protein' })).toBe(1);
+    expect(
+      activeFilterCount(
+        { ...noFilters, mealPlan: true },
+        { ...DEFAULT_MENU_SORT, favoritesFirst: true },
+      ),
+    ).toBe(2);
   });
 });

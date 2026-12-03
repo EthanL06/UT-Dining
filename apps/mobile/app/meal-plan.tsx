@@ -207,6 +207,7 @@ const MealPlan = () => {
             dayTestID={(date) => `meal-plan-day-${date}`}
             markedDates={markedDates}
             scrollable
+            bleed={16}
             onReachStart={() =>
               setRange((current) => ({ ...current, before: current.before + RANGE_STEP }))
             }

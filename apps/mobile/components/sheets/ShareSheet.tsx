@@ -26,7 +26,7 @@ import {
 } from '~/services/share/shareActions';
 import { haptics } from '~/utils/haptics';
 import { log } from '~/utils/log';
-import { SHARE_KIND_TITLE } from '~/utils/shareContent';
+import { SHARE_KIND_TITLE, type ShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 
 type Destination = 'messages' | 'stories' | 'copy' | 'save' | 'more';
@@ -68,17 +68,13 @@ const DestinationButton = ({
   </PressableScale>
 );
 
-const ShareSheet = ({ sheetId, payload }: SheetProps<'share'>) => {
-  const insets = useSafeAreaInsets();
+const ShareSheetBody = ({ content }: { content: ShareContent }) => {
   const sheetRef = useSheetRef();
   const theme = useTheme();
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const [look, setLook] = useState<ShareLook>('orange');
   const [done, setDone] = useState<Done>('none');
   const abilities = useMemo(shareAbilities, []);
-  const content = payload?.content;
-
-  if (!content) return null;
 
   const track = (destination: Destination) => {
     analytics.capture('share', { kind: content.kind, destination, look });
@@ -168,6 +164,76 @@ const ShareSheet = ({ sheetId, payload }: SheetProps<'share'>) => {
   ].filter((destination) => destination.shown);
 
   return (
+    <View className="gap-y-5 px-5 pt-1 pb-6">
+      <View className="flex-row items-center justify-between">
+        <View className="size-[30px]" />
+        <Text variant="headline">{SHARE_KIND_TITLE[content.kind]}</Text>
+        <PressableScale
+          testID="share-close-button"
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          hitSlop={8}
+          onPress={() => sheetRef.current?.hide()}
+          className="size-[30px] items-center justify-center rounded-full"
+          style={{ backgroundColor: theme.card }}
+        >
+          <X size={14} color={theme.secondaryLabel} strokeWidth={3} />
+        </PressableScale>
+      </View>
+
+      <ShareCard ref={cardRef} content={content} look={look} />
+
+      {abilities.image && (
+        <View className="flex-row justify-center gap-x-2.5" accessibilityRole="radiogroup">
+          {LOOKS.map((option) => (
+            <PressableScale
+              key={option}
+              testID={`share-look-${option}`}
+              accessibilityRole="radio"
+              accessibilityLabel={SHARE_LOOKS[option].label}
+              accessibilityState={{ selected: option === look }}
+              hitSlop={6}
+              onPress={() => {
+                if (option === look) return;
+                haptics.selection();
+                setLook(option);
+              }}
+              className="size-7 rounded-full"
+              style={{
+                backgroundColor: SHARE_LOOKS[option].swatch,
+                borderWidth: option === look ? 2.5 : 1,
+                borderColor: option === look ? theme.label : theme.separator,
+              }}
+            />
+          ))}
+        </View>
+      )}
+
+      <View className="flex-row justify-between">
+        {destinations.map((destination) => (
+          <DestinationButton
+            key={destination.id}
+            testID={`share-${destination.id}`}
+            label={destination.label}
+            Icon={destination.Icon}
+            background={destination.background}
+            iconColor={destination.iconColor}
+            onPress={() => run(destination.id, destination.action)}
+          />
+        ))}
+      </View>
+    </View>
+  );
+};
+
+const ShareSheet = ({ sheetId, payload }: SheetProps<'share'>) => {
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const lastContent = useRef<ShareContent | null>(null);
+  if (payload?.content) lastContent.current = payload.content;
+  const content = payload?.content ?? lastContent.current;
+
+  return (
     <ActionSheet
       id={sheetId}
       defaultOverlayOpacity={0.3}
@@ -181,65 +247,7 @@ const ShareSheet = ({ sheetId, payload }: SheetProps<'share'>) => {
       safeAreaInsets={insets}
       useBottomSafeAreaPadding
     >
-      <View className="gap-y-5 px-5 pt-1 pb-6">
-        <View className="flex-row items-center justify-between">
-          <View className="size-[30px]" />
-          <Text variant="headline">{SHARE_KIND_TITLE[content.kind]}</Text>
-          <PressableScale
-            testID="share-close-button"
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            hitSlop={8}
-            onPress={() => sheetRef.current?.hide()}
-            className="size-[30px] items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.card }}
-          >
-            <X size={14} color={theme.secondaryLabel} strokeWidth={3} />
-          </PressableScale>
-        </View>
-
-        <ShareCard ref={cardRef} content={content} look={look} />
-
-        {abilities.image && (
-          <View className="flex-row justify-center gap-x-2.5" accessibilityRole="radiogroup">
-            {LOOKS.map((option) => (
-              <PressableScale
-                key={option}
-                testID={`share-look-${option}`}
-                accessibilityRole="radio"
-                accessibilityLabel={SHARE_LOOKS[option].label}
-                accessibilityState={{ selected: option === look }}
-                hitSlop={6}
-                onPress={() => {
-                  if (option === look) return;
-                  haptics.selection();
-                  setLook(option);
-                }}
-                className="size-7 rounded-full"
-                style={{
-                  backgroundColor: SHARE_LOOKS[option].swatch,
-                  borderWidth: option === look ? 2.5 : 1,
-                  borderColor: option === look ? theme.label : theme.separator,
-                }}
-              />
-            ))}
-          </View>
-        )}
-
-        <View className="flex-row justify-between">
-          {destinations.map((destination) => (
-            <DestinationButton
-              key={destination.id}
-              testID={`share-${destination.id}`}
-              label={destination.label}
-              Icon={destination.Icon}
-              background={destination.background}
-              iconColor={destination.iconColor}
-              onPress={() => run(destination.id, destination.action)}
-            />
-          ))}
-        </View>
-      </View>
+      {content && <ShareSheetBody content={content} />}
     </ActionSheet>
   );
 };

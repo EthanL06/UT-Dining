@@ -1,4 +1,3 @@
-import { Info, Share } from 'lucide-react-native';
 import React, { type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
@@ -31,7 +30,21 @@ interface LocationHeaderProps {
   onSearchCancel: () => void;
 }
 
-export const LocationHeaderButtons = ({
+const DoneButton = ({ onPress }: { onPress: () => void }) => (
+  <Pressable
+    testID="select-done-button"
+    accessibilityRole="button"
+    onPress={onPress}
+    hitSlop={8}
+    className="px-1.5"
+  >
+    <Text variant="callout" emphasized tone="tint">
+      Done
+    </Text>
+  </Pressable>
+);
+
+export const useLocationHeaderItems = ({
   location,
   selecting,
   onDoneSelecting,
@@ -45,56 +58,41 @@ export const LocationHeaderButtons = ({
   const theme = useTheme();
   const { locationData } = useLocationDetails(location);
 
-  if (selecting) {
-    return (
-      <Pressable
-        testID="select-done-button"
-        accessibilityRole="button"
-        onPress={onDoneSelecting}
-        hitSlop={8}
-        className="px-1.5"
-      >
-        <Text variant="callout" emphasized tone="tint">
-          Done
-        </Text>
-      </Pressable>
-    );
-  }
-
-  return (
-    <View className="flex-row">
-      <Pressable
-        testID="location-share-button"
-        accessibilityLabel="Share"
-        accessibilityRole="button"
-        hitSlop={8}
-        onPress={() => {
+  return () => {
+    if (selecting) {
+      return [{ type: 'custom' as const, element: <DoneButton onPress={onDoneSelecting} /> }];
+    }
+    return [
+      {
+        type: 'button' as const,
+        label: 'Share',
+        accessibilityLabel: 'Share',
+        identifier: 'location-share-button',
+        icon: { type: 'sfSymbol' as const, name: 'square.and.arrow.up' as const },
+        tintColor: theme.label,
+        sharesBackground: false,
+        onPress: () => {
           const content =
             menuShare ?? (locationData ? placeShareContent(locationData, new Date()) : null);
           if (!content) return;
           void SheetManager.show('share', { payload: { content } });
-        }}
-        className="size-9 items-center justify-center"
-      >
-        <Share size={19} color={theme.label} />
-      </Pressable>
-      <Pressable
-        testID="location-info-button"
-        accessibilityLabel="Hours and info"
-        accessibilityRole="button"
-        hitSlop={8}
-        onPress={() => {
+        },
+      },
+      {
+        type: 'button' as const,
+        label: 'Hours and info',
+        accessibilityLabel: 'Hours and info',
+        identifier: 'location-info-button',
+        icon: { type: 'sfSymbol' as const, name: 'info.circle' as const },
+        tintColor: theme.label,
+        sharesBackground: false,
+        onPress: () => {
           if (!locationData) return;
-          void SheetManager.show('location-about', {
-            payload: { location: locationData },
-          });
-        }}
-        className="size-9 items-center justify-center"
-      >
-        <Info size={20} color={theme.label} />
-      </Pressable>
-    </View>
-  );
+          void SheetManager.show('location-about', { payload: { location: locationData } });
+        },
+      },
+    ];
+  };
 };
 
 const LocationHeader = React.memo(
@@ -163,7 +161,11 @@ const LocationHeader = React.memo(
             </View>
           )}
 
-          <WeekStrip selectedDate={selectedDate} onDateChange={onDateChange} />
+          <WeekStrip
+            locationId={locationData?.id ?? null}
+            selectedDate={selectedDate}
+            onDateChange={onDateChange}
+          />
         </View>
 
         {filters && filters.length >= 1 && (

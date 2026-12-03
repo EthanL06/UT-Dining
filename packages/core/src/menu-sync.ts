@@ -20,6 +20,7 @@ export interface MenuDayPlanInput {
   cachedDates: readonly string[];
   today: string;
   force: boolean;
+  keep?: readonly string[];
 }
 
 export interface MenuDayPlan {
@@ -35,8 +36,10 @@ export const planMenuDays = ({
   cachedDates,
   today,
   force,
+  keep = [],
 }: MenuDayPlanInput): MenuDayPlan => {
   const cached = new Set(cachedDates);
+  const kept = new Set(keep);
   const fetch = Object.keys(remote)
     .filter((date) => force || !cached.has(date) || remote[date] !== synced[date])
     .sort((a, b) => {
@@ -45,7 +48,7 @@ export const planMenuDays = ({
       return dayPriority(a, today) === 2 ? b.localeCompare(a) : a.localeCompare(b);
     });
   const remove = [...new Set([...cachedDates, ...Object.keys(synced)])].filter(
-    (date) => !(date in remote),
+    (date) => !(date in remote) && !kept.has(date),
   );
   return { fetch, remove };
 };

@@ -17,8 +17,9 @@ export const slugify = (text: string): string =>
     .toLowerCase()
     .replace(/['’]/g, '')
     .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .join('-');
 
 export const sharePath = (target: ShareTarget): string => {
   switch (target.kind) {
