@@ -20,7 +20,20 @@ export const FavoriteAlertsSection = () => {
     case 'loading':
       return <AdminLoading rows={2} />;
     case 'error':
-      return null;
+      return (
+        <GroupedSection
+          header="Favorite Alerts"
+          footer="Check your connection and tap to try again."
+        >
+          <InfoRow
+            isFirst
+            testID="admin-favorite-alerts"
+            label="Last Run"
+            value="Couldn't load"
+            onPress={() => void query.refetch()}
+          />
+        </GroupedSection>
+      );
     case 'ready': {
       const check = checkFavoriteAlerts(view.data);
       const run = view.data?.latest ?? null;

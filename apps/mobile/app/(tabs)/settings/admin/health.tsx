@@ -98,7 +98,6 @@ const ServerSections = ({ data }: { data: AdminHealth }) => {
           }
         />
       </GroupedSection>
-      <FavoriteAlertsSection />
       <GroupedSection
         header="Crashes"
         footer={
@@ -154,6 +153,7 @@ const HealthScreen = () => {
             <StatusRow />
           </GroupedSection>
           <AppSection />
+          <FavoriteAlertsSection />
           {(() => {
             switch (view.status) {
               case 'loading':
