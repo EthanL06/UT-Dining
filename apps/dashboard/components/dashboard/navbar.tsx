@@ -44,6 +44,7 @@ function NavbarLink({ icon: Icon, label, href, active, onClick }: NavbarLinkProp
   return (
     <Tooltip label={label} position="right" transitionProps={{ duration: 0 }}>
       <UnstyledButton
+        aria-label={label}
         component={href ? 'a' : 'button'}
         onClick={handleClick}
         href={href}
@@ -122,6 +123,7 @@ export function DashboardNavbar() {
         {isDevelopment && (
           <Tooltip label="Development Mode" position="right" transitionProps={{ duration: 0 }}>
             <UnstyledButton
+              aria-label="Development Mode"
               className="group flex items-center justify-center rounded-md hover:!bg-[var(--mantine-color-blue-7)]"
               h={50}
               w={50}
