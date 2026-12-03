@@ -29,7 +29,7 @@ export const Chip = ({
         onPress();
       }}
       className={`h-10 flex-row items-center gap-x-1.5 rounded-full pr-3.5 ${icon ? 'pl-1.5' : 'pl-3.5'}`}
-      style={{ backgroundColor: isOn ? theme.tint : theme.card }}
+      style={{ backgroundColor: isOn ? theme.tint : theme.sheetCard }}
     >
       {icon}
       <Text variant="subheadline" emphasized tone={isOn ? 'onTint' : 'primary'}>

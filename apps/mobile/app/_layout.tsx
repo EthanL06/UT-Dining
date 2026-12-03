@@ -34,6 +34,7 @@ import * as Network from 'expo-network';
 import { AppErrorScreen, MIGRATION_ERROR_COPY } from '~/components/AppErrorScreen';
 import { NearbyAlertsInitializer } from '~/components/nearby/NearbyAlertsInitializer';
 import { PersonalNotificationsInitializer } from '~/components/notifications/PersonalNotificationsInitializer';
+import { QuickActionsInitializer } from '~/components/quickActions/QuickActionsInitializer';
 import { stackContainerProps } from '~/components/TabStack';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
 import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitializer';
@@ -137,6 +138,7 @@ const AppContent = () => {
                   <NearbyAlertsInitializer />
                   <PersonalNotificationsInitializer />
                   <HomeWidgetsInitializer />
+                  <QuickActionsInitializer />
                   <Stack
                     unstable_nativeProps={stackContainerProps}
                     screenOptions={{
