@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkFavoriteAlerts, type FavoriteAlertRun } from './favorite-alerts';
+import { checkFavoriteAlerts, type FavoriteAlertRun } from './favorite-alerts.ts';
 
 const run = (overrides: Partial<FavoriteAlertRun> = {}): FavoriteAlertRun => ({
   ran_at: '2026-12-03T14:05:00Z',
