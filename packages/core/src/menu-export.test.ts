@@ -9,8 +9,11 @@ import {
   EXPORT_COLUMNS,
   rowsFromArchiveDay,
   rowsFromMenuDay,
+  rowsFromWaybackDay,
   toCsv,
   toJson,
+  type WaybackDay,
+  waybackDatesFromTree,
 } from './menu-export.ts';
 import type { MenuDay } from './menu-view.ts';
 
@@ -159,6 +162,17 @@ describe('dates', () => {
     ).toEqual(['2025-07-27', '2026-11-28']);
   });
 
+  it('reads Wayback dates apart from full days', () => {
+    const paths = [
+      'archive/wayback/2024/2024-08-26.json',
+      'archive/wayback/2024/2024-08-26.csv',
+      'archive/wayback/2023/2023-11-26.json',
+      'menus/2025/2025-07-27.json',
+    ];
+    expect(waybackDatesFromTree(paths)).toEqual(['2023-11-26', '2024-08-26']);
+    expect(archiveDatesFromTree(paths)).toEqual(['2025-07-27']);
+  });
+
   it('lists days in a range and adds days', () => {
     expect(datesInRange('2026-02-27', '2026-03-02')).toEqual([
       '2026-02-27',
@@ -168,5 +182,48 @@ describe('dates', () => {
     ]);
     expect(datesInRange('2026-03-02', '2026-03-01')).toEqual([]);
     expect(addDaysToKey('2026-12-31', 1)).toBe('2027-01-01');
+  });
+});
+
+describe('rowsFromWaybackDay', () => {
+  const wayback: WaybackDay = {
+    date: '2025-04-20',
+    menus: [
+      {
+        location: 'Kins Dining',
+        location_id: 'kins',
+        meal: 'Breakfast',
+        categories: [
+          {
+            name: 'Plant Powered',
+            items: [
+              { name: 'Chimichurri Tofu Scramble', flags: ['soy', 'vegan', 'sparkles'] },
+              { name: 'Banana', flags: [] },
+            ],
+          },
+        ],
+      },
+      {
+        location: 'Jester Dining: J2 & JCL',
+        location_id: null,
+        meal: 'Lunch',
+        categories: [{ name: 'Grill', items: [{ name: 'Burger', flags: ['beef'] }] }],
+      },
+    ],
+  };
+
+  it('keeps names and icons and leaves nutrition empty', () => {
+    const rows = rowsFromWaybackDay(wayback);
+    expect(rows.map((row) => row.food)).toEqual(['Chimichurri Tofu Scramble', 'Banana', 'Burger']);
+    expect(rows[0]).toMatchObject({ soy: true, vegan: true, milk: null, calories: null });
+    expect(rows[1]).toMatchObject({ soy: null, vegan: null });
+    expect(rows[2]).toMatchObject({ location: 'Jester Dining: J2 & JCL', beef: true });
+  });
+
+  it('drops menus without a known place when places are picked', () => {
+    expect(rowsFromWaybackDay(wayback, new Set(['kins'])).map((row) => row.food)).toEqual([
+      'Chimichurri Tofu Scramble',
+      'Banana',
+    ]);
   });
 });

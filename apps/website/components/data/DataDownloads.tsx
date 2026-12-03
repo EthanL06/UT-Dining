@@ -17,7 +17,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import type { Place } from '@/lib/menus';
 import { ArchiveCalendar } from './ArchiveCalendar';
-import { buildArchiveRows, loadArchiveDates } from './archive';
+import { type ArchiveDates, buildArchiveRows, loadArchiveDates } from './archive';
 
 const MAX_DAYS = 186;
 
@@ -32,7 +32,7 @@ const short = (date: string) => formatCentralDateKey(date, { month: 'short', day
 
 export function DataDownloads({ places }: { places: Place[] }) {
   const [today, setToday] = useState<string | null>(null);
-  const [archive, setArchive] = useState<LoadState<string[]>>({ status: 'loading' });
+  const [archive, setArchive] = useState<LoadState<ArchiveDates>>({ status: 'loading' });
   const [range, setRange] = useState<Range | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [format, setFormat] = useState<DownloadFormat>('csv');
@@ -56,10 +56,21 @@ export function DataDownloads({ places }: { places: Place[] }) {
   }, []);
 
   const available = useMemo(
-    () => (archive.status === 'ready' ? new Set(archive.value) : null),
+    () =>
+      archive.status === 'ready'
+        ? new Set([...archive.value.partial, ...archive.value.full])
+        : null,
     [archive],
   );
-  const last = archive.status === 'ready' ? (archive.value.at(-1) ?? today) : today;
+  const partial = useMemo(
+    () => new Set(archive.status === 'ready' ? archive.value.partial : []),
+    [archive],
+  );
+  const first =
+    archive.status === 'ready'
+      ? (archive.value.partial[0] ?? ARCHIVE_FIRST_DATE)
+      : ARCHIVE_FIRST_DATE;
+  const last = archive.status === 'ready' ? (archive.value.full.at(-1) ?? today) : today;
 
   if (!today || !range || !last) {
     return <div aria-busy="true" className="bg-tile h-130 animate-pulse rounded-[28px]" />;
@@ -67,6 +78,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
 
   const picked = datesInRange(range.from, range.to).filter((date) => available?.has(date) ?? true);
   const tooMany = picked.length > MAX_DAYS;
+  const pickedPartial = picked.some((date) => partial.has(date));
   const presets = [
     { label: 'Today', from: today, to: today },
     { label: 'Last 7 Days', from: addDaysToKey(today, -6), to: today },
@@ -90,6 +102,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
     try {
       const rows = await buildArchiveRows(
         picked,
+        partial,
         chosen.length > 0 ? new Set(chosen) : null,
         (done) => setJob({ status: 'working', done, total: picked.length }),
       );
@@ -139,17 +152,15 @@ export function DataDownloads({ places }: { places: Place[] }) {
           </span>
         </div>
         <ArchiveCalendar
-          first={ARCHIVE_FIRST_DATE}
+          first={first}
           last={last}
           today={today}
           available={available}
+          partial={partial}
           from={range.from}
           to={range.to}
           onPick={pick}
         />
-        <p className="text-muted text-[13px]">
-          Click a day to start a range, then another to end it.
-        </p>
       </section>
 
       <aside className="flex flex-[1_1_300px] flex-col gap-3.5">
@@ -199,7 +210,9 @@ export function DataDownloads({ places }: { places: Place[] }) {
                 ? "We couldn't get every day. Check your connection and try again."
                 : job.status === 'empty'
                   ? 'Those places had no menus on those days.'
-                  : 'One row per food, with nutrition and allergens.'}
+                  : pickedPartial
+                    ? 'Half-filled days before July 2025 have only some places and no nutrition.'
+                    : 'One row per food, with nutrition and allergens.'}
           </p>
         </div>
       </aside>

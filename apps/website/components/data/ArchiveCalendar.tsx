@@ -7,6 +7,7 @@ type Props = {
   last: string;
   today: string;
   available: ReadonlySet<string> | null;
+  partial: ReadonlySet<string>;
   from: string;
   to: string;
   onPick: (date: string) => void;
@@ -39,7 +40,16 @@ function years(first: string, last: string) {
   return list;
 }
 
-export function ArchiveCalendar({ first, last, today, available, from, to, onPick }: Props) {
+export function ArchiveCalendar({
+  first,
+  last,
+  today,
+  available,
+  partial,
+  from,
+  to,
+  onPick,
+}: Props) {
   return (
     <div className="flex flex-col gap-6">
       {years(first, last).map((group) => (
@@ -56,27 +66,29 @@ export function ArchiveCalendar({ first, last, today, available, from, to, onPic
                     const picked = date >= from && date <= to;
                     const has =
                       available === null ? date >= first && date <= today : available.has(date);
+                    const some = partial.has(date);
                     const tone =
                       picked && has
-                        ? 'bg-accent'
+                        ? some
+                          ? 'ring-accent bg-[linear-gradient(135deg,var(--accent)_50%,transparent_50%)] ring-1 ring-inset'
+                          : 'bg-accent'
                         : has
-                          ? 'bg-[#e7d9cc] dark:bg-[#4a3424]'
+                          ? some
+                            ? 'bg-[linear-gradient(135deg,#e7d9cc_50%,transparent_50%)] ring-1 ring-[#e7d9cc] ring-inset dark:bg-[linear-gradient(135deg,#4a3424_50%,transparent_50%)] dark:ring-[#4a3424]'
+                            : 'bg-[#e7d9cc] dark:bg-[#4a3424]'
                           : 'ring-line ring-1 ring-inset';
+                    const day = formatCentralDateKey(date, {
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
+                    });
                     return (
                       <button
                         key={date}
                         type="button"
                         disabled={!has}
-                        title={formatCentralDateKey(date, {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
-                        aria-label={formatCentralDateKey(date, {
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                        title={some ? `${day}, some places only` : day}
+                        aria-label={`${day}${date === today ? ', today' : ''}${some ? ', some places only' : ''}`}
                         aria-pressed={picked}
                         onClick={() => onPick(date)}
                         style={
@@ -84,8 +96,15 @@ export function ArchiveCalendar({ first, last, today, available, from, to, onPic
                             ? { gridColumnStart: weekdayIndex(month.start) + 1 }
                             : undefined
                         }
-                        className={`aspect-square rounded-[3px] ${tone} ${date === today ? 'outline-ink outline-2 outline-offset-1' : ''}`}
-                      />
+                        className={`relative flex aspect-square items-center justify-center rounded-[3px] ${tone}`}
+                      >
+                        {date === today && (
+                          <span
+                            aria-hidden
+                            className={`size-1.5 rounded-full ${picked && has ? 'bg-white' : 'bg-accent'}`}
+                          />
+                        )}
+                      </button>
                     );
                   })}
                 </div>
