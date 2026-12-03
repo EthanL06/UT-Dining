@@ -370,7 +370,7 @@ export default async function StatusPage() {
               <CheckRow
                 name="Favorite alerts"
                 health={favoriteAlerts.health}
-                detail={`${favoriteAlerts.state} · ${favoriteAlerts.detail}`}
+                detail={favoriteAlerts.detail}
               />
               <Text fz="xs" c="dimmed" mt="sm">
                 Until staging is promoted to main, the production scraper runs on Render, and its

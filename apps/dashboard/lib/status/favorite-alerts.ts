@@ -1,4 +1,4 @@
-import { toCentralTime } from '@ut-dining/core';
+import { formatCentralDateKey, toCentralTime } from '@ut-dining/core';
 import type { Health } from './menu-health';
 
 export interface FavoriteAlertRun {
@@ -24,7 +24,7 @@ export interface FavoriteAlertCheck {
 
 const RUN_DEADLINE = 915;
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const day = (dateKey: string) => formatCentralDateKey(dateKey, { month: 'short', day: 'numeric' });
 
 export const checkFavoriteAlerts = (
   status: FavoriteAlertStatus | null,
@@ -45,7 +45,7 @@ export const checkFavoriteAlerts = (
       detail: 'Runs show here once the favorite-alerts function and its Vault secrets are set up.',
     };
   }
-  const sent = `${plural(run.accepted, 'phone')} of ${run.devices}`;
+  const sent = `${run.accepted} of ${run.devices} phone${run.devices === 1 ? '' : 's'}`;
   if (run.failed_batches > 0) {
     return {
       health: 'outage',
@@ -65,12 +65,12 @@ export const checkFavoriteAlerts = (
     return {
       health: 'degraded',
       state: 'No run today',
-      detail: `The 8 AM run did not happen. Last run was for ${run.alert_date}.`,
+      detail: `The 8 AM run did not happen. The last run was for ${day(run.alert_date)}.`,
     };
   }
   return {
     health: 'operational',
     state: 'Sent',
-    detail: `Sent to ${sent} for ${run.alert_date}.`,
+    detail: `Sent to ${sent} for ${day(run.alert_date)}.`,
   };
 };

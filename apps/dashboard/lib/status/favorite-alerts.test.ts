@@ -26,7 +26,7 @@ describe('checkFavoriteAlerts', () => {
     expect(checkFavoriteAlerts({ latest: run() }, morning)).toEqual({
       health: 'operational',
       state: 'Sent',
-      detail: 'Sent to 12 phones of 12 for 2026-12-03.',
+      detail: 'Sent to 12 of 12 phones for Dec 3.',
     });
   });
 
@@ -35,7 +35,7 @@ describe('checkFavoriteAlerts', () => {
     expect(checkFavoriteAlerts({ latest: failed }, morning)).toEqual({
       health: 'outage',
       state: 'Failed',
-      detail: 'Expo push 500. Sent to 0 phones of 12.',
+      detail: 'Expo push 500. Sent to 0 of 12 phones.',
     });
     const partial = run({ accepted: 11, errors: ['MessageRateExceeded'] });
     expect(checkFavoriteAlerts({ latest: partial }, morning).health).toBe('degraded');
@@ -47,7 +47,7 @@ describe('checkFavoriteAlerts', () => {
     expect(checkFavoriteAlerts(yesterday, at('2026-12-03T15:30:00Z'))).toEqual({
       health: 'degraded',
       state: 'No run today',
-      detail: 'The 8 AM run did not happen. Last run was for 2026-12-02.',
+      detail: 'The 8 AM run did not happen. The last run was for Dec 2.',
     });
   });
 });
