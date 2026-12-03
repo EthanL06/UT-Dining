@@ -238,10 +238,6 @@
   "apps/website/app/layout.tsx": {
     "color-literal": 2
   },
-  "apps/website/app/og/[...slug]/route.dynamic.tsx": {
-    "color-literal": 12,
-    "static-inline-style": 9
-  },
   "apps/website/components/StatusPill.tsx": {
     "color-literal": 1
   }
