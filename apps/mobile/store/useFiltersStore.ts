@@ -1,3 +1,4 @@
+import type { SortDirection } from '@ut-dining/core';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -7,7 +8,6 @@ import {
   type MenuSort,
   parseMenuSort,
   type SortBy,
-  type SortDirection,
 } from '~/utils/menuSort';
 import { zustandStorage } from './rnmmkv-storage';
 

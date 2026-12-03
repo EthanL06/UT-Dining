@@ -2,10 +2,12 @@
 
 import {
   ALLERGEN_KEYS,
+  ALLERGEN_LABELS,
   type AllergenKey,
   activeFilterCount,
   DEFAULT_MENU_SORT,
   DIET_KEYS,
+  DIET_LABELS,
   type DietKey,
   MENU_SORT_OPTIONS,
   type MenuFilters,
@@ -15,7 +17,6 @@ import {
 import { ArrowDownUp, SlidersHorizontal, X } from 'lucide-react';
 import { Segmented } from '@/components/ui/Segmented';
 import { ToggleChip } from '@/components/ui/ToggleChip';
-import { ALLERGEN_LABELS, DIET_LABELS } from './FoodBadges';
 import { usePopover } from './usePopover';
 
 type Props = {
