@@ -73,3 +73,18 @@ export const closingButton = (
   if (tracking) return 'stop';
   return plan === 'trackable' ? 'start' : 'hidden';
 };
+
+export const qaClosingActivityProps = (
+  name: string,
+  now: Date,
+  minutes: number,
+): ClosingActivityProps => {
+  const closesAt = new Date(now.getTime() + minutes * MINUTE_MS);
+  return {
+    name,
+    startedAt: now.getTime(),
+    closesAt: closesAt.getTime(),
+    closesLabel: `Closes ${formatTimeFromNumber(toCentralTime(closesAt).time)}`,
+    opensLabel: 'Opens 07:00 AM',
+  };
+};

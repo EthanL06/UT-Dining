@@ -21,7 +21,7 @@ import { haptics } from '~/utils/haptics';
 import { useLocationName } from '~/utils/locations';
 import { log } from '~/utils/log';
 
-const placeLink = (location: string) =>
+export const placeLink = (location: string) =>
   `${isDevVariant ? 'ut-dining-dev' : 'ut-dining'}://location/${encodeURIComponent(location)}`;
 
 export const useClosingActivity = (

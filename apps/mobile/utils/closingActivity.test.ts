@@ -1,7 +1,12 @@
 import type { ServiceHours } from '@ut-dining/core';
 import { describe, expect, it } from 'vitest';
 
-import { closingButton, isTrackingPlace, planClosingActivity } from './closingActivity';
+import {
+  closingButton,
+  isTrackingPlace,
+  planClosingActivity,
+  qaClosingActivityProps,
+} from './closingActivity';
 
 const closed = { isClosed: true, timeRanges: [] };
 const weekdays = (open: number, close: number): ServiceHours => {
@@ -93,5 +98,18 @@ describe('closingButton', () => {
   it('hides when closed or when the phone cannot show it', () => {
     expect(closingButton(true, 'closed', false)).toBe('hidden');
     expect(closingButton(false, 'trackable', false)).toBe('hidden');
+  });
+});
+
+describe('qaClosingActivityProps', () => {
+  it('closes the given number of minutes from now on the real clock', () => {
+    const now = new Date('2026-12-03T06:25:00Z');
+    expect(qaClosingActivityProps('J2 Dining', now, 2)).toEqual({
+      name: 'J2 Dining',
+      startedAt: now.getTime(),
+      closesAt: Date.parse('2026-12-03T06:27:00Z'),
+      closesLabel: 'Closes 12:27 AM',
+      opensLabel: 'Opens 07:00 AM',
+    });
   });
 });
