@@ -1,10 +1,8 @@
-import { TriangleAlert, X } from 'lucide-react-native';
+import { TriangleAlert } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
-import Reanimated, { FadeInDown, FadeOutDown, LinearTransition } from 'react-native-reanimated';
+import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PressableScale } from '~/components/ui/PressableScale';
-import { Text } from '~/components/ui/Text';
+import { Toast } from '~/components/ui/Toast';
 import { useNow } from '~/hooks/useNow';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
@@ -12,7 +10,6 @@ import { useStatusToastStore } from '~/store/useStatusToastStore';
 import { useTabAccessoryStore } from '~/store/useTabAccessoryStore';
 import { getStatusToast, previewServiceStatus } from '~/utils/serviceStatus';
 import { statusToastBottom, type TabBarAccessory } from '~/utils/statusToastPosition';
-import { useTheme } from '~/utils/theme';
 
 const useStatusToast = () => {
   const { data: live } = useServiceStatus();
@@ -27,7 +24,6 @@ const useStatusToast = () => {
 };
 
 export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const accessoryTop = useTabAccessoryStore((state) => state.accessoryTop);
@@ -42,9 +38,6 @@ export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
 
   if (!toast || dismissed === toast.kind) return null;
 
-  const isDown = toast.health === 'outage';
-  const accent = isDown ? theme.danger : theme.warning;
-  const accentSoft = isDown ? theme.dangerSoft : theme.warningSoft;
   const accessory: TabBarAccessory = !hasAccessory
     ? { kind: 'none' }
     : accessoryTop === null
@@ -53,60 +46,24 @@ export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
   const bottom = statusToastBottom({ windowHeight, safeAreaBottom: insets.bottom, accessory });
 
   return (
-    <Reanimated.View
+    <Toast
       key={toast.kind}
-      entering={FadeInDown.duration(250)}
-      exiting={FadeOutDown.duration(200)}
-      layout={LinearTransition.duration(250)}
-      accessibilityLiveRegion="polite"
-      style={{ position: 'absolute', left: 16, right: 16, bottom }}
-    >
-      <View
-        testID="status-toast"
-        className="flex-row items-center gap-x-3 rounded-[20px] py-3 pr-3 pl-3.5"
-        style={{
-          backgroundColor: theme.toast,
-          borderWidth: 0.5,
-          borderColor: theme.toastBorder,
-          borderCurve: 'continuous',
-          shadowColor: '#000',
-          shadowOpacity: 0.2,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 6 },
-        }}
-      >
-        <View
-          className="size-[34px] items-center justify-center rounded-full"
-          style={{ backgroundColor: accentSoft }}
-        >
-          <TriangleAlert size={17} color={accent} strokeWidth={2.2} />
-        </View>
-        <Pressable
-          testID="status-toast-open"
-          accessibilityRole="button"
-          accessibilityHint="Opens the UT Dining status page"
-          onPress={openStatusPage}
-          className="flex-1"
-        >
-          <Text variant="subheadline" emphasized color={theme.toastLabel}>
-            {toast.title}
-          </Text>
-          <Text variant="footnote" tone="secondary">
-            {toast.detail}
-          </Text>
-        </Pressable>
-        <PressableScale
-          testID="status-toast-hide"
-          accessibilityRole="button"
-          accessibilityLabel="Hide until it changes"
-          onPress={() => dismiss(toast.kind)}
-          hitSlop={8}
-          className="size-7 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.fill }}
-        >
-          <X size={13} color={theme.secondaryLabel} strokeWidth={3} />
-        </PressableScale>
-      </View>
-    </Reanimated.View>
+      testID="status-toast"
+      bottom={bottom}
+      title={toast.title}
+      detail={toast.detail}
+      icon={{ icon: TriangleAlert, tone: toast.health === 'outage' ? 'danger' : 'warning' }}
+      open={{
+        onPress: openStatusPage,
+        accessibilityHint: 'Opens the UT Dining status page',
+        testID: 'status-toast-open',
+      }}
+      dismiss={{
+        onPress: () => dismiss(toast.kind),
+        accessibilityLabel: 'Hide until it changes',
+        testID: 'status-toast-hide',
+      }}
+      animateLayout
+    />
   );
 };

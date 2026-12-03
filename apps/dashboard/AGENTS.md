@@ -7,6 +7,7 @@ Admin dashboard (Next.js 16 App Router, Mantine, Supabase SSR auth) on Vercel. R
 - Supabase types come from `@ut-dining/supabase`; hours and payment logic come from `@ut-dining/core`. Both ship TypeScript source, so they are in `transpilePackages`.
 - Vercel envs: Production uses the prod Supabase project, Preview and Development use the dev project. Never point a local run at production.
 - `make dashboard` runs it on :3000. CI builds it with placeholder Supabase env vars, so a build that reads env at import time breaks CI.
+- Drag-to-reorder rows (locations, credits) wrap their content in `SortableItem` from `components/dashboard/sortable-item.tsx`, which waits for the client before calling dnd-kit and hands the render function a `static` or `sortable` binding (node ref, style, handle ref, attributes and listeners). Biome's `use-sortable-item` plugin rejects `useSortable` anywhere else.
 - `next dev` keeps the block below up to date. Commit it when it changes.
 
 <!-- BEGIN:nextjs-agent-rules -->

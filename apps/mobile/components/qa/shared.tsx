@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from '@ut-dining/core';
 import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { Alert, Share } from 'react-native';
@@ -9,7 +10,7 @@ import { haptics } from '~/utils/haptics';
 export const ROW_INSET = 58;
 
 export const COLORS = {
-  orange: '#BF5700',
+  orange: BRAND_COLORS.burntOrange,
   blue: '#0A84FF',
   green: '#2E9E4F',
   red: '#E0463F',

@@ -1,24 +1,10 @@
-import type { AllergenKey, DietKey, FoodFlags } from '@ut-dining/core';
-
-export const DIET_LABELS: Record<DietKey, string> = {
-  vegan: 'Vegan',
-  vegetarian: 'Vegetarian',
-  halal: 'Halal',
-};
-
-export const ALLERGEN_LABELS: Record<AllergenKey, string> = {
-  milk: 'Milk',
-  egg: 'Eggs',
-  wheat: 'Wheat',
-  soy: 'Soy',
-  peanuts: 'Peanuts',
-  tree_nuts: 'Tree Nuts',
-  sesame_seeds: 'Sesame',
-  fish: 'Fish',
-  shellfish: 'Shellfish',
-  beef: 'Beef',
-  pork: 'Pork',
-};
+import {
+  ALLERGEN_LABELS,
+  type AllergenKey,
+  DIET_LABELS,
+  type DietKey,
+  type FoodFlags,
+} from '@ut-dining/core';
 
 const DIET_BADGES: { key: DietKey; text: string; className: string }[] = [
   { key: 'vegan', text: 'V', className: 'bg-[#0b7fa8] text-white' },

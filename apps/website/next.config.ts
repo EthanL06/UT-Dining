@@ -7,8 +7,9 @@ const nextConfig: NextConfig = {
   ...(staticExport ? { output: 'export' as const, images: { unoptimized: true } } : {}),
   basePath,
   trailingSlash: true,
-  pageExtensions: staticExport ? ['tsx', 'ts'] : ['tsx', 'ts', 'dynamic.tsx'],
+  pageExtensions: staticExport ? ['tsx', 'ts', 'static.tsx'] : ['tsx', 'ts', 'dynamic.tsx'],
   poweredByHeader: false,
+  turbopack: { rules: { '*.md': { type: 'text' } } },
   transpilePackages: ['@ut-dining/core'],
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
 };

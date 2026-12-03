@@ -1,4 +1,4 @@
-import { daysBetweenDateKeys, formatCentral, toCentralTime } from '@ut-dining/core';
+import { BRAND_COLORS, daysBetweenDateKeys, formatCentral, toCentralTime } from '@ut-dining/core';
 import { type Href, router, Stack, useFocusEffect } from 'expo-router';
 import {
   Bell,
@@ -13,6 +13,7 @@ import {
 import { useCallback, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { TabSwipe } from '~/components/TabSwipe';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { GroupedSection } from '~/components/ui/Grouped';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { Text } from '~/components/ui/Text';
@@ -34,7 +35,7 @@ export interface Notification {
 }
 
 const TYPE_STYLE: Record<string, { Icon: LucideIcon; color: string }> = {
-  'Food Alert': { Icon: ChefHat, color: '#BF5700' },
+  'Food Alert': { Icon: ChefHat, color: BRAND_COLORS.burntOrange },
   'Location Update': { Icon: MapPin, color: '#C8372D' },
   'Special Alert': { Icon: Star, color: '#D9822B' },
   'System Announcement': { Icon: Megaphone, color: '#636366' },
@@ -197,13 +198,11 @@ const Notifications = () => {
           contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 }}
         >
           {groups.length === 0 ? (
-            <View className="mx-8 mt-12 items-center gap-y-2">
-              <Bell size={36} color={theme.tertiaryLabel} />
-              <Text variant="headline">No Notifications Yet</Text>
-              <Text variant="subheadline" tone="secondary" className="text-center">
-                We'll notify you about your favorite foods and dining location updates.
-              </Text>
-            </View>
+            <EmptyState
+              icon={Bell}
+              title="No Notifications Yet"
+              body="We'll notify you about your favorite foods and dining location updates."
+            />
           ) : (
             groups.map((group) => (
               <GroupedSection key={group.name} header={group.name}>
