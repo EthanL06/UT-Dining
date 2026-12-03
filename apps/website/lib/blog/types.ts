@@ -27,7 +27,7 @@ export type Visual =
 
 export type Step = { title: string; body?: string; visual?: Visual };
 
-export type HallNote = { name: string; short: string; where: string; knownFor: string };
+export type HallNote = { name: string; short: string; where: string };
 
 export type PostBody =
   | { kind: 'steps'; numbered: boolean; steps: Step[] }

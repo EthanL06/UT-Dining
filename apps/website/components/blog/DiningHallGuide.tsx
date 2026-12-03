@@ -57,7 +57,6 @@ export function DiningHallGuide({ halls, notes }: { halls: DiningHall[]; notes: 
           <div key={note.name} className="bg-tile rounded-[22px] p-6">
             <p className="text-muted text-[13px]">{note.where}</p>
             <p className="mt-1.5 text-[28px] font-bold tracking-tight">{note.short}</p>
-            <p className="mt-2.5">{note.knownFor}</p>
           </div>
         ))}
       </div>
