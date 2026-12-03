@@ -19,8 +19,7 @@
         "packages/**/*.tsx",
         "!**/*.test.ts",
         "!**/*.test.tsx",
-        "!packages/core/src/central-time.ts",
-        "!apps/mobile/utils/date.ts"
+        "!packages/core/src/central-time.ts"
       ]
     },
     {
@@ -223,8 +222,8 @@
                     "importNames": ["Text", "TextInput", "Image", "ImageBackground"],
                     "message": "Use Text or TextInput from ~/components/ui/Text so every label uses the shared type scale, and Image from ~/components/ui/Image (expo-image) for caching and the shared styling."
                   },
-                  "date-fns": "Dates go through ~/utils/date so every day and time is computed in Central time.",
-                  "date-fns-tz": "Dates go through ~/utils/date so every day and time is computed in Central time."
+                  "date-fns": "Use the Central-time helpers in @ut-dining/core (formatCentralDateKey, addDaysToDateKey, daysBetweenDateKeys) so every day and time is computed in Central time.",
+                  "date-fns-tz": "Use the Central-time helpers in @ut-dining/core (formatCentralDateKey, addDaysToDateKey, daysBetweenDateKeys) so every day and time is computed in Central time."
                 },
                 "patterns": [
                   {
@@ -260,8 +259,8 @@
                     "importNames": ["Text", "TextInput", "Image", "ImageBackground"],
                     "message": "Use Text or TextInput from ~/components/ui/Text so every label uses the shared type scale, and Image from ~/components/ui/Image (expo-image) for caching and the shared styling."
                   },
-                  "date-fns": "Dates go through ~/utils/date so every day and time is computed in Central time.",
-                  "date-fns-tz": "Dates go through ~/utils/date so every day and time is computed in Central time."
+                  "date-fns": "Use the Central-time helpers in @ut-dining/core (formatCentralDateKey, addDaysToDateKey, daysBetweenDateKeys) so every day and time is computed in Central time.",
+                  "date-fns-tz": "Use the Central-time helpers in @ut-dining/core (formatCentralDateKey, addDaysToDateKey, daysBetweenDateKeys) so every day and time is computed in Central time."
                 }
               }
             }
@@ -307,8 +306,8 @@
                 "paths": {
                   "expo-haptics": "Use the helpers in ~/utils/haptics so every interaction gets the same feedback.",
                   "@supabase/supabase-js": "Screens read the SQLite cache through hooks. Only services/ talks to Supabase; add the table to the sync instead.",
-                  "date-fns": "Dates go through ~/utils/date so every day and time is computed in Central time.",
-                  "date-fns-tz": "Dates go through ~/utils/date so every day and time is computed in Central time."
+                  "date-fns": "Use the Central-time helpers in @ut-dining/core (formatCentralDateKey, addDaysToDateKey, daysBetweenDateKeys) so every day and time is computed in Central time.",
+                  "date-fns-tz": "Use the Central-time helpers in @ut-dining/core (formatCentralDateKey, addDaysToDateKey, daysBetweenDateKeys) so every day and time is computed in Central time."
                 },
                 "patterns": [
                   {
@@ -338,16 +337,6 @@
         "rules": {
           "style": {
             "noExcessiveLinesPerFile": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/mobile/utils/date.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": "off"
           }
         }
       }
