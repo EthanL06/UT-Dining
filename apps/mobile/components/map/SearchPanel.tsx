@@ -1,5 +1,6 @@
 import { Building2, Clock, Search, UtensilsCrossed } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
+import { Chip } from '~/components/ui/Chip';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { type Coordinates, type Place, walkFrom } from '~/utils/mapPlaces';
@@ -33,27 +34,23 @@ const QuickSearch = ({
   type: string;
   onPress: () => void;
 }) => {
-  const theme = useTheme();
   const Icon = PLACE_ICONS[type];
   const color = usePlaceColor(type);
   return (
-    <PressableScale
+    <Chip
       testID={`map-quick-${type}`}
-      accessibilityRole="button"
+      label={label}
+      leadingCircle
+      leading={
+        <View
+          className="size-6 items-center justify-center rounded-full"
+          style={{ backgroundColor: color }}
+        >
+          {Icon && <Icon size={13} color="#FFFFFF" />}
+        </View>
+      }
       onPress={onPress}
-      className="h-[34px] flex-row items-center gap-x-1.5 rounded-full pr-3.5 pl-1.5"
-      style={{ backgroundColor: theme.fill }}
-    >
-      <View
-        className="size-6 items-center justify-center rounded-full"
-        style={{ backgroundColor: color }}
-      >
-        {Icon && <Icon size={13} color="#FFFFFF" />}
-      </View>
-      <Text variant="subheadline" emphasized>
-        {label}
-      </Text>
-    </PressableScale>
+    />
   );
 };
 
