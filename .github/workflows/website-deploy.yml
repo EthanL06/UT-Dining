@@ -10,11 +10,8 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - .github/workflows/website-deploy.yml
-  workflow_run:
-    workflows: [Scrape menus]
-    types: [completed]
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 */3 * * *'
   workflow_dispatch:
 
 env:
@@ -32,9 +29,6 @@ jobs:
               && format('["{0}"]', github.ref_name)
               || '["main","staging"]'
           ) }}
-    if: >-
-      contains(fromJSON('["push","workflow_dispatch","schedule"]'), github.event_name) ||
-      github.event.workflow_run.conclusion == 'success'
     concurrency:
       group: website-deploy-${{ matrix.branch }}
       cancel-in-progress: false

@@ -15,7 +15,8 @@ const view: FoundShareView = {
   note: null,
 };
 
-const scriptBody = (html: string) => html.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, '');
+const scriptBody = (html: string) =>
+  html.replace(/^<script[^>]*>/i, '').replace(/<\/script>$/i, '');
 
 describe('share view embedding', () => {
   it('round-trips a view through the page', () => {

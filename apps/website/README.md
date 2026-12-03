@@ -28,7 +28,7 @@ WEBSITE_STATIC_EXPORT=1 pnpm --filter @ut-dining/website build   # static copy i
 
 ## Deployment
 
-The site is a static export on Cloudflare Workers static assets, with a small Worker (`worker/index.ts`) that fills in share links. `.github/workflows/website-deploy.yml` deploys `staging` to the `ut-dining-website-staging` Worker (dev Supabase, not indexed) and `main` to the `ut-dining-website` Worker (prod Supabase), on every push, after every production scrape and every 6 hours. Pull requests get a static preview from `website-preview.yml`, without the share pages.
+The site is a static export on Cloudflare Workers static assets, with a small Worker (`worker/index.ts`) that fills in share links. `.github/workflows/website-deploy.yml` deploys `staging` to the `ut-dining-website-staging` Worker (dev Supabase, not indexed) and `main` to the `ut-dining-website` Worker (prod Supabase), on every push and every 3 hours. Pull requests get a static preview from `website-preview.yml`, without the share pages.
 
 To try the Worker locally:
 
