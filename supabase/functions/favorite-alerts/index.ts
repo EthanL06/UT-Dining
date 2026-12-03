@@ -10,6 +10,7 @@ import {
   isAlertHour,
 } from '../_shared/favorite-alerts.ts';
 import {
+  checkReceiptsLater,
   createDeviceStore,
   json,
   type PushMessage,
@@ -109,9 +110,9 @@ Deno.serve(async (req) => {
     return json({ success: true, date, devices: 0 });
   }
 
-  const { report, deadTokens, acceptedTokens } = await sendMessages(messages, {
-    accessToken: Deno.env.get('EXPO_ACCESS_TOKEN'),
-  });
+  const pushOptions = { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') };
+  const { report, deadTokens, acceptedTokens, tickets } = await sendMessages(messages, pushOptions);
+  checkReceiptsLater(devices, tickets, pushOptions);
 
   const sends = acceptedTokens.flatMap((token) => {
     const row = deviceByToken.get(token);

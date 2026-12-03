@@ -23,10 +23,26 @@ const useStatusToast = () => {
   };
 };
 
-export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
+export const useTabToastBottom = (hasAccessory: boolean) => {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const accessoryTop = useTabAccessoryStore((state) => state.accessoryTop);
+  const accessory: TabBarAccessory = !hasAccessory
+    ? { kind: 'none' }
+    : accessoryTop === null
+      ? { kind: 'measuring' }
+      : { kind: 'shown', top: accessoryTop };
+  return statusToastBottom({ windowHeight, safeAreaBottom: insets.bottom, accessory });
+};
+
+export const useStatusToastShown = () => {
+  const { toast } = useStatusToast();
+  const dismissed = useStatusToastStore((state) => state.dismissed);
+  return toast !== null && dismissed !== toast.kind;
+};
+
+export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
+  const bottom = useTabToastBottom(hasAccessory);
   const { loaded, toast } = useStatusToast();
   const dismissed = useStatusToastStore((state) => state.dismissed);
   const dismiss = useStatusToastStore((state) => state.dismiss);
@@ -37,13 +53,6 @@ export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
   }, [loaded, toast, dismissed, clearDismissed]);
 
   if (!toast || dismissed === toast.kind) return null;
-
-  const accessory: TabBarAccessory = !hasAccessory
-    ? { kind: 'none' }
-    : accessoryTop === null
-      ? { kind: 'measuring' }
-      : { kind: 'shown', top: accessoryTop };
-  const bottom = statusToastBottom({ windowHeight, safeAreaBottom: insets.bottom, accessory });
 
   return (
     <Toast

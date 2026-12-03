@@ -2,7 +2,14 @@ import { log } from '../_shared/log.ts';
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { createCallerCheck } from '../_shared/callers.ts';
-import { broadcast, createDeviceStore, json, pruneDeadTokens, sendPush } from '../_shared/push.ts';
+import {
+  broadcast,
+  checkReceiptsLater,
+  createDeviceStore,
+  json,
+  pruneDeadTokens,
+  sendPush,
+} from '../_shared/push.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -31,11 +38,13 @@ const sendToDevices = async (
   const tokens = [
     ...new Set((data ?? []).flatMap((row) => (row.push_token ? [row.push_token] : []))),
   ];
-  const { report, deadTokens } = await sendPush(
+  const pushOptions = { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') };
+  const { report, deadTokens, tickets } = await sendPush(
     tokens,
     { ...content, data: { ...content.data, audience: 'personal' } },
-    { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') },
+    pushOptions,
   );
+  checkReceiptsLater(devices, tickets, pushOptions);
   if (deadTokens.length > 0) report.removedTokens = await pruneDeadTokens(devices, deadTokens);
   return report;
 };

@@ -5,6 +5,7 @@ import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EdgeSwipeDismissal } from '~/components/EdgeSwipeDismissal';
 import type { RowPosition } from '~/components/FoodComponent';
+import { MenuFreshnessToast, useMenuFreshnessToast } from '~/components/MenuFreshnessToast';
 import { StaggerIn } from '~/components/motion/StaggerIn';
 import { ReportMenuFooter } from '~/components/report/ReportMenuFooter';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
@@ -14,6 +15,7 @@ import { Text, type TextInputHandle } from '~/components/ui/Text';
 import type { ListItem } from '~/hooks/useCategoryExpansion';
 import { useCategoryExpansion } from '~/hooks/useCategoryExpansion';
 import { useDebounce } from '~/hooks/useDebounce';
+import { useDishScores } from '~/hooks/useDishScores';
 import { useFavoriteActions, useLocationFavorites } from '~/hooks/useFavorites';
 import { useMenuData } from '~/hooks/useMenuData';
 import { MENU_SYNC_QUERY_KEY } from '~/hooks/useMenuSync';
@@ -51,6 +53,7 @@ const inMealPlan =
 
 const SKELETON_SECTIONS = [4, 3];
 const MENU_WINDOW_SIZE = 5;
+const FRESHNESS_TOAST_CLEARANCE = 80;
 
 const useSkeletonItems = (): ListItem[] => {
   return React.useMemo(() => {
@@ -84,6 +87,7 @@ const Location = () => {
     filters: menuFilters,
   } = useMenuData(location, selectedDate, linkedMenu);
   const isSyncing = useIsFetching({ queryKey: MENU_SYNC_QUERY_KEY }) > 0;
+  const freshnessToastNow = useMenuFreshnessToast();
   const { collapsed, toggleCategory, resetExpandedCategories, source, cache } =
     useCategoryExpansion(data);
   const favoriteActions = useFavoriteActions();
@@ -120,6 +124,7 @@ const Location = () => {
   }, [location, setLastOpenedLocation]);
 
   const favorites = useLocationFavorites(location);
+  const { scoreFor } = useDishScores();
 
   const foodNames = useMemo(
     () => source.flatMap((category) => category.foods.map((food) => food.data.name ?? null)),
@@ -163,8 +168,8 @@ const Location = () => {
   const skeletonItems = useSkeletonItems();
 
   const extraData = useMemo(
-    () => [favoriteNames, canMealPlan, selecting, selectedIds],
-    [favoriteNames, canMealPlan, selecting, selectedIds],
+    () => [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
+    [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
   );
 
   const listRef = useRef<FlatList<ListItem>>(null);
@@ -282,6 +287,7 @@ const Location = () => {
                 location={location as string}
                 date={selectedDate}
                 isFavorite={favoriteNames.has(item.data.name ?? '')}
+                dishScore={scoreFor(location, item.data.name ?? '')}
                 canMealPlan={canMealPlan}
                 selecting={selecting}
                 selected={selectedIds.has(item.id)}
@@ -309,6 +315,7 @@ const Location = () => {
       selectedDate,
       handleToggleCategory,
       favoriteNames,
+      scoreFor,
       canMealPlan,
       selecting,
       selectedIds,
@@ -346,6 +353,8 @@ const Location = () => {
     );
   }, [menuStatus, isSyncing, debouncedSearchQuery, activeFilters]);
 
+  const freshnessToast = selecting ? null : freshnessToastNow;
+
   return (
     <>
       <EdgeSwipeDismissal />
@@ -374,7 +383,10 @@ const Location = () => {
         removeClippedSubviews
         windowSize={MENU_WINDOW_SIZE}
         contentContainerStyle={{
-          paddingBottom: insets.bottom + (selecting ? 96 : SCROLL_TO_TOP_CLEARANCE),
+          paddingBottom:
+            insets.bottom +
+            (selecting ? 96 : SCROLL_TO_TOP_CLEARANCE) +
+            (freshnessToast ? FRESHNESS_TOAST_CLEARANCE : 0),
         }}
         ListHeaderComponent=<LocationHeader
           location={location}
@@ -441,6 +453,10 @@ const Location = () => {
           }}
         />
       )}
+      <MenuFreshnessToast
+        toast={freshnessToast}
+        bottom={showScrollToTop ? SCROLL_TO_TOP_CLEARANCE : insets.bottom + 16}
+      />
       <CountdownToast location={location} bottom={insets.bottom + 16} />
       <ReportSentToast bottom={insets.bottom + 12} />
     </>
