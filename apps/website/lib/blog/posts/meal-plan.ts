@@ -47,7 +47,9 @@ export const mealPlan: Post = {
     ],
   },
   next: {
-    title: 'Pick the best foods first.',
-    links: [{ label: 'Hit your protein goal', href: '/blog/protein-at-ut-dining-halls/' }],
+    title: 'Not sure where to eat?',
+    links: [
+      { label: 'Find a dish at every hall', href: '/blog/find-a-dish-at-every-dining-hall/' },
+    ],
   },
 };

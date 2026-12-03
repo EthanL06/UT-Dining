@@ -9,7 +9,7 @@ import { search } from './posts/search';
 import { twoWeeks } from './posts/two-weeks';
 import type { Post } from './types';
 
-const allPosts: Post[] = [
+export const allPosts: Post[] = [
   protein,
   diningHalls,
   search,

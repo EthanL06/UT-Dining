@@ -8,6 +8,7 @@ export const protein: Post = {
   dek: 'Sort any menu by protein in two taps.',
   category: 'Guide',
   date: '2026-12-03',
+  draft: true,
   cover: {
     kind: 'phone',
     tone: 'accent',

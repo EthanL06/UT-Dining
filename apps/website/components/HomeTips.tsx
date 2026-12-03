@@ -3,10 +3,17 @@ import { BlogTile } from '@/components/blog/BlogTile';
 import { getPost } from '@/lib/blog/posts';
 import type { Post } from '@/lib/blog/types';
 
-const TIP_SLUGS = ['protein-at-ut-dining-halls', 'meal-plan', 'microwaves-on-campus'];
+const TIP_SLUGS = [
+  'protein-at-ut-dining-halls',
+  'meal-plan',
+  'microwaves-on-campus',
+  'find-a-dish-at-every-dining-hall',
+];
 
 export function HomeTips() {
-  const tips = TIP_SLUGS.map(getPost).filter((post): post is Post => post !== undefined);
+  const tips = TIP_SLUGS.map(getPost)
+    .filter((post): post is Post => post !== undefined)
+    .slice(0, 3);
   return (
     <section className="mx-auto mt-16 max-w-290 px-6 md:mt-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
