@@ -110,7 +110,7 @@ export function LocationRow({
 
           {location.has_menus && (
             <Tooltip label={'Has menus'} position="top">
-              <ActionIcon variant="subtle" color={'orange'}>
+              <ActionIcon variant="subtle" color={'orange'} aria-label="Has menus">
                 <IconChefHat size={16} />
               </ActionIcon>
             </Tooltip>
@@ -214,7 +214,7 @@ export function LocationRow({
 
           <Menu shadow="md" width={150}>
             <Menu.Target>
-              <ActionIcon variant="subtle" color="gray">
+              <ActionIcon variant="subtle" color="gray" aria-label="More actions">
                 <IconDots size={16} />
               </ActionIcon>
             </Menu.Target>
