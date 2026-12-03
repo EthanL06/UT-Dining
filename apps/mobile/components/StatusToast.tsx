@@ -1,7 +1,7 @@
 import { TriangleAlert, X } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
-import Reanimated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import { Pressable, useWindowDimensions, View } from 'react-native';
+import Reanimated, { FadeInDown, FadeOutDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
@@ -9,12 +9,10 @@ import { useNow } from '~/hooks/useNow';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useStatusToastStore } from '~/store/useStatusToastStore';
+import { useTabAccessoryStore } from '~/store/useTabAccessoryStore';
 import { getStatusToast, previewServiceStatus } from '~/utils/serviceStatus';
+import { statusToastBottom, type TabBarAccessory } from '~/utils/statusToastPosition';
 import { useTheme } from '~/utils/theme';
-
-const TAB_BAR_HEIGHT = 62;
-const ACCESSORY_HEIGHT = 56;
-const GAP = 12;
 
 const useStatusToast = () => {
   const { data: live } = useServiceStatus();
@@ -31,6 +29,8 @@ const useStatusToast = () => {
 export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const accessoryTop = useTabAccessoryStore((state) => state.accessoryTop);
   const { loaded, toast } = useStatusToast();
   const dismissed = useStatusToastStore((state) => state.dismissed);
   const dismiss = useStatusToastStore((state) => state.dismiss);
@@ -45,13 +45,19 @@ export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
   const isDown = toast.health === 'outage';
   const accent = isDown ? theme.danger : theme.warning;
   const accentSoft = isDown ? theme.dangerSoft : theme.warningSoft;
-  const bottom = insets.bottom + TAB_BAR_HEIGHT + (hasAccessory ? ACCESSORY_HEIGHT : 0) + GAP;
+  const accessory: TabBarAccessory = !hasAccessory
+    ? { kind: 'none' }
+    : accessoryTop === null
+      ? { kind: 'measuring' }
+      : { kind: 'shown', top: accessoryTop };
+  const bottom = statusToastBottom({ windowHeight, safeAreaBottom: insets.bottom, accessory });
 
   return (
     <Reanimated.View
       key={toast.kind}
       entering={FadeInDown.duration(250)}
       exiting={FadeOutDown.duration(200)}
+      layout={LinearTransition.duration(250)}
       accessibilityLiveRegion="polite"
       style={{ position: 'absolute', left: 16, right: 16, bottom }}
     >
