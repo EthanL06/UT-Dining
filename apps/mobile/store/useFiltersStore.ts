@@ -1,6 +1,14 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import {
+  DEFAULT_MENU_SORT,
+  defaultDirection,
+  type MenuSort,
+  parseMenuSort,
+  type SortBy,
+  type SortDirection,
+} from '~/utils/menuSort';
 import { zustandStorage } from './rnmmkv-storage';
 
 interface AllergenFilters {
@@ -18,6 +26,11 @@ export interface FiltersState {
     allergens: AllergenFilters;
     dietary: DietaryFilters;
   };
+  sort: MenuSort;
+  setSort: (sort: MenuSort) => void;
+  setSortBy: (by: SortBy) => void;
+  setSortDirection: (direction: SortDirection) => void;
+  toggleFavoritesFirst: () => void;
   toggleFavoriteFilter: () => void;
   toggleMealPlanFilter: () => void;
   toggleAllergenFilter: (allergen: string) => void;
@@ -33,6 +46,29 @@ export const useFiltersStore = create<FiltersState>()(
         mealPlan: false,
         allergens: {},
         dietary: {},
+      },
+      sort: DEFAULT_MENU_SORT,
+
+      setSort: (sort: MenuSort) => {
+        set({ sort });
+      },
+
+      setSortBy: (by: SortBy) => {
+        set((state) => ({
+          sort: {
+            ...state.sort,
+            by,
+            direction: defaultDirection(by),
+          },
+        }));
+      },
+
+      setSortDirection: (direction: SortDirection) => {
+        set((state) => ({ sort: { ...state.sort, direction } }));
+      },
+
+      toggleFavoritesFirst: () => {
+        set((state) => ({ sort: { ...state.sort, favoritesFirst: !state.sort.favoritesFirst } }));
       },
 
       toggleFavoriteFilter: () => {
@@ -85,12 +121,21 @@ export const useFiltersStore = create<FiltersState>()(
             allergens: {},
             dietary: {},
           },
+          sort: DEFAULT_MENU_SORT,
         });
       },
     }),
     {
       name: 'filters-storage',
       storage: createJSONStorage(() => zustandStorage),
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<FiltersState>;
+        return {
+          ...current,
+          ...saved,
+          sort: parseMenuSort(saved.sort),
+        };
+      },
     },
   ),
 );

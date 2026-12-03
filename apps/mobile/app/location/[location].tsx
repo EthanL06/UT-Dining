@@ -100,6 +100,7 @@ const Location = () => {
   useRatingPromptOnMenuView(menuStatus === 'ready', foodNames, favorites);
 
   const activeFilters = useDeferredValue(useFiltersStore((state) => state.filters));
+  const activeSort = useDeferredValue(useFiltersStore((state) => state.sort));
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
@@ -128,8 +129,8 @@ const Location = () => {
     [debouncedSearchQuery, activeFilters, favorites, mealPlanItems, location, selectedMenu],
   );
   const rows = useMemo(
-    () => buildMenuRows(source, { collapsed, matches }, cache),
-    [source, collapsed, matches, cache],
+    () => buildMenuRows(source, { collapsed, matches, sort: activeSort, favoriteNames }, cache),
+    [source, collapsed, matches, activeSort, favoriteNames, cache],
   );
   const skeletonItems = useSkeletonItems();
 
