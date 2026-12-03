@@ -7,11 +7,11 @@ import {
   MapPin,
   Store,
   UtensilsCrossed,
-  X,
 } from 'lucide-react-native';
 import { useReducer } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
-import { GlassButton } from '~/components/ui/Glass';
+import { SheetHeader } from '~/components/sheets/SheetParts';
+import { Chip } from '~/components/ui/Chip';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text, TextInput } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
@@ -80,7 +80,7 @@ const notePlaceholder = (start: ReportStart, report: ReportKind) => {
   }
 };
 
-const Chip = ({
+const ReportChip = ({
   testID,
   label,
   Icon,
@@ -99,20 +99,17 @@ const Chip = ({
   const color = selected ? '#FFFFFF' : theme.label;
 
   return (
-    <PressableScale
+    <Chip
       testID={testID}
-      accessibilityRole="radio"
-      accessibilityState={{ selected, disabled }}
+      label={label}
+      selected={selected}
       disabled={disabled}
+      size="md"
+      surface="sheet"
+      role="radio"
+      leading={Icon && <Icon size={17} color={color} strokeWidth={2.2} />}
       onPress={onPress}
-      className="h-10 flex-row items-center gap-x-1.5 rounded-full px-3.5"
-      style={{ backgroundColor: selected ? theme.tint : theme.sheetCard }}
-    >
-      {Icon && <Icon size={17} color={color} strokeWidth={2.2} />}
-      <Text variant="subheadline" emphasized color={color}>
-        {label}
-      </Text>
-    </PressableScale>
+    />
   );
 };
 
@@ -162,30 +159,13 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
       onPress={Keyboard.dismiss}
       style={{ backgroundColor: theme.sheet }}
     >
-      <View className="flex-row items-start gap-x-3 px-4 pt-6 pb-4">
-        <View className="flex-1">
-          <Text
-            variant="title2"
-            emphasized
-            accessibilityRole="header"
-            lineBreakStrategyIOS="standard"
-          >
-            {reportHeading(start, placeName)}
-          </Text>
-          <Text variant="subheadline" tone="secondary" numberOfLines={1} className="mt-1">
-            {subtitleFor(start, placeName, payload)}
-          </Text>
-        </View>
-        <GlassButton
-          testID="report-close-button"
-          accessibilityLabel="Close"
-          size={36}
-          fallbackColor={theme.sheetCard}
-          tintColor={theme.sheetCard}
-          onPress={() => router.back()}
-        >
-          <X size={16} color={theme.label} strokeWidth={2.6} />
-        </GlassButton>
+      <View className="pt-5">
+        <SheetHeader
+          title={reportHeading(start, placeName)}
+          subtitle={subtitleFor(start, placeName, payload)}
+          align="leading"
+          dismiss={{ kind: 'close', testID: 'report-close-button', onPress: () => router.back() }}
+        />
       </View>
 
       {step.kind === 'editing' && (
@@ -197,7 +177,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                   {reportKinds(locationData?.has_menus ?? false).map((choice) => {
                     const kind = choice.id as ReportKind;
                     return (
-                      <Chip
+                      <ReportChip
                         key={kind}
                         testID={`report-kind-${kind}`}
                         label={choice.label}
@@ -221,7 +201,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                   </Text>
                   <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
                     {detailChoices(step.report, start).map((choice) => (
-                      <Chip
+                      <ReportChip
                         key={choice.id}
                         testID={`report-detail-${choice.id}`}
                         label={choice.label}
