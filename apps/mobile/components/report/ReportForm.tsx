@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { useReducer } from 'react';
-import { View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import { GlassButton } from '~/components/ui/Glass';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text, TextInput } from '~/components/ui/Text';
@@ -157,7 +157,11 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
   };
 
   return (
-    <View style={{ backgroundColor: theme.sheet }}>
+    <Pressable
+      accessible={false}
+      onPress={Keyboard.dismiss}
+      style={{ backgroundColor: theme.sheet }}
+    >
       <View className="flex-row items-start gap-x-3 px-4 pt-6 pb-4">
         <View className="flex-1">
           <Text
@@ -242,6 +246,8 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                     testID="report-note-input"
                     accessibilityLabel="Note"
                     multiline
+                    returnKeyType="done"
+                    submitBehavior="blurAndSubmit"
                     maxLength={NOTE_LIMIT}
                     value={step.note}
                     editable={!sending}
@@ -324,6 +330,6 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
           </View>
         </>
       )}
-    </View>
+    </Pressable>
   );
 };
