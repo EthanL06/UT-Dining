@@ -12,7 +12,7 @@ tags:
 - repeat:
     while:
       notVisible: Know when a hall closes
-    times: 4
+    times: 5
     commands:
       - tapOn:
           id: onboarding-next-button

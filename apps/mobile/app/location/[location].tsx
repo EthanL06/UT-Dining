@@ -1,4 +1,5 @@
 import { useIsFetching } from '@tanstack/react-query';
+import { isHidingAllergies } from '@ut-dining/core';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
@@ -24,6 +25,7 @@ import { useRatingPromptOnMenuView } from '~/hooks/useRatingPromptOnMenuView';
 import { SCROLL_TO_TOP_CLEARANCE, useScrollToTop } from '~/hooks/useScrollToTop';
 import { analytics } from '~/services/analytics/posthog';
 import type { FoodItem } from '~/services/database/database';
+import { useAllergyProfile } from '~/store/useAllergyProfileStore';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { mealPlanItemId, useMealPlanItems } from '~/store/useMealPlanStore';
 import { useMealStripStore } from '~/store/useMealStripStore';
@@ -134,6 +136,7 @@ const Location = () => {
 
   const activeFilters = useDeferredValue(useFiltersStore((state) => state.filters));
   const activeSort = useDeferredValue(useFiltersStore((state) => state.sort));
+  const allergyProfile = useAllergyProfile();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
@@ -153,13 +156,22 @@ const Location = () => {
         query: debouncedSearchQuery,
         filters: activeFilters,
         favorites,
+        allergyProfile,
         isInMealPlan: inMealPlan(
           new Set(mealPlanItems.map((item) => item.id)),
           location as string,
           selectedMenu ?? '',
         ),
       }),
-    [debouncedSearchQuery, activeFilters, favorites, mealPlanItems, location, selectedMenu],
+    [
+      debouncedSearchQuery,
+      activeFilters,
+      favorites,
+      allergyProfile,
+      mealPlanItems,
+      location,
+      selectedMenu,
+    ],
   );
   const rows = useMemo(
     () => buildMenuRows(source, { collapsed, matches, sort: activeSort, favoriteNames }, cache),
@@ -330,6 +342,7 @@ const Location = () => {
       syncing: isSyncing,
       searching: debouncedSearchQuery !== '',
       filtering: hasActiveFilters(activeFilters),
+      hidingAllergies: isHidingAllergies(allergyProfile),
     });
     if (empty.kind === 'skeleton') return null;
     if (empty.kind === 'syncing') {
@@ -351,7 +364,7 @@ const Location = () => {
         </Text>
       </View>
     );
-  }, [menuStatus, isSyncing, debouncedSearchQuery, activeFilters]);
+  }, [menuStatus, isSyncing, debouncedSearchQuery, activeFilters, allergyProfile]);
 
   const freshnessToast = selecting ? null : freshnessToastNow;
 
