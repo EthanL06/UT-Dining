@@ -1,14 +1,29 @@
+import { LUCKY_LAB_URL, type VendorPage } from './vendors.ts';
+
 export interface PlaceSource {
   location: string;
   hoursRow?: string;
   uhdPage?: string;
   unionsTruck?: string;
+  offTruckList?: boolean;
+  vendor?: VendorPage;
 }
 
 const uhd = (list: 'restaurants' | 'coffee-shops' | 'convenience-stores', slug: string) =>
   `https://housing.utexas.edu/dining/dining-locations/${list}/${slug}`;
 
 const truck = (slug: string) => `https://universityunions.utexas.edu/eat/food-trucks/${slug}`;
+
+const luckyLab = (building: string): VendorPage => ({
+  kind: 'lucky-lab',
+  url: LUCKY_LAB_URL,
+  building,
+});
+
+const osCafe = (slug: string): VendorPage => ({
+  kind: 'os-cafe',
+  url: `https://www.oscampuscafe.com/locations/${slug}/`,
+});
 
 export const PLACE_SOURCES: PlaceSource[] = [
   { location: 'J2 Dining', hoursRow: 'J2 Dining' },
@@ -85,7 +100,7 @@ export const PLACE_SOURCES: PlaceSource[] = [
     uhdPage: uhd('coffee-shops', 'prufrocks'),
   },
   {
-    location: 'Coffee Union House',
+    location: 'Union Coffee House',
     hoursRow: 'Union Coffee House',
     uhdPage: uhd('coffee-shops', 'union-coffee-house'),
   },
@@ -135,4 +150,14 @@ export const PLACE_SOURCES: PlaceSource[] = [
   { location: 'Frios Gourmet Pops', unionsTruck: truck('frios-gourmet-pops') },
   { location: 'Kriya Matcha', unionsTruck: 'https://universityunions.utexas.edu/kriya-matcha' },
   { location: 'Tacowey', unionsTruck: truck('tacowey') },
+  { location: 'Guatemala Love', unionsTruck: truck('guatemala-love'), offTruckList: true },
+  { location: 'Lucky Lab Coffee — GDC', vendor: luckyLab('GDC') },
+  { location: 'Lucky Lab Coffee — JGB', vendor: luckyLab('JGB') },
+  { location: 'Lucky Lab Coffee — DMC', vendor: luckyLab('DMC') },
+  { location: 'Lucky Lab Coffee — CMA', vendor: luckyLab('CMA') },
+  {
+    location: "O's Campus Café — EER",
+    vendor: osCafe('engineering-education-and-research-center-eer'),
+  },
+  { location: "O's Campus Café — POB", vendor: osCafe('peter-odonnell-building-pob') },
 ];
