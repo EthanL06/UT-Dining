@@ -59,7 +59,7 @@ export const BrowseList = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-x-2 px-4 pb-3"
+        contentContainerClassName="items-center gap-x-2 px-4 pb-3"
       >
         {MAP_FILTERS.map((filter) => {
           const isOn = filters.has(filter.id);
