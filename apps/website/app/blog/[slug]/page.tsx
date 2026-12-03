@@ -14,7 +14,8 @@ import { pageMetadata } from '@/lib/site';
 export const revalidate = 3600;
 export const dynamicParams = false;
 
-const linkClass = 'text-accent rounded-full bg-white px-5 py-3.5 font-semibold hover:opacity-90';
+const linkClass =
+  'press text-accent inline-block rounded-full bg-white px-5 py-3.5 font-semibold hover:opacity-90';
 
 type Params = { params: Promise<{ slug: string }> };
 

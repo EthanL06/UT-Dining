@@ -35,7 +35,7 @@ function Status({ place, now }: { place: Place; now: ZonedNow }) {
 export function PlaceList({ places, selectedId, now, search, onSearch, onSelect }: Props) {
   return (
     <aside className="flex w-full flex-col gap-3 lg:sticky lg:top-4 lg:w-64 lg:shrink-0">
-      <label className="bg-tile text-muted flex h-11 items-center gap-2 rounded-2xl px-3.5">
+      <label className="bg-tile text-muted focus-within:text-accent-text focus-within:ring-accent/25 flex h-11 items-center gap-2 rounded-2xl px-3.5 transition-[box-shadow,color] duration-200 focus-within:ring-2">
         <Search size={17} aria-hidden />
         <span className="sr-only">Search every menu</span>
         <input
@@ -50,7 +50,7 @@ export function PlaceList({ places, selectedId, now, search, onSearch, onSelect 
             type="button"
             aria-label="Clear search"
             onClick={() => onSearch('')}
-            className="hover:text-ink"
+            className="hover:text-ink animate-pop-in"
           >
             <X size={16} aria-hidden />
           </button>
@@ -89,7 +89,7 @@ export function PlaceList({ places, selectedId, now, search, onSearch, onSelect 
                   type="button"
                   aria-current={place.id === selectedId ? 'true' : undefined}
                   onClick={() => onSelect(place.id)}
-                  className="hover:bg-bg aria-[current=true]:bg-bg flex w-full flex-col gap-0.5 rounded-2xl px-3 py-2.5 text-left"
+                  className="press hover:bg-bg aria-[current=true]:bg-bg flex w-full flex-col gap-0.5 rounded-2xl px-3 py-2.5 text-left"
                 >
                   <span className="font-semibold">{place.name}</span>
                   <Status place={place} now={now} />

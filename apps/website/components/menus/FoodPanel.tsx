@@ -8,7 +8,7 @@ import {
   type MenuFood,
   nutrientAmount,
 } from '@ut-dining/core';
-import { Flame, Heart, X } from 'lucide-react';
+import { Check, Flame, Heart, Plus, X } from 'lucide-react';
 import { FoodBadges } from './FoodBadges';
 
 const FACTS = [
@@ -57,7 +57,7 @@ export function FoodPanel({
   const contains = flags ? ALLERGEN_KEYS.filter((key) => flags[key]) : [];
   const diets = flags ? DIET_KEYS.filter((key) => flags[key]) : [];
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="animate-rise flex flex-col gap-3.5">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-2xl leading-tight font-extrabold tracking-[-0.01em]">{food.name}</h2>
@@ -67,7 +67,7 @@ export function FoodPanel({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="bg-bg flex size-8 shrink-0 items-center justify-center rounded-full"
+          className="press bg-bg flex size-8 shrink-0 items-center justify-center rounded-full"
         >
           <X size={16} aria-hidden />
         </button>
@@ -152,11 +152,12 @@ export function FoodPanel({
           type="button"
           aria-pressed={favorite}
           onClick={onFavorite}
-          className="bg-bg flex h-11.5 items-center justify-center gap-1.5 rounded-full font-semibold"
+          className="press bg-bg flex h-11.5 items-center justify-center gap-1.5 rounded-full font-semibold"
         >
           <Heart
+            key={String(favorite)}
             size={16}
-            className={favorite ? 'fill-accent text-accent' : 'text-accent'}
+            className={favorite ? 'fill-accent text-accent animate-heart-pop' : 'text-accent'}
             aria-hidden
           />
           {favorite ? 'Favorited' : 'Favorite'}
@@ -165,8 +166,13 @@ export function FoodPanel({
           type="button"
           aria-pressed={inMealPlan}
           onClick={onMealPlan}
-          className="bg-accent-soft text-accent-text aria-pressed:bg-accent h-11.5 rounded-full font-semibold aria-pressed:text-white"
+          className="press bg-accent-soft text-accent-text aria-pressed:bg-accent flex h-11.5 items-center justify-center gap-1.5 rounded-full font-semibold aria-pressed:text-white"
         >
+          {inMealPlan ? (
+            <Check key="added" size={16} strokeWidth={2.5} className="animate-pop-in" aria-hidden />
+          ) : (
+            <Plus key="add" size={16} strokeWidth={2.5} aria-hidden />
+          )}
           {inMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
         </button>
       </div>

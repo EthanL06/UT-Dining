@@ -32,7 +32,7 @@ const Missing = ({ footer }: { footer: ReactNode }) => (
         <p className="text-muted mt-4 text-[19px]">That link doesn't point to anything anymore.</p>
         <Link
           href="/menus/"
-          className="bg-strong text-on-strong mt-8 inline-block rounded-2xl px-6 py-4 font-semibold hover:opacity-90"
+          className="press bg-strong text-on-strong mt-8 inline-block rounded-2xl px-6 py-4 font-semibold hover:opacity-90"
         >
           See today's menus
         </Link>

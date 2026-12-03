@@ -46,7 +46,7 @@ export function BlogTile({ post, size, halls, headingLevel = 'h2' }: BlogTilePro
     return (
       <Link
         href={postHref(post)}
-        className={`group relative block overflow-hidden rounded-[28px] md:h-auto ${featured ? 'h-110' : 'h-85'} ${spanClass[size]} ${toneClass[tone]}`}
+        className={`reveal group relative block overflow-hidden rounded-[28px] md:h-auto ${featured ? 'h-110' : 'h-85'} ${spanClass[size]} ${toneClass[tone]}`}
       >
         <div className={`p-7 ${beside ? 'md:max-w-[48%]' : ''} ${featured ? 'md:p-9' : ''}`}>
           {heading}
@@ -57,10 +57,10 @@ export function BlogTile({ post, size, halls, headingLevel = 'h2' }: BlogTilePro
           preload={featured}
           className={
             featured
-              ? 'absolute top-44 left-1/2 w-60 -translate-x-1/2 transition-transform group-hover:-translate-y-1 md:top-20 md:left-[66%] md:w-72'
+              ? 'ease-spring absolute top-44 left-1/2 w-60 -translate-x-1/2 transition-transform duration-500 group-hover:-translate-y-2 md:top-20 md:left-[66%] md:w-72'
               : beside
-                ? 'absolute top-36 left-1/2 w-55 -translate-x-1/2 transition-transform group-hover:-translate-y-1 md:top-9 md:left-[72%] md:w-50'
-                : 'absolute top-36 left-1/2 w-55 -translate-x-1/2 transition-transform group-hover:-translate-y-1'
+                ? 'ease-spring absolute top-36 left-1/2 w-55 -translate-x-1/2 transition-transform duration-500 group-hover:-translate-y-2 md:top-9 md:left-[72%] md:w-50'
+                : 'ease-spring absolute top-36 left-1/2 w-55 -translate-x-1/2 transition-transform duration-500 group-hover:-translate-y-2'
           }
         />
       </Link>
@@ -71,7 +71,7 @@ export function BlogTile({ post, size, halls, headingLevel = 'h2' }: BlogTilePro
   return (
     <Link
       href={postHref(post)}
-      className={`flex flex-col gap-7 overflow-hidden rounded-[28px] p-7 md:min-h-64 ${wide ? 'md:flex-row md:justify-between' : ''} ${spanClass[size]} ${toneClass[tone]}`}
+      className={`reveal flex flex-col gap-7 overflow-hidden rounded-[28px] p-7 md:min-h-64 ${wide ? 'md:flex-row md:justify-between' : ''} ${spanClass[size]} ${toneClass[tone]}`}
     >
       <div>{heading}</div>
       <div className={wide ? 'mt-auto md:w-1/2 md:max-w-xl' : 'mt-auto'}>
