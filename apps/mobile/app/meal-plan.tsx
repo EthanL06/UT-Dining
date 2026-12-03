@@ -12,6 +12,7 @@ import { UndoToast } from '~/components/mealPlan/UndoToast';
 import { CountUpText } from '~/components/motion/CountUpText';
 import { DaySlide } from '~/components/motion/DaySlide';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { PressableScale } from '~/components/ui/PressableScale';
@@ -221,15 +222,15 @@ const MealPlan = () => {
 
         <DaySlide day={selectedDate} direction={travel}>
           {items.length === 0 ? (
-            <View className="mx-8 mt-12 items-center gap-y-2">
-              <ChefHat size={36} color={theme.tertiaryLabel} />
-              <Text variant="headline">{editable ? 'Empty Meal Plan!' : 'Nothing logged'}</Text>
-              <Text variant="subheadline" paragraph tone="secondary" className="text-center">
-                {editable
+            <EmptyState
+              icon={ChefHat}
+              title={editable ? 'Empty Meal Plan!' : 'Nothing logged'}
+              body={
+                editable
                   ? 'Press and hold a food on any menu to add it here.'
-                  : 'You had nothing in your meal plan this day.'}
-              </Text>
-            </View>
+                  : 'You had nothing in your meal plan this day.'
+              }
+            />
           ) : (
             <>
               <View className="mx-4 mb-2">
