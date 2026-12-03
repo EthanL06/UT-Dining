@@ -38,6 +38,9 @@ export async function SiteFooter() {
           </div>
           <nav aria-label="App" className="grid content-start gap-2.25">
             <h2 className="text-ink mb-1 text-[13px] font-semibold">App</h2>
+            <Link href="/menus/" className={linkClass}>
+              Menus
+            </Link>
             <Link href="/#features" className={linkClass}>
               Features
             </Link>
@@ -56,6 +59,9 @@ export async function SiteFooter() {
             <a href={STATUS_URL} className={linkClass}>
               Status
             </a>
+            <Link href="/data/" className={linkClass}>
+              Menu Data
+            </Link>
             <a href={GITHUB_URL} className={linkClass}>
               GitHub
             </a>

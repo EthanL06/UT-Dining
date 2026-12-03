@@ -41,7 +41,7 @@ export default async function PostPage({ params }: Params) {
   return (
     <div className="min-h-screen">
       <JsonLd data={postStructuredData(post)} />
-      <SiteHeader />
+      <SiteHeader current="blog" />
 
       <main className="mx-auto max-w-290 px-6 pt-12 pb-6">
         <Link href="/blog/" className="text-muted hover:text-accent-text text-sm">

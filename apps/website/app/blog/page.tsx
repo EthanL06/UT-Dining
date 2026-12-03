@@ -23,7 +23,7 @@ export default async function BlogPage() {
   return (
     <div className="min-h-screen">
       <JsonLd data={blogStructuredData(posts)} />
-      <SiteHeader />
+      <SiteHeader current="blog" />
 
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-10 md:pt-18">
