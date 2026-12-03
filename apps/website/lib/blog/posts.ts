@@ -1,12 +1,31 @@
+import { dietaryFilters } from './posts/dietary-filters';
 import { diningHalls } from './posts/dining-halls';
+import { favoriteAlerts } from './posts/favorite-alerts';
 import { mealPlan } from './posts/meal-plan';
 import { microwaves } from './posts/microwaves';
 import { openData } from './posts/open-data';
 import { protein } from './posts/protein';
+import { search } from './posts/search';
 import { twoWeeks } from './posts/two-weeks';
 import type { Post } from './types';
 
-export const posts: Post[] = [protein, diningHalls, openData, mealPlan, microwaves, twoWeeks];
+const allPosts: Post[] = [
+  protein,
+  diningHalls,
+  search,
+  dietaryFilters,
+  openData,
+  mealPlan,
+  favoriteAlerts,
+  microwaves,
+  twoWeeks,
+];
+
+export function publishedPosts(list: Post[], environment = process.env.VERCEL_ENV) {
+  return environment === 'production' ? list.filter((post) => !post.draft) : list;
+}
+
+export const posts = publishedPosts(allPosts);
 
 export function getPost(slug: string) {
   return posts.find((post) => post.slug === slug);

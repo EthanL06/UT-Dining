@@ -2,6 +2,7 @@ import { Check, ChevronRight } from 'lucide-react';
 import { Phone } from '@/components/Phone';
 import { upcomingDays } from '@/lib/blog/dates';
 import type { RankedItem, Visual } from '@/lib/blog/types';
+import { Notification, SettingToggle } from './Notification';
 
 const sortOptions = ['Menu Order', 'Protein', 'Calories', 'Carbs'];
 
@@ -112,6 +113,10 @@ export function StepVisual({ visual }: { visual: Visual }) {
           ))}
         </ul>
       );
+    case 'notification':
+      return <Notification title={visual.title} body={visual.body} />;
+    case 'toggle':
+      return <SettingToggle title={visual.title} subtitle={visual.subtitle} />;
     case 'code':
       return (
         <pre className="bg-strong text-on-strong-muted w-full overflow-x-auto rounded-2xl p-5 font-mono text-[13px] leading-relaxed">

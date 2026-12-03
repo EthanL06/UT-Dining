@@ -1,6 +1,7 @@
 import { upcomingDays } from '@/lib/blog/dates';
 import { type DiningHall, dayBars, shortHallName } from '@/lib/blog/hours';
 import type { Cover, RankedItem } from '@/lib/blog/types';
+import { Notification } from './Notification';
 
 type DataCoverProps = {
   cover: Exclude<Cover, { kind: 'phone' }>;
@@ -76,6 +77,8 @@ export function DataCover({ cover, halls }: DataCoverProps) {
       return <Hours halls={halls} />;
     case 'dates':
       return <Dates />;
+    case 'notification':
+      return <Notification title={cover.title} body={cover.body} />;
     case 'code':
       return (
         <pre className="text-on-strong-muted overflow-hidden font-mono text-[12.5px] leading-relaxed">
