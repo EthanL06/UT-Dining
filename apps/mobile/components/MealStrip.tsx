@@ -1,10 +1,10 @@
 import { formatHhmm } from '@ut-dining/core';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { X } from 'lucide-react-native';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, type View } from 'react-native';
 import { StatusDot } from '~/components/ui/Grouped';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
 import { useCachedMenuData } from '~/hooks/useCachedMenuData';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
@@ -17,7 +17,6 @@ import { getTodayInCentralTime } from '~/utils/date';
 import { haptics } from '~/utils/haptics';
 import { displayLocationName } from '~/utils/locationName';
 import { isLocationOpenNow } from '~/utils/locationStatus';
-import { useTheme } from '~/utils/theme';
 import { getCurrentMeal } from '~/utils/time';
 
 type Coords = { latitude: number; longitude: number };
@@ -80,7 +79,6 @@ export const MealStrip = ({
 }: {
   strip: NonNullable<ReturnType<typeof useCurrentMealStrip>>;
 }) => {
-  const theme = useTheme();
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const dismissMeal = useMealStripStore((state) => state.dismissMeal);
   const setAccessoryTop = useTabAccessoryStore((state) => state.setAccessoryTop);
@@ -132,23 +130,15 @@ export const MealStrip = ({
       <Text variant="subheadline" tone="secondary">
         until {formatHhmm(strip.meal.end_time)}
       </Text>
-      <Pressable
+      <CloseButton
         testID="meal-strip-dismiss"
-        accessibilityRole="button"
         accessibilityLabel="Hide until the next meal"
-        hitSlop={8}
+        size="sm"
         onPress={() => {
           haptics.tap();
           dismissMeal(strip.mealKey);
         }}
-      >
-        <View
-          className="size-7 items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.fill }}
-        >
-          <X size={14} color={theme.secondaryLabel} />
-        </View>
-      </Pressable>
+      />
     </Pressable>
   );
 };
