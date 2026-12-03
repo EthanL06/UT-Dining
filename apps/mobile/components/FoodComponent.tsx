@@ -1,16 +1,19 @@
-import { conflictText } from '@ut-dining/core';
+import { canRateDish, conflictText, type MenuScoreView } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
 import { Check, ChevronRight, Heart } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
+import { MenuScore, menuScoreLabel } from '~/components/ratings/MenuScore';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { useFavorite } from '~/hooks/useFavorite';
 import type { FoodItem } from '~/services/database/database';
+import { rateDish } from '~/services/ratings/ratings';
+import { useDishVote } from '~/store/useDishVotesStore';
 import { todayKey, useIsMealPlanItem } from '~/store/useMealPlanStore';
 import { toggleMealPlanForFood } from '~/utils/foodActions';
 import { haptics } from '~/utils/haptics';
@@ -28,6 +31,8 @@ const cornerStyle = (position: RowPosition) => ({
   borderBottomLeftRadius: position === 'single' || position === 'last' ? RADIUS : 0,
   borderBottomRightRadius: position === 'single' || position === 'last' ? RADIUS : 0,
 });
+
+const NO_SCORE: MenuScoreView = { kind: 'none' };
 
 type SelectionProps = {
   selecting: boolean;
@@ -50,6 +55,7 @@ const FoodComponent = ({
   position = 'single',
   selection,
   subtitle,
+  score = NO_SCORE,
 }: {
   food: FoodItem;
   selectedMenu: string;
@@ -64,6 +70,7 @@ const FoodComponent = ({
   position?: RowPosition;
   selection?: SelectionProps;
   subtitle?: string;
+  score?: MenuScoreView;
 }) => {
   const planDate = date || todayKey();
   const isMealPlan = useIsMealPlanItem(
@@ -76,6 +83,13 @@ const FoodComponent = ({
     planDate,
   );
   const isFavorite = useFavorite(food.name as string, location, savedFavorite);
+  const vote = useDishVote(location, food.name ?? '');
+  const canRate = Boolean(food.name) && canRateDish(planDate, todayKey());
+  const rate = (value: 1 | -1) => {
+    if (!food.name) return;
+    haptics.selection();
+    rateDish(location, food.name, vote === value ? 0 : value);
+  };
   const theme = useTheme();
   const conflict = useAllergenConflict(food.allergens);
   const context = { location, menu: selectedMenu, category: categoryName, date: planDate };
@@ -110,6 +124,7 @@ const FoodComponent = ({
   const isFirstRow = position === 'single' || position === 'first';
   const accessibilityLabel = [
     food.name,
+    showExtraInfo ? menuScoreLabel(score) : null,
     showExtraInfo ? `${displayNutrient(food.nutrition?.calories)} kcal` : null,
     conflictText(conflict),
     isFavorite ? 'favorite' : null,
@@ -182,6 +197,7 @@ const FoodComponent = ({
         )}
         <AllergyWarning conflict={conflict} />
       </View>
+      {showExtraInfo && <MenuScore view={score} />}
       {showExtraInfo && isFavorite && <Heart size={15} color={theme.tint} fill={theme.tint} />}
       {showExtraInfo && isMealPlan && <MealPlanIcon size={15} color={theme.tint} filled />}
       {!selection?.selecting && <ChevronRight size={17} color={theme.tertiaryLabel} />}
@@ -221,6 +237,22 @@ const FoodComponent = ({
         >
           {isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
         </Link.MenuAction>
+        {canRate && (
+          <Link.Menu inline>
+            <Link.MenuAction
+              icon={vote === 1 ? 'hand.thumbsup.fill' : 'hand.thumbsup'}
+              onPress={() => rate(1)}
+            >
+              Liked It
+            </Link.MenuAction>
+            <Link.MenuAction
+              icon={vote === -1 ? 'hand.thumbsdown.fill' : 'hand.thumbsdown'}
+              onPress={() => rate(-1)}
+            >
+              Not for Me
+            </Link.MenuAction>
+          </Link.Menu>
+        )}
         {selection && (
           <Link.Menu inline>
             <Link.MenuAction icon="checkmark.circle" onPress={selection.onSelectMultiple}>
@@ -260,6 +292,12 @@ const FoodComponent = ({
               name: 'favorite',
               label: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
             },
+            ...(canRate
+              ? [
+                  { name: 'liked', label: 'Liked It' },
+                  { name: 'notForMe', label: 'Not for Me' },
+                ]
+              : []),
             { name: 'share', label: 'Share' },
           ]}
           onAccessibilityAction={({ nativeEvent }) => {
@@ -267,6 +305,8 @@ const FoodComponent = ({
             if (nativeEvent.actionName === 'mealPlan') toggleMealPlanForFood(food, context);
             if (nativeEvent.actionName === 'favorite') void onFavorite(food);
             if (nativeEvent.actionName === 'share') share();
+            if (nativeEvent.actionName === 'liked') rate(1);
+            if (nativeEvent.actionName === 'notForMe') rate(-1);
           }}
         >
           {content}

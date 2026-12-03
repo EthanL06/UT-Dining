@@ -91,9 +91,6 @@
   "apps/mobile/app/favorites.tsx": {
     "spacing-literal": 1
   },
-  "apps/mobile/app/food/[food].tsx": {
-    "color-literal": 2
-  },
   "apps/mobile/app/location/components/LocationHeader.tsx": {
     "color-literal": 1
   },

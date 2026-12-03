@@ -18,6 +18,7 @@ However, we may collect certain non-personal, technical information automaticall
 - **App Launches**: Each time the app opens, it sends Expo a random app ID, the app version, your phone's system (iOS or Android) and its version. We use this to count how many people use each version of the app. It does not identify you.
 - **Push Notification Token** (only if you allow notifications): If you turn on notifications, the app sends a push token and a random device ID to our servers so we can send you notifications. The device ID is random and isn't linked to your name, email or Apple ID. If a token stops working, we delete it.
 - **Favorites for Favorite Alerts** (only if you turn on Favorite Alerts): The app sends the names of your favorite dishes and their dining halls, with the same random device ID, so we can check each morning's menus and notify you when a favorite is served. Nothing else about you is sent. Turning Favorite Alerts off deletes this list from our servers.
+- **Dish Ratings** (only if you rate a dish): The first time you rate a dish, the app creates a random anonymous ID with Supabase and sends your thumbs up or down with the dish name and dining hall. The ID is not tied to your name, email, or Apple or Google account. It only makes sure each phone gets one vote per dish and limits how many votes one phone can send. We show only totals, never who voted.
 - **Reports of Wrong Info** (only if you send one): When you report wrong hours, a wrong menu or other wrong info about a place or dish, the app sends what you picked, your note if you wrote one, the place and dish, the app version and the same random device ID. The device ID only lets us limit how many reports one phone can send. Reports are read only by the developer and are never shown publicly.
 
 ---
@@ -41,7 +42,7 @@ Your favorites, meal plan, allergy list and settings are stored **locally on you
 
 - Local data is retained only for as long as the app remains installed.
 - If you delete the app, all locally stored data is permanently removed.
-- The only data we store on our servers is the push notification token, the random device ID, your favorites list if you turn on Favorite Alerts, and any reports of wrong info you send, all described above. You can stop push notifications at any time in your device settings. To have your token deleted, contact us at the address below.
+- The only data we store on our servers is the push notification token, the random device ID, your favorites list if you turn on Favorite Alerts, your dish ratings with their anonymous ID, and any reports of wrong info you send, all described above. You can stop push notifications at any time in your device settings. To have your token deleted, contact us at the address below.
 - There are no accounts, so there is no other cloud-based data to delete or manage.
 
 ---

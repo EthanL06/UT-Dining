@@ -1,10 +1,29 @@
 import { router } from 'expo-router';
-import { Activity, Flag, LogOut, MapPin, RefreshCw, Users } from 'lucide-react-native';
+import {
+  Activity,
+  Flag,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  RefreshCw,
+  Users,
+} from 'lucide-react-native';
+import { Linking } from 'react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { ActionRow, COLORS } from '~/components/qa/shared';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
 import { useAdminSignOut } from '~/hooks/useAdmin';
+import { dashboardLink } from '~/utils/backend';
 import { haptics } from '~/utils/haptics';
+import { log } from '~/utils/log';
+
+const DASHBOARD = dashboardLink(process.env.EXPO_PUBLIC_SUPABASE_URL);
+
+const openDashboard = () => {
+  Linking.openURL(DASHBOARD.url).catch((error) =>
+    log.warn('Could not open the web dashboard', { error }),
+  );
+};
 
 const AdminHomeScreen = () => {
   const signOut = useAdminSignOut();
@@ -57,6 +76,17 @@ const AdminHomeScreen = () => {
               Icon={Users}
               color={COLORS.purple}
               onPress={() => router.push('/settings/admin/users')}
+            />
+          </GroupedSection>
+          <GroupedSection header="Web">
+            <ActionRow
+              isFirst
+              testID="admin-web-dashboard"
+              title="Open Web Dashboard"
+              subtitle={DASHBOARD.label}
+              Icon={LayoutDashboard}
+              color={COLORS.indigo}
+              onPress={openDashboard}
             />
           </GroupedSection>
           <GroupedSection header="Account" footer={`Signed in as ${email}`}>
