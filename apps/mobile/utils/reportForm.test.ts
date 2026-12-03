@@ -146,3 +146,15 @@ describe('reportPayload', () => {
     expect(detailChoices('menu', 'dish').map((choice) => choice.id)).toContain('nutrition');
   });
 });
+
+describe('detailChoices', () => {
+  it('keeps dish choices short so they share lines', () => {
+    expect(detailChoices('menu', 'dish').map((choice) => choice.label)).toEqual([
+      'Nutrition',
+      'Allergens',
+      'Not being served',
+      'Something else',
+    ]);
+    expect(detailChoices('menu', 'menu')[0]?.label).toBe("A dish isn't being served");
+  });
+});

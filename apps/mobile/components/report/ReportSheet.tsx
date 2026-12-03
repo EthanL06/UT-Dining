@@ -8,7 +8,7 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react-native';
-import { useReducer, useRef } from 'react';
+import { useReducer, useRef, useState } from 'react';
 import { Keyboard, type ScrollViewInstance, View } from 'react-native';
 import ActionSheet, { ScrollView, type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -128,6 +128,7 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const placeName = useLocationName(payload?.location ?? '', useColloquialNames);
   const showToast = useReportToastStore((state) => state.show);
+  const [isGlassRevealed, setIsGlassRevealed] = useState(false);
   const { step } = form;
   const sendable = canSend(form) && locationData !== null;
   const sending = step.kind === 'editing' && step.send === 'sending';
@@ -177,6 +178,9 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
       gestureEnabled
       safeAreaInsets={insets}
       useBottomSafeAreaPadding={false}
+      onChange={(position) => {
+        if (position >= 95) setIsGlassRevealed(true);
+      }}
     >
       <View
         style={{
@@ -190,7 +194,7 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
       >
         <View className="flex-row items-start gap-x-3 px-5 pt-5 pb-4">
           <View className="flex-1">
-            <Text variant="title2" accessibilityRole="header">
+            <Text variant="title2" accessibilityRole="header" lineBreakStrategyIOS="standard">
               {reportHeading(start, placeName)}
             </Text>
             <Text variant="subheadline" tone="secondary" numberOfLines={1} className="mt-0.5">
@@ -202,7 +206,7 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
             accessibilityLabel="Close"
             size={36}
             fallbackColor={theme.fill}
-            style={{ backgroundColor: theme.fill }}
+            isRevealed={isGlassRevealed}
             onPress={() => sheetRef.current?.hide()}
           >
             <X size={16} color={theme.label} strokeWidth={2.6} />

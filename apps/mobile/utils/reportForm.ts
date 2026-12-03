@@ -60,12 +60,19 @@ const DISH_DETAIL_IDS = ['nutrition', 'allergens', 'not_served', 'other'];
 
 const MENU_LABELS: Record<string, string> = { not_served: "A dish isn't being served" };
 
+const DISH_LABELS: Record<string, string> = {
+  nutrition: 'Nutrition',
+  allergens: 'Allergens',
+  not_served: 'Not being served',
+};
+
 export const detailChoices = (report: ReportKind, start: ReportStart): ReportChoice[] => {
   const ids = start === 'dish' ? DISH_DETAIL_IDS : DETAIL_IDS[report];
   return ids.map((id) => ({
     id,
     label:
-      (start !== 'dish' && report === 'menu' ? MENU_LABELS[id] : undefined) ??
+      (start === 'dish' ? DISH_LABELS[id] : undefined) ??
+      (report === 'menu' ? MENU_LABELS[id] : undefined) ??
       DATA_REPORT_DETAIL_LABELS[id] ??
       id,
   }));
