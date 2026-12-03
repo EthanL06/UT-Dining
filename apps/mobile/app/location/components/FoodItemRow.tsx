@@ -1,3 +1,4 @@
+import { type DishScore, menuScoreView } from '@ut-dining/core';
 import { memo } from 'react';
 
 import FoodComponent from '~/components/FoodComponent';
@@ -10,6 +11,8 @@ interface FoodItemRowProps {
   location: string;
   date: string;
   isFavorite: boolean;
+  dishScore: DishScore | undefined;
+  fanFavorites: Set<string>;
   canMealPlan: boolean;
   selecting: boolean;
   selected: boolean;
@@ -23,6 +26,8 @@ const FoodItemRow = ({
   location,
   date,
   isFavorite,
+  dishScore,
+  fanFavorites,
   canMealPlan,
   selecting,
   selected,
@@ -53,6 +58,7 @@ const FoodItemRow = ({
         });
       }}
       isFavorite={isFavorite}
+      score={menuScoreView(item.data.name ?? '', dishScore, fanFavorites)}
     />
   );
 };

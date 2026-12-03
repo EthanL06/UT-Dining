@@ -1,20 +1,19 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 
-import { Flag, Flame, Info, Share, X } from 'lucide-react-native';
+import { Flag, Info, Share, X } from 'lucide-react-native';
 import { useEffect, useEffectEvent } from 'react';
 import { View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CaloriesCard } from '~/components/food/CaloriesCard';
+import { FoodActionBar } from '~/components/food/FoodActionBar';
 import { FoodSkeleton } from '~/components/food/FoodSkeleton';
-import { MealPlanIcon } from '~/components/MealPlanIcon';
-import { HeartPop } from '~/components/motion/HeartPop';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { GlassButton } from '~/components/ui/Glass';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
 import { Image } from '~/components/ui/Image';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import {
   ALLERGEN_ICONS,
@@ -22,10 +21,13 @@ import {
   DAILY_VALUES,
   INDENTED_NUTRITION,
 } from '~/data/AllergenInfo';
+import { useDishRating } from '~/hooks/useDishScores';
 import { useFavorite } from '~/hooks/useFavorite';
 import { useFavoriteActions, useIsFavoriteSaved } from '~/hooks/useFavorites';
 import { useFoodData } from '~/hooks/useFoodData';
 import { analytics } from '~/services/analytics/posthog';
+import { rateDish } from '~/services/ratings/ratings';
+import { useDishVote } from '~/store/useDishVotesStore';
 import { todayKey, useIsMealPlanItem } from '~/store/useMealPlanStore';
 import { toggleMealPlanForFood } from '~/utils/foodActions';
 import { haptics } from '~/utils/haptics';
@@ -80,6 +82,9 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
     { name: food, locationName: location, menuName: menu, categoryName: category },
     planDate,
   );
+
+  const rating = useDishRating(location ?? '', food ?? '', planDate);
+  const vote = useDishVote(location ?? '', food ?? '');
 
   const { status, foodItem, nutritionData, allergenList, dietaryList } = useFoodData({
     location,
@@ -199,26 +204,11 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
                 </Text>
               </View>
 
-              <View className="mx-4 mb-2">
-                <View
-                  className="flex-row items-center justify-between px-4 py-3.5"
-                  style={{
-                    backgroundColor: theme.card,
-                    borderRadius: 22,
-                    borderCurve: 'continuous',
-                  }}
-                >
-                  <View>
-                    <Text variant="caption" tone="secondary">
-                      Calories · {displayNutrient(foodItem.nutrition?.serving_size)}
-                    </Text>
-                    <Text variant="largeTitle">
-                      {displayNutrient(foodItem.nutrition?.calories)}
-                    </Text>
-                  </View>
-                  <Flame size={30} color={theme.tint} fill={theme.tint} />
-                </View>
-              </View>
+              <CaloriesCard
+                servingSize={displayNutrient(foodItem.nutrition?.serving_size)}
+                calories={displayNutrient(foodItem.nutrition?.calories)}
+                rating={rating}
+              />
 
               <View className="mx-4 mb-5 flex-row gap-x-2">
                 {MACROS.map((macro) => (
@@ -315,65 +305,29 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
         </OverflowScrollView>
 
         {foodItem && (
-          <View
-            className="absolute right-4 left-4 flex-row gap-x-2 rounded-full p-2"
-            style={{
-              bottom: insets.bottom + 8,
-              backgroundColor: theme.card,
-              shadowColor: '#000',
-              shadowOpacity: 0.15,
-              shadowRadius: 16,
-              shadowOffset: { width: 0, height: 6 },
+          <FoodActionBar
+            bottom={insets.bottom + 8}
+            canRate={rating.kind !== 'unavailable'}
+            vote={vote}
+            onVote={(value) => {
+              if (!foodItem.name || !location) return;
+              haptics.selection();
+              rateDish(location, foodItem.name, vote === value ? 0 : value);
             }}
-          >
-            <PressableScale
-              testID="food-favorite-button"
-              accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              accessibilityRole="button"
-              onPress={async () => {
-                if (isFavorite) haptics.remove();
-                else haptics.success();
-                await favoriteActions.toggle(foodItem, context);
-              }}
-              containerStyle={{ flex: 1 }}
-              className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-              style={{ backgroundColor: theme.fill }}
-            >
-              <HeartPop
-                filled={isFavorite}
-                size={18}
-                color={isFavorite ? theme.tint : theme.label}
-                fillColor={theme.tint}
-              />
-              <Text variant="callout" emphasized>
-                {isFavorite ? 'Favorited' : 'Favorite'}
-              </Text>
-            </PressableScale>
-            {canMealPlan && (
-              <PressableScale
-                testID="food-meal-plan-button"
-                accessibilityLabel={isMealPlan ? 'Remove from meal plan' : 'Add to meal plan'}
-                accessibilityRole="button"
-                onPress={() => {
-                  if (isMealPlan) haptics.remove();
-                  else haptics.success();
-                  toggleMealPlanForFood(foodItem, context);
-                }}
-                containerStyle={{ flex: 1.4 }}
-                className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-                style={{ backgroundColor: isMealPlan ? theme.tintSoft : theme.tint }}
-              >
-                <MealPlanIcon
-                  size={18}
-                  color={isMealPlan ? theme.tint : '#FFFFFF'}
-                  filled={isMealPlan}
-                />
-                <Text variant="callout" emphasized color={isMealPlan ? theme.tint : '#FFFFFF'}>
-                  {isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
-                </Text>
-              </PressableScale>
-            )}
-          </View>
+            isFavorite={isFavorite}
+            onFavorite={() => {
+              if (isFavorite) haptics.remove();
+              else haptics.success();
+              void favoriteActions.toggle(foodItem, context);
+            }}
+            canMealPlan={canMealPlan}
+            isMealPlan={isMealPlan}
+            onMealPlan={() => {
+              if (isMealPlan) haptics.remove();
+              else haptics.success();
+              toggleMealPlanForFood(foodItem, context);
+            }}
+          />
         )}
         <ReportSentToast bottom={insets.bottom + (foodItem ? 84 : 12)} />
       </View>
