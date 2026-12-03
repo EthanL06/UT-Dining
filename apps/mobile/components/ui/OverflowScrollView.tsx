@@ -1,7 +1,6 @@
-import { type ReactElement, type Ref, useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import {
   ScrollView as NativeScrollView,
-  type ScrollViewInstance,
   type ScrollViewProps,
   type StyleProp,
   View,
@@ -17,10 +16,8 @@ export const OverflowScrollView = ({
   style,
   onScroll,
   wrap = (scroll) => scroll,
-  ref,
   ...props
 }: ScrollViewProps & {
-  ref?: Ref<ScrollViewInstance>;
   wrap?: (scroll: ReactElement) => ReactElement;
   as?: typeof NativeScrollView;
   divider?: boolean;
@@ -32,7 +29,6 @@ export const OverflowScrollView = ({
 
   const scroll = wrap(
     <Scroll
-      ref={ref}
       scrollEventThrottle={32}
       {...props}
       style={divider ? [{ flexShrink: 1 }, style] : style}

@@ -9,11 +9,10 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react-native';
-import { useReducer, useRef } from 'react';
-import { Keyboard, type ScrollViewInstance, View } from 'react-native';
+import { useReducer } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassButton } from '~/components/ui/Glass';
-import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text, TextInput } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
@@ -120,7 +119,6 @@ const Chip = ({
 
 export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollViewInstance>(null);
   const theme = useTheme();
   const { start } = payload;
   const [form, dispatch] = useReducer(reportFormReducer, start, initialReportForm);
@@ -131,13 +129,6 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
   const { step } = form;
   const sendable = canSend(form) && locationData !== null;
   const sending = step.kind === 'editing' && step.send === 'sending';
-
-  const revealNote = () => {
-    const subscription = Keyboard.addListener('keyboardDidShow', () => {
-      subscription.remove();
-      scrollRef.current?.scrollToEnd({ animated: true });
-    });
-  };
 
   const send = async () => {
     const body = reportPayload(form);
@@ -191,12 +182,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
 
       {step.kind === 'editing' && (
         <>
-          <OverflowScrollView
-            ref={scrollRef}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            style={{ maxHeight: 460 }}
-          >
+          <View>
             <View className="gap-y-4 px-5 pb-4">
               {start === 'place' && (
                 <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
@@ -255,7 +241,6 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                     maxLength={NOTE_LIMIT}
                     value={step.note}
                     editable={!sending}
-                    onFocus={revealNote}
                     onChangeText={(note) => dispatch({ type: 'editNote', note })}
                     placeholder={notePlaceholder(start, step.report)}
                     style={{
@@ -272,7 +257,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                 </View>
               )}
             </View>
-          </OverflowScrollView>
+          </View>
 
           <View className="px-5 pt-1 pb-5">
             {step.send === 'limited' && (
