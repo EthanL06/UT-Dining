@@ -1,7 +1,7 @@
 import { formatCentralDateKey } from '@ut-dining/core';
 import { Check, ChevronLeft, X } from 'lucide-react-native';
-import { useReducer } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useReducer, useRef, useState } from 'react';
+import { Keyboard, Pressable, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import ActionSheet, { ScrollView, type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassButton, GlassSurface } from '~/components/ui/Glass';
@@ -49,6 +49,15 @@ const subtitleFor = (
 const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
   const insets = useSafeAreaInsets();
   const sheetRef = useSheetRef();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [glassKey, setGlassKey] = useState(0);
+
+  const revealNote = () => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      subscription.remove();
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+  };
   const theme = useTheme();
   const now = useNow();
   const start = payload?.start ?? 'place';
@@ -105,11 +114,13 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
       gestureEnabled
       safeAreaInsets={insets}
       useBottomSafeAreaPadding
+      onOpen={() => setGlassKey((key) => key + 1)}
     >
       <View className="px-4 pt-1 pb-3">
         <View className="mb-3 flex-row">
           {canGoBack(form) ? (
             <GlassButton
+              key={`back-${glassKey}`}
               testID="report-back-button"
               accessibilityLabel="Back"
               size={44}
@@ -120,6 +131,7 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
             </GlassButton>
           ) : (
             <GlassButton
+              key={`close-${glassKey}`}
               testID="report-close-button"
               accessibilityLabel="Close"
               size={44}
@@ -141,6 +153,7 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
       <OverflowScrollView
         as={ScrollView}
         showsVerticalScrollIndicator={false}
+        ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         style={{ maxHeight: 520 }}
       >
@@ -201,6 +214,7 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
                   maxLength={NOTE_LIMIT}
                   value={step.note}
                   editable={!sending}
+                  onFocus={revealNote}
                   onChangeText={(note) => dispatch({ type: 'editNote', note })}
                   placeholder={
                     start === 'dish'
@@ -269,6 +283,7 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
             style={{ height: 52, borderRadius: 26 }}
           >
             <GlassSurface
+              key={`send-${glassKey}`}
               isInteractive={sendable}
               fallbackColor={sendable ? theme.tint : theme.fill}
               tintColor={sendable ? theme.tint : undefined}
