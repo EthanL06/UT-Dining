@@ -48,10 +48,7 @@ const PayWithChip = ({
       className="flex-row items-center gap-x-1.5 rounded-full px-3.5"
       style={{ height: CHIP_HEIGHT, backgroundColor: isOn ? theme.tint : theme.fill }}
     >
-      <View
-        className="h-5 overflow-hidden"
-        style={isOn ? { width: 20 } : { width: 0, marginRight: -6 }}
-      >
+      <View className={isOn ? 'h-5 w-5 overflow-hidden' : '-mr-1.5 h-5 w-0 overflow-hidden'}>
         {COIN_OPTIONS.map((option) => (
           <Image
             key={option}
