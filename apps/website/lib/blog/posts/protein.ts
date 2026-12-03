@@ -28,7 +28,7 @@ export const protein: Post = {
         },
       },
       {
-        title: 'Tap the filter button next to the meal tabs, then set Sort by to Highest Protein.',
+        title: 'Tap the filter button next to the meal tabs, then set Sort by to Protein.',
         visual: {
           kind: 'phone',
           src: '/screenshots/sort.jpg',

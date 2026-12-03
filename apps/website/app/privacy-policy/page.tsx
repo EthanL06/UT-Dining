@@ -13,7 +13,10 @@ export const metadata: Metadata = pageMetadata({
 
 const summary = [
   { title: 'No account', body: 'UT Dining never asks for your name, email or phone number.' },
-  { title: 'On your phone', body: 'Favorites and your Meal Plan stay on your device.' },
+  {
+    title: 'On your phone',
+    body: 'Your Meal Plan and favorites stay on your phone, unless you turn on Favorite Alerts.',
+  },
   { title: 'No ads', body: 'Nothing is shared for marketing or advertising.' },
 ];
 
