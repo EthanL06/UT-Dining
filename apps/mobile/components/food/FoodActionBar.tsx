@@ -4,9 +4,8 @@ import { View } from 'react-native';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { HeartPop } from '~/components/motion/HeartPop';
 import { VoteButton } from '~/components/ratings/VoteButton';
+import { Button } from '~/components/ui/Button';
 import { IconButton } from '~/components/ui/IconButton';
-import { PressableScale } from '~/components/ui/PressableScale';
-import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
 export const FoodActionBar = ({
@@ -63,41 +62,43 @@ export const FoodActionBar = ({
           iconFill={isFavorite ? theme.tint : undefined}
         />
       ) : (
-        <PressableScale
+        <Button
           testID="food-favorite-button"
           accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-          accessibilityRole="button"
-          onPress={onFavorite}
+          label={isFavorite ? 'Favorited' : 'Favorite'}
+          size="lg"
+          variant="secondary"
+          fullWidth
           containerStyle={{ flex: 1 }}
-          className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-          style={{ backgroundColor: theme.fill }}
-        >
-          <HeartPop
-            filled={isFavorite}
-            size={18}
-            color={isFavorite ? theme.tint : theme.label}
-            fillColor={theme.tint}
-          />
-          <Text variant="callout" emphasized>
-            {isFavorite ? 'Favorited' : 'Favorite'}
-          </Text>
-        </PressableScale>
+          icon={
+            <HeartPop
+              filled={isFavorite}
+              size={18}
+              color={isFavorite ? theme.tint : theme.label}
+              fillColor={theme.tint}
+            />
+          }
+          onPress={onFavorite}
+        />
       )}
       {canMealPlan && (
-        <PressableScale
+        <Button
           testID="food-meal-plan-button"
           accessibilityLabel={isMealPlan ? 'Remove from meal plan' : 'Add to meal plan'}
-          accessibilityRole="button"
-          onPress={onMealPlan}
+          label={isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
+          size="lg"
+          variant={isMealPlan ? 'tinted' : 'primary'}
+          fullWidth
           containerStyle={{ flex: compactFavorite ? 1 : 1.4 }}
-          className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-          style={{ backgroundColor: isMealPlan ? theme.tintSoft : theme.tint }}
-        >
-          <MealPlanIcon size={18} color={isMealPlan ? theme.tint : '#FFFFFF'} filled={isMealPlan} />
-          <Text variant="callout" emphasized color={isMealPlan ? theme.tint : '#FFFFFF'}>
-            {isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
-          </Text>
-        </PressableScale>
+          icon={
+            <MealPlanIcon
+              size={18}
+              color={isMealPlan ? theme.tint : '#FFFFFF'}
+              filled={isMealPlan}
+            />
+          }
+          onPress={onMealPlan}
+        />
       )}
     </View>
   );

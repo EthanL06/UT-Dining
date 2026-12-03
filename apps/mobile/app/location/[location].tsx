@@ -5,6 +5,7 @@ import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EdgeSwipeDismissal } from '~/components/EdgeSwipeDismissal';
 import type { RowPosition } from '~/components/FoodComponent';
+import { MenuFreshnessToast, useMenuFreshnessToast } from '~/components/MenuFreshnessToast';
 import { StaggerIn } from '~/components/motion/StaggerIn';
 import { ReportMenuFooter } from '~/components/report/ReportMenuFooter';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
@@ -52,6 +53,7 @@ const inMealPlan =
 
 const SKELETON_SECTIONS = [4, 3];
 const MENU_WINDOW_SIZE = 5;
+const FRESHNESS_TOAST_CLEARANCE = 80;
 
 const useSkeletonItems = (): ListItem[] => {
   return React.useMemo(() => {
@@ -85,6 +87,7 @@ const Location = () => {
     filters: menuFilters,
   } = useMenuData(location, selectedDate, linkedMenu);
   const isSyncing = useIsFetching({ queryKey: MENU_SYNC_QUERY_KEY }) > 0;
+  const freshnessToastNow = useMenuFreshnessToast();
   const { collapsed, toggleCategory, resetExpandedCategories, source, cache } =
     useCategoryExpansion(data);
   const favoriteActions = useFavoriteActions();
@@ -350,6 +353,8 @@ const Location = () => {
     );
   }, [menuStatus, isSyncing, debouncedSearchQuery, activeFilters]);
 
+  const freshnessToast = selecting ? null : freshnessToastNow;
+
   return (
     <>
       <EdgeSwipeDismissal />
@@ -378,7 +383,10 @@ const Location = () => {
         removeClippedSubviews
         windowSize={MENU_WINDOW_SIZE}
         contentContainerStyle={{
-          paddingBottom: insets.bottom + (selecting ? 96 : SCROLL_TO_TOP_CLEARANCE),
+          paddingBottom:
+            insets.bottom +
+            (selecting ? 96 : SCROLL_TO_TOP_CLEARANCE) +
+            (freshnessToast ? FRESHNESS_TOAST_CLEARANCE : 0),
         }}
         ListHeaderComponent=<LocationHeader
           location={location}
@@ -445,6 +453,10 @@ const Location = () => {
           }}
         />
       )}
+      <MenuFreshnessToast
+        toast={freshnessToast}
+        bottom={showScrollToTop ? SCROLL_TO_TOP_CLEARANCE : insets.bottom + 16}
+      />
       <CountdownToast location={location} bottom={insets.bottom + 16} />
       <ReportSentToast bottom={insets.bottom + 12} />
     </>

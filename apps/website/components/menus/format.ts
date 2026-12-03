@@ -32,3 +32,10 @@ export function downloadText(text: string, filename: string, type: string) {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export type DownloadFormat = 'csv' | 'json';
+
+export const FORMAT_OPTIONS: { value: DownloadFormat; label: string }[] = [
+  { value: 'csv', label: 'CSV' },
+  { value: 'json', label: 'JSON' },
+];
