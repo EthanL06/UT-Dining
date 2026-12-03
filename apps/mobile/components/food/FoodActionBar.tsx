@@ -37,7 +37,7 @@ export const FoodActionBar = ({
       style={{
         bottom,
         backgroundColor: theme.card,
-        shadowColor: '#000',
+        shadowColor: theme.shadow,
         shadowOpacity: 0.15,
         shadowRadius: 16,
         shadowOffset: { width: 0, height: 6 },
@@ -93,7 +93,7 @@ export const FoodActionBar = ({
           icon={
             <MealPlanIcon
               size={18}
-              color={isMealPlan ? theme.tint : '#FFFFFF'}
+              color={isMealPlan ? theme.tint : theme.onTint}
               filled={isMealPlan}
             />
           }
