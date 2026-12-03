@@ -75,7 +75,7 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
       id={sheetId}
       defaultOverlayOpacity={0.3}
       containerStyle={{
-        backgroundColor: theme.background,
+        backgroundColor: theme.sheet,
         borderTopLeftRadius: 34,
         borderTopRightRadius: 34,
       }}
@@ -94,7 +94,7 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
             haptics.tap();
           }}
           className="h-9 justify-center rounded-full px-3.5"
-          style={{ backgroundColor: theme.card, opacity: activeCount === 0 ? 0.5 : 1 }}
+          style={{ backgroundColor: theme.sheetCard, opacity: activeCount === 0 ? 0.5 : 1 }}
         >
           <Text variant="subheadline">Reset</Text>
         </PressableScale>
@@ -124,7 +124,7 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
           accessibilityRole="button"
           onPress={() => sheetRef.current?.hide()}
           className="h-9 justify-center rounded-full px-3.5"
-          style={{ backgroundColor: theme.card }}
+          style={{ backgroundColor: theme.sheetCard }}
         >
           <Text variant="subheadline" emphasized tone="tint">
             Done

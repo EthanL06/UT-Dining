@@ -39,7 +39,7 @@ const Section = ({
           <View
             key={key}
             className="h-10 flex-row items-center gap-x-1.5 rounded-full pr-3.5 pl-1.5"
-            style={{ backgroundColor: theme.card }}
+            style={{ backgroundColor: theme.sheetCard }}
           >
             <Image source={icon} className="size-7 rounded-full" contentFit="contain" />
             <Text variant="subheadline">{displayName(key)}</Text>
@@ -60,7 +60,7 @@ const FoodInfoSheet = ({ sheetId }: SheetProps<'food-info'>) => {
       id={sheetId}
       defaultOverlayOpacity={0.3}
       containerStyle={{
-        backgroundColor: theme.background,
+        backgroundColor: theme.sheet,
         borderTopLeftRadius: 34,
         borderTopRightRadius: 34,
       }}
@@ -77,7 +77,7 @@ const FoodInfoSheet = ({ sheetId }: SheetProps<'food-info'>) => {
           accessibilityRole="button"
           onPress={() => sheetRef.current?.hide()}
           className="h-9 w-[68px] items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.card }}
+          style={{ backgroundColor: theme.sheetCard }}
         >
           <Text variant="subheadline" emphasized tone="tint">
             Done
