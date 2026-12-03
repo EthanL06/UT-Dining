@@ -158,7 +158,7 @@ const ReportSheet = ({ sheetId, payload }: SheetProps<'report-wrong-info'>) => {
       id={sheetId}
       defaultOverlayOpacity={0.3}
       containerStyle={{
-        backgroundColor: theme.card,
+        backgroundColor: theme.sheetCard,
         borderRadius: 36,
         borderCurve: 'continuous',
         marginHorizontal: 8,
