@@ -6,7 +6,6 @@ import { JsonLd } from '@/components/JsonLd';
 import { Phone } from '@/components/Phone';
 import { PressPill } from '@/components/PressPill';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
 import { getChangelog } from '@/lib/changelog';
 import {
   APP_STORE_URL,
@@ -184,7 +183,6 @@ export default async function Home() {
   return (
     <div className="min-h-screen">
       <JsonLd data={structuredData} />
-      <SiteHeader />
 
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-14 md:pt-18">

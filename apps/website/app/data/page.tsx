@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { DataDownloads } from '@/components/data/DataDownloads';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
 import { getMenuPlaces, menuSource } from '@/lib/menus';
 import { pageMetadata } from '@/lib/site';
 
@@ -19,7 +18,6 @@ export default async function DataPage() {
 
   return (
     <div className="min-h-screen">
-      <SiteHeader current="data" />
       <main className="mx-auto flex max-w-290 flex-col gap-6 px-6 pt-10">
         <h1 className="text-[clamp(40px,6vw,64px)] leading-none font-bold tracking-[-0.04em]">
           Every menu since
