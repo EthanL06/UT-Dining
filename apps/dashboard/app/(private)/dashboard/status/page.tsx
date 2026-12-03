@@ -453,8 +453,8 @@ export default async function StatusPage() {
       </SimpleGrid>
 
       <Text fz="xs" c="dimmed">
-        Not tracked yet: devices by app version, push delivery counts, app errors and Vercel
-        deploys.
+        People by app version are on the App users page. Not tracked yet: push delivery counts, app
+        errors and Vercel deploys.
       </Text>
     </Stack>
   );

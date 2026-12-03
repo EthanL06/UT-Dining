@@ -12,6 +12,7 @@ import {
   IconMessageReport,
   IconSettings,
   IconSpeakerphone,
+  IconUsers,
 } from '@tabler/icons-react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -73,6 +74,7 @@ const mockdata = [
   },
   { icon: IconHistory, label: 'Changelog', href: '/dashboard/changelog' },
   { icon: IconHeartbeat, label: 'Status', href: '/dashboard/status' },
+  { icon: IconUsers, label: 'App Users', href: '/dashboard/users' },
   {
     icon: IconSpeakerphone,
     label: 'Announcements',

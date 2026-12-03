@@ -185,6 +185,8 @@ const AppContent = () => {
                       }}
                     />
 
+                    <Stack.Screen name="shared" options={{ animation: 'fade' }} />
+
                     <Stack.Screen
                       name="favorites"
                       options={{
