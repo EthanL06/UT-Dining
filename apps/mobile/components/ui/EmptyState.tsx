@@ -43,7 +43,9 @@ export const EmptyState = ({
       style={backgroundColor ? { backgroundColor } : undefined}
     >
       {Icon && (
-        <Icon size={ICON_SIZE[placement]} color={theme.tertiaryLabel} fill={theme.tertiaryLabel} />
+        <View className="opacity-30">
+          <Icon size={ICON_SIZE[placement]} color={theme.label} fill={theme.label} />
+        </View>
       )}
       <Text variant="headline" className="text-center" testID={titleTestID}>
         {title}
