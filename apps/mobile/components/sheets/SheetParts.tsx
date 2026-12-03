@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import ActionSheet, { ScrollView } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button } from '~/components/ui/Button';
 import { CloseButton } from '~/components/ui/IconButton';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
@@ -64,18 +64,16 @@ export const SheetTextButton = ({
 }) => {
   const theme = useTheme();
   return (
-    <PressableScale
+    <Button
       testID={testID}
-      accessibilityRole="button"
+      label={label}
+      size="sm"
+      variant="sheet"
+      emphasized={emphasized}
+      labelColor={emphasized ? undefined : theme.label}
       disabled={disabled}
       onPress={onPress}
-      className="h-9 justify-center rounded-full px-3.5"
-      style={{ backgroundColor: theme.sheetCard, opacity: disabled ? 0.5 : 1 }}
-    >
-      <Text variant="subheadline" emphasized={emphasized} tone={emphasized ? 'tint' : 'primary'}>
-        {label}
-      </Text>
-    </PressableScale>
+    />
   );
 };
 

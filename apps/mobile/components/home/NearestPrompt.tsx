@@ -1,7 +1,7 @@
 import { Navigation } from 'lucide-react-native';
 import { View } from 'react-native';
+import { Button } from '~/components/ui/Button';
 import { CloseButton } from '~/components/ui/IconButton';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
@@ -36,17 +36,12 @@ export const NearestPrompt = ({
             ? "Allow location and we'll sort open places by distance. Your location never leaves your phone."
             : "Allow location in Settings and we'll sort open places by distance. Your location never leaves your phone."}
         </Text>
-        <PressableScale
+        <Button
           testID="home-nearest-allow"
-          accessibilityRole="button"
+          label={canAsk ? 'Allow Location' : 'Open Settings'}
+          size="sm"
           onPress={onAllow}
-          className="h-9 justify-center self-start rounded-full px-4"
-          style={{ backgroundColor: theme.tint }}
-        >
-          <Text variant="subheadline" emphasized tone="onTint">
-            {canAsk ? 'Allow Location' : 'Open Settings'}
-          </Text>
-        </PressableScale>
+        />
       </View>
       <CloseButton
         testID="home-nearest-dismiss"
