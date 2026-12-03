@@ -1,3 +1,4 @@
+import { foodFlagLabel } from '@ut-dining/core';
 import { Heart } from 'lucide-react-native';
 import { memo } from 'react';
 import { View } from 'react-native';
@@ -8,7 +9,7 @@ import { RollingNumber } from '~/components/motion/RollingNumber';
 import { Chip } from '~/components/ui/Chip';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
-import { ALLERGEN_EXCEPTIONS, ALLERGEN_ICONS } from '~/data/AllergenInfo';
+import { ALLERGEN_EXCEPTIONS, FOOD_FLAG_ICONS, type FoodFlagKey } from '~/data/AllergenInfo';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { activeFilterCount } from '~/utils/filter';
 import { haptics } from '~/utils/haptics';
@@ -22,17 +23,9 @@ import {
 } from './SheetParts';
 import { SortSection } from './SortSection';
 
-const formatKey = (key: string) =>
-  key
-    .split('_')
-    .map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
+const allergens = FOOD_FLAG_ICONS.filter(([key]) => !ALLERGEN_EXCEPTIONS.has(key));
 
-const allergens = Object.entries(ALLERGEN_ICONS).filter(([key]) => !ALLERGEN_EXCEPTIONS.has(key));
-
-const dietaryOptions = Object.entries(ALLERGEN_ICONS).filter(([key]) =>
-  ALLERGEN_EXCEPTIONS.has(key),
-);
+const dietaryOptions = FOOD_FLAG_ICONS.filter(([key]) => ALLERGEN_EXCEPTIONS.has(key));
 
 const IconChip = memo(
   ({
@@ -42,7 +35,7 @@ const IconChip = memo(
     isOn,
     onToggle,
   }: {
-    id: string;
+    id: FoodFlagKey;
     testID: string;
     iconSource: number;
     isOn: boolean;
@@ -50,7 +43,7 @@ const IconChip = memo(
   }) => (
     <Chip
       testID={testID}
-      label={formatKey(id)}
+      label={foodFlagLabel(id)}
       selected={isOn}
       size="md"
       surface="sheet"

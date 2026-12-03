@@ -3,6 +3,7 @@ import { Wrench } from 'lucide-react-native';
 import { View } from 'react-native';
 import { BuildInfoSection } from '~/components/qa/BuildInfoSection';
 import { DataSection } from '~/components/qa/DataSection';
+import { LiveActivitySection } from '~/components/qa/LiveActivitySection';
 import { LoadingSection } from '~/components/qa/LoadingSection';
 import { NearbySection } from '~/components/qa/NearbySection';
 import { PromptsSection } from '~/components/qa/PromptsSection';
@@ -39,6 +40,7 @@ const QAScreen = () => {
         <DataSection />
         <LoadingSection />
         <StatusToastSection />
+        <LiveActivitySection />
         <PushSection />
         <NearbySection />
         <UpdatesSection />

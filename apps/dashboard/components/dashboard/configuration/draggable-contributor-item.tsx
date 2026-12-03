@@ -1,11 +1,9 @@
 'use client';
 
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 import { ActionIcon, Group, Paper, Text, TextInput } from '@mantine/core';
 import { IconGripVertical, IconTrash } from '@tabler/icons-react';
-import { useEffect, useState } from 'react';
 import type { Contributor } from '@/types/config';
+import { SortableItem } from '../sortable-item';
 
 interface DraggableContributorItemProps {
   contributor: Contributor;
@@ -13,92 +11,60 @@ interface DraggableContributorItemProps {
   onDelete: (id: string) => void;
 }
 
-function DraggableContributorItemContent({
+export function DraggableContributorItem({
   contributor,
   onUpdate,
   onDelete,
 }: DraggableContributorItemProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: contributor.id,
-  });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
-
   return (
-    <Paper ref={setNodeRef} style={style} p="sm" withBorder>
-      <Group gap="sm" align="center">
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          {...attributes}
-          {...listeners}
-          style={{ cursor: 'grab' }}
-        >
-          <IconGripVertical size={16} />
-        </ActionIcon>
-
-        <Text size="sm" fw={500} c="dimmed" style={{ minWidth: 40 }}>
-          {contributor.order}
-        </Text>
-
-        <TextInput
-          value={contributor.name}
-          onChange={(e) => onUpdate(contributor.id, e.target.value)}
-          placeholder="Enter contributor name"
-          style={{ flex: 1 }}
-          size="sm"
-        />
-
-        <ActionIcon variant="subtle" color="red" onClick={() => onDelete(contributor.id)}>
-          <IconTrash size={16} />
-        </ActionIcon>
-      </Group>
-    </Paper>
-  );
-}
-
-export function DraggableContributorItem(props: DraggableContributorItemProps) {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  if (!isClient) {
-    return (
-      <Paper p="sm" withBorder>
-        <Group gap="sm" align="center">
-          <ActionIcon variant="subtle" color="gray" disabled>
-            <IconGripVertical size={16} />
-          </ActionIcon>
-
-          <Text size="sm" fw={500} c="dimmed" style={{ minWidth: 40 }}>
-            {props.contributor.order}
-          </Text>
-
-          <TextInput
-            value={props.contributor.name}
-            onChange={(e) => props.onUpdate(props.contributor.id, e.target.value)}
-            placeholder="Enter contributor name"
-            style={{ flex: 1 }}
-            size="sm"
-          />
-
-          <ActionIcon
-            variant="subtle"
-            color="red"
-            onClick={() => props.onDelete(props.contributor.id)}
+    <SortableItem id={contributor.id}>
+      {(binding) => {
+        const live = binding.kind === 'sortable' ? binding : null;
+        return (
+          <Paper
+            ref={live?.nodeRef}
+            style={live ? { ...live.style, opacity: live.isDragging ? 0.5 : 1 } : undefined}
+            p="sm"
+            withBorder
           >
-            <IconTrash size={16} />
-          </ActionIcon>
-        </Group>
-      </Paper>
-    );
-  }
+            <Group gap="sm" align="center">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label="Drag to reorder"
+                disabled={!live}
+                ref={live?.handle.ref}
+                {...live?.handle.attributes}
+                {...live?.handle.listeners}
+                style={{ cursor: 'grab' }}
+              >
+                <IconGripVertical size={16} />
+              </ActionIcon>
 
-  return <DraggableContributorItemContent {...props} />;
+              <Text size="sm" fw={500} c="dimmed" style={{ minWidth: 40 }}>
+                {contributor.order}
+              </Text>
+
+              <TextInput
+                value={contributor.name}
+                onChange={(e) => onUpdate(contributor.id, e.target.value)}
+                placeholder="Enter contributor name"
+                style={{ flex: 1 }}
+                size="sm"
+              />
+
+              <ActionIcon
+                variant="subtle"
+                color="red"
+                aria-label="Remove contributor"
+                onClick={() => onDelete(contributor.id)}
+              >
+                <IconTrash size={16} />
+              </ActionIcon>
+            </Group>
+          </Paper>
+        );
+      }}
+    </SortableItem>
+  );
 }
