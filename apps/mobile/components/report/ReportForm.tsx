@@ -255,6 +255,7 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
                     placeholder={notePlaceholder(start, step.report)}
                     style={{
                       minHeight: 48,
+                      maxHeight: 72,
                       backgroundColor: theme.sheetCard,
                       borderRadius: 24,
                       borderCurve: 'continuous',
