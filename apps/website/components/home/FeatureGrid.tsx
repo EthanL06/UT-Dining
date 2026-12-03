@@ -31,7 +31,9 @@ function Shot({ visual, size }: { visual: Extract<TileVisual, { kind: 'shot' }>;
       ? 'h-64 md:h-auto md:w-70 md:shrink-0'
       : 'h-64 md:h-auto md:flex-1';
   return (
-    <div className={`border-bezel overflow-hidden rounded-[30px] border-[6px] bg-white ${frame}`}>
+    <div
+      className={`border-bezel overflow-hidden rounded-[30px] border-[6px] bg-white select-none ${frame}`}
+    >
       <Image
         src={asset(visual.src)}
         alt={visual.alt}
@@ -71,7 +73,7 @@ function FeatureTile({ tile }: { tile: Tile }) {
   const hero = tile.size === 'hero';
   return (
     <article
-      className={`flex flex-col gap-4 overflow-hidden rounded-[28px] p-6 ${sizeClass[tile.size]} ${toneClass[tile.tone]}`}
+      className={`reveal flex flex-col gap-4 overflow-hidden rounded-[28px] p-6 ${sizeClass[tile.size]} ${toneClass[tile.tone]}`}
     >
       <div className={tile.size === 'third' ? '' : 'min-w-0 md:flex-1'}>
         <h3 className={`font-bold tracking-tight ${hero ? 'text-[30px]' : 'text-[22px]'}`}>

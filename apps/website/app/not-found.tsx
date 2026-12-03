@@ -16,7 +16,7 @@ export default function NotFound() {
           <p className="text-muted mt-4 text-[19px]">That page doesn't exist.</p>
           <Link
             href="/"
-            className="bg-strong text-on-strong mt-8 inline-block rounded-2xl px-6 py-4 font-semibold hover:opacity-90"
+            className="press bg-strong text-on-strong mt-8 inline-block rounded-2xl px-6 py-4 font-semibold hover:opacity-90"
           >
             Back to home
           </Link>
