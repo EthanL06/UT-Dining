@@ -3,15 +3,14 @@
     "static-inline-style": 1
   },
   "apps/dashboard/components/dashboard/changelog/app-preview.tsx": {
-    "color-literal": 31,
+    "color-literal": 30,
     "static-inline-style": 15
   },
   "apps/dashboard/components/dashboard/changelog/changelog-manager.tsx": {
     "static-inline-style": 2
   },
   "apps/dashboard/components/dashboard/configuration/draggable-contributor-item.tsx": {
-    "icon-button-label": 3,
-    "static-inline-style": 5
+    "static-inline-style": 3
   },
   "apps/dashboard/components/dashboard/configuration/help-support-section.tsx": {
     "static-inline-style": 2
@@ -73,14 +72,14 @@
     "static-inline-style": 1
   },
   "apps/mobile/app/(tabs)/notifications/index.tsx": {
-    "color-literal": 8,
+    "color-literal": 7,
     "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/search/index.tsx": {
     "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/settings/index.tsx": {
-    "color-literal": 8,
+    "color-literal": 7,
     "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/settings/qa.tsx": {
@@ -167,7 +166,7 @@
     "spacing-literal": 1
   },
   "apps/mobile/components/map/MapPins.tsx": {
-    "color-literal": 10
+    "color-literal": 9
   },
   "apps/mobile/components/map/MapSheet.tsx": {
     "color-literal": 1,
@@ -180,7 +179,7 @@
     "static-inline-style": 1
   },
   "apps/mobile/components/map/placeStyle.tsx": {
-    "color-literal": 15
+    "color-literal": 14
   },
   "apps/mobile/components/mealPlan/PlanRow.tsx": {
     "static-inline-style": 1
@@ -206,7 +205,7 @@
     "spacing-literal": 4
   },
   "apps/mobile/components/qa/shared.tsx": {
-    "color-literal": 8
+    "color-literal": 7
   },
   "apps/mobile/components/report/ReportForm.tsx": {
     "color-literal": 1,
@@ -216,7 +215,7 @@
     "color-literal": 2
   },
   "apps/mobile/components/share/ShareCard.tsx": {
-    "color-literal": 15,
+    "color-literal": 13,
     "static-inline-style": 5
   },
   "apps/mobile/components/sheets/FiltersSheet.tsx": {
@@ -240,7 +239,7 @@
     "color-literal": 2
   },
   "apps/website/app/og/[...slug]/route.dynamic.tsx": {
-    "color-literal": 13,
+    "color-literal": 12,
     "static-inline-style": 9
   },
   "apps/website/components/StatusPill.tsx": {
