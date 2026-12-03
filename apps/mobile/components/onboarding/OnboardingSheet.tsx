@@ -1,9 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import Reanimated, { Keyframe, LinearTransition } from 'react-native-reanimated';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { Button } from '~/components/ui/Button';
 import { Text } from '~/components/ui/Text';
 import { hasDecline, type OnboardingStep } from '~/utils/onboardingSteps';
-import { cn } from '~/utils/utils';
 import { IOS_EASE } from './OnboardingBackdrop';
 
 const TEXT_IN = new Keyframe({
@@ -57,34 +56,29 @@ export const OnboardingSheet = ({
         </Text>
         <View className="mt-[22px] flex-row gap-x-2.5">
           {hasDecline(step) && (
-            <PressableScale
+            <Button
               testID="onboarding-not-now-button"
-              accessibilityRole="button"
+              label="Not Now"
+              size="xl"
+              variant="muted"
+              fullWidth
               disabled={busy}
-              onPress={onDecline}
+              busy={busy}
               containerStyle={styles.button}
-              className={cn(
-                'h-[52px] items-center justify-center rounded-full',
-                isDarkMode ? 'bg-neutral-700' : 'bg-[#F1EFEC]',
-              )}
-            >
-              <Text variant="headline" color={isDarkMode ? '#E5E7EB' : '#3A3F48'}>
-                Not Now
-              </Text>
-            </PressableScale>
+              onPress={onDecline}
+            />
           )}
-          <PressableScale
+          <Button
             testID="onboarding-next-button"
-            accessibilityRole="button"
+            label={step.primary}
+            size="xl"
+            variant="brand"
+            fullWidth
             disabled={busy}
-            onPress={onPrimary}
+            busy={busy}
             containerStyle={styles.button}
-            className="bg-ut-burnt-orange h-[52px] items-center justify-center rounded-full"
-          >
-            <Text variant="headline" tone="onTint">
-              {step.primary}
-            </Text>
-          </PressableScale>
+            onPress={onPrimary}
+          />
         </View>
       </Reanimated.View>
     </Reanimated.View>
