@@ -1,11 +1,9 @@
-import type { MenuCalendarDay } from '@ut-dining/core';
-import { addDaysToDate, createDateFromString, formatDateForAPI } from './date';
+import { addDaysToDateKey, type MenuCalendarDay } from '@ut-dining/core';
 
 const MENU_DAY_OFFSETS = [-2, -1, 0, 1, 2, 3] as const;
 
 export const menuDays = (today: string): string[] => {
-  const start = createDateFromString(today);
-  return MENU_DAY_OFFSETS.map((offset) => formatDateForAPI(addDaysToDate(start, offset)));
+  return MENU_DAY_OFFSETS.map((offset) => addDaysToDateKey(today, offset));
 };
 
 export const prefetchOrder = (days: readonly string[], current: string): string[] => {
@@ -19,9 +17,6 @@ export const prefetchOrder = (days: readonly string[], current: string): string[
 };
 
 export const MENU_STRIP_DAYS_BACK = 120;
-
-const shiftDay = (date: string, days: number) =>
-  formatDateForAPI(addDaysToDate(createDateFromString(date), days));
 
 export type MenuStrip = {
   dates: string[];
@@ -48,12 +43,12 @@ export const menuStripDays = ({
   }
   const first = calendar[0].date;
   const last = calendar[calendar.length - 1].date;
-  const backLimit = shiftDay(today, -daysBack);
+  const backLimit = addDaysToDateKey(today, -daysBack);
   const earliest = [first, backLimit].sort().at(-1) ?? first;
   const start = [window[0], selectedDate, earliest].sort()[0];
   const end = [window[window.length - 1], selectedDate, last].sort().at(-1) ?? last;
   const dates: string[] = [];
-  for (let day = start; day <= end; day = shiftDay(day, 1)) dates.push(day);
+  for (let day = start; day <= end; day = addDaysToDateKey(day, 1)) dates.push(day);
   const byDate = new Map(calendar.map((day) => [day.date, day]));
   const muted = new Set(
     dates.filter((date) => {

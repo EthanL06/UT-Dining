@@ -25,6 +25,8 @@ concurrency:
   group: mobile-screenshots-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions: {}
+
 jobs:
   screenshots:
     name: Take screenshots

@@ -14,6 +14,7 @@
         "npm:@biomejs/biome@2.6.9",
         "npm:@commitlint/cli@^19.8.0",
         "npm:@commitlint/config-conventional@^19.8.0",
+        "npm:knip@^5.88.1",
         "npm:lefthook@^2.2.2",
         "npm:supabase@^2.122.0",
         "npm:turbo@^2.11.10",

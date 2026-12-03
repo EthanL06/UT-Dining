@@ -1,6 +1,6 @@
 import { log } from '../_shared/log.ts';
-import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import 'jsr:@supabase/functions-js@2.120.0/edge-runtime.d.ts';
+import { createClient } from 'jsr:@supabase/supabase-js@2.120.0';
 import { broadcast, createDeviceStore, json, type PushReport } from '../_shared/push.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');

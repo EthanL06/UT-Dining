@@ -37,6 +37,8 @@ concurrency:
 env:
   EAS_CLI_VERSION: 27.11.0
 
+permissions: {}
+
 jobs:
   preview:
     name: Dev build and OTA update

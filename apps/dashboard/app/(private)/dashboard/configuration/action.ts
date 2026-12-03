@@ -1,7 +1,7 @@
 'use server';
 
 import { log } from '@/lib/log';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
 import type {
   AppConfig,
   Contributor,
@@ -11,7 +11,7 @@ import type {
 } from '@/types/config';
 
 export async function getAppConfig(): Promise<AppConfig> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase
     .from('app_information')
@@ -35,7 +35,7 @@ export async function getAppConfig(): Promise<AppConfig> {
 }
 
 export async function updateAppConfig(config: AppConfig): Promise<AppConfig> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data: existingData, error: fetchError } = await supabase
     .from('app_information')
@@ -93,7 +93,7 @@ export async function updateAppConfig(config: AppConfig): Promise<AppConfig> {
 }
 
 export async function getCreditsConfig(): Promise<CreditsConfig> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase
     .from('app_information')
@@ -118,7 +118,7 @@ export async function getCreditsConfig(): Promise<CreditsConfig> {
 }
 
 export async function updateCreditsConfig(config: CreditsConfig): Promise<CreditsConfig> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data: existingData, error: fetchError } = await supabase
     .from('app_information')
@@ -184,7 +184,7 @@ export async function updateCreditsConfig(config: CreditsConfig): Promise<Credit
 }
 
 export async function getHelpSupportConfig(): Promise<HelpSupportConfig> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase.from('app_information').select('support_links').single();
 
@@ -209,7 +209,7 @@ export async function getHelpSupportConfig(): Promise<HelpSupportConfig> {
 export async function updateHelpSupportConfig(
   config: HelpSupportConfig,
 ): Promise<HelpSupportConfig> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data: existingData, error: fetchError } = await supabase
     .from('app_information')
