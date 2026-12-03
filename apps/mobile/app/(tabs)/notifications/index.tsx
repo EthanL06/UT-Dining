@@ -1,4 +1,4 @@
-import { daysBetweenDateKeys, formatCentral, toCentralTime } from '@ut-dining/core';
+import { BRAND_COLORS, daysBetweenDateKeys, formatCentral, toCentralTime } from '@ut-dining/core';
 import { type Href, router, Stack, useFocusEffect } from 'expo-router';
 import {
   Bell,
@@ -35,7 +35,7 @@ export interface Notification {
 }
 
 const TYPE_STYLE: Record<string, { Icon: LucideIcon; color: string }> = {
-  'Food Alert': { Icon: ChefHat, color: '#BF5700' },
+  'Food Alert': { Icon: ChefHat, color: BRAND_COLORS.burntOrange },
   'Location Update': { Icon: MapPin, color: '#C8372D' },
   'Special Alert': { Icon: Star, color: '#D9822B' },
   'System Announcement': { Icon: Megaphone, color: '#636366' },

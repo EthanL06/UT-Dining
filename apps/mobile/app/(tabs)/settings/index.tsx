@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { BRAND_COLORS } from '@ut-dining/core';
 import { router, Stack } from 'expo-router';
 import {
   Accessibility,
@@ -53,7 +54,7 @@ const ROW_INSET = 58;
 
 const ICON_COLORS = {
   red: '#E0463F',
-  orange: '#BF5700',
+  orange: BRAND_COLORS.burntOrange,
   blue: '#0A84FF',
   indigo: '#3B3B8F',
   purple: '#8E5BD0',
