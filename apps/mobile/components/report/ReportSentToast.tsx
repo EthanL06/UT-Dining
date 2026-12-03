@@ -1,10 +1,11 @@
 import { Check } from 'lucide-react-native';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Toast, useAutoHide } from '~/components/ui/Toast';
 import { useReportToastStore } from '~/store/useReportToastStore';
 
 const VISIBLE_MS = 3500;
 
-export const ReportSentToast = ({ bottom }: { bottom: number }) => {
+const ReportSentToastContent = ({ bottom }: { bottom: number }) => {
   const shownAt = useReportToastStore((state) => state.shownAt);
   const hide = useReportToastStore((state) => state.hide);
   useAutoHide(shownAt, VISIBLE_MS, hide);
@@ -22,3 +23,5 @@ export const ReportSentToast = ({ bottom }: { bottom: number }) => {
     />
   );
 };
+
+export const ReportSentToast = withSectionBoundary('report-sent-toast', ReportSentToastContent);

@@ -6,6 +6,7 @@ on:
     paths:
       - apps/website/**
       - packages/core/**
+      - packages/food-icons/**
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -19,6 +20,8 @@ env:
   WORKER_NAME: ut-dining-website-preview
   WRANGLER_VERSION: 4.168.0
 
+permissions: {}
+
 jobs:
   preview:
     name: Cloudflare preview
@@ -26,6 +29,7 @@ jobs:
       github.event.action != 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       pull-requests: write
@@ -143,6 +147,7 @@ jobs:
     name: Remove Cloudflare preview
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pull-requests: write
     env:

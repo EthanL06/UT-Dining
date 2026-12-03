@@ -1,3 +1,4 @@
+import { formatCentralDateKey } from '@ut-dining/core';
 import {
   type ComponentRef,
   memo,
@@ -27,7 +28,6 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { RollingText } from '~/components/motion/RollingText';
 import { Text } from '~/components/ui/Text';
-import { createDateFromString, formatDay } from '~/utils/date';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
 
@@ -155,13 +155,16 @@ const DayCell = memo(
     onCircleLayout,
   }: DayCellProps) => {
     const theme = useTheme();
-    const date = createDateFromString(value);
     return (
       <Pressable
         testID={testID}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        accessibilityLabel={formatDay(date, 'EEEE, MMMM d')}
+        accessibilityLabel={formatCentralDateKey(value, {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+        })}
         onLayout={
           onDayLayout === null
             ? undefined
@@ -172,7 +175,7 @@ const DayCell = memo(
         style={{ width }}
       >
         <Text variant="caption" tone="secondary">
-          {formatDay(date, 'EEEEE')}
+          {formatCentralDateKey(value, { weekday: 'narrow' })}
         </Text>
         <View
           onLayout={
@@ -191,7 +194,7 @@ const DayCell = memo(
           }}
         >
           <DayNumber
-            label={formatDay(date, 'd')}
+            label={formatCentralDateKey(value, { day: 'numeric' })}
             color={isToday ? theme.tint : muted ? theme.tertiaryLabel : theme.label}
             circleLeft={circleLeft}
             indicatorLeft={indicatorLeft}

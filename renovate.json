@@ -34,6 +34,12 @@
       "matchStrings": ["WRANGLER_VERSION: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "wrangler",
       "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^supabase/functions/.+\\.ts$/"],
+      "matchStrings": ["jsr:(?<depName>@supabase/[a-z-]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "datasourceTemplate": "jsr"
     }
   ],
   "packageRules": [
@@ -106,6 +112,12 @@
       "matchPackageNames": ["node", "@types/node", "pnpm"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Edge function Supabase imports move together",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["@supabase/supabase-js", "@supabase/functions-js"],
+      "groupName": "edge function supabase"
     }
   ]
 }

@@ -1,7 +1,9 @@
+import { conflictText } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { formatGrams, formatNumber } from '~/components/mealPlan/format';
 import { CountUpText } from '~/components/motion/CountUpText';
 import { RollingNumber } from '~/components/motion/RollingNumber';
@@ -9,6 +11,7 @@ import { Image } from '~/components/ui/Image';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
+import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { type MealPlanItem, useMealPlanStore } from '~/store/useMealPlanStore';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
@@ -45,6 +48,7 @@ export const PlanRow = ({
   const updateQuantity = useMealPlanStore((state) => state.updateMealPlanItemQuantity);
   const quantity = item.quantity || 1;
   const allergens = Object.entries(item.allergens || {}).filter(([, value]) => value);
+  const conflict = useAllergenConflict(item.allergens);
   const [stepperAt, setStepperAt] = useState<{ top: number; left: number } | null>(null);
 
   const step = (delta: number) => {
@@ -69,9 +73,14 @@ export const PlanRow = ({
     },
   };
 
-  const label = `${item.name}, ${formatNumber(amount(item, 'calories'))} kcal${
-    quantity !== 1 ? `, ${quantity} servings` : ''
-  }`;
+  const label = [
+    item.name,
+    `${formatNumber(amount(item, 'calories'))} kcal`,
+    quantity !== 1 ? `${quantity} servings` : null,
+    conflictText(conflict),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <View testID="meal-plan-item">
@@ -139,6 +148,7 @@ export const PlanRow = ({
                         </View>
                       )}
                     </View>
+                    <AllergyWarning conflict={conflict} />
                   </View>
                   <View
                     className="items-end gap-y-1"

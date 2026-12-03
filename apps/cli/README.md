@@ -99,4 +99,4 @@ Menus, categories and food items are written by the scraper every day, so the CL
 
 ## Development
 
-Plain ESM TypeScript run by Node, with no build step. `pnpm --filter @ut-dining/cli test` runs the unit tests and `pnpm --filter @ut-dining/cli typecheck` runs the typecheck. Try commands against `--local` first: `make db-up` and, for menus, `make db-fixtures`.
+Plain ESM TypeScript run by Node, with no build step. `pnpm --filter @ut-dining/cli test` runs the unit tests (each command group has a `src/commands/*.test.ts` that runs it against `createFakeDb` from `src/test/fake-db.ts`, an in-memory stand-in for the Supabase client that supports the query calls the commands use; add a method there when a command needs a new one) and `pnpm --filter @ut-dining/cli typecheck` runs the typecheck. Try commands against `--local` first: `make db-up` and, for menus, `make db-fixtures`.

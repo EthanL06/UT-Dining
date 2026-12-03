@@ -1,4 +1,4 @@
-import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import 'jsr:@supabase/functions-js@2.120.0/edge-runtime.d.ts';
 import { json, sendPush } from '../_shared/push.ts';
 
 const DEV_PROJECT_REF = 'bdnlfwyfgvaployvrivk';

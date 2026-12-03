@@ -2,6 +2,7 @@ import { TriangleAlert } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { Toast } from '~/components/ui/Toast';
 import { useNow } from '~/hooks/useNow';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
@@ -41,7 +42,7 @@ export const useStatusToastShown = () => {
   return toast !== null && dismissed !== toast.kind;
 };
 
-export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
+const StatusToastContent = ({ hasAccessory }: { hasAccessory: boolean }) => {
   const bottom = useTabToastBottom(hasAccessory);
   const { loaded, toast } = useStatusToast();
   const dismissed = useStatusToastStore((state) => state.dismissed);
@@ -76,3 +77,5 @@ export const StatusToast = ({ hasAccessory }: { hasAccessory: boolean }) => {
     />
   );
 };
+
+export const StatusToast = withSectionBoundary('status-toast', StatusToastContent);

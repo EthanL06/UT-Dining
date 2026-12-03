@@ -1,12 +1,19 @@
 'use server';
 
+import { assertMealTimes, assertServiceHours } from '@ut-dining/core';
 import type { Json } from '@ut-dining/supabase';
 import { log } from '@/lib/log';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
 import type { Location } from '@/types/location';
 
+const checkSchedule = (location: Location) => {
+  assertServiceHours(location.regular_service_hours);
+  assertMealTimes(location.meal_times ?? []);
+};
+
 export async function addLocation(location: Location) {
-  const supabase = await createClient();
+  checkSchedule(location);
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase
     .from('location')
@@ -40,7 +47,7 @@ export async function addLocation(location: Location) {
 }
 
 export async function deleteLocation(locationId: string) {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { error } = await supabase.from('location').delete().eq('id', locationId);
 
@@ -54,7 +61,8 @@ export async function deleteLocation(locationId: string) {
 }
 
 export async function updateLocation(locationId: string, location: Location) {
-  const supabase = await createClient();
+  checkSchedule(location);
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase
     .from('location')
@@ -90,7 +98,7 @@ export async function updateLocation(locationId: string, location: Location) {
 }
 
 export async function toggleForceClose(locationId: string, forceClose: boolean) {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase
     .from('location')
@@ -112,7 +120,7 @@ export async function toggleForceClose(locationId: string, forceClose: boolean) 
 }
 
 export async function checkLocationHasMenus(locationId: string): Promise<boolean> {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data, error } = await supabase
     .from('menu')
@@ -131,7 +139,7 @@ export async function checkLocationHasMenus(locationId: string): Promise<boolean
 }
 
 export async function updateLocationDisplayOrder(locationId: string, displayOrder: number) {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { error } = await supabase
     .from('location')

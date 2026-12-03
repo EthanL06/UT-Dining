@@ -125,6 +125,47 @@ export const rowsFromArchiveDay = (
       ),
     );
 
+export interface WaybackDay {
+  date: string;
+  menus: {
+    location: string;
+    location_id: string | null;
+    meal: string;
+    categories: { name: string; items: { name: string; flags: string[] }[] }[];
+  }[];
+}
+
+const FLAG_KEYS: readonly string[] = [...ALLERGEN_KEYS, ...DIET_KEYS];
+
+const waybackFlags = (flags: readonly string[]): FoodFlags | null => {
+  const known = flags.filter((flag) => FLAG_KEYS.includes(flag));
+  return known.length > 0 ? Object.fromEntries(known.map((flag) => [flag, true])) : null;
+};
+
+export const rowsFromWaybackDay = (
+  day: WaybackDay,
+  placeIds: ReadonlySet<string> | null = null,
+): ExportRow[] =>
+  day.menus
+    .filter(
+      (menu) => placeIds === null || (menu.location_id !== null && placeIds.has(menu.location_id)),
+    )
+    .flatMap((menu) =>
+      menu.categories.flatMap((category) =>
+        category.items.map((item) =>
+          exportRow({
+            date: day.date,
+            location: menu.location,
+            meal: menu.meal,
+            category: category.name,
+            food: item.name,
+            nutrition: null,
+            flags: waybackFlags(item.flags),
+          }),
+        ),
+      ),
+    );
+
 const csvCell = (value: string | boolean | null): string => {
   if (value === null) return '';
   const text = String(value);
@@ -143,11 +184,42 @@ export const toJson = (rows: readonly ExportRow[]): string => `${JSON.stringify(
 
 export const ARCHIVE_FIRST_DATE = '2025-07-27';
 
-export const archiveDatesFromTree = (paths: readonly string[]): string[] =>
+const datesUnder = (paths: readonly string[], pattern: RegExp): string[] =>
   paths
-    .map((path) => /^menus\/\d{4}\/(\d{4}-\d{2}-\d{2})\.json$/.exec(path)?.[1])
+    .map((path) => pattern.exec(path)?.[1])
     .filter((date): date is string => date !== undefined)
     .sort();
+
+export const archiveDatesFromTree = (paths: readonly string[]): string[] =>
+  datesUnder(paths, /^menus\/\d{4}\/(\d{4}-\d{2}-\d{2})\.json$/);
+
+export const waybackDatesFromTree = (paths: readonly string[]): string[] =>
+  datesUnder(paths, /^archive\/wayback\/\d{4}\/(\d{4}-\d{2}-\d{2})\.json$/);
+
+export interface DatesManifest {
+  menus: string[];
+  wayback: string[];
+}
+
+export const datesManifestFromTree = (paths: readonly string[]): DatesManifest => ({
+  menus: archiveDatesFromTree(paths),
+  wayback: waybackDatesFromTree(paths),
+});
+
+const dateKeys = (value: unknown): string[] | null =>
+  Array.isArray(value) &&
+  value.every((date) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date))
+    ? [...value].sort()
+    : null;
+
+export const parseDatesManifest = (value: unknown): DatesManifest | null => {
+  if (typeof value !== 'object' || value === null) return null;
+  const record = value as Record<string, unknown>;
+  const menus = dateKeys(record.menus);
+  const wayback = dateKeys(record.wayback ?? []);
+  if (menus === null || wayback === null || menus.length === 0) return null;
+  return { menus, wayback };
+};
 
 export const datesInRange = (from: string, to: string): string[] => {
   const dates: string[] = [];

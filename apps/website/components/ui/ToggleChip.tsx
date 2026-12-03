@@ -36,7 +36,7 @@ export function ToggleChip({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`rounded-full ${SURFACE[surface]} ${TONE[tone]} ${SIZE[size]}`}
+      className={`press rounded-full ${SURFACE[surface]} ${TONE[tone]} ${SIZE[size]}`}
     >
       {children}
     </button>

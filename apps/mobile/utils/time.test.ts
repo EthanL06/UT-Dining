@@ -32,7 +32,7 @@ const location = (overrides: Partial<schema.Location> = {}): schema.Location =>
     ...overrides,
   }) as unknown as schema.Location;
 
-const at = (isoLocal: string) => new Date(isoLocal);
+const at = (central: string) => new Date(`${central}-06:00`);
 
 describe('timeOfDay', () => {
   it('uses fixed cutoffs without meal times', () => {

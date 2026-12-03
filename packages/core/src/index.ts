@@ -1,3 +1,4 @@
+export * from './allergy-profile.ts';
 export * from './app-users.ts';
 export * from './brand.ts';
 export * from './central-time.ts';
@@ -5,7 +6,9 @@ export * from './changelog.ts';
 export * from './data-report-inbox.ts';
 export * from './data-reports.ts';
 export * from './dish-ratings.ts';
+export * from './favorite-alerts.ts';
 export * from './hours.ts';
+export * from './hours-check.ts';
 export * from './menu-calendar.ts';
 export * from './menu-export.ts';
 export * from './menu-sync.ts';

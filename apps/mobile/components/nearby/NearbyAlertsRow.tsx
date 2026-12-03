@@ -1,9 +1,8 @@
 import { MapPinned } from 'lucide-react-native';
-import { Switch } from 'react-native';
 import { GroupedRow, IconSquare } from '~/components/ui/Grouped';
+import { Switch } from '~/components/ui/Switch';
 import { showNearbyPermissionAlert, useNearbyAlerts } from '~/hooks/useNearbyAlerts';
 import type { NearbyAlertsView } from '~/utils/nearbyAlerts';
-import { useTheme } from '~/utils/theme';
 
 const NEARBY_COLOR = '#2E9E4F';
 
@@ -31,7 +30,6 @@ export const NearbyAlertsRow = ({
   isFirst?: boolean;
   separatorInset: number;
 }) => {
-  const theme = useTheme();
   const { view, muted, turnOn, turnOff, resumeMuted } = useNearbyAlerts();
   const needsPermission = view.kind === 'needs_location' || view.kind === 'needs_notifications';
 
@@ -57,7 +55,6 @@ export const NearbyAlertsRow = ({
           accessibilityLabel="Nearby Menus"
           value={view.kind !== 'off' && !needsPermission}
           onValueChange={(next) => (next ? void turnOn() : turnOff())}
-          trackColor={{ true: theme.tint }}
         />
       }
     />

@@ -2,7 +2,7 @@
 
 Every menu, dish, nutrition label, allergen flag and set of opening hours that the [UT Dining](https://github.com/EthanL06/UT-Dining) app shows for UT Austin's dining halls, cafés, markets, restaurants and food trucks, as plain JSON and CSV files.
 
-The files update automatically after each menu scrape, twice a day (about 1 AM and 9:20 AM Central). Each update is one commit, so the git history shows exactly what changed and when. Past days are never deleted, so this repository is also the long-term archive of every menu since July 2025.
+The files update automatically after each menu scrape, twice a day (about 1 AM and 9:20 AM Central). Each update is one commit, so the git history shows exactly what changed and when. Past days are never deleted, so this repository is also the long-term archive of every menu since July 2025. Older menus, from November 2023 to July 2025, come from the Wayback Machine and are partial; see [Older menus](#older-menus-from-the-wayback-machine).
 
 This is not an official University of Texas source. See [Source and terms](#source-and-terms) before you rely on it.
 
@@ -13,6 +13,8 @@ This is not an official University of Texas source. See [Source and terms](#sour
 | `menus/YYYY/YYYY-MM-DD.json` and `.csv` | Everything served on that day: location, meal, station and dish                 |
 | `dishes.json` and `dishes.csv`         | Every dish ever served, with nutrition, ingredients and allergens               |
 | `locations.json` and `locations.csv`   | Every location with its type, address, map pin, payment methods and hours       |
+| `archive/wayback/YYYY/YYYY-MM-DD.json` and `.csv` | Partial menus from before July 27, 2025, saved by the Wayback Machine |
+| `dates.json`                           | Every date that has a file, as `{ "menus": [...], "wayback": [...] }`           |
 
 Menus and dishes are split so that a dish served 200 times is stored once. Join a menu row to `dishes` on `dish_id`.
 
@@ -120,9 +122,43 @@ The current list of locations. The git history has older versions.
 
 In the CSV, `methods_of_payment` is joined with `;`, and `regular_service_hours` and `meal_times` are JSON strings.
 
+### Older menus from the Wayback Machine
+
+`menus/` starts on July 27, 2025, the first day UT Dining stored. UT's FoodPro site only keeps about the last two weeks, so the only record of earlier menus is the pages the [Internet Archive's Wayback Machine](https://web.archive.org/) happened to save. `archive/wayback/` holds every one of those pages from before July 27, 2025 that lists dishes.
+
+These days are incomplete: most have one location, sometimes one meal, and the dishes have names and menu icons but no nutrition, ingredients or `dish_id`. Never treat a missing location or meal there as closed.
+
+```json
+{
+  "date": "2025-04-20",
+  "menus": [
+    {
+      "location": "Kins Dining",
+      "location_id": "…",
+      "meal": "Breakfast",
+      "date_from_capture_time": false,
+      "captured_at": "2025-04-20T16:37:16Z",
+      "source": "https://web.archive.org/web/20250420163716/https://hf-foodpro.austin.utexas.edu/foodpro/shortmenu.aspx?…",
+      "categories": [{ "name": "Plant Powered", "items": [{ "name": "Beans de Charro", "flags": ["vegan"] }] }]
+    }
+  ]
+}
+```
+
+| Field                    | Type            | Notes                                                                                     |
+| ------------------------ | --------------- | ----------------------------------------------------------------------------------------- |
+| `location`               | string          | The name FoodPro showed, which can differ from `locations`, such as `Jester Dining: J2 & JCL` |
+| `location_id`            | string or null  | Joins to `locations[].id` when the name matches a current location                        |
+| `date_from_capture_time` | boolean         | `true` when the saved page had no date of its own, so `date` is the day it was saved in Central time |
+| `captured_at`            | string          | When the Wayback Machine saved the page, UTC                                              |
+| `source`                 | string          | The saved page, to check any entry against the original                                   |
+| `items[].flags`          | string[]        | The menu icons shown next to the dish, using the `allergens` keys of `dishes`             |
+
+When the archive saved the same location and meal more than once, the file keeps one copy, preferring pages with an explicit date, then the per-meal page, then the one with the most dishes. CSV columns: `date, location, location_id, meal, category, dish_name, flags, date_from_capture_time, captured_at, source`, with `flags` joined by spaces.
+
 ## Source and terms
 
-The menus, nutrition and allergen information come from UT Austin University Housing and Dining's public FoodPro pages, and hours from UT's housing and University Unions sites. UT Dining collects them and republishes them here as-is. This project is not affiliated with or endorsed by the University of Texas at Austin.
+The menus, nutrition and allergen information come from UT Austin University Housing and Dining's public FoodPro pages (older ones through the Internet Archive's Wayback Machine), and hours from UT's housing and University Unions sites. UT Dining collects them and republishes them here as-is. This project is not affiliated with or endorsed by the University of Texas at Austin.
 
 The data can be wrong, late or incomplete, and recipes change. Do not rely on it for allergy or medical decisions; check with dining staff. It is provided without warranty of any kind.
 

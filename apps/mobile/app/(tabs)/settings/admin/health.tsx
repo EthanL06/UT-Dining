@@ -3,11 +3,12 @@ import * as Updates from 'expo-updates';
 import { View } from 'react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { AdminError, AdminLoading } from '~/components/admin/AdminStates';
+import { FavoriteAlertsSection } from '~/components/admin/FavoriteAlertsSection';
 import { RunsSection } from '~/components/admin/RunsSection';
 import { COLORS, InfoRow } from '~/components/qa/shared';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
 import { Text } from '~/components/ui/Text';
-import { useAdminHealth } from '~/hooks/useAdmin';
+import { useAdminFavoriteAlerts, useAdminHealth } from '~/hooks/useAdmin';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
 import type { AdminHealth } from '~/services/admin/tools';
 import { describeDownloads, formatAgo, formatBytes, toQueryView } from '~/utils/adminView';
@@ -133,6 +134,7 @@ const ServerSections = ({ data }: { data: AdminHealth }) => {
 
 const HealthScreen = () => {
   const health = useAdminHealth();
+  const favoriteAlerts = useAdminFavoriteAlerts();
   const view = toQueryView(health);
 
   return (
@@ -140,7 +142,10 @@ const HealthScreen = () => {
       title="Health"
       testID="admin-health-screen"
       refreshing={health.isRefetching}
-      onRefresh={() => health.refetch()}
+      onRefresh={() => {
+        void health.refetch();
+        void favoriteAlerts.refetch();
+      }}
     >
       {() => (
         <>
@@ -148,6 +153,7 @@ const HealthScreen = () => {
             <StatusRow />
           </GroupedSection>
           <AppSection />
+          <FavoriteAlertsSection />
           {(() => {
             switch (view.status) {
               case 'loading':

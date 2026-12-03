@@ -1,4 +1,4 @@
-import { Building2, Clock, Search, UtensilsCrossed } from 'lucide-react-native';
+import { Building2, Clock, MapPin, UtensilsCrossed } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { Chip } from '~/components/ui/Chip';
 import { EmptyState } from '~/components/ui/EmptyState';
@@ -136,7 +136,7 @@ const NoResults = ({ query, onClear }: { query: string; onClear: () => void }) =
   <EmptyState
     testID="map-search-empty"
     placement="sheet"
-    icon={Search}
+    icon={MapPin}
     title={`No results for “${query}”`}
     body="Check the spelling, or try a food like “pizza” or a building like “Union”."
     action={{ label: 'Clear search', onPress: onClear, testID: 'map-search-empty-clear' }}

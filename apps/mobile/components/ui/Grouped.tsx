@@ -20,10 +20,12 @@ import { statusDotTone } from '~/utils/time';
 export const GroupedSection = ({
   header,
   footer,
+  surface = 'screen',
   children,
 }: {
   header?: ReactNode;
   footer?: ReactNode;
+  surface?: 'screen' | 'sheet';
   children: ReactNode;
 }) => {
   const theme = useTheme();
@@ -40,7 +42,11 @@ export const GroupedSection = ({
         ))}
       <View
         className="mx-4 overflow-hidden"
-        style={{ backgroundColor: theme.card, borderRadius: 26, borderCurve: 'continuous' }}
+        style={{
+          backgroundColor: surface === 'sheet' ? theme.sheetCard : theme.card,
+          borderRadius: 26,
+          borderCurve: 'continuous',
+        }}
       >
         {children}
       </View>

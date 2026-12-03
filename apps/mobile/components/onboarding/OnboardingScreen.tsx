@@ -12,6 +12,7 @@ import Reanimated, {
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNearbyAlerts } from '~/hooks/useNearbyAlerts';
 import { analytics } from '~/services/analytics/posthog';
+import { useAllergyProfileStore } from '~/store/useAllergyProfileStore';
 import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
@@ -44,6 +45,7 @@ const OnboardingFlow = () => {
   const setCurrentStep = useOnboardingStore((state) => state.setCurrentStep);
   const completeOnboarding = useOnboardingStore((state) => state.completeOnboarding);
   const { turnOn } = useNearbyAlerts();
+  const resetAllergyProfile = useAllergyProfileStore((state) => state.resetProfile);
   const previewStep = useOnboardingPreviewStore((state) => state.step);
   const setPreviewStep = useOnboardingPreviewStore((state) => state.setStep);
   const stepIndex = clampStep(previewStep ?? savedStep);
@@ -161,6 +163,7 @@ const OnboardingFlow = () => {
     if (phase !== 'showing') return;
     switch (step.action) {
       case 'continue':
+      case 'allergies':
         goNext();
         return;
       case 'notifications':
@@ -188,6 +191,7 @@ const OnboardingFlow = () => {
 
   const onDecline = () => {
     if (phase !== 'showing') return;
+    if (step.action === 'allergies' && previewStep === null) resetAllergyProfile();
     if (step.action === 'notifications') {
       setChoices((current) => ({ ...current, notifications: 'not_now' }));
     }

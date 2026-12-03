@@ -1,13 +1,15 @@
-import { canRateDish, type MenuScoreView } from '@ut-dining/core';
+import { canRateDish, conflictText, type MenuScoreView } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
-import { Check, ChevronRight, Heart } from 'lucide-react-native';
+import { Check, Heart } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
+import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { MenuScore, menuScoreLabel } from '~/components/ratings/MenuScore';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
+import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { useFavorite } from '~/hooks/useFavorite';
 import type { FoodItem } from '~/services/database/database';
 import { rateDish } from '~/services/ratings/ratings';
@@ -89,6 +91,7 @@ const FoodComponent = ({
     rateDish(location, food.name, vote === value ? 0 : value);
   };
   const theme = useTheme();
+  const conflict = useAllergenConflict(food.allergens);
   const context = { location, menu: selectedMenu, category: categoryName, date: planDate };
   const href = {
     pathname: '/dish/[food]' as const,
@@ -123,6 +126,7 @@ const FoodComponent = ({
     food.name,
     showExtraInfo ? menuScoreLabel(score) : null,
     showExtraInfo ? `${displayNutrient(food.nutrition?.calories)} kcal` : null,
+    conflictText(conflict),
     isFavorite ? 'favorite' : null,
     isMealPlan ? 'in meal plan' : null,
   ]
@@ -168,7 +172,7 @@ const FoodComponent = ({
           </Text>
         )}
         {showExtraInfo && subtitle === undefined && (
-          <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-[3px]">
+          <View className="items-start gap-y-[3px]">
             <Text variant="footnote" tone="secondary">
               {displayNutrient(food.nutrition?.calories)} kcal ·{' '}
               {displayNutrient(food.nutrition?.protein)} protein ·{' '}
@@ -176,7 +180,7 @@ const FoodComponent = ({
               {displayNutrient(food.nutrition?.total_fat)} fat
             </Text>
             {food.allergens && Object.values(food.allergens).some((value) => value === true) && (
-              <View className="flex-row items-center gap-x-1.5">
+              <View className="flex-row flex-wrap items-center gap-1.5">
                 {Object.entries(food.allergens).map(([key, value]) =>
                   value === true ? (
                     <Image
@@ -191,11 +195,11 @@ const FoodComponent = ({
             )}
           </View>
         )}
+        <AllergyWarning conflict={conflict} />
       </View>
-      {showExtraInfo && <MenuScore view={score} />}
       {showExtraInfo && isFavorite && <Heart size={15} color={theme.tint} fill={theme.tint} />}
       {showExtraInfo && isMealPlan && <MealPlanIcon size={15} color={theme.tint} filled />}
-      {!selection?.selecting && <ChevronRight size={17} color={theme.tertiaryLabel} />}
+      {showExtraInfo && <MenuScore view={score} />}
     </View>
   );
 
