@@ -2,9 +2,9 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useState } from 'react';
 import { View } from 'react-native';
-
 import { MealStrip, useCurrentMealStrip } from '~/components/MealStrip';
 import { TabMenuFreshnessToast } from '~/components/MenuFreshnessToast';
+import { MapWarmup } from '~/components/map/MapWarmup';
 import { StatusToast } from '~/components/StatusToast';
 import { SectionBoundary, useQaBreakRevision } from '~/components/ui/SectionBoundary';
 import { useUnreadNotifications } from '~/hooks/useUnreadNotifications';
@@ -22,6 +22,9 @@ export default function Layout() {
 
   return (
     <View style={{ flex: 1 }}>
+      <SectionBoundary name="map-warmup">
+        <MapWarmup />
+      </SectionBoundary>
       <NativeTabs
         tintColor={theme.tint}
         iconColor={theme.secondaryLabel}

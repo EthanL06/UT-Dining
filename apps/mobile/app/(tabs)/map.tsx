@@ -30,6 +30,7 @@ import { isLocationOpenNow } from '~/utils/locationStatus';
 import { log } from '~/utils/log';
 import { filterPlaces, type PayWith, paymentMethodsOf } from '~/utils/mapFilters';
 import {
+  CAMPUS_REGION,
   CLUSTER_ZOOM_DELTA,
   type Coordinates,
   isPinned,
@@ -43,13 +44,6 @@ import {
 import { searchPlaces } from '~/utils/mapSearch';
 import { useTheme } from '~/utils/theme';
 import { getLocationStatusText } from '~/utils/time';
-
-const INITIAL_REGION: Region = {
-  latitude: 30.285548,
-  longitude: -97.737384,
-  latitudeDelta: 0.012,
-  longitudeDelta: 0.012,
-};
 
 const TAB_BAR_CLEARANCE = 92;
 const LAST_KNOWN_MAX_AGE_MS = 5 * 60_000;
@@ -78,8 +72,8 @@ const MapPage = () => {
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const mapRef = useRef<MapView>(null);
-  const mapCover = useMapCover(isDarkMode);
-  const [region, setRegion] = useState<Region>(INITIAL_REGION);
+  const mapCover = useMapCover();
+  const [region, setRegion] = useState<Region>(CAMPUS_REGION);
   const [locationAccess, setLocationAccess] = useState<LocationAccess>({ status: 'unknown' });
   const hasLocationPermission = locationAccess.status === 'granted';
   const userCoordinates = locationAccess.status === 'granted' ? locationAccess.coordinates : null;
@@ -190,49 +184,6 @@ const MapPage = () => {
     return [...new Set(withSelected)].filter(isPinned);
   }, [searchQuery, filteredPlaces, mapSearch.results, mapSearch.menuMatches, selectedPlace]);
 
-  const hasFitCampus = useRef(false);
-  const fitCampus = useCallback(() => {
-    const dining = places.filter((place) => place.type !== 'microwave').filter(isPinned);
-    if (dining.length === 0) return false;
-    mapRef.current?.fitToCoordinates(
-      dining.map((place) => place.coordinates),
-      {
-        edgePadding: { top: insets.top + 24, right: 32, bottom: 32, left: 32 },
-        animated: false,
-      },
-    );
-    return true;
-  }, [places, insets.top]);
-
-  const readRegion = useCallback(async () => {
-    const bounds = await mapRef.current?.getMapBoundaries();
-    if (!bounds) return;
-    setRegion({
-      latitude: (bounds.northEast.latitude + bounds.southWest.latitude) / 2,
-      longitude: (bounds.northEast.longitude + bounds.southWest.longitude) / 2,
-      latitudeDelta: bounds.northEast.latitude - bounds.southWest.latitude,
-      longitudeDelta: bounds.northEast.longitude - bounds.southWest.longitude,
-    });
-  }, []);
-
-  const hasRendered = useRef(false);
-  useEffect(() => {
-    if (hasFitCampus.current || sheetHeight === 0) return;
-    if (!fitCampus()) return;
-    hasFitCampus.current = true;
-    if (hasRendered.current) {
-      readRegion().catch((error) => log.warn('Map region read failed', { error }));
-    }
-  }, [fitCampus, readRegion, sheetHeight]);
-
-  const onMapReady = () => {
-    mapCover.reveal();
-    if (hasRendered.current) return;
-    hasRendered.current = true;
-    if (hasFitCampus.current) fitCampus();
-    readRegion().catch((error) => log.warn('Map region read failed', { error }));
-  };
-
   const zoom = zoomLevelFor(region);
   const screen = useWindowDimensions();
   const halfSheetHeight = Math.round(screen.height * SHEET_HALF_FRACTION);
@@ -328,11 +279,11 @@ const MapPage = () => {
           ref={mapRef}
           style={{ flex: 1 }}
           provider={PROVIDER_DEFAULT}
-          initialRegion={INITIAL_REGION}
+          initialRegion={CAMPUS_REGION}
           showsUserLocation={hasLocationPermission}
           showsPointsOfInterests={false}
           onRegionChangeComplete={setRegion}
-          onMapReady={onMapReady}
+          onMapReady={mapCover.reveal}
           userInterfaceStyle={isDarkMode ? 'dark' : 'light'}
           mapPadding={{
             top: insets.top,
