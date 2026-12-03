@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { SheetManager } from 'react-native-actions-sheet';
 import { SERVICE_STATUS_QUERY_KEY } from '~/hooks/useServiceStatus';
@@ -38,6 +38,7 @@ export default function E2ESetup() {
     theme,
     serviceStatus,
     freshness,
+    open,
     clock,
     days,
     rating,
@@ -48,6 +49,7 @@ export default function E2ESetup() {
     theme?: string;
     serviceStatus?: string;
     freshness?: string;
+    open?: string;
     clock?: string;
     days?: string;
     rating?: string;
@@ -72,7 +74,7 @@ export default function E2ESetup() {
       if (isSortBy(sort)) setSortBy(sort);
       const status = parseServiceStatus({ status: serviceStatus });
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
-      if (isFreshnessOverride(freshness)) setFreshnessOverride(freshness);
+      setFreshnessOverride(isFreshnessOverride(freshness) ? freshness : 'live');
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
       if (isLocal && adminAccessToken && adminRefreshToken) {
         setLocalAdminSession(adminAccessToken, adminRefreshToken).catch((error: unknown) =>
@@ -80,7 +82,7 @@ export default function E2ESetup() {
         );
       }
     }
-    router.replace('/');
+    router.replace(isDevVariant && open ? (`/${open}` as Href) : '/');
     if (isDevVariant && sheet === 'filters') {
       setTimeout(() => void SheetManager.show('filters'), 600);
     }
@@ -97,6 +99,7 @@ export default function E2ESetup() {
     theme,
     serviceStatus,
     freshness,
+    open,
     setFreshnessOverride,
     clock,
     days,
