@@ -81,6 +81,6 @@ Ports: Supabase API 54321 and Postgres 54322 by default (`make db-up` moves them
 - `supabase/config.toml`: auth or API settings changed here must also be changed in the hosted projects' dashboards.
 - `apps/mobile/app.config.js`, `apps/mobile/eas.json`, native dependencies in `apps/mobile/package.json`: a new EAS build (`npx eas-cli build --profile <development|production> --platform ios`) and, for production, an App Store submission. The free plan allows 15 iOS builds a month, so batch them. A JS-only change ships as an EAS update on the matching channel.
 - `apps/scraper/src/config.ts`, `.github/workflows/scraper.yml`: check the repo secrets `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` and the variable `DAYS_TO_SCRAPE` still match what the workflow reads.
-- The website deploys on the Vercel project `ut-dining-website` (production from `main`). Previews come from Vercel and from the Cloudflare Worker in `website-preview.yml`.
+- The website deploys as a Cloudflare Worker from `website-deploy.yml` (`main` to `ut-dining-website`, `staging` to `ut-dining-website-staging`); Vercel still serves `utdining.app` until the DNS cutover. PR previews come from the static Cloudflare Worker in `website-preview.yml`. A new website env var goes in that workflow's `--var` list.
 - `apps/*/.env.example`: a new variable must also be set where that app runs: Vercel for the dashboard, EAS environment variables for the mobile app, repo secrets for the scraper.
 - The dashboard deploys on Vercel when `main` changes. Nothing to do by hand.

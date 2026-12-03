@@ -1,4 +1,5 @@
 import { DEFAULT_STATUS_API_URL, STATUS_PAGE_URL } from '@ut-dining/core';
+import { siteEnvironment } from './environment';
 
 export const APP_STORE_ID = '6743042002';
 export const APP_STORE_URL = `https://apps.apple.com/us/app/ut-dining/id${APP_STORE_ID}`;
@@ -13,7 +14,7 @@ function siteUrl() {
   const explicit = process.env.WEBSITE_SITE_URL;
   if (explicit) return explicit.replace(/\/$/, '');
   const vercel =
-    process.env.VERCEL_ENV === 'production'
+    siteEnvironment() === 'production'
       ? process.env.VERCEL_PROJECT_PRODUCTION_URL
       : process.env.VERCEL_BRANCH_URL;
   if (vercel) return `https://${vercel}`;
