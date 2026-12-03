@@ -31,6 +31,7 @@ export default function SharedLink() {
   const target = shareTargetFromParam(path);
   const resolution = useShareLink(target);
   const opened = useRef(false);
+  const missing = resolution.status === 'missing';
 
   useEffect(() => {
     if (resolution.status !== 'ready' || opened.current) return;
@@ -85,8 +86,33 @@ export default function SharedLink() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'UT Dining' }} />
-      <View style={{ flex: 1, paddingTop: insets.top + 24, backgroundColor: theme.background }}>
+      <Stack.Screen
+        options={{
+          title: 'UT Dining',
+          headerShown: missing,
+          headerTransparent: true,
+          unstable_headerLeftItems: () =>
+            missing && !router.canGoBack()
+              ? [
+                  {
+                    type: 'button' as const,
+                    label: 'Close',
+                    identifier: 'shared-link-close',
+                    icon: { type: 'sfSymbol' as const, name: 'xmark' as const },
+                    tintColor: theme.label,
+                    onPress: () => open(resolution.base, null),
+                  },
+                ]
+              : [],
+        }}
+      />
+      <View
+        style={{
+          flex: 1,
+          paddingTop: missing ? 0 : insets.top + 24,
+          backgroundColor: theme.background,
+        }}
+      >
         {body()}
       </View>
     </>
