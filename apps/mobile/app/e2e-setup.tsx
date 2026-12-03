@@ -11,10 +11,12 @@ import { useFiltersStore } from '~/store/useFiltersStore';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
 import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
+import { useQaMenuFreshnessStore } from '~/store/useQaMenuFreshnessStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { isDevVariant } from '~/utils/appVariant';
 import { describeBackend } from '~/utils/backend';
 import { log } from '~/utils/log';
+import { isFreshnessOverride } from '~/utils/menuFreshness';
 import { isSortBy } from '~/utils/menuSort';
 import { clampStep } from '~/utils/onboardingSteps';
 import { realNow, setQaClock } from '~/utils/qaClock';
@@ -28,12 +30,14 @@ export default function E2ESetup() {
   const markRatingPromptShown = useAppLaunchStore((state) => state.markRatingPromptShown);
   const setVisibleSince = useNotificationsStore((state) => state.setVisibleSince);
   const setSortBy = useFiltersStore((state) => state.setSortBy);
+  const setFreshnessOverride = useQaMenuFreshnessStore((state) => state.setOverride);
   const queryClient = useQueryClient();
   const {
     sort,
     sheet,
     theme,
     serviceStatus,
+    freshness,
     clock,
     days,
     rating,
@@ -43,6 +47,7 @@ export default function E2ESetup() {
   } = useLocalSearchParams<{
     theme?: string;
     serviceStatus?: string;
+    freshness?: string;
     clock?: string;
     days?: string;
     rating?: string;
@@ -67,6 +72,7 @@ export default function E2ESetup() {
       if (isSortBy(sort)) setSortBy(sort);
       const status = parseServiceStatus({ status: serviceStatus });
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
+      if (isFreshnessOverride(freshness)) setFreshnessOverride(freshness);
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
       if (isLocal && adminAccessToken && adminRefreshToken) {
         setLocalAdminSession(adminAccessToken, adminRefreshToken).catch((error: unknown) =>
@@ -90,6 +96,8 @@ export default function E2ESetup() {
     markRatingPromptShown,
     theme,
     serviceStatus,
+    freshness,
+    setFreshnessOverride,
     clock,
     days,
     rating,
