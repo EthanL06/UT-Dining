@@ -12,7 +12,7 @@ env:
 - tapOn: '${PLACE}(,.*)?'
 - extendedWaitUntil:
     visible:
-      id: back-button
+      id: 'back-button|BackButton'
     timeout: 20000
 - extendedWaitUntil:
     visible: ${READY}
