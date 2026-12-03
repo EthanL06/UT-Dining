@@ -52,6 +52,7 @@ const INITIAL_REGION: Region = {
 };
 
 const TAB_BAR_CLEARANCE = 92;
+const LAST_KNOWN_MAX_AGE_MS = 5 * 60_000;
 const MAP_ATTRIBUTION_GAP = 10;
 const MAP_ATTRIBUTION_INSET = 4;
 
@@ -77,7 +78,7 @@ const MapPage = () => {
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const mapRef = useRef<MapView>(null);
-  const mapCover = useMapCover();
+  const mapCover = useMapCover(isDarkMode);
   const [region, setRegion] = useState<Region>(INITIAL_REGION);
   const [locationAccess, setLocationAccess] = useState<LocationAccess>({ status: 'unknown' });
   const hasLocationPermission = locationAccess.status === 'granted';
@@ -108,6 +109,17 @@ const MapPage = () => {
         setLocationAccess((current) =>
           current.status === 'granted' ? current : { status: 'granted', coordinates: null },
         );
+        const lastKnown = await Location.getLastKnownPositionAsync({
+          maxAge: LAST_KNOWN_MAX_AGE_MS,
+        });
+        if (cancelled) return;
+        if (lastKnown) {
+          setLocationAccess((current) =>
+            current.status === 'granted' && current.coordinates !== null
+              ? current
+              : { status: 'granted', coordinates: lastKnown.coords },
+          );
+        }
         const sub = await Location.watchPositionAsync(
           { accuracy: Location.Accuracy.Balanced, timeInterval: 10000, distanceInterval: 10 },
           (location) => setLocationAccess({ status: 'granted', coordinates: location.coords }),
@@ -179,11 +191,9 @@ const MapPage = () => {
   }, [searchQuery, filteredPlaces, mapSearch.results, mapSearch.menuMatches, selectedPlace]);
 
   const hasFitCampus = useRef(false);
-  useEffect(() => {
-    if (hasFitCampus.current || sheetHeight === 0) return;
+  const fitCampus = useCallback(() => {
     const dining = places.filter((place) => place.type !== 'microwave').filter(isPinned);
-    if (dining.length === 0) return;
-    hasFitCampus.current = true;
+    if (dining.length === 0) return false;
     mapRef.current?.fitToCoordinates(
       dining.map((place) => place.coordinates),
       {
@@ -191,18 +201,37 @@ const MapPage = () => {
         animated: false,
       },
     );
-    const timeout = setTimeout(async () => {
-      const bounds = await mapRef.current?.getMapBoundaries();
-      if (!bounds) return;
-      setRegion({
-        latitude: (bounds.northEast.latitude + bounds.southWest.latitude) / 2,
-        longitude: (bounds.northEast.longitude + bounds.southWest.longitude) / 2,
-        latitudeDelta: bounds.northEast.latitude - bounds.southWest.latitude,
-        longitudeDelta: bounds.northEast.longitude - bounds.southWest.longitude,
-      });
-    }, 300);
-    return () => clearTimeout(timeout);
-  }, [places, sheetHeight, insets.top]);
+    return true;
+  }, [places, insets.top]);
+
+  const readRegion = useCallback(async () => {
+    const bounds = await mapRef.current?.getMapBoundaries();
+    if (!bounds) return;
+    setRegion({
+      latitude: (bounds.northEast.latitude + bounds.southWest.latitude) / 2,
+      longitude: (bounds.northEast.longitude + bounds.southWest.longitude) / 2,
+      latitudeDelta: bounds.northEast.latitude - bounds.southWest.latitude,
+      longitudeDelta: bounds.northEast.longitude - bounds.southWest.longitude,
+    });
+  }, []);
+
+  const hasRendered = useRef(false);
+  useEffect(() => {
+    if (hasFitCampus.current || sheetHeight === 0) return;
+    if (!fitCampus()) return;
+    hasFitCampus.current = true;
+    if (hasRendered.current) {
+      readRegion().catch((error) => log.warn('Map region read failed', { error }));
+    }
+  }, [fitCampus, readRegion, sheetHeight]);
+
+  const onMapReady = () => {
+    mapCover.reveal();
+    if (hasRendered.current) return;
+    hasRendered.current = true;
+    if (hasFitCampus.current) fitCampus();
+    readRegion().catch((error) => log.warn('Map region read failed', { error }));
+  };
 
   const zoom = zoomLevelFor(region);
   const screen = useWindowDimensions();
@@ -303,7 +332,7 @@ const MapPage = () => {
           showsUserLocation={hasLocationPermission}
           showsPointsOfInterests={false}
           onRegionChangeComplete={setRegion}
-          onMapReady={mapCover.reveal}
+          onMapReady={onMapReady}
           userInterfaceStyle={isDarkMode ? 'dark' : 'light'}
           mapPadding={{
             top: insets.top,
