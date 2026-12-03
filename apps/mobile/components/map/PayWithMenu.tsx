@@ -20,6 +20,7 @@ import { useTheme } from '~/utils/theme';
 
 const MENU_TITLE = 'Show places that take';
 const CHIP_HEIGHT = 34;
+const COIN_OPTIONS = PAY_WITH_OPTIONS.flatMap((option) => (option.id === 'any' ? [] : [option.id]));
 
 const chipAccessibilityLabel = (payWith: PayWith) =>
   payWith === 'any' ? 'Pay with' : `Pay with, ${payWithLabel(payWith)}`;
@@ -47,13 +48,20 @@ const PayWithChip = ({
       className="flex-row items-center gap-x-1.5 rounded-full px-3.5"
       style={{ height: CHIP_HEIGHT, backgroundColor: isOn ? theme.tint : theme.fill }}
     >
-      {isOn && (
-        <Image
-          source={PAYMENT_INFO_ICONS[payWith]}
-          className="size-5 rounded-full"
-          contentFit="contain"
-        />
-      )}
+      <View
+        className="h-5 overflow-hidden"
+        style={isOn ? { width: 20 } : { width: 0, marginRight: -6 }}
+      >
+        {COIN_OPTIONS.map((option) => (
+          <Image
+            key={option}
+            source={PAYMENT_INFO_ICONS[option]}
+            className="absolute size-5 rounded-full"
+            contentFit="contain"
+            style={{ opacity: option === payWith ? 1 : 0 }}
+          />
+        ))}
+      </View>
       <Text variant="subheadline" emphasized tone={isOn ? 'onTint' : 'primary'}>
         {payWithLabel(payWith)}
       </Text>
