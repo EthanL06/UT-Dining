@@ -7,6 +7,7 @@ import { EdgeSwipeDismissal } from '~/components/EdgeSwipeDismissal';
 import type { RowPosition } from '~/components/FoodComponent';
 import { StaggerIn } from '~/components/motion/StaggerIn';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
 import type { ListItem } from '~/hooks/useCategoryExpansion';
 import { useCategoryExpansion } from '~/hooks/useCategoryExpansion';
@@ -349,6 +350,7 @@ const Location = () => {
         options={{
           title: displayName,
           ...pushedScreenHeaderOptions(theme),
+          ...headerGlassBackOptions,
           unstable_headerRightItems: headerRightItems,
         }}
       />

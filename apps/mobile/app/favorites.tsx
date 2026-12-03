@@ -8,6 +8,7 @@ import FoodComponent, { type RowPosition } from '~/components/FoodComponent';
 import { SkeletonRows } from '~/components/map/SkeletonRows';
 import { UndoToast } from '~/components/mealPlan/UndoToast';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
@@ -159,7 +160,13 @@ const Favorites = () => {
   return (
     <>
       <EdgeSwipeDismissal />
-      <Stack.Screen options={{ title: 'Favorites', ...pushedScreenHeaderOptions(theme) }} />
+      <Stack.Screen
+        options={{
+          title: 'Favorites',
+          ...pushedScreenHeaderOptions(theme),
+          ...headerGlassBackOptions,
+        }}
+      />
       <OverflowScrollView
         style={{ flex: 1, backgroundColor: theme.background }}
         testID="favorites-screen"
