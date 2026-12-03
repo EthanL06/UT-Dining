@@ -7,11 +7,10 @@ import {
   MapPin,
   Store,
   UtensilsCrossed,
-  X,
 } from 'lucide-react-native';
 import { useReducer } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
-import { GlassButton } from '~/components/ui/Glass';
+import { CloseButton } from '~/components/ui/IconButton';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text, TextInput } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
@@ -176,16 +175,12 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
             {subtitleFor(start, placeName, payload)}
           </Text>
         </View>
-        <GlassButton
+        <CloseButton
           testID="report-close-button"
-          accessibilityLabel="Close"
-          size={36}
-          fallbackColor={theme.sheetCard}
+          surface="glass"
           tintColor={theme.sheetCard}
           onPress={() => router.back()}
-        >
-          <X size={16} color={theme.label} strokeWidth={2.6} />
-        </GlassButton>
+        />
       </View>
 
       {step.kind === 'editing' && (

@@ -5,13 +5,13 @@ import {
   Link as LinkIcon,
   type LucideIcon,
   MessageCircle,
-  X,
 } from 'lucide-react-native';
 import { type ComponentRef, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
 import ActionSheet, { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SHARE_LOOKS, ShareCard, type ShareLook } from '~/components/share/ShareCard';
+import { CloseButton } from '~/components/ui/IconButton';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { analytics } from '~/services/analytics/posthog';
@@ -169,17 +169,12 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       <View className="flex-row items-center justify-between">
         <View className="size-[30px]" />
         <Text variant="headline">{SHARE_KIND_TITLE[content.kind]}</Text>
-        <PressableScale
+        <CloseButton
           testID="share-close-button"
-          accessibilityRole="button"
-          accessibilityLabel="Close"
-          hitSlop={8}
+          size="sm"
+          surface="sheet"
           onPress={() => sheetRef.current?.hide()}
-          className="size-[30px] items-center justify-center rounded-full"
-          style={{ backgroundColor: theme.sheetCard }}
-        >
-          <X size={14} color={theme.secondaryLabel} strokeWidth={3} />
-        </PressableScale>
+        />
       </View>
 
       <ShareCard ref={cardRef} content={content} look={look} />
