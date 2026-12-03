@@ -1,4 +1,5 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { flushDishVotes } from '~/services/ratings/ratings';
 import { syncMenuData } from '~/utils/queries';
 import { MENU_DAY_DOWNLOAD_KEY } from './useMenuDayDownload';
 
@@ -22,7 +23,10 @@ export function useMenuSync() {
 
   return useQuery({
     queryKey: MENU_SYNC_QUERY_KEY,
-    queryFn: () => syncMenuData({ onCacheChange: () => refreshLocalQueries(queryClient) }),
+    queryFn: () => {
+      void flushDishVotes();
+      return syncMenuData({ onCacheChange: () => refreshLocalQueries(queryClient) });
+    },
     networkMode: 'online',
     staleTime: 0,
     retry: false,

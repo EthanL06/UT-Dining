@@ -109,6 +109,7 @@ export function ServiceHoursFields({
                               />
                               {form.values.regular_service_hours[day].timeRanges.length > 1 && (
                                 <ActionIcon
+                                  aria-label="Remove time range"
                                   size="sm"
                                   variant="subtle"
                                   color="red"
@@ -141,6 +142,7 @@ export function ServiceHoursFields({
                             }}
                           >
                             <ActionIcon
+                              aria-label="Copy to next day"
                               size="sm"
                               variant="subtle"
                               color="orange"
