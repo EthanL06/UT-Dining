@@ -1,14 +1,15 @@
 'use client';
 
 import { addDaysToKey, datesInRange, formatCentralDateKey, WEEKDAYS } from '@ut-dining/core';
+import { useState } from 'react';
+import { type Range, rangeHas, span } from './range';
 
 type Props = {
   first: string;
   last: string;
   today: string;
   available: ReadonlySet<string> | null;
-  from: string;
-  to: string;
+  range: Range;
   onPick: (date: string) => void;
 };
 
@@ -39,9 +40,12 @@ function years(first: string, last: string) {
   return list;
 }
 
-export function ArchiveCalendar({ first, last, today, available, from, to, onPick }: Props) {
+export function ArchiveCalendar({ first, last, today, available, range, onPick }: Props) {
+  const [hovered, setHovered] = useState<string | null>(null);
+  const anchor = range.kind === 'days' ? range.anchor : null;
+  const preview = anchor !== null && hovered !== null ? span(hovered, anchor) : null;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6" onPointerLeave={() => setHovered(null)}>
       {years(first, last).map((group) => (
         <section key={group.year} className="flex flex-col gap-3">
           <h3 className="text-lg font-bold">{group.year}</h3>
@@ -53,15 +57,19 @@ export function ArchiveCalendar({ first, last, today, available, from, to, onPic
                 </span>
                 <div className="grid grid-cols-7 gap-0.5">
                   {month.dates.map((date) => {
-                    const picked = date >= from && date <= to;
+                    const picked = rangeHas(range, date);
+                    const previewed =
+                      preview !== null && date >= preview.from && date <= preview.to;
                     const has =
                       available === null ? date >= first && date <= today : available.has(date);
                     const tone =
                       picked && has
                         ? 'bg-accent'
-                        : has
-                          ? 'bg-[#e7d9cc] dark:bg-[#4a3424]'
-                          : 'ring-line ring-1 ring-inset';
+                        : previewed && has
+                          ? 'bg-accent/45'
+                          : has
+                            ? 'bg-[#e7d9cc] dark:bg-[#4a3424]'
+                            : 'ring-line ring-1 ring-inset';
                     return (
                       <button
                         key={date}
@@ -79,12 +87,14 @@ export function ArchiveCalendar({ first, last, today, available, from, to, onPic
                         })}
                         aria-pressed={picked}
                         onClick={() => onPick(date)}
+                        onPointerEnter={() => setHovered(date)}
+                        onFocus={() => setHovered(date)}
                         style={
                           date === month.start
                             ? { gridColumnStart: weekdayIndex(month.start) + 1 }
                             : undefined
                         }
-                        className={`aspect-square rounded-[3px] ${tone} ${date === today ? 'outline-ink outline-2 outline-offset-1' : ''}`}
+                        className={`aspect-square rounded-[3px] transition-[background-color,scale] duration-150 enabled:hover:scale-125 ${tone} ${date === today ? 'outline-ink outline-2 outline-offset-1' : ''}`}
                       />
                     );
                   })}

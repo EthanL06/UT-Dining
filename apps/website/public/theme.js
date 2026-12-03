@@ -22,6 +22,34 @@
       );
     }
   };
+  let running = null;
+  let target = null;
+  const current = () => target || root.getAttribute('data-theme');
+  const reveal = (theme, from) => {
+    if (running) running.skipTransition();
+    if (
+      !document.startViewTransition ||
+      !(from instanceof Element) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      target = null;
+      apply(theme);
+      return;
+    }
+    const box = from.getBoundingClientRect();
+    root.style.setProperty('--reveal-x', `${box.left + box.width / 2}px`);
+    root.style.setProperty('--reveal-y', `${box.top + box.height / 2}px`);
+    root.classList.add('theme-reveal');
+    target = theme;
+    const transition = document.startViewTransition(() => apply(theme));
+    running = transition;
+    transition.finished.finally(() => {
+      if (running !== transition) return;
+      running = null;
+      target = null;
+      root.classList.remove('theme-reveal');
+    });
+  };
   apply(stored() || (media.matches ? 'dark' : 'light'));
   media.addEventListener('change', (event) => {
     if (!stored()) apply(event.matches ? 'dark' : 'light');
@@ -31,6 +59,9 @@
     for (const menu of document.querySelectorAll('details[data-menu][open]')) {
       menu.removeAttribute('open');
     }
+  });
+  document.addEventListener('dragstart', (event) => {
+    if (event.target instanceof HTMLImageElement) event.preventDefault();
   });
   document.addEventListener('DOMContentLoaded', () => {
     apply(root.getAttribute('data-theme') || 'light');
@@ -47,17 +78,19 @@
         if (value === 'light' || value === 'dark') localStorage.setItem('theme', value);
         else localStorage.removeItem('theme');
       } catch {}
-      apply(
+      const theme =
         stored() ||
-          (value === 'light' || value === 'dark' ? value : media.matches ? 'dark' : 'light'),
-      );
+        (value === 'light' || value === 'dark' ? value : media.matches ? 'dark' : 'light');
+      if (theme === current()) apply(theme);
+      else reveal(theme, choice);
       return;
     }
-    if (!event.target.closest('[data-theme-toggle]')) return;
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    const toggle = event.target.closest('[data-theme-toggle]');
+    if (!toggle) return;
+    const next = current() === 'dark' ? 'light' : 'dark';
     try {
       localStorage.setItem('theme', next);
     } catch {}
-    apply(next);
+    reveal(next, toggle);
   });
 })();

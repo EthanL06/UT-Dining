@@ -5,7 +5,7 @@ import { asset } from '@/lib/site';
 export function Notification({ title, body }: Alert) {
   return (
     <div
-      className="bg-tile/80 text-ink border-line flex w-full max-w-95 gap-3 rounded-[22px] border p-3.5 shadow-lg backdrop-blur"
+      className="bg-tile/80 text-ink border-line flex w-full max-w-95 gap-3 rounded-[22px] border p-3.5 shadow-lg backdrop-blur select-none"
       aria-hidden
     >
       <Image

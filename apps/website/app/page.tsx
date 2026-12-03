@@ -95,7 +95,7 @@ export default async function Home() {
         </section>
 
         <section className="mx-auto mt-4 grid max-w-290 grid-cols-1 gap-4 px-6 md:grid-cols-2">
-          <div className="bg-tile rounded-[28px] p-10">
+          <div className="reveal bg-tile rounded-[28px] p-10">
             <h2 className="text-accent-text text-sm font-semibold">Why it exists</h2>
             <p className="mt-3 text-[22px] leading-[1.45] tracking-[-0.01em]">
               Figuring out where to eat on campus shouldn't be a chore. UT Dining gathers every
@@ -104,7 +104,7 @@ export default async function Home() {
             </p>
           </div>
           {latest && (
-            <div className="bg-tile flex flex-col justify-between gap-6 rounded-[28px] p-10">
+            <div className="reveal bg-tile flex flex-col justify-between gap-6 rounded-[28px] p-10">
               <div>
                 <h2 className="text-accent-text text-sm font-semibold">
                   What's new in {latest.version}
@@ -120,7 +120,10 @@ export default async function Home() {
                   ))}
                 </ul>
               </div>
-              <Link href="/changelog/" className="hover:text-accent-text font-semibold">
+              <Link
+                href="/changelog/"
+                className="hover:text-accent-text font-semibold transition-colors"
+              >
                 See the changelog
               </Link>
             </div>

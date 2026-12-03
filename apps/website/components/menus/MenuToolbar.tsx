@@ -138,7 +138,7 @@ function FilterPanel({
           onFilters(NO_MENU_FILTERS);
           onSort(DEFAULT_MENU_SORT);
         }}
-        className="text-accent-text self-start text-sm font-semibold"
+        className="press text-accent-text self-start text-sm font-semibold"
       >
         Reset
       </button>
@@ -199,18 +199,21 @@ export function MenuToolbar(props: Props) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="bg-tile flex h-10 items-center gap-1.5 rounded-full px-3.5"
+          className="press bg-tile flex h-10 items-center gap-1.5 rounded-full px-3.5"
         >
           <SlidersHorizontal size={16} aria-hidden />
           Filters
           {count > 0 && (
-            <span className="bg-accent rounded-full px-1.75 text-xs font-semibold text-white">
+            <span
+              key={count}
+              className="bg-accent animate-bump rounded-full px-1.75 text-xs font-semibold text-white"
+            >
               {count}
             </span>
           )}
         </button>
         {open && (
-          <div className="bg-tile absolute top-full left-0 z-30 mt-2 w-[min(360px,calc(100vw-48px))] rounded-3xl p-5 shadow-xl">
+          <div className="bg-tile animate-pop-in absolute top-full left-0 z-30 mt-2 w-[min(360px,calc(100vw-48px))] origin-top-left rounded-3xl p-5 shadow-xl">
             <FilterPanel filters={filters} sort={sort} onFilters={onFilters} onSort={onSort} />
           </div>
         )}
@@ -220,7 +223,7 @@ export function MenuToolbar(props: Props) {
           key={chip.key}
           type="button"
           onClick={chip.clear}
-          className="bg-accent-soft text-accent-text flex h-10 items-center gap-1 rounded-full px-3.5 font-semibold"
+          className="press bg-accent-soft text-accent-text animate-pop-in flex h-10 items-center gap-1 rounded-full px-3.5 font-semibold"
         >
           {chip.label}
           <X size={14} aria-label="Remove" />
@@ -230,7 +233,7 @@ export function MenuToolbar(props: Props) {
         <button
           type="button"
           onClick={() => onSort(DEFAULT_MENU_SORT)}
-          className="bg-tile text-accent-text flex h-10 items-center gap-1.5 rounded-full px-3.5 font-semibold"
+          className="press bg-tile text-accent-text animate-pop-in flex h-10 items-center gap-1.5 rounded-full px-3.5 font-semibold"
         >
           <ArrowDownUp size={15} aria-hidden />
           {sortLabel}
