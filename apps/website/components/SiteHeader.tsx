@@ -10,6 +10,7 @@ const menuLinks = [
   { href: '/menus/', label: 'Menus' },
   { href: '/data/', label: 'Data' },
   { href: '/#features', label: 'Features' },
+  { href: '/blog/', label: 'Blog' },
   { href: '/changelog/', label: 'Changelog' },
   { href: '/privacy-policy/', label: 'Privacy Policy' },
 ];
@@ -17,6 +18,7 @@ const menuLinks = [
 const navLinks = [
   { href: '/menus/', label: 'Menus', page: 'menus' },
   { href: '/data/', label: 'Data', page: 'data' },
+  { href: '/blog/', label: 'Blog', page: 'blog' },
   { href: '/changelog/', label: 'Changelog', page: 'changelog' },
 ] as const;
 

@@ -47,12 +47,15 @@ export async function SiteFooter() {
             <a href={APP_STORE_URL} className={linkClass}>
               Download
             </a>
+            <Link href="/blog/" className={linkClass}>
+              Blog
+            </Link>
             <Link href="/changelog/" className={linkClass}>
               Changelog
             </Link>
           </nav>
-          <nav aria-label="Project" className="grid content-start gap-2.25">
-            <h2 className="text-ink mb-1 text-[13px] font-semibold">Project</h2>
+          <nav aria-label="Resources" className="grid content-start gap-2.25">
+            <h2 className="text-ink mb-1 text-[13px] font-semibold">Resources</h2>
             <a href={STATUS_URL} className={linkClass}>
               Status
             </a>
