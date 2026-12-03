@@ -189,6 +189,10 @@ body {
 }
 
 @layer base {
+  img {
+    -webkit-user-drag: none;
+  }
+
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -270,6 +274,10 @@ body {
   translate: 60px 0;
 }
 
+::view-transition {
+  pointer-events: none;
+}
+
 :root.theme-reveal::view-transition-old(root),
 :root.theme-reveal::view-transition-new(root) {
   animation: none;
@@ -277,7 +285,7 @@ body {
 }
 
 :root.theme-reveal::view-transition-new(root) {
-  animation: theme-reveal 560ms var(--ease-out-soft);
+  animation: theme-reveal 420ms var(--ease-out-soft);
 }
 
 @keyframes theme-reveal {

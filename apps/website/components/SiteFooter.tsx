@@ -36,7 +36,7 @@ export async function SiteFooter() {
             </p>
             <StatusPill initial={health} />
           </div>
-          <nav aria-label="App" className="grid content-start gap-2.25">
+          <nav aria-label="App" className="grid content-start justify-items-start gap-2.25">
             <h2 className="text-ink mb-1 text-[13px] font-semibold">App</h2>
             <Link href="/menus/" className={linkClass}>
               Menus
@@ -54,7 +54,7 @@ export async function SiteFooter() {
               Changelog
             </Link>
           </nav>
-          <nav aria-label="Resources" className="grid content-start gap-2.25">
+          <nav aria-label="Resources" className="grid content-start justify-items-start gap-2.25">
             <h2 className="text-ink mb-1 text-[13px] font-semibold">Resources</h2>
             <a href={STATUS_URL} className={linkClass}>
               Status

@@ -18,10 +18,10 @@ import { ToggleChip } from '@/components/ui/ToggleChip';
 import type { Place } from '@/lib/menus';
 import { ArchiveCalendar } from './ArchiveCalendar';
 import { buildArchiveRows, loadArchiveDates } from './archive';
+import { pickDay, type Range } from './range';
 
 const MAX_DAYS = 186;
 
-type Range = { from: string; to: string; anchor: string | null };
 type Job =
   | { status: 'idle' }
   | { status: 'working'; done: number; total: number }
@@ -42,7 +42,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
   useEffect(() => {
     const now = toCentralTime().date;
     setToday(now);
-    setRange({ from: addDaysToKey(now, -6), to: now, anchor: null });
+    setRange({ kind: 'days', from: addDaysToKey(now, -6), to: now, anchor: null });
     let live = true;
     loadArchiveDates(now)
       .then((value) => {
@@ -72,7 +72,10 @@ export function DataDownloads({ places }: { places: Place[] }) {
     return <div aria-busy="true" className="bg-tile h-130 animate-pulse rounded-[28px]" />;
   }
 
-  const picked = datesInRange(range.from, range.to).filter((date) => available?.has(date) ?? true);
+  const picked =
+    range.kind === 'days'
+      ? datesInRange(range.from, range.to).filter((date) => available?.has(date) ?? true)
+      : [];
   const tooMany = picked.length > MAX_DAYS;
   const presets = [
     { label: 'Today', from: today, to: today },
@@ -81,18 +84,10 @@ export function DataDownloads({ places }: { places: Place[] }) {
     { label: 'Coming Days', from: addDaysToKey(today, 1), to: last },
   ];
 
-  const pick = (date: string) =>
-    setRange(
-      range.anchor === null
-        ? { from: date, to: date, anchor: date }
-        : {
-            from: date < range.anchor ? date : range.anchor,
-            to: date < range.anchor ? range.anchor : date,
-            anchor: null,
-          },
-    );
+  const pick = (date: string) => setRange(pickDay(range, date));
 
   const run = async () => {
+    if (range.kind !== 'days') return;
     setJob({ status: 'working', done: 0, total: picked.length });
     try {
       const rows = await buildArchiveRows(
@@ -122,6 +117,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
       case 'idle':
       case 'failed':
       case 'empty':
+        if (picked.length === 0) return 'Download';
         return picked.length === 1 ? 'Download 1 Day' : `Download ${picked.length} Days`;
     }
   })();
@@ -134,17 +130,23 @@ export function DataDownloads({ places }: { places: Place[] }) {
             {presets.map((preset) => (
               <ToggleChip
                 key={preset.label}
-                pressed={range.from === preset.from && range.to === preset.to}
-                onClick={() => setRange({ from: preset.from, to: preset.to, anchor: null })}
+                pressed={
+                  range.kind === 'days' && range.from === preset.from && range.to === preset.to
+                }
+                onClick={() =>
+                  setRange({ kind: 'days', from: preset.from, to: preset.to, anchor: null })
+                }
               >
                 {preset.label}
               </ToggleChip>
             ))}
           </div>
           <span className="text-muted text-sm font-semibold">
-            {range.from === range.to
-              ? short(range.from)
-              : `${short(range.from)} to ${short(range.to)}`}
+            {range.kind === 'none'
+              ? ''
+              : range.from === range.to
+                ? short(range.from)
+                : `${short(range.from)} to ${short(range.to)}`}
           </span>
         </div>
         <ArchiveCalendar
@@ -152,9 +154,7 @@ export function DataDownloads({ places }: { places: Place[] }) {
           last={last}
           today={today}
           available={available}
-          from={range.from}
-          to={range.to}
-          anchor={range.anchor}
+          range={range}
           onPick={pick}
         />
         <p className="text-muted text-[13px]">

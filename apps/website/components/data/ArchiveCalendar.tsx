@@ -2,15 +2,14 @@
 
 import { addDaysToKey, datesInRange, formatCentralDateKey, WEEKDAYS } from '@ut-dining/core';
 import { useState } from 'react';
+import { type Range, rangeHas, span } from './range';
 
 type Props = {
   first: string;
   last: string;
   today: string;
   available: ReadonlySet<string> | null;
-  from: string;
-  to: string;
-  anchor: string | null;
+  range: Range;
   onPick: (date: string) => void;
 };
 
@@ -41,21 +40,10 @@ function years(first: string, last: string) {
   return list;
 }
 
-export function ArchiveCalendar({
-  first,
-  last,
-  today,
-  available,
-  from,
-  to,
-  anchor,
-  onPick,
-}: Props) {
+export function ArchiveCalendar({ first, last, today, available, range, onPick }: Props) {
   const [hovered, setHovered] = useState<string | null>(null);
-  const preview =
-    anchor !== null && hovered !== null
-      ? { from: hovered < anchor ? hovered : anchor, to: hovered < anchor ? anchor : hovered }
-      : null;
+  const anchor = range.kind === 'days' ? range.anchor : null;
+  const preview = anchor !== null && hovered !== null ? span(hovered, anchor) : null;
   return (
     <div className="flex flex-col gap-6" onPointerLeave={() => setHovered(null)}>
       {years(first, last).map((group) => (
@@ -69,7 +57,7 @@ export function ArchiveCalendar({
                 </span>
                 <div className="grid grid-cols-7 gap-0.5">
                   {month.dates.map((date) => {
-                    const picked = date >= from && date <= to;
+                    const picked = rangeHas(range, date);
                     const previewed =
                       preview !== null && date >= preview.from && date <= preview.to;
                     const has =

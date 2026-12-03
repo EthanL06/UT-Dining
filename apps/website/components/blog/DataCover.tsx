@@ -30,7 +30,7 @@ function Bars({ items }: { items: RankedItem[] }) {
 
 function Hours({ halls }: { halls: DiningHall[] }) {
   return (
-    <div className="grid gap-2 text-xs" aria-hidden>
+    <div className="grid gap-2 text-xs select-none" aria-hidden>
       {halls.slice(0, 3).map((hall) => (
         <div key={hall.name} className="grid grid-cols-[38px_1fr] items-center gap-2">
           <span className="text-on-strong-muted">{shortHallName(hall.name)}</span>
@@ -55,7 +55,10 @@ function Hours({ halls }: { halls: DiningHall[] }) {
 
 function Dates() {
   return (
-    <div className="-mr-7 flex gap-1 overflow-hidden mask-r-from-70% text-center" aria-hidden>
+    <div
+      className="-mr-7 flex gap-1 overflow-hidden mask-r-from-70% text-center select-none"
+      aria-hidden
+    >
       {upcomingDays(17, undefined, 2).map((day) => (
         <div key={day.key} className={`w-11 shrink-0 ${day.past ? 'opacity-35' : ''}`}>
           <div className="text-muted text-xs font-semibold">{day.letter}</div>
