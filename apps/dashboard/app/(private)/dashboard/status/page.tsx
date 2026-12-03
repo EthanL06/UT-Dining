@@ -33,6 +33,7 @@ import {
 } from '@/components/dashboard/status/status-parts';
 import { HealthDot } from '@/components/status/health';
 import { StatusVerdict } from '@/components/status/verdict';
+import { checkFavoriteAlerts, type FavoriteAlertStatus } from '@/lib/status/favorite-alerts';
 import {
   formatBytes,
   formatCentralDateTime,
@@ -104,6 +105,7 @@ export default async function StatusPage() {
     pushFunction,
     website,
     workflows,
+    favoriteAlertResult,
   ] = await Promise.all([
     menuStatus,
     supabase.rpc('dashboard_status'),
@@ -122,6 +124,7 @@ export default async function StatusPage() {
     probeEdgeFunction('manual-push-notification'),
     probeWebsite(WEBSITE_URL),
     workflowRuns,
+    supabase.rpc('favorite_alert_status'),
   ]);
 
   const status = statusResult.error ? null : (statusResult.data as unknown as DashboardStatus);
@@ -160,6 +163,10 @@ export default async function StatusPage() {
   const appInfo = appInfoResult.data?.[0] ?? null;
   const coverage = status?.coverage ?? null;
 
+  const favoriteAlerts = checkFavoriteAlerts(
+    favoriteAlertResult.error ? null : (favoriteAlertResult.data as unknown as FavoriteAlertStatus),
+  );
+
   const issues = buildIssues({
     supabaseUrl: getSupabaseEnv().url,
     backend,
@@ -168,6 +175,7 @@ export default async function StatusPage() {
     menus,
     hourProblems,
     coverage,
+    favoriteAlerts,
   });
 
   const rowCounts = status ? Object.entries(status.row_counts) : [];
@@ -359,6 +367,11 @@ export default async function StatusPage() {
                   href={run.url}
                 />
               ))}
+              <CheckRow
+                name="Favorite alerts"
+                health={favoriteAlerts.health}
+                detail={favoriteAlerts.detail}
+              />
               <Text fz="xs" c="dimmed" mt="sm">
                 Until staging is promoted to main, the production scraper runs on Render, and its
                 logs are in the Render dashboard.

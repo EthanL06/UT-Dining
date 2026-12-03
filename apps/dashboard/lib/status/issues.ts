@@ -1,3 +1,4 @@
+import type { FavoriteAlertCheck } from './favorite-alerts';
 import type { CheckedLocation } from './location-checks';
 import type { Health } from './menu-health';
 import type { MenuStatus } from './menu-status';
@@ -33,6 +34,7 @@ export interface IssueInput {
   menus: MenuStatus;
   hourProblems: { location: CheckedLocation; problems: string[] }[];
   coverage: Coverage | null;
+  favoriteAlerts: FavoriteAlertCheck;
 }
 
 const SEVERITY: Record<Issue['health'], number> = { outage: 0, degraded: 1, unknown: 2 };
@@ -149,6 +151,23 @@ export const buildIssues = (input: IssueInput): Issue[] => {
         ? {
             label: 'Create GITHUB_TOKEN',
             href: 'https://github.com/settings/personal-access-tokens/new',
+          }
+        : null,
+    });
+  }
+
+  const alerts = input.favoriteAlerts;
+  if (alerts.health === 'outage' || alerts.health === 'degraded') {
+    issues.push({
+      id: 'favorite-alerts',
+      health: alerts.health,
+      title: `Favorite alerts: ${alerts.state.toLowerCase()}`,
+      detail: alerts.detail,
+      headline: 'Favorite alerts did not all send',
+      action: ref
+        ? {
+            label: 'Open function logs',
+            href: `https://supabase.com/dashboard/project/${ref}/functions/favorite-alerts/logs`,
           }
         : null,
     });

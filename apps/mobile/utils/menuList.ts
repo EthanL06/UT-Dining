@@ -16,11 +16,13 @@ export const menuEmptyState = ({
   syncing,
   searching,
   filtering,
+  hidingAllergies = false,
 }: {
   menu: MenuStatus;
   syncing: boolean;
   searching: boolean;
   filtering: boolean;
+  hidingAllergies?: boolean;
 }): MenuEmptyState => {
   if (menu === 'loading') return { kind: 'skeleton' };
   if (menu === 'no-menu') return NO_MENU;
@@ -44,7 +46,9 @@ export const menuEmptyState = ({
     ? 'Try a different search term.'
     : filtering
       ? 'Try adjusting your filters.'
-      : 'Please try again later.';
+      : hidingAllergies
+        ? 'Every dish here is on your allergy list.'
+        : 'Please try again later.';
   return { kind: 'message', title: 'No items found.', subtitle };
 };
 

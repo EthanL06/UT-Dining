@@ -7,8 +7,9 @@ export const GITHUB_URL = 'https://github.com/EthanL06/UT-Dining';
 export const STATUS_URL = STATUS_PAGE_URL;
 export const STATUS_API_URL = process.env.NEXT_PUBLIC_STATUS_API_URL ?? DEFAULT_STATUS_API_URL;
 export const SITE_NAME = 'UT Dining';
+export const SITE_TITLE = "UT Dining: Today's Menus, Hours & Nutrition at UT Austin";
 export const SITE_DESCRIPTION =
-  'Menus, hours, nutrition and a campus map for every dining hall, café, market and food truck at UT Austin. Free for iPhone.';
+  "Today's menus for J2, JCL, Kins and 50+ campus spots, with hours, nutrition and allergens.";
 
 function siteUrl() {
   const explicit = process.env.WEBSITE_SITE_URL;
@@ -51,7 +52,7 @@ export function pageMetadata({
   publishedTime?: string;
 }) {
   const url = absoluteUrl(path);
-  const fullTitle = title ? `${title} · ${SITE_NAME}` : undefined;
+  const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_TITLE;
   return {
     ...(title ? { title } : {}),
     description,
@@ -65,13 +66,13 @@ export function pageMetadata({
       url,
       description,
       images: ogImages(),
-      ...(fullTitle ? { title: fullTitle } : {}),
+      title: fullTitle,
     },
     twitter: {
       card: 'summary_large_image' as const,
       description,
       images: ogImages(),
-      ...(fullTitle ? { title: fullTitle } : {}),
+      title: fullTitle,
     },
   };
 }
