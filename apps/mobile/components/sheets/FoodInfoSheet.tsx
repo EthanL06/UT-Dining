@@ -1,10 +1,10 @@
 import { foodFlagLabel } from '@ut-dining/core';
 import { View } from 'react-native';
 import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
+import { Chip } from '~/components/ui/Chip';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_EXCEPTIONS, FOOD_FLAG_ICONS } from '~/data/AllergenInfo';
-import { useTheme } from '~/utils/theme';
 import { AppSheet, SheetHeader, SheetScroll, SheetSectionTitle } from './SheetParts';
 
 const entries = FOOD_FLAG_ICONS;
@@ -20,20 +20,20 @@ const Section = ({
   subtitle: string;
   items: typeof entries;
 }) => {
-  const theme = useTheme();
   return (
     <View>
       <SheetSectionTitle title={title} subtitle={subtitle} />
       <View className="flex-row flex-wrap gap-2">
         {items.map(([key, icon]) => (
-          <View
+          <Chip
             key={key}
-            className="h-10 flex-row items-center gap-x-1.5 rounded-full pr-3.5 pl-1.5"
-            style={{ backgroundColor: theme.sheetCard }}
-          >
-            <Image source={icon} className="size-7 rounded-full" contentFit="contain" />
-            <Text variant="subheadline">{foodFlagLabel(key)}</Text>
-          </View>
+            label={foodFlagLabel(key)}
+            size="md"
+            surface="sheet"
+            emphasized={false}
+            leadingCircle
+            leading={<Image source={icon} className="size-7 rounded-full" contentFit="contain" />}
+          />
         ))}
       </View>
     </View>

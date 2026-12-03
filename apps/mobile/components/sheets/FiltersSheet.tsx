@@ -6,6 +6,7 @@ import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import Reanimated, { useReducedMotion, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { RollingNumber } from '~/components/motion/RollingNumber';
+import { Chip } from '~/components/ui/Chip';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_EXCEPTIONS, FOOD_FLAG_ICONS, type FoodFlagKey } from '~/data/AllergenInfo';
@@ -13,7 +14,6 @@ import { useFiltersStore } from '~/store/useFiltersStore';
 import { activeFilterCount } from '~/utils/filter';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
-import { Chip } from './FilterChip';
 import {
   AppSheet,
   SheetHeader,
@@ -44,9 +44,12 @@ const IconChip = memo(
     <Chip
       testID={testID}
       label={foodFlagLabel(id)}
-      isOn={isOn}
+      selected={isOn}
+      size="md"
+      surface="sheet"
+      leadingCircle
+      leading={<Image source={iconSource} className="size-7 rounded-full" contentFit="contain" />}
       onPress={() => onToggle(id)}
-      icon={<Image source={iconSource} className="size-7 rounded-full" contentFit="contain" />}
     />
   ),
 );
@@ -116,9 +119,12 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label="Favorites"
-              isOn={filters.favorites}
+              selected={filters.favorites}
+              size="md"
+              surface="sheet"
+              leadingCircle
               onPress={toggleFavoriteFilter}
-              icon={
+              leading={
                 <View className="size-7 items-center justify-center">
                   <Heart
                     size={16}
@@ -130,9 +136,12 @@ const FiltersSheet = ({ sheetId }: SheetProps<'filters'>) => {
             />
             <Chip
               label="Meal Plan"
-              isOn={filters.mealPlan}
+              selected={filters.mealPlan}
+              size="md"
+              surface="sheet"
+              leadingCircle
               onPress={toggleMealPlanFilter}
-              icon={
+              leading={
                 <View className="size-7 items-center justify-center">
                   <MealPlanIcon
                     size={16}
