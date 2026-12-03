@@ -21,13 +21,18 @@ function badgesFor(flags: FoodFlags | null) {
   return [...diets, ...allergens];
 }
 
-export function FoodBadges({ flags }: { flags: FoodFlags | null }) {
+export function FoodBadges({ flags, pop = false }: { flags: FoodFlags | null; pop?: boolean }) {
   const badges = badgesFor(flags);
   if (badges.length === 0) return null;
   return (
     <span className="flex shrink-0 flex-wrap justify-end gap-1">
       {badges.map((badge) => (
-        <FoodFlagIcon key={badge.key} flag={badge.key} label={badge.label} />
+        <FoodFlagIcon
+          key={badge.key}
+          flag={badge.key}
+          label={badge.label}
+          className={pop ? 'animate-pop-in size-5' : 'size-5'}
+        />
       ))}
     </span>
   );
