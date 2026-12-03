@@ -174,6 +174,7 @@ export function CreditsSection({ initialConfig }: CreditsSectionProps) {
                 Contributors
               </Text>
               <ActionIcon
+                aria-label="Add contributor"
                 variant="white"
                 c={'var(--color-UTColors)'}
                 onClick={handleAddContributor}
