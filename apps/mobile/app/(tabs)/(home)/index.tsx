@@ -1,6 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { toCentralTime } from '@ut-dining/core';
-import * as Network from 'expo-network';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { Heart } from 'lucide-react-native';
@@ -31,23 +29,23 @@ import { Text } from '~/components/ui/Text';
 import { useCachedMenuData } from '~/hooks/useCachedMenuData';
 import { useDatabaseStudio } from '~/hooks/useDatabaseStudio';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
-import { forceMenuSync, useMenuSync } from '~/hooks/useMenuSync';
+import { useFreshnessInput, useRetryMenuSync } from '~/hooks/useMenuFreshness';
+import { useMenuSync } from '~/hooks/useMenuSync';
 import { useNow } from '~/hooks/useNow';
 import { usePermission } from '~/hooks/usePermission';
 import { useUserPosition } from '~/hooks/useUserPosition';
-import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useForcedSkeletons } from '~/store/useQaSkeletonStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { getTodayInCentralTime } from '~/utils/date';
 import { haptics } from '~/utils/haptics';
 import { buildHomeRows, nearestView } from '~/utils/homeList';
-import { homeView, toSyncStatus } from '~/utils/homeView';
+import { homeView } from '~/utils/homeView';
 import { isLocationOpenNow } from '~/utils/locationStatus';
-import { log } from '~/utils/log';
-import { PULL_TRIGGER, type RefreshResult, type RefreshStatus } from '~/utils/pullRefresh';
+import { homeFreshnessNote, menuFreshness } from '~/utils/menuFreshness';
+import { PULL_TRIGGER, type RefreshStatus } from '~/utils/pullRefresh';
 import { useTheme } from '~/utils/theme';
-import { formatTimeSinceSync, getLocationStatusText, timeOfDay } from '~/utils/time';
+import { getLocationStatusText, timeOfDay } from '~/utils/time';
 
 const SPLASH_SCREEN_DURATION = 200;
 
@@ -104,48 +102,25 @@ export default function Home() {
   );
   const nearest = nearestView(homeSort, locationPermission.state, position);
 
-  const queryClient = useQueryClient();
-
   useDatabaseStudio();
 
   const menuData = useCachedMenuData();
   const locationIdsWithMenus = useLocationIdsWithMenus(getTodayInCentralTime());
   const { data } = menuData;
   const menuSync = useMenuSync();
+  const freshnessInput = useFreshnessInput();
   const locations = data?.locations || [];
   const locationTypes = data?.locationTypes || [];
   const forceSkeletons = useForcedSkeletons();
   const view = homeView({
     cache: menuData.status,
     locationCount: locations.length,
-    sync: toSyncStatus(menuSync),
+    sync: freshnessInput.sync,
     forceSkeletons,
   });
-  const lastSyncedAt = useDataSyncStore((state) => state.lastSupabaseQueryTime);
+  const freshnessNote = homeFreshnessNote(menuFreshness(freshnessInput), freshnessInput.now);
 
-  const syncNow = async (): Promise<RefreshResult> => {
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
-    try {
-      const networkState = await Network.getNetworkStateAsync();
-      if (!networkState.isConnected) {
-        haptics.error();
-        return 'offline';
-      }
-
-      const timeoutPromise = new Promise((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error('Request timeout')), 30000);
-      });
-
-      await Promise.race([forceMenuSync(queryClient), timeoutPromise]);
-      return 'updated';
-    } catch (error) {
-      log.warn('Error refreshing data', { error });
-      haptics.error();
-      return 'failed';
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  };
+  const syncNow = useRetryMenuSync();
 
   const handleRefresh = async () => {
     if (refreshInFlight.current) return;
@@ -287,13 +262,7 @@ export default function Home() {
             </Text>
             <Text variant="subheadline" tone="secondary" className="mx-5 mb-4">
               {MEAL_MESSAGE[timeOfDay(currentTime)]}
-              {view.kind === 'ready' &&
-                view.syncProblem &&
-                ` · ${view.syncProblem === 'failed' ? "Couldn't update" : 'Offline'}${
-                  lastSyncedAt !== null
-                    ? `, menus from ${formatTimeSinceSync(Date.now() - lastSyncedAt).toLowerCase()}`
-                    : ''
-                }`}
+              {view.kind === 'ready' && freshnessNote && ` · ${freshnessNote}`}
             </Text>
 
             <View className="mx-4 mb-3 flex-row gap-x-2">
