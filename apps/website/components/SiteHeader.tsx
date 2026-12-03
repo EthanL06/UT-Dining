@@ -4,14 +4,26 @@ import Link from 'next/link';
 import { APP_STORE_URL, asset } from '@/lib/site';
 
 const menuLinks = [
+  { href: '/menus/', label: 'Menus' },
+  { href: '/data/', label: 'Data' },
   { href: '/#features', label: 'Features' },
   { href: '/changelog/', label: 'Changelog' },
   { href: '/privacy-policy/', label: 'Privacy Policy' },
 ];
 
-export function SiteHeader() {
+const navLinks = [
+  { href: '/menus/', label: 'Menus', page: 'menus' },
+  { href: '/data/', label: 'Data', page: 'data' },
+  { href: '/changelog/', label: 'Changelog', page: 'changelog' },
+] as const;
+
+type Page = (typeof navLinks)[number]['page'];
+
+export function SiteHeader({ current, wide = false }: { current?: Page; wide?: boolean } = {}) {
   return (
-    <header className="relative mx-auto flex h-18 max-w-290 items-center justify-between gap-3 px-6">
+    <header
+      className={`relative mx-auto flex h-18 items-center justify-between gap-3 px-6 ${wide ? 'max-w-360' : 'max-w-290'}`}
+    >
       <Link
         href="/"
         aria-label="UT Dining home"
@@ -37,18 +49,16 @@ export function SiteHeader() {
           <Moon size={18} strokeWidth={2} aria-hidden className="theme-icon-light" />
           <Sun size={18} strokeWidth={2} aria-hidden className="theme-icon-dark" />
         </button>
-        <Link
-          href="/#features"
-          className="hover:text-accent-text hidden rounded-full px-3.5 py-2 sm:block"
-        >
-          Features
-        </Link>
-        <Link
-          href="/changelog/"
-          className="hover:text-accent-text hidden rounded-full px-3.5 py-2 sm:block"
-        >
-          Changelog
-        </Link>
+        {navLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={current === link.page ? 'page' : undefined}
+            className="hover:text-accent-text aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-text hidden rounded-full px-3.5 py-2 aria-[current=page]:font-semibold sm:block"
+          >
+            {link.label}
+          </Link>
+        ))}
         <a
           href={APP_STORE_URL}
           className="bg-accent rounded-full px-3.5 py-2 font-semibold whitespace-nowrap text-white hover:opacity-90"
