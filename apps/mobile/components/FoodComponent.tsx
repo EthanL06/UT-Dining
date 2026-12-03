@@ -1,6 +1,6 @@
 import { canRateDish, conflictText, type MenuScoreView } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
-import { Check, ChevronRight, Heart } from 'lucide-react-native';
+import { Check, Heart } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { AllergyWarning } from '~/components/allergies/AllergyWarning';
@@ -197,10 +197,9 @@ const FoodComponent = ({
         )}
         <AllergyWarning conflict={conflict} />
       </View>
-      {showExtraInfo && <MenuScore view={score} />}
       {showExtraInfo && isFavorite && <Heart size={15} color={theme.tint} fill={theme.tint} />}
       {showExtraInfo && isMealPlan && <MealPlanIcon size={15} color={theme.tint} filled />}
-      {!selection?.selecting && <ChevronRight size={17} color={theme.tertiaryLabel} />}
+      {showExtraInfo && <MenuScore view={score} />}
     </View>
   );
 
