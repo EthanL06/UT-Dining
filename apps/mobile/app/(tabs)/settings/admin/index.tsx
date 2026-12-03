@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Activity, LogOut, MapPin, RefreshCw, Users } from 'lucide-react-native';
+import { Activity, Flag, LogOut, MapPin, RefreshCw, Users } from 'lucide-react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { ActionRow, COLORS } from '~/components/qa/shared';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
@@ -33,6 +33,14 @@ const AdminHomeScreen = () => {
               Icon={MapPin}
               color={COLORS.blue}
               onPress={() => router.push('/settings/admin/places')}
+            />
+            <ActionRow
+              testID="admin-reports"
+              title="Reports"
+              subtitle="Wrong hours, menus and places people sent"
+              Icon={Flag}
+              color={COLORS.red}
+              onPress={() => router.push('/settings/admin/reports')}
             />
             <ActionRow
               testID="admin-health"

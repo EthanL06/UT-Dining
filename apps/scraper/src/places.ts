@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { toCentralTime } from '@ut-dining/core';
+import { countRecentDataReports, type DataReportCount, toCentralTime } from '@ut-dining/core';
 import type { Json } from '@ut-dining/supabase';
 import { config } from './config.ts';
 import { createClient } from './http.ts';
@@ -20,6 +20,21 @@ const loadLocations = async (): Promise<LocationRow[] | null> => {
     .select('id, name, regular_service_hours, methods_of_payment');
   if (error) throw new Error(`Could not read locations: ${error.message}`);
   return data;
+};
+
+const loadUserReports = async (): Promise<DataReportCount[]> => {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return [];
+  const since = new Date(Date.now() - 24 * 3_600_000).toISOString();
+  const { data, error } = await createSupabase()
+    .from('data_reports')
+    .select('location_name, kind, created_at')
+    .eq('status', 'open')
+    .gte('created_at', since);
+  if (error) {
+    log.warn(`Could not read app reports: ${error.message}`);
+    return [];
+  }
+  return countRecentDataReports(data, Date.now());
 };
 
 const main = async () => {
@@ -83,6 +98,7 @@ const main = async () => {
     synced: plan.synced,
     changes: plan.changes,
     problems: plan.problems,
+    userReports: await loadUserReports(),
   });
   for (const problem of report.problems) log.error(`Places ${problem.kind}: ${problem.detail}`);
 

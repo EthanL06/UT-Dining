@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EdgeSwipeDismissal } from '~/components/EdgeSwipeDismissal';
 import type { RowPosition } from '~/components/FoodComponent';
 import { StaggerIn } from '~/components/motion/StaggerIn';
+import { ReportMenuFooter } from '~/components/report/ReportMenuFooter';
+import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
@@ -388,6 +390,11 @@ const Location = () => {
           onSearchCancel={handleSearchCancel}
         />
         ListEmptyComponent={<EmptyState />}
+        ListFooterComponent={
+          menuStatus === 'ready' && shownRows.length > 0 && !selecting && !searching ? (
+            <ReportMenuFooter location={location} date={selectedDate} meal={selectedMenu ?? null} />
+          ) : undefined
+        }
         renderItem={renderItem}
         keyboardShouldPersistTaps="always"
         style={{ flex: 1, backgroundColor: theme.background }}
@@ -433,6 +440,7 @@ const Location = () => {
           }}
         />
       )}
+      <ReportSentToast bottom={insets.bottom + 12} />
     </>
   );
 };

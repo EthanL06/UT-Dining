@@ -1,3 +1,5 @@
+import { ALERT_REPORTS_PER_DAY, type DataReportCount } from '@ut-dining/core';
+
 export type PlaceProblemKind = 'layout' | 'unreachable' | 'vendor' | 'new' | 'gone' | 'missing';
 
 export interface PlaceProblem {
@@ -18,6 +20,7 @@ export interface PlacesReport {
   synced: number;
   changes: PlaceChange[];
   problems: PlaceProblem[];
+  userReports: DataReportCount[];
   healthy: boolean;
   failed: boolean;
 }
@@ -45,12 +48,14 @@ export const buildPlacesReport = ({
   synced,
   changes,
   problems,
+  userReports = [],
   checkedAt = new Date().toISOString(),
 }: {
   today: string;
   synced: number;
   changes: PlaceChange[];
   problems: PlaceProblem[];
+  userReports?: DataReportCount[];
   checkedAt?: string;
 }): PlacesReport => ({
   checkedAt,
@@ -58,12 +63,16 @@ export const buildPlacesReport = ({
   synced,
   changes,
   problems,
-  healthy: problems.length === 0,
+  userReports,
+  healthy:
+    problems.length === 0 && !userReports.some((report) => report.count >= ALERT_REPORTS_PER_DAY),
   failed: problems.some((problem) => problem.kind === 'layout' || problem.kind === 'unreachable'),
 });
 
 const link = (url?: string) =>
   url ? ` ([page](${url.replaceAll('(', '%28').replaceAll(')', '%29')}))` : '';
+
+const REPORTS_URL = 'https://dashboard.utdining.app/dashboard/reports';
 
 export const formatPlacesReport = (report: PlacesReport, runUrl?: string): string => {
   const lines = [
@@ -84,6 +93,14 @@ export const formatPlacesReport = (report: PlacesReport, runUrl?: string): strin
     if (matching.length > 40) lines.push(`- and ${matching.length - 40} more`);
     const advice = ADVICE[kind];
     if (advice) lines.push('', advice);
+  }
+  if (report.userReports.length > 0) {
+    lines.push('', '### Reported in the app', '');
+    for (const entry of report.userReports) lines.push(`- ${entry.line}`);
+    lines.push(
+      '',
+      `Check them on the [Reports page](${REPORTS_URL}), fix what is wrong, then resolve them there.`,
+    );
   }
   return lines.join('\n');
 };

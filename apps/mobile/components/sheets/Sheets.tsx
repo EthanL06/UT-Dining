@@ -1,5 +1,6 @@
 import { registerSheet, type SheetDefinition } from 'react-native-actions-sheet';
 import type { Location } from '~/services/database/schema';
+
 import type { ShareContent } from '~/utils/shareContent';
 import FiltersSheet from './FiltersSheet';
 import FoodInfoSheet from './FoodInfoSheet';

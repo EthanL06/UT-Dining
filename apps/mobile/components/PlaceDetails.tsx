@@ -1,6 +1,6 @@
-import { MapPin } from 'lucide-react-native';
+import { Flag, MapPin } from 'lucide-react-native';
 import { Linking, Platform, View } from 'react-native';
-import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
+import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
 import { PAYMENT_INFO_ICONS } from '~/data/PaymentInfo';
@@ -25,7 +25,7 @@ export const openPlaceDirections = (place: PlaceData) => {
   if (url) Linking.openURL(url).catch((error) => log.warn('Could not open directions', { error }));
 };
 
-const PlaceDetails = ({ place }: { place: PlaceData }) => {
+const PlaceDetails = ({ place, onReport }: { place: PlaceData; onReport?: () => void }) => {
   const theme = useTheme();
   const schedule = generateSchedule(place, false);
   const paymentMethods = Array.isArray(place.methods_of_payment)
@@ -96,6 +96,20 @@ const PlaceDetails = ({ place }: { place: PlaceData }) => {
             title={place.address}
             showChevron
             onPress={() => openPlaceDirections(place)}
+          />
+        </GroupedSection>
+      )}
+
+      {onReport && (
+        <GroupedSection>
+          <GroupedRow
+            isFirst
+            testID="report-wrong-info-row"
+            separatorInset={58}
+            leading={<IconSquare Icon={Flag} color={theme.tint} />}
+            title="Report Wrong Info"
+            showChevron
+            onPress={onReport}
           />
         </GroupedSection>
       )}

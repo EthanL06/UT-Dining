@@ -192,6 +192,66 @@ export type Database = {
         };
         Relationships: [];
       };
+      data_reports: {
+        Row: {
+          app_version: string | null;
+          created_at: string;
+          detail: string | null;
+          device_id: string;
+          food_name: string | null;
+          id: number;
+          kind: string;
+          location_id: string | null;
+          location_name: string;
+          meal: string | null;
+          menu_date: string | null;
+          note: string | null;
+          resolved_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version?: string | null;
+          created_at?: string;
+          detail?: string | null;
+          device_id: string;
+          food_name?: string | null;
+          id?: never;
+          kind: string;
+          location_id?: string | null;
+          location_name: string;
+          meal?: string | null;
+          menu_date?: string | null;
+          note?: string | null;
+          resolved_at?: string | null;
+          status?: string;
+        };
+        Update: {
+          app_version?: string | null;
+          created_at?: string;
+          detail?: string | null;
+          device_id?: string;
+          food_name?: string | null;
+          id?: never;
+          kind?: string;
+          location_id?: string | null;
+          location_name?: string;
+          meal?: string | null;
+          menu_date?: string | null;
+          note?: string | null;
+          resolved_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'data_reports_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'location';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       device_favorites: {
         Row: {
           device_id: string;
@@ -636,6 +696,20 @@ export type Database = {
       prune_old_menus: { Args: { arg_keep_days: number; arg_limit?: number }; Returns: number };
       public_status: { Args: Record<PropertyKey, never>; Returns: Json };
       set_device_favorites: { Args: { p_device_id: string; p_favorites: Json }; Returns: number };
+      submit_data_report: {
+        Args: {
+          p_app_version?: string;
+          p_detail?: string;
+          p_device_id: string;
+          p_food_name?: string;
+          p_kind: string;
+          p_location_id: string;
+          p_meal?: string;
+          p_menu_date?: string;
+          p_note?: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       payment_method: 'Bevo Pay' | 'Cash' | 'Credit/Debit' | 'Dine In Dollars';
