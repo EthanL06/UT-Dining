@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, memo } from 'react';
 import { ScrollView } from 'react-native';
 import { Chip } from '~/components/ui/Chip';
 import { EmptyState } from '~/components/ui/EmptyState';
@@ -14,7 +14,7 @@ import { SkeletonRows } from './SkeletonRows';
 
 const rank = (place: Place) => (place.type === 'microwave' ? 2 : place.isOpen ? 0 : 1);
 
-export const BrowseList = ({
+export const BrowseList = memo(function BrowseList({
   places,
   isLoaded,
   filters,
@@ -34,7 +34,7 @@ export const BrowseList = ({
   onChangePayWith: (payWith: PayWith) => void;
   onClearFilters: () => void;
   onSelectPlace: (place: Place) => void;
-}) => {
+}) {
   const visible = places
     .map((place) => ({ place, walk: walkFrom(userCoordinates, place) }))
     .sort((a, b) => {
@@ -103,4 +103,4 @@ export const BrowseList = ({
       )}
     </SheetScrollView>
   );
-};
+});

@@ -196,17 +196,26 @@ const MapPage = () => {
 
   const sheetRef = useRef<MapSheetHandle>(null);
 
-  const focusPlace = (place: Place, foods?: string[]) => {
-    haptics.tap();
-    Keyboard.dismiss();
-    mapSearch.pick(place, foods);
-    if (place.coordinates) {
-      mapRef.current?.animateToRegion(
-        { ...place.coordinates, latitudeDelta: 0.003, longitudeDelta: 0.003 },
-        450,
-      );
-    }
-  };
+  const pick = mapSearch.pick;
+  const focusPlace = useCallback(
+    (place: Place, foods?: string[]) => {
+      haptics.tap();
+      Keyboard.dismiss();
+      pick(place, foods);
+      if (place.coordinates) {
+        mapRef.current?.animateToRegion(
+          { ...place.coordinates, latitudeDelta: 0.003, longitudeDelta: 0.003 },
+          450,
+        );
+      }
+    },
+    [pick],
+  );
+
+  const clearFilters = useCallback(() => {
+    setFilters(new Set());
+    setPayWith('any');
+  }, []);
 
   const fitTo = (targets: PinnedPlace[]) => {
     if (targets.length === 1) {
@@ -392,10 +401,7 @@ const MapPage = () => {
                 userCoordinates={userCoordinates}
                 onToggleFilter={toggleFilter}
                 onChangePayWith={setPayWith}
-                onClearFilters={() => {
-                  setFilters(new Set());
-                  setPayWith('any');
-                }}
+                onClearFilters={clearFilters}
                 onSelectPlace={focusPlace}
               />
             )}

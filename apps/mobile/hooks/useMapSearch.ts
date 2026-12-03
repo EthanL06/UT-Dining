@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { PlaceMenuMatch, ResolvedRecent } from '~/components/map/SearchPanel';
 import { useDatabase } from '~/hooks/useDatabase';
 import { useDebounce } from '~/hooks/useDebounce';
@@ -59,6 +59,20 @@ export const useMapSearch = (places: Place[]) => {
   const selectedPlace =
     search.status === 'place' ? (places.find((place) => place.name === search.name) ?? null) : null;
 
+  const pick = useCallback(
+    (place: Place, foods: string[] = []) => {
+      const fromQuery = search.status === 'searching' && query.trim() !== '' ? query : null;
+      if (search.status === 'searching') remember({ kind: 'place', name: placeKey(place) });
+      setSearch({
+        status: 'place',
+        name: place.name,
+        query: search.status === 'place' ? search.query : fromQuery,
+        foods,
+      });
+    },
+    [search, query, remember],
+  );
+
   return {
     search,
     query,
@@ -80,16 +94,7 @@ export const useMapSearch = (places: Place[]) => {
       setSearch({ status: 'searching', query: next });
     },
     cancel: () => setSearch({ status: 'browsing' }),
-    pick: (place: Place, foods: string[] = []) => {
-      const fromQuery = search.status === 'searching' && query.trim() !== '' ? query : null;
-      if (search.status === 'searching') remember({ kind: 'place', name: placeKey(place) });
-      setSearch({
-        status: 'place',
-        name: place.name,
-        query: search.status === 'place' ? search.query : fromQuery,
-        foods,
-      });
-    },
+    pick,
     back: () =>
       setSearch((current) =>
         current.status === 'place' && current.query !== null
