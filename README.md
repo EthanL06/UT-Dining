@@ -300,8 +300,8 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Mobile app | App Store | EAS builds from `apps/mobile`. `release.yml` tags the version, drafts the changelog and can start the App Store build when `staging` is promoted to `main`. |
 | Mobile app updates | EAS Update | JavaScript-only changes ship over the air to the build that matches them |
 | Mobile app previews | EAS Update (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a preview that opens from the QA Menu. It makes a new development build only when native code changed. |
-| Website | [utdining.app](https://utdining.app) on Vercel | Production builds from `main`, and `staging` gets its own Vercel build |
-| Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. Pushes to `staging` deploy the Worker's main URL. |
+| Website | [utdining.app](https://utdining.app), moving from Vercel to a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. Vercel serves the domain until the DNS cutover in `.agents/runbook.md`. |
+| Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. |
 | Dashboard | [dashboard.utdining.app](https://dashboard.utdining.app) on Vercel | Production builds from `main`, previews for `staging` and branches with an open PR |
 | Public status page | [status.utdining.app](https://status.utdining.app) | Served by the dashboard app, so it ships with the dashboard |
 | Scraper (production) | GitHub Actions | `scraper.yml`, daily at 07:00 and 15:17 UTC (1 AM and 9 AM Central), with one retry 10 minutes after a failure, and on demand |
