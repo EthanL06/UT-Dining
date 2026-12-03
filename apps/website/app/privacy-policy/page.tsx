@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import ReactMarkdown from 'react-markdown';
 import { SiteFooter } from '@/components/SiteFooter';
-import { getMarkdownContent } from '@/lib/markdown';
+import policy from '@/content/privacy-policy.md';
 import { pageMetadata } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
@@ -17,8 +17,8 @@ const summary = [
   { title: 'No ads', body: 'Nothing is shared for marketing or advertising.' },
 ];
 
-export default async function PrivacyPolicy() {
-  const content = (await getMarkdownContent('privacy-policy.md')).replace(/^# .*\n+/, '');
+export default function PrivacyPolicy() {
+  const content = policy.replace(/^# .*\n+/, '');
 
   return (
     <div className="min-h-screen">

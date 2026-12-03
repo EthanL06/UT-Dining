@@ -1,3 +1,5 @@
+import type { AllergenKey as CoreAllergenKey, DietKey } from '@ut-dining/core';
+
 const BeefIcon = require('../assets/allergen-icons/Beef.webp');
 const EggIcon = require('../assets/allergen-icons/Eggs.webp');
 const FishIcon = require('../assets/allergen-icons/Fish.webp');
@@ -13,23 +15,9 @@ const VeganIcon = require('../assets/allergen-icons/Vegan.webp');
 const VegetarianIcon = require('../assets/allergen-icons/Veggie.webp');
 const WheatIcon = require('../assets/allergen-icons/Wheat.webp');
 
-export type AllergenKey =
-  | 'beef'
-  | 'egg'
-  | 'fish'
-  | 'peanuts'
-  | 'pork'
-  | 'shellfish'
-  | 'soy'
-  | 'tree_nuts'
-  | 'wheat'
-  | 'sesame_seeds'
-  | 'vegetarian'
-  | 'vegan'
-  | 'halal'
-  | 'milk';
+export type FoodFlagKey = CoreAllergenKey | DietKey;
 
-const ALLERGEN_ICONS: Record<AllergenKey, number> = {
+const ALLERGEN_ICONS: Record<FoodFlagKey, number> = {
   beef: BeefIcon,
   egg: EggIcon,
   fish: FishIcon,
@@ -81,4 +69,13 @@ const DAILY_VALUES: Record<string, number> = {
 const INDENTED_NUTRITION = new Set(['Saturated Fat', 'Trans Fat', 'Dietary Fiber', 'Total Sugars']);
 const ALLERGEN_EXCEPTIONS = new Set(['halal', 'vegan', 'vegetarian']);
 
-export { ALLERGEN_EXCEPTIONS, ALLERGEN_ICONS, DAILY_VALUES, INDENTED_NUTRITION, NUTRITION_ORDER };
+const FOOD_FLAG_ICONS = Object.entries(ALLERGEN_ICONS) as [FoodFlagKey, number][];
+
+export {
+  ALLERGEN_EXCEPTIONS,
+  ALLERGEN_ICONS,
+  DAILY_VALUES,
+  FOOD_FLAG_ICONS,
+  INDENTED_NUTRITION,
+  NUTRITION_ORDER,
+};
