@@ -1,6 +1,7 @@
+import { BRAND_COLORS } from '@ut-dining/core';
 export const COLORS = {
-  'ut-burnt-orange': '#BF5700',
-  'ut-grey': '#333F48',
+  'ut-burnt-orange': BRAND_COLORS.burntOrange,
+  'ut-grey': BRAND_COLORS.utGrey,
   'ut-grey-dark-mode': '#9CA3AF',
   'status-open': '#22c55e',
   'status-closing': '#f59e0b',
@@ -8,8 +9,8 @@ export const COLORS = {
 };
 
 export const COLORBLIND_COLORS = {
-  'ut-burnt-orange': '#BF5700',
-  'ut-grey': '#333F48',
+  'ut-burnt-orange': BRAND_COLORS.burntOrange,
+  'ut-grey': BRAND_COLORS.utGrey,
   'ut-grey-dark-mode': '#9CA3AF',
   'status-open': '#005AB5',
   'status-closing': '#E69F00',

@@ -6,6 +6,7 @@ Public site, changelog and privacy policy. Next.js 16, server-rendered with ISR,
 - Cloudflare: `website-deploy.yml` builds with `opennextjs-cloudflare build --config wrangler.server.jsonc` and deploys on every push to `staging` (Worker `ut-dining-website-staging`, dev Supabase, noindex) and `main` (Worker `ut-dining-website`, prod Supabase, `--env production`). ISR pages live in an R2 bucket per Worker (`open-next.config.ts`). `wrangler.jsonc` is only the static PR preview Worker. Run wrangler from its own install (`npx wrangler@<version>`), because the workspace's pinned esbuild breaks `wrangler deploy` inside the repo.
 - The Worker has no file system at runtime, so never read files with `node:fs` in a page. Import them instead: `.md` files import as strings (`turbopack.rules` in `next.config.ts`), as `app/privacy-policy/page.tsx` does.
 - Production checks go through `siteEnvironment()` in `lib/environment.ts` (`WEBSITE_ENV`, falling back to `VERCEL_ENV`), never `VERCEL_ENV` directly. It hides draft blog posts and blocks crawlers on previews.
+- Blog posts are typed data, one file each in `lib/blog/posts/`, listed in `lib/blog/posts.ts`. `draft: true` hides a post in production until its feature ships. Screenshots go in `public/screenshots/`. Keep each post's steps and labels matching the app.
 - `next dev` keeps the block below up to date. Commit it when it changes.
 
 <!-- BEGIN:nextjs-agent-rules -->
