@@ -54,11 +54,11 @@ const menuQuery = (db: Database, location: string, menu: string, date: string) =
   staleTime: STALE_MS,
 });
 
-export function useMenuData(location: string, date?: string) {
+export function useMenuData(location: string, date?: string, initialMenu?: string) {
   const forced = useForcedSkeletons();
   const db = useDatabase();
   const queryClient = useQueryClient();
-  const [selectedMenu, setSelectedMenu] = useState<string | null>(null);
+  const [selectedMenu, setSelectedMenu] = useState<string | null>(initialMenu ?? null);
 
   const targetDate = date || getTodayInCentralTime();
   const download = useMenuDayDownload(location, targetDate);

@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Flame, Info, X } from 'lucide-react-native';
+import { Flame, Info, Share, X } from 'lucide-react-native';
 import { useEffect, useEffectEvent } from 'react';
 import { View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
@@ -26,6 +26,7 @@ import { analytics } from '~/services/analytics/posthog';
 import { todayKey, useIsMealPlanItem } from '~/store/useMealPlanStore';
 import { toggleMealPlanForFood } from '~/utils/foodActions';
 import { haptics } from '~/utils/haptics';
+import { dishShareContent } from '~/utils/shareContent';
 import { type Theme, useTheme } from '~/utils/theme';
 import { displayNutrient } from '~/utils/utils';
 
@@ -126,17 +127,47 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
             >
               <X size={20} color={theme.label} />
             </GlassButton>
-            <GlassButton
-              testID="food-info-button"
-              accessibilityLabel="About nutrition info"
-              size={44}
-              fallbackColor={theme.card}
-              onPress={() => {
-                void SheetManager.show('food-info', { context: 'food' });
-              }}
-            >
-              <Info size={20} color={theme.label} />
-            </GlassButton>
+            <View className="flex-row gap-x-2">
+              {foodItem?.name && location && menu && (
+                <GlassButton
+                  testID="food-share-button"
+                  accessibilityLabel="Share"
+                  size={44}
+                  fallbackColor={theme.card}
+                  onPress={() => {
+                    if (!foodItem.name) return;
+                    void SheetManager.show('share', {
+                      context: 'food',
+                      payload: {
+                        content: dishShareContent(
+                          {
+                            name: foodItem.name,
+                            location,
+                            meal: menu,
+                            date: planDate,
+                            nutrition: foodItem.nutrition,
+                          },
+                          todayKey(),
+                        ),
+                      },
+                    });
+                  }}
+                >
+                  <Share size={19} color={theme.label} />
+                </GlassButton>
+              )}
+              <GlassButton
+                testID="food-info-button"
+                accessibilityLabel="About nutrition info"
+                size={44}
+                fallbackColor={theme.card}
+                onPress={() => {
+                  void SheetManager.show('food-info', { context: 'food' });
+                }}
+              >
+                <Info size={20} color={theme.label} />
+              </GlassButton>
+            </View>
           </View>
 
           {status === 'loading' && <FoodSkeleton />}
