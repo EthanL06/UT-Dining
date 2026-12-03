@@ -19,7 +19,7 @@ export default async function ChangelogPage() {
 
   return (
     <div className="min-h-screen">
-      <SiteHeader />
+      <SiteHeader current="changelog" />
 
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-10">
