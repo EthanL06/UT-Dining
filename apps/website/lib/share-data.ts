@@ -79,14 +79,17 @@ const source = () => {
   return url && key ? { url, key } : null;
 };
 
-const rest = async <T>(query: string): Promise<T | null> => {
+type CachedRequestInit = RequestInit & { next?: { revalidate: number } };
+
+export const rest = async <T>(query: string): Promise<T | null> => {
   const config = source();
   if (!config) return null;
   try {
-    const response = await fetch(`${config.url}/rest/v1/${query}`, {
+    const init: CachedRequestInit = {
       headers: { apikey: config.key, Authorization: `Bearer ${config.key}` },
       next: { revalidate: SHARE_REVALIDATE_SECONDS },
-    });
+    };
+    const response = await fetch(`${config.url}/rest/v1/${query}`, init);
     if (!response.ok) {
       log.warn(`Share lookup failed with ${response.status}`);
       return null;

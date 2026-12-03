@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import { SheetScrollView } from '~/components/map/SheetScrollView';
+import { Button } from '~/components/ui/Button';
+import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
 import { useChangelogPromptStore, useChangelogStore } from '~/store/useChangelogStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
@@ -152,47 +154,41 @@ export const ChangelogModal = ({ onUpdate, onIgnore, onDismissWhatsNew }: Change
         {isUpdate ? (
           canDismiss ? (
             <View className="mt-[22px] flex-row gap-x-2.5">
-              <TouchableOpacity
+              <Button
                 testID="changelog-ignore-button"
-                activeOpacity={0.7}
-                className={cn(
-                  'h-[52px] flex-1 items-center justify-center rounded-full',
-                  isDarkMode ? 'bg-neutral-700' : 'bg-[#F1EFEC]',
-                )}
+                label="Not now"
+                size="xl"
+                variant="muted"
+                fullWidth
+                containerStyle={{ flex: 1 }}
                 onPress={() => onIgnore(prompt.version)}
-              >
-                <Text variant="headline" color={isDarkMode ? '#E5E7EB' : '#3A3F48'}>
-                  Not now
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              />
+              <Button
                 testID="changelog-update-button"
-                activeOpacity={0.8}
-                className="bg-ut-burnt-orange h-[52px] flex-1 items-center justify-center rounded-full"
+                label="Update"
+                size="xl"
+                variant="brand"
+                fullWidth
+                containerStyle={{ flex: 1 }}
                 onPress={() => onUpdate(prompt.version)}
-              >
-                <Text variant="headline" tone="onTint">
-                  Update
-                </Text>
-              </TouchableOpacity>
+              />
             </View>
           ) : (
-            <TouchableOpacity
+            <Button
               testID="changelog-update-button"
-              activeOpacity={0.8}
-              className="bg-ut-burnt-orange mt-[22px] h-[52px] items-center justify-center rounded-full"
+              label="Update"
+              size="xl"
+              variant="brand"
+              fullWidth
+              containerStyle={{ marginTop: 22 }}
               onPress={() => onUpdate(prompt.version)}
-            >
-              <Text variant="headline" tone="onTint">
-                Update
-              </Text>
-            </TouchableOpacity>
+            />
           )
         ) : (
           <>
-            <TouchableOpacity
+            <PressableScale
               testID="changelog-see-all-button"
-              activeOpacity={0.7}
+              accessibilityRole="button"
               className="mt-2.5 min-h-11 flex-row items-center gap-x-1"
               onPress={openChangelog}
             >
@@ -200,17 +196,16 @@ export const ChangelogModal = ({ onUpdate, onIgnore, onDismissWhatsNew }: Change
                 {hiddenCount > 0 ? `Show all ${changes.length} changes` : 'See full changelog'}
               </Text>
               <ChevronRight size={16} color={COLORS['ut-burnt-orange']} strokeWidth={2.4} />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </PressableScale>
+            <Button
               testID="changelog-continue-button"
-              activeOpacity={0.8}
-              className="bg-ut-burnt-orange mt-2 h-[54px] items-center justify-center rounded-full"
+              label="Continue"
+              size="xl"
+              variant="brand"
+              fullWidth
+              containerStyle={{ marginTop: 8 }}
               onPress={() => onDismissWhatsNew(prompt.version)}
-            >
-              <Text variant="headline" tone="onTint">
-                Continue
-              </Text>
-            </TouchableOpacity>
+            />
           </>
         )}
       </View>

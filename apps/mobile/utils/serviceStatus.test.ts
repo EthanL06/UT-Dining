@@ -22,7 +22,7 @@ describe('parseServiceStatus', () => {
       }),
     ).toEqual({
       health: 'degraded',
-      label: 'Partly Working',
+      label: 'Partly working',
       parts: { menus: 'degraded', app: 'operational' },
     });
     expect(parseServiceStatus({ status: 'outage' })).toEqual({
