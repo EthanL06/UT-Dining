@@ -18,6 +18,7 @@ import {
   minimumScaleFactor,
   monospacedDigit,
   multilineTextAlignment,
+  offset,
   padding,
   progressViewStyle,
   tint,
@@ -138,7 +139,9 @@ const ClosingActivity = (props: ClosingActivityProps, env: LiveActivityEnvironme
       </HStack>
     ),
     expandedBottom: (
-      <HStack modifiers={[padding({ horizontal: 4, bottom: 4 })]}>{row(island, 46, 28, 96)}</HStack>
+      <HStack modifiers={[padding({ horizontal: 4 }), offset({ x: 0, y: -7 })]}>
+        {row(island, 46, 28, 96)}
+      </HStack>
     ),
     compactLeading: ring(24, island),
     compactTrailing: timer(15, island, 56),
