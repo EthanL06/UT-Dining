@@ -13,12 +13,14 @@ export const HeaderGlassButton = ({
   accessibilityLabel,
   onPress,
   style,
+  tintColor,
   children,
 }: {
   testID: string;
   accessibilityLabel: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
+  tintColor?: string;
   children: ReactNode;
 }) => {
   const theme = useTheme();
@@ -28,7 +30,8 @@ export const HeaderGlassButton = ({
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       size={HEADER_BUTTON_SIZE}
-      fallbackColor={theme.card}
+      fallbackColor={tintColor ?? theme.card}
+      tintColor={tintColor}
       onPress={onPress}
       style={style}
     >

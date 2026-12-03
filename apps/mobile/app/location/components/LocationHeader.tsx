@@ -1,10 +1,11 @@
-import { Info, Share } from 'lucide-react-native';
+import { Info, Share, Timer } from 'lucide-react-native';
 import React, { type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import FilterBar from '~/components/FilterBar';
 import { HEADER_EDGE_NUDGE, HeaderGlassButton, headerGlassItem } from '~/components/ui/HeaderGlass';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
+import { useClosingActivity } from '~/hooks/useClosingActivity';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
 import { useNow } from '~/hooks/useNow';
@@ -59,6 +60,8 @@ export const useLocationHeaderItems = ({
 }) => {
   const theme = useTheme();
   const { locationData } = useLocationDetails(location);
+  const now = useNow();
+  const closing = useClosingActivity(location, locationData, now);
 
   return () => {
     if (selecting) {
@@ -70,6 +73,16 @@ export const useLocationHeaderItems = ({
           className="flex-row gap-x-2"
           style={{ transform: [{ translateX: HEADER_EDGE_NUDGE }] }}
         >
+          {closing.button !== 'hidden' && (
+            <HeaderGlassButton
+              testID="location-countdown-button"
+              accessibilityLabel={closing.button === 'stop' ? 'Stop Tracking' : 'Track Until Close'}
+              tintColor={closing.button === 'stop' ? theme.tint : undefined}
+              onPress={closing.toggle}
+            >
+              <Timer size={20} color={closing.button === 'stop' ? '#FFFFFF' : theme.label} />
+            </HeaderGlassButton>
+          )}
           <HeaderGlassButton
             testID="location-share-button"
             accessibilityLabel="Share"
