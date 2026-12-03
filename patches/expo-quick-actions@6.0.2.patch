@@ -1,0 +1,70 @@
+diff --git a/build/index.d.ts b/build/index.d.ts
+index 8de91306ba09b781d221a2c2fc7301db6e58d6bc..6edac63d6244cb8e5c15d7bfa9ad7d1d4d94d531 100644
+--- a/build/index.d.ts
++++ b/build/index.d.ts
+@@ -14,6 +14,7 @@ export type Action = {
+ export declare const initial: Action | undefined;
+ export declare const maxCount: number | undefined;
+ export declare const setItems: <TAction extends Action = Action>(data?: TAction[]) => Promise<void>;
++export declare const takePending: <TAction extends Action = Action>() => Promise<TAction | null>;
+ export declare const isSupported: () => Promise<boolean>;
+ export declare function addListener<TAction extends Action = Action>(listener: (action: TAction) => void): {
+     remove: () => void;
+diff --git a/build/index.js b/build/index.js
+index 7a14dcc06b1f5449f1f05ba0de83d3b9b65208b7..3e96345f1fe6b9ede6a88dce730fbedf3e355d0a 100644
+--- a/build/index.js
++++ b/build/index.js
+@@ -3,6 +3,7 @@ const ExpoQuickActions = globalThis.expo?.modules
+ export const initial = ExpoQuickActions?.initial;
+ export const maxCount = ExpoQuickActions?.maxCount;
+ export const setItems = ExpoQuickActions?.setItems ?? (() => Promise.resolve());
++export const takePending = ExpoQuickActions?.takePending ?? (() => Promise.resolve(null));
+ export const isSupported = ExpoQuickActions?.isSupported ?? (() => Promise.resolve(false));
+ export function addListener(listener) {
+     if (!ExpoQuickActions?.addListener) {
+diff --git a/ios/AppDelegate.swift b/ios/AppDelegate.swift
+index 37558e006b606eae26e2e5be6e44afee93590547..fbac442e696aab0d3169d80e472a6ec4d1fc0501 100644
+--- a/ios/AppDelegate.swift
++++ b/ios/AppDelegate.swift
+@@ -17,6 +17,7 @@ public class ExpoQuickActionsAppDelegate: ExpoAppDelegateSubscriber {
+   }
+ 
+   public func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
++    pendingAction = shortcutItem
+     NotificationCenter.default.post(name: Notification.Name(onQuickAction), object: shortcutItem)
+     completionHandler(true)
+   }
+diff --git a/ios/ExpoQuickActionsModule.swift b/ios/ExpoQuickActionsModule.swift
+index 252da492ce374eef886d574a2c38af242de6d6c3..dc1794a7b0a23e27c78ab2f7a21b9d1242aebba0 100644
+--- a/ios/ExpoQuickActionsModule.swift
++++ b/ios/ExpoQuickActionsModule.swift
+@@ -72,6 +72,7 @@ func toActionObject(item: UIApplicationShortcutItem?) -> ActionObject? {
+ }
+ 
+ var initialAction: UIApplicationShortcutItem?
++var pendingAction: UIApplicationShortcutItem?
+ 
+ public class ExpoQuickActionsModule: Module {
+     
+@@ -99,6 +100,13 @@ public class ExpoQuickActionsModule: Module {
+         AsyncFunction("isSupported") { () -> Bool in
+             return true
+         }
++
++        AsyncFunction("takePending") { () -> ActionObject? in
++            let item = pendingAction ?? initialAction
++            pendingAction = nil
++            initialAction = nil
++            return toActionObject(item: item)
++        }.runOnQueue(.main)
+         
+         Events(onQuickAction)
+         
+@@ -124,6 +132,7 @@ public class ExpoQuickActionsModule: Module {
+     func quickActionListener(notifications: Notification) {
+         guard let item = notifications.object as? UIApplicationShortcutItem,
+               let action = toActionObject(item: item) else { return }
++        pendingAction = nil
+         sendEvent(onQuickAction, action.toDictionary())
+     }
+ }
