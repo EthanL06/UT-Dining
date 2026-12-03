@@ -1,0 +1,119 @@
+name: Website deploy
+
+on:
+  push:
+    branches: [staging, main]
+    paths:
+      - apps/website/**
+      - packages/core/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/website-deploy.yml
+  workflow_dispatch:
+
+concurrency:
+  group: website-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WRANGLER_VERSION: 4.168.0
+
+jobs:
+  deploy:
+    name: Cloudflare deploy
+    if: github.ref_name == 'staging' || github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PRODUCTION: ${{ github.ref_name == 'main' }}
+      WEBSITE_HOST: cloudflare
+      WEBSITE_ENV: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      WEBSITE_SUPABASE_URL: ${{ github.ref_name == 'main' && secrets.SUPABASE_URL || secrets.SUPABASE_DEV_URL }}
+      WEBSITE_SUPABASE_ANON_KEY: ${{ github.ref_name == 'main' && secrets.SUPABASE_PROD_ANON_KEY || secrets.SUPABASE_DEV_ANON_KEY }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID WEBSITE_SUPABASE_URL WEBSITE_SUPABASE_ANON_KEY; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing for this deploy:$missing. On main the Supabase values come from SUPABASE_URL and SUPABASE_PROD_ANON_KEY."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Work out the target
+        id: target
+        run: |
+          if [ "$PRODUCTION" = "true" ]; then
+            echo "env_args=--env production" >> "$GITHUB_OUTPUT"
+            echo "bucket=ut-dining-website-cache" >> "$GITHUB_OUTPUT"
+            echo "url=https://utdining.app" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          subdomain=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            | jq -r '.result.subdomain // empty')
+          if [ -z "$subdomain" ]; then
+            echo "::error::This Cloudflare account has no workers.dev subdomain yet."
+            exit 1
+          fi
+          echo "env_args=" >> "$GITHUB_OUTPUT"
+          echo "bucket=ut-dining-website-staging-cache" >> "$GITHUB_OUTPUT"
+          echo "url=https://ut-dining-website-staging.$subdomain.workers.dev" >> "$GITHUB_OUTPUT"
+
+      - run: pnpm install --frozen-lockfile --filter @ut-dining/website...
+
+      - name: Build the Worker
+        working-directory: apps/website
+        env:
+          WEBSITE_SITE_URL: ${{ steps.target.outputs.url }}
+        run: pnpm exec opennextjs-cloudflare build --config wrangler.server.jsonc
+
+      - name: Add response headers
+        working-directory: apps/website/.open-next/assets
+        run: |
+          printf '/.well-known/apple-app-site-association\n  Content-Type: application/json\n' > _headers
+          if [ "$PRODUCTION" != "true" ]; then
+            printf '/*\n  X-Robots-Tag: noindex\n' >> _headers
+          fi
+
+      - name: Create the cache bucket if it does not exist yet
+        working-directory: apps/website
+        env:
+          BUCKET: ${{ steps.target.outputs.bucket }}
+        run: |
+          if ! npx --yes "wrangler@$WRANGLER_VERSION" r2 bucket info "$BUCKET" > /dev/null 2>&1; then
+            npx --yes "wrangler@$WRANGLER_VERSION" r2 bucket create "$BUCKET"
+          fi
+
+      - name: Deploy
+        working-directory: apps/website
+        env:
+          ENV_ARGS: ${{ steps.target.outputs.env_args }}
+          WEBSITE_SITE_URL: ${{ steps.target.outputs.url }}
+        run: |
+          npx --yes "wrangler@$WRANGLER_VERSION" deploy --config wrangler.server.jsonc $ENV_ARGS \
+            --var "WEBSITE_ENV:$WEBSITE_ENV" \
+            --var "WEBSITE_SITE_URL:$WEBSITE_SITE_URL" \
+            --var "WEBSITE_SUPABASE_URL:$WEBSITE_SUPABASE_URL" \
+            --var "WEBSITE_SUPABASE_ANON_KEY:$WEBSITE_SUPABASE_ANON_KEY" \
+            --message "${GITHUB_REF_NAME} at ${GITHUB_SHA:0:7}"
+
+      - name: Summary
+        env:
+          URL: ${{ steps.target.outputs.url }}
+        run: echo "Website deployed for $GITHUB_REF_NAME. Site URL $URL/" >> "$GITHUB_STEP_SUMMARY"

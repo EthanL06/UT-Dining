@@ -1,18 +1,13 @@
+import { foodFlagLabel } from '@ut-dining/core';
 import { View } from 'react-native';
 import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
-import { ALLERGEN_EXCEPTIONS, ALLERGEN_ICONS } from '~/data/AllergenInfo';
+import { ALLERGEN_EXCEPTIONS, FOOD_FLAG_ICONS } from '~/data/AllergenInfo';
 import { useTheme } from '~/utils/theme';
 import { AppSheet, SheetHeader, SheetScroll, SheetSectionTitle } from './SheetParts';
 
-const displayName = (key: string) =>
-  key
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-
-const entries = Object.entries(ALLERGEN_ICONS);
+const entries = FOOD_FLAG_ICONS;
 const ALLERGENS = entries.filter(([key]) => !ALLERGEN_EXCEPTIONS.has(key));
 const DIETARY = entries.filter(([key]) => ALLERGEN_EXCEPTIONS.has(key));
 
@@ -37,7 +32,7 @@ const Section = ({
             style={{ backgroundColor: theme.sheetCard }}
           >
             <Image source={icon} className="size-7 rounded-full" contentFit="contain" />
-            <Text variant="subheadline">{displayName(key)}</Text>
+            <Text variant="subheadline">{foodFlagLabel(key)}</Text>
           </View>
         ))}
       </View>
