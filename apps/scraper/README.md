@@ -85,6 +85,7 @@ How a run works:
 5. `data/places.json` has the computed week for every place, and `data/places-health.json` and `places-health.md` list what needs a person:
    - **New on UT's sites**: a place on a UHD list, the Unions truck list or the hours table that `sources.ts` does not know. Add it with `pnpm -s admin locations create --file <place.json>`, then a line in `sources.ts`.
    - **No longer listed by UT**: a place in `sources.ts` that UT dropped. Check whether it closed.
+     A truck UT lists only on the Unions [Dining Hours](https://universityunions.utexas.edu/dining-hours) page and not on its food truck list (Guatemala Love since December 2026) has `offTruckList: true`, so the run still syncs its hours from its own page without flagging it.
    - **Missing from the app**: a name in `sources.ts` with no `location` row of that name. `sources.ts` matches rows by name, so renaming a place in the dashboard needs the same change there.
    - **Pages the scraper could not read** and **pages that failed to load**: these make the run exit 1, and nothing is written for the place they belong to.
 

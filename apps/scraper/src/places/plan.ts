@@ -122,7 +122,7 @@ export const planPlaces = ({
         problems.push({ kind: 'gone', detail: `${source.location} (UT's dining list)`, url });
       }
     }
-    if (source.unionsTruck && trucks) {
+    if (source.unionsTruck && trucks && !source.offTruckList) {
       const url = source.unionsTruck;
       if (!trucks.some((place) => sameUrl(place.url, url))) {
         problems.push({ kind: 'gone', detail: `${source.location} (food truck list)`, url });

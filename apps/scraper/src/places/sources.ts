@@ -3,6 +3,7 @@ export interface PlaceSource {
   hoursRow?: string;
   uhdPage?: string;
   unionsTruck?: string;
+  offTruckList?: boolean;
 }
 
 const uhd = (list: 'restaurants' | 'coffee-shops' | 'convenience-stores', slug: string) =>
@@ -85,7 +86,7 @@ export const PLACE_SOURCES: PlaceSource[] = [
     uhdPage: uhd('coffee-shops', 'prufrocks'),
   },
   {
-    location: 'Coffee Union House',
+    location: 'Union Coffee House',
     hoursRow: 'Union Coffee House',
     uhdPage: uhd('coffee-shops', 'union-coffee-house'),
   },
@@ -135,4 +136,5 @@ export const PLACE_SOURCES: PlaceSource[] = [
   { location: 'Frios Gourmet Pops', unionsTruck: truck('frios-gourmet-pops') },
   { location: 'Kriya Matcha', unionsTruck: 'https://universityunions.utexas.edu/kriya-matcha' },
   { location: 'Tacowey', unionsTruck: truck('tacowey') },
+  { location: 'Guatemala Love', unionsTruck: truck('guatemala-love'), offTruckList: true },
 ];
