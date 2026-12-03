@@ -201,6 +201,7 @@ export const planPlaces = ({
       hoursRow: source.hoursRow,
       truckWeek: vendorWeek ?? (truckWeek && !('error' in truckWeek) ? truckWeek.week : undefined),
       weeklyFrom: vendorWeek ? 'Vendor weekly hours' : undefined,
+      openOnBreaks: Boolean(vendorWeek && source.vendor?.openOnBreaks),
     });
     const from = [...new Set(schedule.days.map((day) => day.from ?? 'kept (UT has not posted)'))];
     preview.push({ location: source.location, hours: schedule.hours, payment, from });
