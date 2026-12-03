@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { MealStrip, useCurrentMealStrip } from '~/components/MealStrip';
 import { TabMenuFreshnessToast } from '~/components/MenuFreshnessToast';
 import { StatusToast } from '~/components/StatusToast';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { useUnreadNotifications } from '~/hooks/useUnreadNotifications';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
@@ -30,7 +31,9 @@ export default function Layout() {
       >
         {mealStrip && (
           <NativeTabs.BottomAccessory>
-            <MealStrip strip={mealStrip} />
+            <SectionBoundary name="meal-strip">
+              <MealStrip strip={mealStrip} />
+            </SectionBoundary>
           </NativeTabs.BottomAccessory>
         )}
         <NativeTabs.Trigger
@@ -89,8 +92,12 @@ export default function Layout() {
           <NativeTabs.Trigger.Label hidden>Search</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       </NativeTabs>
-      <StatusToast hasAccessory={Boolean(mealStrip)} />
-      <TabMenuFreshnessToast hasAccessory={Boolean(mealStrip)} />
+      <SectionBoundary name="status-toast">
+        <StatusToast hasAccessory={Boolean(mealStrip)} />
+      </SectionBoundary>
+      <SectionBoundary name="menu-freshness-toast">
+        <TabMenuFreshnessToast hasAccessory={Boolean(mealStrip)} />
+      </SectionBoundary>
     </View>
   );
 }

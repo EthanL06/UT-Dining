@@ -15,6 +15,8 @@ const state = vi.hoisted(() => ({
     location: [] as Record<string, unknown>[],
     menus: [] as Record<string, unknown>[],
     failDates: new Set<string>(),
+    failTables: new Set<string>(),
+    notifications: [] as Record<string, unknown>[],
   },
   menuDayRequests: [] as string[],
 }));
@@ -27,6 +29,8 @@ const toResult = (data: unknown, error: string | null = null): Result => ({
 const sharedRows = (table: string) => {
   if (table === 'location') return state.remote.location;
   if (table === 'location_type') return [{ id: 'hall', name: 'Dining Hall' }];
+  if (table === 'notification_types') return [{ id: 'news', name: 'News' }];
+  if (table === 'notifications') return state.remote.notifications;
   return [];
 };
 
@@ -46,9 +50,16 @@ const menuDayTree = async (date: string) => {
 const query = (table: string) => ({
   select: () => ({
     order: () =>
-      Object.assign(Promise.resolve(toResult(sharedRows(table))), {
-        range: async (from: number, to: number) => menuVersions(from, to),
-      }),
+      Object.assign(
+        Promise.resolve(
+          state.remote.failTables.has(table)
+            ? toResult(null, `${table} unavailable`)
+            : toResult(sharedRows(table)),
+        ),
+        {
+          range: async (from: number, to: number) => menuVersions(from, to),
+        },
+      ),
     eq: (_column: string, date: string) => menuDayTree(date),
   }),
 });
@@ -132,6 +143,16 @@ const hall = (id: string, name: string) => ({
   has_menus: true,
 });
 
+const notice = (id: string) => ({
+  id,
+  title: id,
+  body: id,
+  redirect_url: null,
+  type: 'news',
+  created_at: '2026-12-01T12:00:00Z',
+  scheduled_at: null,
+});
+
 let nextId = 1;
 const menuDay = (date: string, locationId: string, foods: string[], updatedAt = 'v1') => {
   const menuId = nextId++;
@@ -177,7 +198,11 @@ const cachedFoods = (date: string) =>
 const count = (table: string) =>
   (state.sqlite.prepare(`SELECT count(*) AS n FROM ${table}`).get() as { n: number }).n;
 
-const sync = async (synced: MenuDayVersions = {}, sharedVersion: string | null = null) => {
+const sync = async (
+  synced: MenuDayVersions = {},
+  sharedVersion: string | null = null,
+  skipOptionalTables = false,
+) => {
   const calls = {
     versions: synced,
     shared: sharedVersion,
@@ -203,6 +228,7 @@ const sync = async (synced: MenuDayVersions = {}, sharedVersion: string | null =
     onCacheChange: () => {
       calls.cacheChanges++;
     },
+    skipOptionalTables,
   });
   return { changed, ...calls };
 };
@@ -212,6 +238,8 @@ beforeEach(() => {
   state.sqlite = openCache();
   state.menuDayRequests = [];
   state.remote.failDates = new Set();
+  state.remote.failTables = new Set();
+  state.remote.notifications = [notice('welcome')];
   state.remote.location = [hall('j2', 'J2 Dining'), hall('jcl', 'JCL Dining')];
   state.remote.menus = [
     menuDay('2026-12-03', 'j2', ['Pasta', 'Tacos']),
@@ -319,6 +347,42 @@ describe('syncCacheWithSupabase', () => {
 
     expect(count('location')).toBe(2);
     expect(cachedFoods('2026-12-03')).toEqual(['Pasta', 'Tacos']);
+  });
+
+  it('keeps updating menus and the saved notifications when they fail to load', async () => {
+    const first = await sync();
+    state.remote.failTables = new Set(['notifications', 'app_information']);
+    state.remote.location = [...state.remote.location, hall('kins', 'Kins Dining')];
+    state.remote.menus = [...state.remote.menus, menuDay('2026-12-05', 'kins', ['Soup'])];
+
+    const second = await sync(first.versions, first.shared);
+
+    expect(second.changed).toBe(true);
+    expect(count('location')).toBe(3);
+    expect(cachedFoods('2026-12-05')).toEqual(['Soup']);
+    expect(count('notifications')).toBe(1);
+    expect(second.shared).not.toBe(first.shared);
+
+    state.remote.failTables = new Set();
+    state.remote.notifications = [notice('welcome'), notice('finals')];
+    await sync(second.versions, second.shared);
+
+    expect(count('notifications')).toBe(2);
+  });
+
+  it('still fails when the places fail to load', async () => {
+    state.remote.failTables = new Set(['location_type']);
+
+    await expect(sync()).rejects.toThrow('location_type unavailable');
+  });
+
+  it('skips the optional tables when asked, keeping the saved copy', async () => {
+    const first = await sync();
+    state.remote.notifications = [];
+
+    await sync(first.versions, first.shared, true);
+
+    expect(count('notifications')).toBe(1);
   });
 
   it('rewrites the places when the cache lost them', async () => {

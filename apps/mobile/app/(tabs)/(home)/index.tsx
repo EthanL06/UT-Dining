@@ -25,6 +25,7 @@ import { TabSwipe } from '~/components/TabSwipe';
 import { Button } from '~/components/ui/Button';
 import { GroupedSection } from '~/components/ui/Grouped';
 import { Image } from '~/components/ui/Image';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text } from '~/components/ui/Text';
 import { useCachedMenuData } from '~/hooks/useCachedMenuData';
 import { useDatabaseStudio } from '~/hooks/useDatabaseStudio';
@@ -265,39 +266,45 @@ export default function Home() {
               {view.kind === 'ready' && freshnessNote && ` · ${freshnessNote}`}
             </Text>
 
-            <View className="mx-4 mb-3 flex-row gap-x-2">
-              <QuickLink
-                title="Favorites"
-                href="/favorites"
-                theme={theme}
-                icon={<Heart size={20} color={theme.tint} fill={theme.tint} />}
-              />
-              <QuickLink
-                title="Meal Plan"
-                href="/meal-plan"
-                theme={theme}
-                icon={<MealPlanIcon size={20} color={theme.tint} filled />}
-              />
-            </View>
+            <SectionBoundary name="home-quick-links">
+              <View className="mx-4 mb-3 flex-row gap-x-2">
+                <QuickLink
+                  title="Favorites"
+                  href="/favorites"
+                  theme={theme}
+                  icon={<Heart size={20} color={theme.tint} fill={theme.tint} />}
+                />
+                <QuickLink
+                  title="Meal Plan"
+                  href="/meal-plan"
+                  theme={theme}
+                  icon={<MealPlanIcon size={20} color={theme.tint} filled />}
+                />
+              </View>
+            </SectionBoundary>
 
             {view.kind === 'first-sync' ? (
               <HomeSkeleton />
             ) : (
               <>
-                <HomeChips
-                  gesture={chipScroll}
-                  filters={filters}
-                  selectedFilter={selectedFilter}
-                  onSelectFilter={setSelectedFilter}
-                  sort={homeSort}
-                  onToggleSort={() => setHomeSort(homeSort === 'nearest' ? 'default' : 'nearest')}
-                />
-                {nearest.kind === 'ask' && (
-                  <NearestPrompt
-                    canAsk={nearest.canAsk}
-                    onAllow={allowLocation}
-                    onDismiss={() => setHomeSort('default')}
+                <SectionBoundary name="home-chips">
+                  <HomeChips
+                    gesture={chipScroll}
+                    filters={filters}
+                    selectedFilter={selectedFilter}
+                    onSelectFilter={setSelectedFilter}
+                    sort={homeSort}
+                    onToggleSort={() => setHomeSort(homeSort === 'nearest' ? 'default' : 'nearest')}
                   />
+                </SectionBoundary>
+                {nearest.kind === 'ask' && (
+                  <SectionBoundary name="home-nearest-prompt">
+                    <NearestPrompt
+                      canAsk={nearest.canAsk}
+                      onAllow={allowLocation}
+                      onDismiss={() => setHomeSort('default')}
+                    />
+                  </SectionBoundary>
                 )}
 
                 {open.length > 0 && (
@@ -315,7 +322,9 @@ export default function Home() {
           </Reanimated.ScrollView>
         )}
         {view.kind === 'ready' && (
-          <RefreshDrop pull={pull} status={refreshStatus} onFinished={finishRefresh} />
+          <SectionBoundary name="home-refresh-drop">
+            <RefreshDrop pull={pull} status={refreshStatus} onFinished={finishRefresh} />
+          </SectionBoundary>
         )}
       </View>
     </TabSwipe>

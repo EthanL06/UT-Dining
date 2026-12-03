@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { Wrench } from 'lucide-react-native';
 import { View } from 'react-native';
+import { BreakPartsSection } from '~/components/qa/BreakPartsSection';
 import { BuildInfoSection } from '~/components/qa/BuildInfoSection';
 import { DataSection } from '~/components/qa/DataSection';
 import { LiveActivitySection } from '~/components/qa/LiveActivitySection';
@@ -42,6 +43,7 @@ const QAScreen = () => {
         <LoadingSection />
         <StatusToastSection />
         <MenuFreshnessSection />
+        <BreakPartsSection />
         <LiveActivitySection />
         <PushSection />
         <NearbySection />
