@@ -271,6 +271,43 @@ export type Database = {
         };
         Relationships: [];
       };
+      favorite_alert_runs: {
+        Row: {
+          accepted: number;
+          alert_date: string;
+          devices: number;
+          errors: NonNullable<Json>;
+          failed_batches: number;
+          id: number;
+          ran_at: string;
+          rejected: number;
+          removed_tokens: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted?: number;
+          alert_date: string;
+          devices?: number;
+          errors?: NonNullable<Json>;
+          failed_batches?: number;
+          id?: never;
+          ran_at?: string;
+          rejected?: number;
+          removed_tokens?: number;
+        };
+        Update: {
+          accepted?: number;
+          alert_date?: string;
+          devices?: number;
+          errors?: NonNullable<Json>;
+          failed_batches?: number;
+          id?: never;
+          ran_at?: string;
+          rejected?: number;
+          removed_tokens?: number;
+        };
+        Relationships: [];
+      };
       favorite_alert_sends: {
         Row: {
           alert_date: string;
@@ -684,6 +721,7 @@ export type Database = {
           push_token: string;
         }[];
       };
+      favorite_alert_status: { Args: Record<PropertyKey, never>; Returns: Json };
       get_menu_calendar: { Args: Record<PropertyKey, never>; Returns: Json };
       get_menu_day: { Args: { arg_date: string }; Returns: Json };
       insert_location_and_menus: { Args: { arg_data: Json }; Returns: boolean };
