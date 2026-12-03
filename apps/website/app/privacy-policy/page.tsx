@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import ReactMarkdown from 'react-markdown';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
 import { getMarkdownContent } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/site';
 
@@ -23,8 +22,6 @@ export default async function PrivacyPolicy() {
 
   return (
     <div className="min-h-screen">
-      <SiteHeader />
-
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-10">
           <h1 className="text-[clamp(40px,6vw,64px)] leading-none font-bold tracking-[-0.04em]">

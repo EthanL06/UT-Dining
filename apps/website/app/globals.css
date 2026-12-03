@@ -73,6 +73,7 @@
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 html[data-theme="dark"] {
