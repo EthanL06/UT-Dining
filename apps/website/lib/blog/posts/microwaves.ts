@@ -27,7 +27,24 @@ export const microwaves: Post = {
         },
       },
       {
-        title: 'Tap a microwave in the list to see its building, floor and room.',
+        title: 'Tap a microwave in the list.',
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/map-microwave-list.jpg',
+          alt: 'Map search results listing microwaves by building and floor',
+        },
+      },
+      {
+        title: 'Its card shows the building, floor and room.',
+        body: 'Tap Directions to walk there.',
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/map-microwave-card.jpg',
+          alt: 'Sutton Hall microwave card, 2nd floor Student Lounge 2.134',
+        },
+      },
+      {
+        title: 'Every microwave on campus.',
         visual: {
           kind: 'places',
           items: [

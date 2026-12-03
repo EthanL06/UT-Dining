@@ -43,6 +43,11 @@ export const dietaryFilters: Post = {
       {
         title: 'Tap Done. Your filters stay on for every menu.',
         body: 'Tap Reset at the top of Filters to clear them.',
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/menu-filtered.jpg',
+          alt: 'J2 dinner menu showing only vegetarian foods',
+        },
       },
     ],
   },

@@ -25,20 +25,3 @@ export function Notification({ title, body }: Alert) {
     </div>
   );
 }
-
-export function SettingToggle({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <div
-      className="bg-bg flex w-full max-w-95 items-center gap-3 rounded-[22px] px-4 py-3.5"
-      aria-hidden
-    >
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold">{title}</p>
-        <p className="text-muted text-[14px] leading-snug">{subtitle}</p>
-      </div>
-      <div className="bg-accent flex h-7.5 w-12.5 shrink-0 items-center justify-end rounded-full p-0.5">
-        <div className="size-6.5 rounded-full bg-white shadow" />
-      </div>
-    </div>
-  );
-}

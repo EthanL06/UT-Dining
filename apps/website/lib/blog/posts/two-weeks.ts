@@ -21,7 +21,11 @@ export const twoWeeks: Post = {
       {
         title: 'Swipe the dates above the meal tabs and tap a day.',
         body: 'About two weeks ahead, and back through past days. Days with no menu are dimmed.',
-        visual: { kind: 'dateStrip' },
+        visual: {
+          kind: 'phone',
+          src: '/screenshots/menu-future.jpg',
+          alt: 'J2 dinner menu for Dec 12 with a Today button next to the date',
+        },
       },
       { title: 'Tap Today next to the date to jump back.' },
     ],

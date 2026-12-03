@@ -18,12 +18,10 @@ export type Cover =
 
 export type Visual =
   | ({ kind: 'phone' } & Screenshot)
-  | { kind: 'dateStrip' }
   | { kind: 'places'; items: { name: string; note: string }[] }
   | { kind: 'code'; code: string }
   | { kind: 'links'; links: PostLink[] }
-  | ({ kind: 'notification' } & Alert)
-  | { kind: 'toggle'; title: string; subtitle: string };
+  | ({ kind: 'notification' } & Alert);
 
 export type Step = { title: string; body?: string; visual?: Visual };
 

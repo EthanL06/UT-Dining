@@ -30,11 +30,11 @@ export const favoriteAlerts: Post = {
       },
       {
         title: 'In Settings, under App Permissions, turn on Favorite Alerts.',
-        body: 'In Settings, under App Permissions. Notifications need to be on.',
+        body: 'Notifications need to be on too.',
         visual: {
-          kind: 'toggle',
-          title: 'Favorite Alerts',
-          subtitle: 'A morning heads-up when a favorite is on the menu',
+          kind: 'phone',
+          src: '/screenshots/settings-alerts.jpg',
+          alt: 'Settings with Favorite Alerts turned on under App Permissions',
         },
       },
       {
