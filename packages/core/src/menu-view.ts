@@ -41,6 +41,29 @@ export const DIET_KEYS = ['vegan', 'vegetarian', 'halal'] as const;
 
 export type DietKey = (typeof DIET_KEYS)[number];
 
+export const ALLERGEN_LABELS: Record<AllergenKey, string> = {
+  milk: 'Milk',
+  egg: 'Eggs',
+  wheat: 'Wheat',
+  soy: 'Soy',
+  peanuts: 'Peanuts',
+  tree_nuts: 'Tree Nuts',
+  sesame_seeds: 'Sesame',
+  fish: 'Fish',
+  shellfish: 'Shellfish',
+  beef: 'Beef',
+  pork: 'Pork',
+};
+
+export const DIET_LABELS: Record<DietKey, string> = {
+  vegan: 'Vegan',
+  vegetarian: 'Vegetarian',
+  halal: 'Halal',
+};
+
+export const foodFlagLabel = (key: AllergenKey | DietKey): string =>
+  key in DIET_LABELS ? DIET_LABELS[key as DietKey] : ALLERGEN_LABELS[key as AllergenKey];
+
 export type FoodFlags = Partial<Record<AllergenKey | DietKey, boolean>>;
 
 export interface MenuFood {
@@ -142,22 +165,52 @@ export const nutrientAmount = (value: string | null | undefined): number | null 
   return value.trim().startsWith('<') ? amount / 2 : amount;
 };
 
-export type MenuSortBy = 'menu' | 'protein' | 'calories' | 'total_carbohydrates' | 'total_fat';
+export type SortNutrient =
+  | 'protein'
+  | 'calories'
+  | 'total_carbohydrates'
+  | 'total_fat'
+  | 'dietary_fiber'
+  | 'total_sugars'
+  | 'sodium';
+
+export type SortKey = 'menu' | SortNutrient | 'name';
 
 export type SortDirection = 'asc' | 'desc';
+
+export const SORT_OPTIONS: { by: SortKey; label: string; direction: SortDirection }[] = [
+  { by: 'menu', label: 'Menu Order', direction: 'desc' },
+  { by: 'protein', label: 'Protein', direction: 'desc' },
+  { by: 'calories', label: 'Calories', direction: 'asc' },
+  { by: 'total_carbohydrates', label: 'Carbs', direction: 'asc' },
+  { by: 'total_fat', label: 'Fat', direction: 'asc' },
+  { by: 'dietary_fiber', label: 'Fiber', direction: 'desc' },
+  { by: 'total_sugars', label: 'Sugar', direction: 'asc' },
+  { by: 'sodium', label: 'Sodium', direction: 'asc' },
+  { by: 'name', label: 'Name', direction: 'asc' },
+];
+
+export const sortLabel = (by: SortKey): string =>
+  SORT_OPTIONS.find((option) => option.by === by)?.label ?? '';
+
+export type MenuSortBy = 'menu' | 'protein' | 'calories' | 'total_carbohydrates' | 'total_fat';
 
 export interface MenuSort {
   by: MenuSortBy;
   direction: SortDirection;
 }
 
-export const MENU_SORT_OPTIONS: { by: MenuSortBy; label: string; direction: SortDirection }[] = [
-  { by: 'menu', label: 'Menu Order', direction: 'desc' },
-  { by: 'protein', label: 'Protein', direction: 'desc' },
-  { by: 'calories', label: 'Calories', direction: 'asc' },
-  { by: 'total_carbohydrates', label: 'Carbs', direction: 'asc' },
-  { by: 'total_fat', label: 'Fat', direction: 'asc' },
+const WEBSITE_SORTS: readonly SortKey[] = [
+  'menu',
+  'protein',
+  'calories',
+  'total_carbohydrates',
+  'total_fat',
 ];
+
+export const MENU_SORT_OPTIONS = SORT_OPTIONS.filter((option) =>
+  WEBSITE_SORTS.includes(option.by),
+) as { by: MenuSortBy; label: string; direction: SortDirection }[];
 
 export const DEFAULT_MENU_SORT: MenuSort = { by: 'menu', direction: 'desc' };
 
@@ -220,7 +273,7 @@ export const foodPasses = (food: MenuFood, query: MenuQuery): boolean => {
 };
 
 const sortHeading = (sort: MenuSort) => {
-  const label = MENU_SORT_OPTIONS.find((option) => option.by === sort.by)?.label ?? '';
+  const label = sortLabel(sort.by);
   return `${sort.direction === 'desc' ? 'Highest' : 'Lowest'} ${label}`;
 };
 

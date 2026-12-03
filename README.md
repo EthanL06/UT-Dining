@@ -49,33 +49,38 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 
 ### Find food
 
-- **Open now**: Home lists every dining hall, café, market and food truck, open places first, with when each one opens or closes. Places with no menu today say Closed today instead of showing an empty menu.
+- **Open now**: Home lists every dining hall, café, market and food truck, open places first, with a countdown to when each one opens or closes. Sort by Nearest to see what's closest. Places with no menu today say Closed today instead of showing an empty menu.
 - **Every menu, all week**: Breakfast, lunch and dinner for every dining hall, with a week strip to look ahead or back. Search inside a menu to jump to a dish.
 - **What's being served**: While a meal is on, a bar above the tabs shows what's being served and where, one tap from the menu.
 - **Search**: Find any food on today's menus in a second.
+- **Two weeks ahead**: Scroll a hall's dates to see menus about two weeks out, or look back at past days.
 - **Nearby Menus**: Turn it on and we'll show you the menu when you walk into a dining hall that's open. It won't ping you again for a hall you just left, and your location never leaves your phone.
 
 ### Know what you're eating
 
 - **Nutrition and allergens**: Calories, macros, a full nutrition label and allergen icons for every dish.
-- **Filters**: Hide the allergens you avoid and show only vegan, vegetarian or halal dishes. Vegan dishes count as vegetarian.
-- **Meal Plan**: Add dishes to today's plan and watch calories and macros add up. Every day keeps its own plan, so you can look back at what you ate.
-- **Favorites**: Save the dishes you love and see which ones are on a menu today, with Undo if you remove one by mistake.
+- **Filters and sorting**: Hide the allergens you avoid, show only vegan, vegetarian or halal dishes, and sort any menu by protein, calories and more. Vegan dishes count as vegetarian.
+- **Meal Plan**: Add dishes to today's plan and watch calories and macros add up. Every day keeps its own plan, so you can look back at what you ate. Meal Reminders nudge you before each planned meal.
+- **Favorites**: Save the dishes you love and see which ones are on a menu today, with Undo if you remove one by mistake. Turn on Favorite Alerts to get a morning heads-up when one is served.
 
 ### Campus map
 
-- **50+ places on one map**: Dining halls, cafés, markets, food trucks, coffee shops and microwaves, with hours, payment methods, a photo, walking time and directions.
+- **50+ places on one map**: Dining halls, cafés, markets, food trucks, coffee shops and microwaves, with hours, payment methods, a photo, walking time and directions. Filter by how you pay.
 - **Search like Apple Maps**: Look up a place, a food or a building. Recent searches are kept, and typos are forgiven.
 - **A map you can read**: Nearby pins group into a count until you zoom in, and closed places fade to gray.
 
 ### Feels at home on iOS
 
 - **Liquid Glass**: The tab bar, map controls and buttons use the iOS 26 Liquid Glass look, with native large titles and smooth zoom transitions into places and dishes.
+- **Widgets and Live Activities**: Home and Lock Screen widgets for what's open, the current meal and your favorites, and a closing-time countdown on the Lock Screen and in the Dynamic Island.
+- **Quick actions**: Press and hold the app icon to jump to Favorites, the Map or the halls you favorite most.
+- **Share**: Send a dish, menu or place as a card or a link that opens in the app.
+- **Report wrong info**: Tell us when hours, a menu or a dish look wrong.
 - **Works offline**: Menus you've already loaded open instantly, even with no signal, and stay put if a refresh fails.
 - **Service status**: If menus are late or something is down, Home tells you, and you can check [status.utdining.app](https://status.utdining.app) anytime.
 - **What's New**: See what changed after each update, or anytime from Settings.
 - **Make it yours**: Dark Mode, Colorblind Mode and the names students actually use for each place (Colloquial Names).
-- **Notifications**: News and dining alerts, with an inbox in the app.
+- **Notifications**: News, dining alerts, Favorite Alerts and Meal Reminders, in one inbox in the app.
 
 ## Tech Stack
 
@@ -83,9 +88,10 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Mobile app**: [Expo](https://expo.dev/) SDK 58 + [React Native](https://reactnative.dev/) 0.88 (New Architecture) and React 19
 - **Native UI**: [Expo Router](https://docs.expo.dev/router/introduction/) native tabs, [expo-glass-effect](https://docs.expo.dev/versions/latest/sdk/glass-effect/) for Liquid Glass, [Expo UI](https://docs.expo.dev/versions/latest/sdk/ui/) for SwiftUI controls, [Reanimated](https://docs.swmansion.com/react-native-reanimated/) for motion
 - **Map**: [react-native-maps](https://github.com/react-native-maps/react-native-maps) on Apple Maps
+- **Widgets and Live Activities**: [expo-widgets](https://docs.expo.dev/versions/latest/sdk/widgets/) with SwiftUI views from Expo UI
 - **Nearby Menus**: [expo-location](https://docs.expo.dev/versions/latest/sdk/location/) geofencing and [expo-task-manager](https://docs.expo.dev/versions/latest/sdk/task-manager/), all on the device
 - **Dashboard**: [Next.js](https://nextjs.org/) 16 + [Mantine](https://mantine.dev/), Supabase SSR auth with Google sign-in
-- **Website**: [Next.js](https://nextjs.org/) 16 + [Tailwind CSS](https://tailwindcss.com/) 4, server-rendered with ISR
+- **Website**: [Next.js](https://nextjs.org/) 16 + [Tailwind CSS](https://tailwindcss.com/) 4, server-rendered with ISR on [Cloudflare Workers](https://workers.cloudflare.com/) through [OpenNext](https://opennext.js.org/cloudflare)
 - **Global State Management**: [Zustand](https://github.com/pmndrs/zustand)
 - **Database**:
   - Remote: [Supabase](https://supabase.com/) (Postgres and Deno edge functions)
@@ -139,7 +145,7 @@ flowchart LR
 
 At the core of the system is a scheduled **GitHub Actions** workflow that runs twice a day, at 1 AM and 9:17 AM Central. It scrapes the dining menus from UT Austin, sourced from [this page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx), and stores them in a **Supabase** database. The same run then syncs the hours and payment methods of the UT-run restaurants, cafés, markets and food trucks from UT's own sites; privately run places are kept up to date by hand. The scraper lives in [`apps/scraper`](apps/scraper), and a 5-day run finishes in under a minute ([performance](apps/scraper/README.md#performance)). After each scrape, every menu is published to the [open data](#open-data) repo, so the database only needs to keep recent menus.
 
-Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications are sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
+Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications, including Favorite Alerts each morning, are sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
 
 The **Expo** mobile application checks the database for new menu data when it opens, when it comes back online and every 30 minutes while it is open, and downloads only the menu days that changed. The data is cached locally in an **SQLite** database using **Drizzle ORM**, so menus you have already loaded show right away, even offline, and a failed refresh never clears them. JavaScript-only changes reach the app over the air through **EAS Update**; native changes ship as a new App Store build.
 
@@ -263,7 +269,7 @@ UT-Dining/
 ├── apps/
 │   ├── mobile/            # Expo app (Expo Router, NativeWind, Drizzle + SQLite, EAS config, Maestro flows in e2e/)
 │   ├── dashboard/         # Admin dashboard (Next.js + Mantine, deployed on Vercel)
-│   ├── website/           # Public website, changelog and privacy policy (Next.js on Vercel)
+│   ├── website/           # Public website: menus, blog, data downloads, share pages, changelog, privacy policy (Next.js on Cloudflare Workers)
 │   ├── cli/               # @ut-dining/cli: command line version of the dashboard (pnpm -s admin)
 │   └── scraper/           # Menu and hours scraper plus the open data export (Node, GitHub Actions)
 ├── packages/
@@ -300,8 +306,8 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Mobile app | App Store | EAS builds from `apps/mobile`. `release.yml` tags the version, drafts the changelog and can start the App Store build when `staging` is promoted to `main`. |
 | Mobile app updates | EAS Update | JavaScript-only changes ship over the air to the build that matches them |
 | Mobile app previews | EAS Update (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a preview that opens from the QA Menu. It makes a new development build only when native code changed. |
-| Website | [utdining.app](https://utdining.app) on Vercel | Production builds from `main`, and `staging` gets its own Vercel build |
-| Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. Pushes to `staging` deploy the Worker's main URL. |
+| Website | [utdining.app](https://utdining.app), moving from Vercel to a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. Vercel serves the domain until the DNS cutover in `.agents/runbook.md`. |
+| Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. |
 | Dashboard | [dashboard.utdining.app](https://dashboard.utdining.app) on Vercel | Production builds from `main`, previews for `staging` and branches with an open PR |
 | Public status page | [status.utdining.app](https://status.utdining.app) | Served by the dashboard app, so it ships with the dashboard |
 | Scraper (production) | GitHub Actions | `scraper.yml`, daily at 07:00 and 15:17 UTC (1 AM and 9 AM Central), with one retry 10 minutes after a failure, and on demand |
@@ -344,8 +350,8 @@ A: The menu data is scraped twice a day from [UT Austin's official dining page](
 **Q: How often is the menu data updated?**  
 A: The scraper runs twice a day, at 1 AM and 9 AM Central, and retries once if a run fails. The app picks up new menus when you open it, and you can pull down on Home to refresh.
 
-**Q: Does Nearby Menus track my location?**  
-A: No. Your phone tells the app when you walk into a dining hall, and the app shows the menu itself. Your location is never sent anywhere, and the feature stays off until you turn it on.
+**Q: Does UT Dining track my location?**  
+A: No. Sorting by Nearest and Nearby Menus both work on your phone. For Nearby Menus, your phone tells the app when you walk into a dining hall, and the app shows the menu itself. Your location is never sent anywhere, and Nearby Menus stays off until you turn it on. The [privacy policy](https://utdining.app/privacy-policy/) has the details.
 
 **Q: How do I suggest a feature or report a bug?**  
 A: Post it on [utdining.userjot.com](https://utdining.userjot.com), or tap Submit Suggestions in the app's Settings.
