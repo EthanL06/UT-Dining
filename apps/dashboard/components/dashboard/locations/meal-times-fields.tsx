@@ -93,7 +93,12 @@ export function MealTimesFields({
                     w={125}
                     variant="filled"
                   />
-                  <ActionIcon variant="subtle" color="red" onClick={() => removeMealTime(index)}>
+                  <ActionIcon
+                    variant="subtle"
+                    color="red"
+                    onClick={() => removeMealTime(index)}
+                    aria-label="Remove meal time"
+                  >
                     <IconTrash size={16} />
                   </ActionIcon>
                 </Group>
