@@ -1,10 +1,15 @@
 import { type MenuAction, MenuView } from '@expo/ui/community/menu';
-import { Host, Menu, RNHostView, Section, Toggle } from '@expo/ui/swift-ui';
-import { buttonStyle } from '@expo/ui/swift-ui/modifiers';
+import { Host, HStack, Image, Menu, Section, Text as SwiftText, Toggle } from '@expo/ui/swift-ui';
+import {
+  background,
+  buttonStyle,
+  font,
+  foregroundStyle,
+  padding,
+  shapes,
+} from '@expo/ui/swift-ui/modifiers';
 import { ArrowDownUp, ChevronDown } from 'lucide-react-native';
-import type React from 'react';
-import { useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Text } from '~/components/ui/Text';
 import { useFiltersStore } from '~/store/useFiltersStore';
 import { haptics } from '~/utils/haptics';
@@ -29,23 +34,40 @@ const SwiftItem = ({ item, onPress }: { item: SortMenuItem; onPress: (id: string
   <Toggle label={item.title} isOn={item.selected} onIsOnChange={() => onPress(actionId(item))} />
 );
 
+type Theme = ReturnType<typeof useTheme>;
+
 type SortMenuProps = {
   groups: Group[];
   more: SortMenuItem[];
+  summary: string;
+  active: boolean;
+  theme: Theme;
   onPress: (id: string) => void;
-  children: React.ReactElement;
 };
 
-const overlay = StyleSheet.absoluteFill;
-
-const IosSortMenu = ({ groups, more, onPress, children }: SortMenuProps) => (
-  <Host testID="filter-sort-button" ignoreSafeArea="all" style={overlay}>
+const IosSortMenu = ({ groups, more, summary, active, theme, onPress }: SortMenuProps) => (
+  <Host testID="filter-sort-button" matchContents ignoreSafeArea="all">
     <Menu
       modifiers={[buttonStyle('plain')]}
       label={
-        <RNHostView matchContents boundedByHost>
-          {children}
-        </RNHostView>
+        <HStack
+          spacing={6}
+          modifiers={[
+            padding({ leading: 12, trailing: 14, vertical: 10 }),
+            background(theme.card, shapes.capsule()),
+          ]}
+        >
+          <Image systemName="arrow.up.arrow.down" size={14} color={theme.tint} />
+          <SwiftText
+            modifiers={[
+              font({ textStyle: 'subheadline', weight: 'semibold' }),
+              foregroundStyle(active ? theme.tint : theme.label),
+            ]}
+          >
+            {summary}
+          </SwiftText>
+          <Image systemName="chevron.down" size={11} color={theme.secondaryLabel} />
+        </HStack>
       }
     >
       {groups.map((group) => (
@@ -72,26 +94,37 @@ const toAction = (item: SortMenuItem): MenuAction => ({
   state: item.selected ? 'on' : 'off',
 });
 
-const FallbackSortMenu = ({ groups, more, onPress, children }: SortMenuProps) => (
+const FallbackSortMenu = ({ groups, more, summary, active, theme, onPress }: SortMenuProps) => (
   <MenuView
     testID="filter-sort-button"
-    style={overlay}
-    actions={[
-      ...groups.map((group) => ({
-        id: group.id,
-        title: group.title,
-        displayInline: true,
-        subactions: [
-          ...group.items.map(toAction),
-          ...(group.id === 'sort-by'
-            ? [{ id: 'more', title: 'More Nutrients', subactions: more.map(toAction) }]
-            : []),
-        ],
-      })),
-    ]}
+    actions={groups.map((group) => ({
+      id: group.id,
+      title: group.title,
+      displayInline: true,
+      subactions: [
+        ...group.items.map(toAction),
+        ...(group.id === 'sort-by'
+          ? [{ id: 'more', title: 'More Nutrients', subactions: more.map(toAction) }]
+          : []),
+      ],
+    }))}
     onPressAction={({ nativeEvent }) => onPress(nativeEvent.event)}
   >
-    {children}
+    <View
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={`Sort by, ${summary}`}
+      className="h-10 flex-row items-center gap-x-1.5 rounded-full pr-3 pl-1.5"
+      style={{ backgroundColor: theme.card }}
+    >
+      <View className="size-7 items-center justify-center">
+        <ArrowDownUp size={16} color={theme.tint} />
+      </View>
+      <Text variant="subheadline" emphasized tone={active ? 'tint' : 'primary'}>
+        {summary}
+      </Text>
+      <ChevronDown size={16} color={theme.tertiaryLabel} />
+    </View>
   </MenuView>
 );
 
@@ -106,7 +139,6 @@ export const SortSection = () => {
   const menu = sortMenu(sort);
   const summary = sortSummary(sort);
   const active = isSorting(sort);
-  const [size, setSize] = useState({ width: 0, height: 0 });
 
   const groups: Group[] = [
     { id: 'sort-by', title: 'Sort by', items: menu.main },
@@ -138,33 +170,14 @@ export const SortSection = () => {
     <View>
       <SectionTitle title="Sort by" />
       <View className="flex-row">
-        <View>
-          <View
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-            onLayout={({ nativeEvent }) =>
-              setSize({ width: nativeEvent.layout.width, height: nativeEvent.layout.height })
-            }
-            className="h-10 flex-row items-center gap-x-1.5 rounded-full pr-3 pl-1.5"
-            style={{ backgroundColor: theme.card }}
-          >
-            <View className="size-7 items-center justify-center">
-              <ArrowDownUp size={16} color={theme.tint} />
-            </View>
-            <Text variant="subheadline" emphasized tone={active ? 'tint' : 'primary'}>
-              {summary}
-            </Text>
-            <ChevronDown size={16} color={theme.tertiaryLabel} />
-          </View>
-          <SortMenu groups={groups} more={menu.more} onPress={onPress}>
-            <View
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel={`Sort by, ${summary}`}
-              style={size}
-            />
-          </SortMenu>
-        </View>
+        <SortMenu
+          groups={groups}
+          more={menu.more}
+          summary={summary}
+          active={active}
+          theme={theme}
+          onPress={onPress}
+        />
       </View>
     </View>
   );
