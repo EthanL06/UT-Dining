@@ -1,9 +1,10 @@
 import type { DishVote } from '@ut-dining/core';
 import { ThumbsDown, ThumbsUp } from 'lucide-react-native';
 import { IconButton, type IconButtonSize } from '~/components/ui/IconButton';
+import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { useTheme } from '~/utils/theme';
 
-export const VoteButton = ({
+const VoteButtonContent = ({
   value,
   vote,
   onVote,
@@ -34,3 +35,5 @@ export const VoteButton = ({
     />
   );
 };
+
+export const VoteButton = withSectionBoundary('vote-button', VoteButtonContent);

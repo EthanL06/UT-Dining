@@ -23,6 +23,14 @@ or {
   },
   `import { $specifiers } from $source` where {
     $source <: or {
+      `"react-native"`,
+      `'react-native'`
+    },
+    $specifiers <: contains `Switch` as $switch,
+    register_diagnostic(span=$switch, message="Use Switch from ~/components/ui/Switch, which centers itself in a row, instead of the react-native Switch.", severity="error")
+  },
+  `import { $specifiers } from $source` where {
+    $source <: or {
       `"expo-glass-effect"`,
       `'expo-glass-effect'`
     },

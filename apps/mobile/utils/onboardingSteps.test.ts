@@ -23,6 +23,11 @@ describe('ONBOARDING_FLOW', () => {
     expect(ONBOARDING_FLOW.at(-1)?.action).toBe('finish');
   });
 
+  it('asks about allergies right after showing how to save dishes', () => {
+    const favorites = ONBOARDING_FLOW.findIndex((step) => step.id === 'favorites');
+    expect(ONBOARDING_FLOW[favorites + 1]?.action).toBe('allergies');
+  });
+
   it('no longer asks what brings people here or how they heard about the app', () => {
     const ids = ONBOARDING_FLOW.map((step) => step.id);
     expect(ids).not.toContain('data_collection');
@@ -39,6 +44,7 @@ describe('ONBOARDING_FLOW', () => {
     expect(nearby).toBe(location + 1);
     expect(favorites).toBe(nearby + 1);
     expect(ONBOARDING_FLOW.filter(hasDecline).map((step) => step.id)).toEqual([
+      'allergies',
       'notifications',
       'location',
       'nearby',
