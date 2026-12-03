@@ -1,8 +1,12 @@
-import { Check, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 import { Phone } from '@/components/Phone';
 import { upcomingDays } from '@/lib/blog/dates';
 import type { RankedItem, Visual } from '@/lib/blog/types';
 import { Notification, SettingToggle } from './Notification';
+
+const linkRowClass =
+  'bg-bg hover:text-accent-text flex items-center justify-between rounded-2xl px-5 py-4 font-semibold';
 
 const sortOptions = ['Menu Order', 'Protein', 'Calories', 'Carbs'];
 
@@ -117,9 +121,27 @@ export function StepVisual({ visual }: { visual: Visual }) {
       return <Notification title={visual.title} body={visual.body} />;
     case 'toggle':
       return <SettingToggle title={visual.title} subtitle={visual.subtitle} />;
+    case 'links':
+      return (
+        <div className="flex w-full max-w-95 flex-col gap-2.5">
+          {visual.links.map((link) =>
+            link.href.startsWith('/') ? (
+              <Link key={link.href} href={link.href} className={linkRowClass}>
+                {link.label}
+                <ChevronRight size={18} strokeWidth={2} aria-hidden className="text-muted" />
+              </Link>
+            ) : (
+              <a key={link.href} href={link.href} className={linkRowClass}>
+                {link.label}
+                <ArrowUpRight size={18} strokeWidth={2} aria-hidden className="text-muted" />
+              </a>
+            ),
+          )}
+        </div>
+      );
     case 'code':
       return (
-        <pre className="bg-strong text-on-strong-muted w-full overflow-x-auto rounded-2xl p-5 font-mono text-[13px] leading-relaxed">
+        <pre className="bg-strong text-on-strong-muted w-full rounded-2xl p-5 font-mono text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap">
           {visual.code}
         </pre>
       );

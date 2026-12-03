@@ -23,6 +23,7 @@ export type Visual =
   | { kind: 'dateStrip' }
   | { kind: 'places'; items: { name: string; note: string }[] }
   | { kind: 'code'; code: string }
+  | { kind: 'links'; links: PostLink[] }
   | ({ kind: 'notification' } & Alert)
   | { kind: 'toggle'; title: string; subtitle: string };
 
