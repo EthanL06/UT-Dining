@@ -172,7 +172,7 @@ const FoodComponent = ({
           </Text>
         )}
         {showExtraInfo && subtitle === undefined && (
-          <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-[3px]">
+          <View className="items-start gap-y-[3px]">
             <Text variant="footnote" tone="secondary">
               {displayNutrient(food.nutrition?.calories)} kcal ·{' '}
               {displayNutrient(food.nutrition?.protein)} protein ·{' '}
@@ -180,7 +180,7 @@ const FoodComponent = ({
               {displayNutrient(food.nutrition?.total_fat)} fat
             </Text>
             {food.allergens && Object.values(food.allergens).some((value) => value === true) && (
-              <View className="flex-row items-center gap-x-1.5">
+              <View className="flex-row flex-wrap items-center gap-1.5">
                 {Object.entries(food.allergens).map(([key, value]) =>
                   value === true ? (
                     <Image
