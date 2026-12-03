@@ -36,7 +36,7 @@ import { useTheme } from '~/utils/theme';
 import CategoryHeader from './components/CategoryHeader';
 import FloatingButtons from './components/FloatingButtons';
 import FoodItemRow from './components/FoodItemRow';
-import LocationHeader, { LocationHeaderButtons } from './components/LocationHeader';
+import LocationHeader, { useLocationHeaderItems } from './components/LocationHeader';
 import SelectionBar from './components/SelectionBar';
 import SkeletonItem from './components/SkeletonItem';
 
@@ -104,6 +104,12 @@ const Location = () => {
       getTodayInCentralTime(),
     );
   }, [data, selectedMenu, location, selectedDate]);
+  const headerRightItems = useLocationHeaderItems({
+    location,
+    selecting,
+    onDoneSelecting: stopSelecting,
+    menuShare,
+  });
 
   useEffect(() => {
     if (location) setLastOpenedLocation(location);
@@ -343,14 +349,7 @@ const Location = () => {
         options={{
           title: displayName,
           ...pushedScreenHeaderOptions(theme),
-          headerRight: () => (
-            <LocationHeaderButtons
-              location={location}
-              selecting={selecting}
-              onDoneSelecting={stopSelecting}
-              menuShare={menuShare}
-            />
-          ),
+          unstable_headerRightItems: headerRightItems,
         }}
       />
       <FlatList
