@@ -8,7 +8,6 @@ export const twoWeeks: Post = {
   dek: "Know what's for dinner next Thursday.",
   category: 'How to',
   date: '2026-12-03',
-  draft: true,
   cover: { kind: 'dates', tone: 'plain' },
   body: {
     kind: 'steps',
