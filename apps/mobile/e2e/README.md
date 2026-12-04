@@ -101,6 +101,7 @@ CI: add the `qa` label to a pull request, or run Mobile QA from the Actions tab.
 ## Writing flows
 
 - Match on visible text when it is stable. For icon buttons, use the `testID` on the component (`back-button`, UIKit's `BackButton` on screens with a native header, `home-favorites-button`, `home-meal-plan-button`, `food-favorite-button`, `food-meal-plan-button`, `food-liked-button`, `food-not-for-me-button`, `meal-checkin-dismiss`, `menu-day-1`, `select-done-button`, `select-add-meal-plan-button`, `settings-dark-mode-switch` and others).
+- Some UI depends on the real clock, so a flow can pass at night and fail at dinner. After a meal ends, Meal Plan shows a "How was dinner?" card (`meal-checkin-card`) that repeats dish names, and while a meal is on, Home shows the meal strip. A flow that matches dish names on Meal Plan dismisses the card first (`meal-plan.yaml`).
 - Use the fixture items, never scraped menus, so a flow does not depend on what UT serves that day.
 - Run one flow with `maestro test <file>` while you write it, and `maestro studio` to inspect the screen.
 

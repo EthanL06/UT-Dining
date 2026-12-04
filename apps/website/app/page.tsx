@@ -8,6 +8,7 @@ import { tileScreenshots } from '@/components/home/tiles';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
 import { LinkPill } from '@/components/ui/LinkPill';
+import { getPost, postHref } from '@/lib/blog/posts';
 import { getChangelog } from '@/lib/changelog';
 import {
   APP_STORE_URL,
@@ -22,6 +23,11 @@ import {
 export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({ description: SITE_DESCRIPTION, path: '/' });
+
+function whatsNewHref() {
+  const post = getPost('whats-new-in-2-1');
+  return post ? postHref(post) : '/changelog/';
+}
 
 export default async function Home() {
   const [latest] = await getChangelog();
@@ -71,7 +77,7 @@ export default async function Home() {
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-14 md:pt-18">
           <div className="mb-6.5">
-            <LinkPill href="/changelog/" label="New in 2.1">
+            <LinkPill href={whatsNewHref()} label="New in 2.1">
               <span className="truncate font-bold">
                 Dish ratings, allergy warnings and Live Activities
               </span>
