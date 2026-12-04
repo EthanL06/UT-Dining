@@ -279,7 +279,7 @@ UT-Dining/
 │   └── tsconfig/          # @ut-dining/tsconfig: shared TypeScript presets
 ├── supabase/              # Supabase config, migrations, seed data and edge functions (push notifications, admin tools)
 ├── .github/workflows/     # CI, scrapers, open data, deploys, app previews, E2E, screenshots, size reports
-├── .agents/               # agent runbook, recipes and verifier skills (with AGENTS.md at the root and in each app)
+├── .agents/               # agent runbook and verifier skills (AGENTS.md at the root and in the web, dashboard and scraper apps)
 ├── biome-plugins/         # custom Biome lint rules
 ├── scripts/
 │   ├── dev/               # what the Makefile runs: setup, doctor, database, simulators, sample data, PR tools (ops/)

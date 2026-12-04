@@ -233,6 +233,10 @@ const sync = async (
   return { changed, ...calls };
 };
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-03T12:00:00-06:00'));
