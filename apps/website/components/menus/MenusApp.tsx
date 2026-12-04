@@ -302,7 +302,7 @@ export function MenusApp({ places, source }: { places: Place[]; source: MenuSour
       <aside
         className={
           found
-            ? 'bg-tile max-lg:animate-sheet-up fixed inset-x-0 bottom-0 z-40 max-h-[85vh] overflow-y-auto rounded-t-[28px] p-5.5 lg:sticky lg:top-4 lg:z-auto lg:max-h-[calc(100vh-32px)] lg:w-85 lg:shrink-0 lg:rounded-[28px]'
+            ? 'bg-tile max-lg:animate-sheet-up fixed inset-x-0 bottom-0 z-40 flex max-h-[85vh] flex-col overflow-hidden rounded-t-[28px] lg:sticky lg:top-4 lg:z-auto lg:max-h-[calc(100vh-32px)] lg:w-85 lg:shrink-0 lg:rounded-[28px]'
             : 'bg-tile w-full rounded-[28px] p-5.5 lg:sticky lg:top-4 lg:w-85 lg:shrink-0'
         }
       >

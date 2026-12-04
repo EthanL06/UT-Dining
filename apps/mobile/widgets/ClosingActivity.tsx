@@ -29,7 +29,7 @@ import type { ClosingActivityProps } from '~/utils/closingActivity';
 type Palette = {
   text: string | { type: 'hierarchical'; style: 'primary' };
   soft: string | { type: 'hierarchical'; style: 'secondary' };
-  ring: string | { type: 'hierarchical'; style: 'primary' };
+  ring: string;
   disc: string;
 };
 
@@ -38,7 +38,7 @@ const ClosingActivity = (props: ClosingActivityProps, env: LiveActivityEnvironme
   const lockScreen: Palette = {
     text: { type: 'hierarchical', style: 'primary' },
     soft: { type: 'hierarchical', style: 'secondary' },
-    ring: { type: 'hierarchical', style: 'primary' },
+    ring: 'primary',
     disc: '#BF5700',
   };
   const island: Palette = { text: '#FFFFFF', soft: '#98989F', ring: '#FFFFFF', disc: '#E8762B' };

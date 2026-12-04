@@ -8,9 +8,11 @@ import { openData } from './posts/open-data';
 import { protein } from './posts/protein';
 import { search } from './posts/search';
 import { twoWeeks } from './posts/two-weeks';
+import { whatsNew21 } from './posts/whats-new-2-1';
 import type { Post } from './types';
 
 export const allPosts: Post[] = [
+  whatsNew21,
   protein,
   diningHalls,
   search,

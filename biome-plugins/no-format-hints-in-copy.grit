@@ -1,0 +1,16 @@
+language js
+
+or {
+  JsStringLiteralExpression() as $copy,
+  JsxText() as $copy,
+  JsTemplateChunkElement() as $copy,
+  JsxString() as $copy
+} where {
+  $copy <: or {
+    r".*YYYY.*",
+    r".*MM/DD.*",
+    r".*DD/MM.*",
+    r".*HH:MM.*"
+  },
+  register_diagnostic(span=$copy, message="Copy shows a format pattern to the user. Use a date or time picker, or show an example date in words (\"Jan 20\"), not YYYY or MM/DD.", severity="error")
+}

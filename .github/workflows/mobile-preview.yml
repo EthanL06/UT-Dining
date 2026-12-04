@@ -107,6 +107,11 @@ jobs:
             echo "mobile=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          if [ "$(node scripts/ci/deps-scope.mjs "$base" apps/mobile)" = false ]; then
+            echo "mobile=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::This PR doesn't change the app or anything it installs, so no mobile preview was published."
+            exit 0
+          fi
           affected="$(TURBO_SCM_BASE="$base" pnpm exec turbo ls --affected --output=json)"
           if jq -e '.packages.items[] | select(.name == "@ut-dining/mobile")' <<<"$affected" >/dev/null; then
             echo "mobile=true" >> "$GITHUB_OUTPUT"

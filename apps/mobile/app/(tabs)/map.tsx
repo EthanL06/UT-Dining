@@ -30,6 +30,7 @@ import { isLocationOpenNow } from '~/utils/locationStatus';
 import { log } from '~/utils/log';
 import { filterPlaces, type PayWith, paymentMethodsOf } from '~/utils/mapFilters';
 import {
+  CAMPUS_REGION,
   CLUSTER_ZOOM_DELTA,
   type Coordinates,
   isPinned,
@@ -44,14 +45,8 @@ import { searchPlaces } from '~/utils/mapSearch';
 import { useTheme } from '~/utils/theme';
 import { getLocationStatusText } from '~/utils/time';
 
-const INITIAL_REGION: Region = {
-  latitude: 30.285548,
-  longitude: -97.737384,
-  latitudeDelta: 0.012,
-  longitudeDelta: 0.012,
-};
-
 const TAB_BAR_CLEARANCE = 92;
+const LAST_KNOWN_MAX_AGE_MS = 5 * 60_000;
 const MAP_ATTRIBUTION_GAP = 10;
 const MAP_ATTRIBUTION_INSET = 4;
 
@@ -77,8 +72,8 @@ const MapPage = () => {
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const mapRef = useRef<MapView>(null);
-  const mapCover = useMapCover();
-  const [region, setRegion] = useState<Region>(INITIAL_REGION);
+  const mapCover = useMapCover(isDarkMode);
+  const [region, setRegion] = useState<Region>(CAMPUS_REGION);
   const [locationAccess, setLocationAccess] = useState<LocationAccess>({ status: 'unknown' });
   const hasLocationPermission = locationAccess.status === 'granted';
   const userCoordinates = locationAccess.status === 'granted' ? locationAccess.coordinates : null;
@@ -108,6 +103,17 @@ const MapPage = () => {
         setLocationAccess((current) =>
           current.status === 'granted' ? current : { status: 'granted', coordinates: null },
         );
+        const lastKnown = await Location.getLastKnownPositionAsync({
+          maxAge: LAST_KNOWN_MAX_AGE_MS,
+        });
+        if (cancelled) return;
+        if (lastKnown) {
+          setLocationAccess((current) =>
+            current.status === 'granted' && current.coordinates !== null
+              ? current
+              : { status: 'granted', coordinates: lastKnown.coords },
+          );
+        }
         const sub = await Location.watchPositionAsync(
           { accuracy: Location.Accuracy.Balanced, timeInterval: 10000, distanceInterval: 10 },
           (location) => setLocationAccess({ status: 'granted', coordinates: location.coords }),
@@ -178,32 +184,6 @@ const MapPage = () => {
     return [...new Set(withSelected)].filter(isPinned);
   }, [searchQuery, filteredPlaces, mapSearch.results, mapSearch.menuMatches, selectedPlace]);
 
-  const hasFitCampus = useRef(false);
-  useEffect(() => {
-    if (hasFitCampus.current || sheetHeight === 0) return;
-    const dining = places.filter((place) => place.type !== 'microwave').filter(isPinned);
-    if (dining.length === 0) return;
-    hasFitCampus.current = true;
-    mapRef.current?.fitToCoordinates(
-      dining.map((place) => place.coordinates),
-      {
-        edgePadding: { top: insets.top + 24, right: 32, bottom: 32, left: 32 },
-        animated: false,
-      },
-    );
-    const timeout = setTimeout(async () => {
-      const bounds = await mapRef.current?.getMapBoundaries();
-      if (!bounds) return;
-      setRegion({
-        latitude: (bounds.northEast.latitude + bounds.southWest.latitude) / 2,
-        longitude: (bounds.northEast.longitude + bounds.southWest.longitude) / 2,
-        latitudeDelta: bounds.northEast.latitude - bounds.southWest.latitude,
-        longitudeDelta: bounds.northEast.longitude - bounds.southWest.longitude,
-      });
-    }, 300);
-    return () => clearTimeout(timeout);
-  }, [places, sheetHeight, insets.top]);
-
   const zoom = zoomLevelFor(region);
   const screen = useWindowDimensions();
   const halfSheetHeight = Math.round(screen.height * SHEET_HALF_FRACTION);
@@ -216,17 +196,26 @@ const MapPage = () => {
 
   const sheetRef = useRef<MapSheetHandle>(null);
 
-  const focusPlace = (place: Place, foods?: string[]) => {
-    haptics.tap();
-    Keyboard.dismiss();
-    mapSearch.pick(place, foods);
-    if (place.coordinates) {
-      mapRef.current?.animateToRegion(
-        { ...place.coordinates, latitudeDelta: 0.003, longitudeDelta: 0.003 },
-        450,
-      );
-    }
-  };
+  const pick = mapSearch.pick;
+  const focusPlace = useCallback(
+    (place: Place, foods?: string[]) => {
+      haptics.tap();
+      Keyboard.dismiss();
+      pick(place, foods);
+      if (place.coordinates) {
+        mapRef.current?.animateToRegion(
+          { ...place.coordinates, latitudeDelta: 0.003, longitudeDelta: 0.003 },
+          450,
+        );
+      }
+    },
+    [pick],
+  );
+
+  const clearFilters = useCallback(() => {
+    setFilters(new Set());
+    setPayWith('any');
+  }, []);
 
   const fitTo = (targets: PinnedPlace[]) => {
     if (targets.length === 1) {
@@ -299,7 +288,7 @@ const MapPage = () => {
           ref={mapRef}
           style={{ flex: 1 }}
           provider={PROVIDER_DEFAULT}
-          initialRegion={INITIAL_REGION}
+          initialRegion={CAMPUS_REGION}
           showsUserLocation={hasLocationPermission}
           showsPointsOfInterests={false}
           onRegionChangeComplete={setRegion}
@@ -412,10 +401,7 @@ const MapPage = () => {
                 userCoordinates={userCoordinates}
                 onToggleFilter={toggleFilter}
                 onChangePayWith={setPayWith}
-                onClearFilters={() => {
-                  setFilters(new Set());
-                  setPayWith('any');
-                }}
+                onClearFilters={clearFilters}
                 onSelectPlace={focusPlace}
               />
             )}
