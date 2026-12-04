@@ -2,6 +2,7 @@ import { placeShareTarget, sharePath } from '@ut-dining/core';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AppStoreButton } from '@/components/AppStoreButton';
+import { HoursText } from '@/components/ui/HoursText';
 import {
   type Dish,
   formatDay,
@@ -42,11 +43,17 @@ const DishBody = ({ dish }: { dish: Dish }) => (
   </div>
 );
 
-const MenuBody = ({ categories }: { categories: MenuCategory[] }) => (
+export const MenuBody = ({
+  categories,
+  heading: Heading = 'h2',
+}: {
+  categories: MenuCategory[];
+  heading?: 'h2' | 'h3';
+}) => (
   <div className="flex flex-col gap-6">
     {categories.map((category) => (
       <section key={category.title}>
-        <h2 className="mb-2 text-[20px] font-bold">{category.title}</h2>
+        <Heading className="mb-2 text-[20px] font-bold">{category.title}</Heading>
         <ul className="bg-tile divide-line divide-y rounded-[22px]">
           {category.dishes.map((dish) => (
             <li key={dish} className="px-4 py-3 text-[16px]">
@@ -65,7 +72,9 @@ const PlaceBody = ({ place, note }: { place: Place; note: string | null }) => (
     <div className="bg-tile divide-line divide-y rounded-[22px]">
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <span className="text-[16px]">Today</span>
-        <span className="text-muted text-right text-[15px]">{place.todayHours}</span>
+        <span className="text-muted text-right text-[15px]">
+          <HoursText hours={place.todayHours} stacked />
+        </span>
       </div>
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <span className="text-[16px]">Address</span>
@@ -75,7 +84,14 @@ const PlaceBody = ({ place, note }: { place: Place; note: string | null }) => (
   </div>
 );
 
-const menusHref = (place: Place, date?: string, meal?: string) => {
+export const GetTheApp = () => (
+  <div className="border-line mt-4 flex flex-col items-start gap-3 border-t pt-6">
+    <p className="text-[17px] font-semibold">Every UT menu, on your phone</p>
+    <AppStoreButton />
+  </div>
+);
+
+export const menusHref = (place: Pick<Place, 'slug'>, date?: string, meal?: string) => {
   const params = new URLSearchParams({ place: place.slug });
   if (date) params.set('date', date);
   if (meal) params.set('meal', meal);
@@ -146,10 +162,7 @@ export function SharePage({
             {view.place.name} hours and menus
           </Link>
         )}
-        <div className="border-line mt-4 flex flex-col items-start gap-3 border-t pt-6">
-          <p className="text-[17px] font-semibold">Every UT menu, on your phone</p>
-          <AppStoreButton />
-        </div>
+        <GetTheApp />
       </main>
       {footer}
     </div>
