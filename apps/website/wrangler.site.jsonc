@@ -15,7 +15,9 @@
   },
   "env": {
     "production": {
-      "name": "ut-dining-website"
+      "name": "ut-dining-website",
+      "workers_dev": false,
+      "routes": [{ "pattern": "utdining.app", "custom_domain": true }]
     }
   }
 }
