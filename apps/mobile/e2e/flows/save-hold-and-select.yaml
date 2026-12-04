@@ -50,7 +50,11 @@ name: Press and hold adds a food, and Select Multiple adds several at once
     commands:
       - tapOn:
           id: home-meal-plan-button
-      - waitForAnimationToEnd
+      - extendedWaitUntil:
+          visible:
+            id: meal-plan-screen
+          timeout: 5000
+          optional: true
 - extendedWaitUntil:
     visible: 'Maestro Grilled Chicken(,.*)?'
     timeout: 10000
