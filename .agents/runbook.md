@@ -1,6 +1,6 @@
 # Runbook
 
-Step-by-step flows that come up again and again. `AGENTS.md` has the rules; this file has the order of operations. Recipes in `.agents/recipes/` cover one-off gotchas.
+Step-by-step flows that come up again and again. `AGENTS.md` has the rules; this file has the order of operations.
 
 ## Keep this file current
 
@@ -42,6 +42,8 @@ This runbook is only useful while it matches reality, so keeping it current is p
 - `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml` ignores advisories that can't reach users. GHSA-mrhx-c7xc-m3w5 (zod inside `@expo/cli`, a local build tool): remove once Expo resolves `@expo/cli` 58.1.22 or later. Range-scoped `overrides` lift dev tools to patched releases; delete one once its parent ships the fix.
 - New dev scripts go in `scripts/dev/`, run on macOS bash 3.2, and get a Makefile target plus a `make help` line.
 - `make db-up` moves the local stack to free ports in the gitignored `supabase/.env` when 54321 is taken; read real URLs from `make db-status` and never edit ports in `supabase/config.toml`.
+- `patches/` holds native fixes that ship only with a build: `expo-router` (mount the zoom view after the screen so headers track scrolling), `react-native-screens` (restore the navigation bar after a cancelled zoom swipe-back; only a real device shows the late inset), `expo-quick-actions` (keep a cold-start action until JS reads it). Re-check each on every bump of its package. Maestro can't drive a cancelled swipe; XCUITest `press(forDuration:thenDragTo:withVelocity:thenHoldForDuration:)` from x = 2 pt can.
+- Widgets and the Live Activity (`widgets/`) run in the widget extension's own JS runtime: a `'widget'` function may use only its `props`, `env` and `@expo/ui/swift-ui` globals, with no hooks, imports or outside values. `env.colorScheme` is always `light` in a Live Activity, so the Lock Screen uses hierarchical styles and a real tint color (#352). Code that touches a native module added after 2.0.0 (widgets, Live Activity, share, quick actions) checks the module exists first, because the App Store app takes OTA updates for the same `appVersion`.
 
 ## Status and cleanup
 
@@ -52,7 +54,13 @@ This runbook is only useful while it matches reality, so keeping it current is p
 
 ## Mobile: OTA update or new build
 
-Decide with one question: did the iOS fingerprint change? It changes with native dependencies, config plugins, native parts of `app.config.js` or `eas.json`, and the `DEV_UPDATES` value. `apps/mobile/AGENTS.md` (Dev app, PR previews and OTA updates) has the details.
+Decide with one question: did the iOS fingerprint change? It changes with native dependencies, config plugins, native parts of `app.config.js` or `eas.json`, and the `DEV_UPDATES` value.
+
+- `APP_VARIANT` unset is the App Store app (`com.ethanl06.ut-dining`, channel `production`, runtime `appVersion`, prod Supabase). `development` and `preview` are **UT Dining (Dev)** (`com.ethanl06.ut-dining.dev`, dev Supabase, runtime `fingerprint`, channel `staging`). They can never share an update.
+- OTA updates are on in the dev app only with `DEV_UPDATES=1` (the `preview` profile and `scripts/ci/mobile-preview.sh`). Local, simulator, E2E and screenshot builds leave it unset so a test never runs JS from staging. It is part of the fingerprint.
+- `fingerprint.config.cjs` skips `extra.gitCommit` and hashes the root `patches/` folder, so a native patch never ships as an OTA update to builds without it.
+- `mobile-preview.yml` publishes `staging` pushes to channel `staging` and each PR to `pr-<n>` with a QR code for `ut-dining-dev://preview/<n>`; the QA Menu lists previews. When native code changed it starts a `preview` build (the free plan has 15 iOS builds a month), except for bot PRs and heads that only merge `staging`.
+- A change to native dependencies, config plugins or native parts of `app.config.js` needs a new build installed before its updates apply or anything can be verified.
 
 - JS-only change: no build. Merging to `staging` publishes an OTA update to channel `staging`; a PR publishes to `pr-<n>` with a QR code comment. Ethan tests it in the installed **UT Dining (Dev)** app (QA Menu > Load PR Preview, then Back to Staging). The dev app checks its channel whenever it opens or comes back to the foreground and reloads into a newer update right away (`hooks/useAutoApplyUpdates.ts`), so a staging merge shows up about 2 minutes later without relaunching twice.
 - Fingerprint changed: `mobile-preview.yml` starts an EAS `preview` build with `--no-wait` and links it (about 6 minutes, longer when another build is queued, since the free plan runs one at a time). The free plan has 15 iOS builds a month, so don't start extra builds by hand, and tell Ethan when he needs to install a new build. A PR head that is only a merge of `staging` (the "Update open PRs" workflow, or Update branch on GitHub) does not start a build; the next push to the PR does, or the `dev-build` label starts one right away (the workflow removes the label again). A PR whose diff doesn't affect `@ut-dining/mobile` (by `turbo ls --affected`, which reads `pnpm-lock.yaml` per package, so a website-only dependency change doesn't count) publishes no preview and starts no build, even though the lockfile path still triggers the workflow.

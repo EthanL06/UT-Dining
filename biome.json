@@ -66,6 +66,14 @@
       "includes": ["apps/mobile/**/*.tsx", "!apps/mobile/widgets/**"]
     },
     {
+      "path": "./biome-plugins/no-format-hints-in-copy.grit",
+      "includes": ["apps/mobile/app/**/*.tsx", "apps/mobile/components/**/*.tsx"]
+    },
+    {
+      "path": "./biome-plugins/no-classname-on-animated.grit",
+      "includes": ["apps/mobile/**/*.tsx"]
+    },
+    {
       "path": "./biome-plugins/lazy-native-share-modules.grit",
       "includes": ["apps/mobile/**/*.ts", "apps/mobile/**/*.tsx"]
     },

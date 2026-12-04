@@ -144,15 +144,17 @@ export default function LocationGenericScreen() {
               </View>
             )}
           </Animated.View>
-          <Animated.View className="absolute top-4 left-4" style={closeStyle}>
-            <CloseButton
-              testID="back-button"
-              size="lg"
-              surface="glass"
-              overImage
-              onPress={() => router.back()}
-            />
-          </Animated.View>
+          <View className="absolute top-4 left-4">
+            <Animated.View style={closeStyle}>
+              <CloseButton
+                testID="back-button"
+                size="lg"
+                surface="glass"
+                overImage
+                onPress={() => router.back()}
+              />
+            </Animated.View>
+          </View>
         </View>
 
         <View className="px-5 pt-4 pb-3">

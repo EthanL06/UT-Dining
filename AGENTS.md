@@ -1,6 +1,6 @@
 # UT Dining
 
-pnpm + Turborepo monorepo for the UT Dining iOS app and its services. `CLAUDE.md` imports this file. Each app with its own gotchas has an `AGENTS.md` (`apps/mobile`, `apps/dashboard`, `apps/website`, `apps/scraper`).
+pnpm + Turborepo monorepo for the UT Dining iOS app and its services. `CLAUDE.md` imports this file. Each app with its own gotchas has an `AGENTS.md` (`apps/dashboard`, `apps/website`, `apps/scraper`).
 
 This file holds only what no check can catch. Everything that can be checked is: Biome (with the GritQL plugins in `biome-plugins/`), TypeScript, Vitest, knip and the `make check-*` scripts. Their error messages say what to use instead, so read the message and fix the code. Never add a `biome-ignore`, raise a baseline (`scripts/dev/ui-rules-baseline.json`) or bypass a hook to get green; a rule that is wrong for one line gets a `biome-ignore` that says why. When you find a new rule worth keeping, add a check, not prose here: `make check-repo` fails once this file passes its byte budget.
 
@@ -8,7 +8,7 @@ This file holds only what no check can catch. Everything that can be checked is:
 
 1. `make verify` after every change (about 3 s): Biome, comments, state machines, UI rules, repo rules, knip, typecheck and tests of affected packages, then what else this diff needs verified (a skill in `.agents/skills/`, a build, screenshots).
 2. `git push` runs the pre-push hook, the CI checks scoped to what changed. `make check` runs everything. `make` lists every target.
-3. Flows that happen again and again (merging, OTA vs EAS builds, migrations, prod data, screenshots, simulators on Ethan's Mac, cleanup) are step by step in `.agents/runbook.md`. Follow it, and update it in the same PR when a flow changes. Cloud sessions also read `.agents/recipes/cloud-sessions.md`.
+3. Flows that happen again and again (merging, OTA vs EAS builds, migrations, prod data, screenshots, simulators on Ethan's Mac, cleanup) are step by step in `.agents/runbook.md`. Follow it, and update it in the same PR when a flow changes.
 
 ## Layout
 
