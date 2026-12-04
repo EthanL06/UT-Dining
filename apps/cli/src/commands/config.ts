@@ -234,6 +234,7 @@ export const configCommands: Command[] = [
               `About title:        ${info.about_title ?? ''}`,
               `About description:  ${info.about_description ?? ''}`,
               `Required version:   ${info.app_version}`,
+              `Votes for a score:  ${info.min_dish_ratings}`,
               `Updated:            ${info.updated_at ?? ''}`,
               '',
               'Support links:',
@@ -299,6 +300,30 @@ export const configCommands: Command[] = [
           after: version,
         },
         () => saveInfo(ctx, info, { app_version: version }),
+      );
+    },
+  },
+  {
+    path: ['config', 'set-min-ratings'],
+    summary: 'Set how many counted votes a dish needs before the app shows its score',
+    usage: 'config set-min-ratings <n>',
+    details:
+      'app_information.min_dish_ratings (default 1). dish_scores leaves out dishes with fewer counted votes, so the app shows no score for them after its next menu refresh. No app update needed.',
+    write: true,
+    run: async (ctx, args) => {
+      const raw = arg(args, 0, 'n');
+      const value = Number(raw);
+      if (!Number.isInteger(value) || value < 1)
+        throw new CliError(`"${raw}" is not a whole number of 1 or more.`);
+      const info = await getInfo(ctx);
+      await commit(
+        ctx,
+        {
+          action: `show dish scores from ${value} counted votes`,
+          before: info?.min_dish_ratings,
+          after: value,
+        },
+        () => saveInfo(ctx, info, { min_dish_ratings: value }),
       );
     },
   },

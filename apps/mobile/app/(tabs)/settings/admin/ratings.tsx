@@ -3,8 +3,8 @@ import {
   type DishSwing,
   dishRatingsReport,
   formatUsers,
-  MIN_RATINGS,
   type RankedDish,
+  rankedFooter,
   SWING_MIN_CHANGE,
   SWING_MIN_LAST_DAY,
 } from '@ut-dining/core';
@@ -18,7 +18,6 @@ import { useAdminDishScores } from '~/hooks/useAdmin';
 import { dishTitle, rankedSubtitle, swingSubtitle } from '~/utils/adminRatings';
 import { toQueryView } from '~/utils/adminView';
 
-const RANKED_FOOTER = `Dishes with ${MIN_RATINGS} or more counted votes.`;
 const NOT_ENOUGH = 'No dish has enough votes yet';
 
 const Percent = ({ value, color }: { value: number; color?: string }) => (
@@ -27,8 +26,16 @@ const Percent = ({ value, color }: { value: number; color?: string }) => (
   </Text>
 );
 
-const RankedSection = ({ header, dishes }: { header: string; dishes: RankedDish[] }) => (
-  <GroupedSection header={header} footer={RANKED_FOOTER}>
+const RankedSection = ({
+  header,
+  dishes,
+  minRatings,
+}: {
+  header: string;
+  dishes: RankedDish[];
+  minRatings: number;
+}) => (
+  <GroupedSection header={header} footer={rankedFooter(minRatings)}>
     {dishes.length === 0 ? (
       <GroupedRow isFirst title={NOT_ENOUGH} />
     ) : (
@@ -73,19 +80,17 @@ const SwingsSection = ({ swings }: { swings: DishSwing[] }) => (
   </GroupedSection>
 );
 
-const Report = ({ report }: { report: DishRatingsReport }) => (
+const Report = ({ report, minRatings }: { report: DishRatingsReport; minRatings: number }) => (
   <>
-    <GroupedSection
-      header="Votes"
-      footer="Votes from accounts under a day old or that voted in a burst are left out."
-    >
+    <GroupedSection header="Votes" footer="Votes from accounts that voted in a burst are left out.">
       <InfoRow isFirst label="Rated Dishes" value={formatUsers(report.dishes)} />
       <InfoRow label="Counted Votes" value={formatUsers(report.votes)} />
       <InfoRow label="Votes Left Out" value={formatUsers(report.leftOut)} />
+      <InfoRow label="Votes to Show a Score" value={formatUsers(minRatings)} />
     </GroupedSection>
     <SwingsSection swings={report.swings} />
-    <RankedSection header="Most Liked" dishes={report.mostLiked} />
-    <RankedSection header="Least Liked" dishes={report.leastLiked} />
+    <RankedSection header="Most Liked" dishes={report.mostLiked} minRatings={minRatings} />
+    <RankedSection header="Least Liked" dishes={report.leastLiked} minRatings={minRatings} />
   </>
 );
 
@@ -111,7 +116,12 @@ const RatingsScreen = () => {
               </View>
             );
           case 'ready':
-            return <Report report={dishRatingsReport(view.data)} />;
+            return (
+              <Report
+                report={dishRatingsReport(view.data.rows, view.data.minRatings)}
+                minRatings={view.data.minRatings}
+              />
+            );
         }
       }}
     </AdminScreen>

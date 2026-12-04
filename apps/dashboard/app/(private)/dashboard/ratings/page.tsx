@@ -16,11 +16,12 @@ import {
   type DishSwing,
   dishRatingsReport,
   formatUsers,
-  MIN_RATINGS,
   type RankedDish,
+  rankedFooter,
   SWING_MIN_CHANGE,
   SWING_MIN_LAST_DAY,
 } from '@ut-dining/core';
+import { MinRatingsForm } from '@/components/dashboard/ratings/min-ratings-form';
 import { CountCard, UsersCard } from '@/components/dashboard/users/users-parts';
 import { createClient } from '@/lib/supabase/server';
 
@@ -88,16 +89,23 @@ const SwingTable = ({ swings }: { swings: DishSwing[] }) =>
 
 export default async function RatingsPage() {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('admin_dish_scores');
-  const report = dishRatingsReport((data ?? []) as AdminDishScoreRow[]);
+  const [{ data, error }, settings] = await Promise.all([
+    supabase.rpc('admin_dish_scores'),
+    supabase
+      .from('app_information')
+      .select('min_dish_ratings')
+      .order('created_at')
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  const minRatings = settings.data?.min_dish_ratings ?? 1;
+  const report = dishRatingsReport((data ?? []) as AdminDishScoreRow[], minRatings);
 
   return (
     <Stack component="main" py="md" px="lg" gap="lg" maw={1280}>
       <Stack gap={4}>
         <Title order={1}>Dish ratings</Title>
-        <Text c="dimmed">
-          Votes from accounts under a day old or that voted in a burst are left out.
-        </Text>
+        <Text c="dimmed">Votes from accounts that voted in a burst are left out.</Text>
       </Stack>
       {error && (
         <Card withBorder radius="md" bg="red.0">
@@ -109,11 +117,12 @@ export default async function RatingsPage() {
         <CountCard label="Counted votes" value={report.votes} />
         <CountCard label="Votes left out" value={report.leftOut} />
       </SimpleGrid>
+      <MinRatingsForm initialValue={minRatings} />
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
-        <UsersCard title="Most liked" footer={`Dishes with ${MIN_RATINGS} or more counted votes.`}>
+        <UsersCard title="Most liked" footer={rankedFooter(minRatings)}>
           <DishTable dishes={report.mostLiked} empty="No dish has enough votes yet." />
         </UsersCard>
-        <UsersCard title="Least liked" footer={`Dishes with ${MIN_RATINGS} or more counted votes.`}>
+        <UsersCard title="Least liked" footer={rankedFooter(minRatings)}>
           <DishTable dishes={report.leastLiked} empty="No dish has enough votes yet." />
         </UsersCard>
       </SimpleGrid>

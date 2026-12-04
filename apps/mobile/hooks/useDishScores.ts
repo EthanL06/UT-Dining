@@ -1,12 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  type DishRatingView,
-  type DishScore,
-  dishRatingView,
-  dishScoreKey,
-  ownVoteCounted,
-  withOwnVote,
-} from '@ut-dining/core';
+import { type DishRatingView, type DishScore, dishRatingView, dishScoreKey } from '@ut-dining/core';
 import { useCallback } from 'react';
 import { getDishScores } from '~/services/database/database';
 import { useDishVotesStore } from '~/store/useDishVotesStore';
@@ -20,8 +13,6 @@ const EMPTY_SCORES = new Map<string, DishScore>();
 export const useDishScores = () => {
   const db = useDatabase();
   const revision = useDishVotesStore((state) => state.scoresRevision);
-  const votes = useDishVotesStore((state) => state.votes);
-  const counted = useDishVotesStore((state) => ownVoteCounted(state.accountCreatedAt, Date.now()));
   const query = useQuery({
     queryKey: [DISH_SCORES_QUERY_KEY, revision],
     queryFn: () => getDishScores(db),
@@ -29,11 +20,8 @@ export const useDishScores = () => {
   });
   const scores = query.data ?? EMPTY_SCORES;
   const scoreFor = useCallback(
-    (locationName: string, dish: string) => {
-      const key = dishScoreKey(locationName, dish);
-      return withOwnVote(scores.get(key), votes[key] ?? null, counted);
-    },
-    [scores, votes, counted],
+    (locationName: string, dish: string) => scores.get(dishScoreKey(locationName, dish)),
+    [scores],
   );
   return { loaded: query.data !== undefined, scoreFor };
 };

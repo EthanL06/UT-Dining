@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { type DishVote, ownVoteCounted, singleFlight } from '@ut-dining/core';
+import { type DishVote, singleFlight } from '@ut-dining/core';
 import type { Database } from '@ut-dining/supabase';
 import { createMMKV } from 'react-native-mmkv';
 import { writerDb } from '~/services/database/connection';
@@ -44,9 +44,7 @@ const signIn = async () => {
 
 const ensureSession = async () => {
   const { data } = await ratingsClient.auth.getSession();
-  const session = data.session ?? (await signIn());
-  const createdAt = Date.parse(session.user.created_at);
-  if (Number.isFinite(createdAt)) useDishVotesStore.getState().setAccountCreatedAt(createdAt);
+  if (!data.session) await signIn();
 };
 
 const sendVote = async (vote: PendingDishVote): Promise<DishVoteResult> => {
@@ -82,8 +80,6 @@ export const flushDishVotes = singleFlight(async () => {
     }
   }
   if (!sent) return;
-  const { accountCreatedAt } = useDishVotesStore.getState();
-  if (!ownVoteCounted(accountCreatedAt, Date.now())) return;
   try {
     if (await refreshDishScores()) useDishVotesStore.getState().bumpScoresRevision();
   } catch (error) {

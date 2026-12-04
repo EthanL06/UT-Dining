@@ -116,6 +116,7 @@ export type Database = {
           created_at: string;
           credits_contributors: Json | null;
           id: string;
+          min_dish_ratings: number;
           support_links: Json | null;
           updated_at: string | null;
         };
@@ -127,6 +128,7 @@ export type Database = {
           created_at?: string;
           credits_contributors?: Json | null;
           id?: string;
+          min_dish_ratings?: number;
           support_links?: Json | null;
           updated_at?: string | null;
         };
@@ -137,6 +139,7 @@ export type Database = {
           created_at?: string;
           credits_contributors?: Json | null;
           id?: string;
+          min_dish_ratings?: number;
           support_links?: Json | null;
           updated_at?: string | null;
         };
