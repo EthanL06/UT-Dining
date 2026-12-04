@@ -1,4 +1,10 @@
-import { parseSharePath, sharePath } from '@ut-dining/core';
+import {
+  DEFAULT_SHARE_LOOK,
+  parseShareLook,
+  parseSharePath,
+  shareImageSlug,
+  sharePath,
+} from '@ut-dining/core';
 import { getShareView, type ShareView } from '@/lib/share-data';
 import { embedShareView } from '@/lib/share-embed';
 import { shareMeta } from '@/lib/share-meta';
@@ -48,7 +54,18 @@ const cachedView = async (
 
 const prebuiltPlace = async (path: string, url: URL, env: Env): Promise<Response | null> => {
   const page = await env.ASSETS.fetch(new URL(path, url));
-  return page.ok ? page : null;
+  if (!page.ok) return null;
+  const look = parseShareLook(url.searchParams.get('look'));
+  if (look === DEFAULT_SHARE_LOOK) return page;
+  const origin = (env.WEBSITE_SITE_URL ?? url.origin).replace(/\/$/, '');
+  const image = `${origin}/og/${shareImageSlug(path.split('/').filter(Boolean), look).join('/')}`;
+  return new HTMLRewriter()
+    .on('meta[property="og:image"], meta[name="twitter:image"]', {
+      element: (element) => {
+        element.setAttribute('content', image);
+      },
+    })
+    .transform(page);
 };
 
 const sharePage = async (url: URL, env: Env, context: ExecutionContext): Promise<Response> => {
@@ -68,7 +85,8 @@ const sharePage = async (url: URL, env: Env, context: ExecutionContext): Promise
     env.ASSETS.fetch(new URL(`/${target.kind}/_/`, url)),
   ]);
   if (view.kind === 'missing' || !shell.ok) return notFound(url, env);
-  const meta = shareMeta(target, view, env.WEBSITE_SITE_URL ?? url.origin);
+  const look = parseShareLook(url.searchParams.get('look'));
+  const meta = shareMeta(target, view, env.WEBSITE_SITE_URL ?? url.origin, look);
   const page = new HTMLRewriter()
     .on(REPLACED_TAGS, {
       element: (element) => {

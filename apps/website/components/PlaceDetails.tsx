@@ -83,7 +83,7 @@ export function PlaceDetails({
         </div>
 
         <div className="bg-tile divide-line divide-y rounded-[22px]">
-          <Row label="Today" value={<HoursText hours={page.todayHours} />} strong />
+          <Row label="Today" value={<HoursText hours={page.todayHours} stacked />} strong />
           {page.address && <Row label="Address" value={page.address} />}
         </div>
 
@@ -105,7 +105,7 @@ export function PlaceDetails({
               <Row
                 key={day.day}
                 label={day.label}
-                value={<HoursText hours={day.hours} />}
+                value={<HoursText hours={day.hours} stacked />}
                 strong={day.today}
               />
             ))}

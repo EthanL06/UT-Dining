@@ -1,4 +1,4 @@
-import { toCentralTime } from '@ut-dining/core';
+import { DEFAULT_SHARE_LOOK, type ShareLook, shareImageSlug, toCentralTime } from '@ut-dining/core';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import {
@@ -30,14 +30,20 @@ export const getPlacePages = cache(async (): Promise<PlacePage[]> => {
 export const getPlacePage = async (slug: string): Promise<PlacePage | undefined> =>
   (await getPlacePages()).find((page) => page.slug === slug);
 
-export const placeMetadata = (page: PlacePage): Metadata => {
+export const placeMetadata = (page: PlacePage, look: ShareLook = DEFAULT_SHARE_LOOK): Metadata => {
   const url = absoluteUrl(placePath(page));
+  const title = placeTitle(page);
+  const imagePath = shareImageSlug(placePath(page).split('/').filter(Boolean), look).join('/');
+  const images = [{ url: absoluteUrl(`/og/${imagePath}`), width: 1200, height: 630, alt: title }];
+  const base = pageMetadata({
+    title,
+    description: placeDescription(page),
+    path: placePath(page),
+  });
   return {
-    ...pageMetadata({
-      title: placeTitle(page),
-      description: placeDescription(page),
-      path: placePath(page),
-    }),
+    ...base,
+    openGraph: { ...base.openGraph, images },
+    twitter: { ...base.twitter, images },
     itunes: { appId: APP_STORE_ID, appArgument: url },
   };
 };

@@ -6,6 +6,7 @@ import {
   menuShareTarget,
   placeShareMessage,
   placeShareTarget,
+  roundShareNumber,
   type ShareTarget,
   shareUrl,
 } from '@ut-dining/core';
@@ -46,14 +47,6 @@ export const SHARE_KIND_TITLE: Record<ShareContent['kind'], string> = {
 const shortDay = (date: string) =>
   formatCentralDateKey(date, { weekday: 'short', month: 'short', day: 'numeric' });
 
-const number = (value: string | null | undefined) => {
-  if (!value) return null;
-  const match = value.match(/^\s*([\d.]+)\s*([a-z]*)/i);
-  if (!match) return null;
-  const rounded = Math.round(Number.parseFloat(match[1]));
-  return Number.isFinite(rounded) ? `${rounded}${match[2]}` : null;
-};
-
 export const dishShareContent = (
   dish: {
     name: string;
@@ -70,9 +63,9 @@ export const dishShareContent = (
 ): ShareContent => {
   const target = dishShareTarget(dish);
   const facts = [
-    { value: number(dish.nutrition?.calories), label: 'cal' },
-    { value: number(dish.nutrition?.protein), label: 'protein' },
-    { value: number(dish.nutrition?.total_carbohydrates), label: 'carbs' },
+    { value: roundShareNumber(dish.nutrition?.calories), label: 'cal' },
+    { value: roundShareNumber(dish.nutrition?.protein), label: 'protein' },
+    { value: roundShareNumber(dish.nutrition?.total_carbohydrates), label: 'carbs' },
   ].flatMap((fact) => (fact.value ? [{ value: fact.value, label: fact.label }] : []));
   const url = shareUrl(target);
   return {

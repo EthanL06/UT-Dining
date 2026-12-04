@@ -2,7 +2,9 @@ import {
   dishShareTarget,
   menuShareTarget,
   placeShareTarget,
+  SHARE_LOOK_IDS,
   type ShareTarget,
+  shareImageSlug,
   sharePath,
   toCentralTime,
 } from '@ut-dining/core';
@@ -55,7 +57,9 @@ const allRows = async <T>(query: string): Promise<T[]> => {
 };
 
 export const prebuiltShareSlugs = async (): Promise<string[][]> => {
-  if (process.env.WEBSITE_SHARE_IMAGES !== '1') return [FALLBACK_SLUG];
+  if (process.env.WEBSITE_SHARE_IMAGES !== '1') {
+    return SHARE_LOOK_IDS.map((look) => shareImageSlug(FALLBACK_SLUG, look));
+  }
   const today = toCentralTime().date;
   const tomorrow = toCentralTime(new Date(Date.now() + DAY_MS)).date;
   const [locations, menus] = await Promise.all([
@@ -67,5 +71,7 @@ export const prebuiltShareSlugs = async (): Promise<string[][]> => {
   const slugs = shareTargets(locations, menus, [today, tomorrow]).map((target) =>
     sharePath(target).split('/').filter(Boolean),
   );
-  return [FALLBACK_SLUG, ...slugs];
+  return SHARE_LOOK_IDS.flatMap((look) =>
+    [FALLBACK_SLUG, ...slugs].map((slug) => shareImageSlug(slug, look)),
+  );
 };
