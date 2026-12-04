@@ -92,7 +92,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Widgets and Live Activities**: [expo-widgets](https://docs.expo.dev/versions/latest/sdk/widgets/) with SwiftUI views from Expo UI
 - **Nearby Menus**: [expo-location](https://docs.expo.dev/versions/latest/sdk/location/) geofencing and [expo-task-manager](https://docs.expo.dev/versions/latest/sdk/task-manager/), all on the device
 - **Dashboard**: [Next.js](https://nextjs.org/) 16 + [Mantine](https://mantine.dev/), Supabase SSR auth with Google sign-in
-- **Website**: [Next.js](https://nextjs.org/) 16 + [Tailwind CSS](https://tailwindcss.com/) 4, server-rendered with ISR on [Cloudflare Workers](https://workers.cloudflare.com/) through [OpenNext](https://opennext.js.org/cloudflare)
+- **Website**: [Next.js](https://nextjs.org/) 16 + [Tailwind CSS](https://tailwindcss.com/) 4, a static export on [Cloudflare Workers](https://workers.cloudflare.com/) with a small Worker for share links
 - **Global State Management**: [Zustand](https://github.com/pmndrs/zustand)
 - **Database**:
   - Remote: [Supabase](https://supabase.com/) (Postgres and Deno edge functions)
@@ -307,7 +307,7 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Mobile app | App Store | EAS builds from `apps/mobile`. `release.yml` tags the version, drafts the changelog and can start the App Store build when `staging` is promoted to `main`. |
 | Mobile app updates | EAS Update | JavaScript-only changes ship over the air to the build that matches them |
 | Mobile app previews | EAS Update (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a preview that opens from the QA Menu. It makes a new development build only when native code changed. |
-| Website | [utdining.app](https://utdining.app), moving from Vercel to a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. Vercel serves the domain until the DNS cutover in `.agents/runbook.md`. |
+| Website | [utdining.app](https://utdining.app) on a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. The Vercel website project builds `main` only, as a rollback, until it is removed (see "Website hosting" in `.agents/runbook.md`). |
 | Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. |
 | Dashboard | [dashboard.utdining.app](https://dashboard.utdining.app) on Vercel | Production builds from `main`, previews for `staging` and branches with an open PR |
 | Public status page | [status.utdining.app](https://status.utdining.app) | Served by the dashboard app, so it ships with the dashboard |

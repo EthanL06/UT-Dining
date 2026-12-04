@@ -14,7 +14,7 @@ This file holds only what no check can catch. Everything that can be checked is:
 
 - `apps/mobile`: Expo SDK 58 app (React Native, Expo Router, NativeWind, Drizzle on expo-sqlite as an offline cache, TanStack Query, Zustand on MMKV). Needs a development build, not Expo Go.
 - `apps/dashboard`: admin dashboard (Next.js 16, Mantine, Supabase SSR auth) on Vercel.
-- `apps/website`: public site, blog, menus, changelog and privacy policy (Next.js 16), moving from Vercel to a static export on Cloudflare Workers.
+- `apps/website`: public site, blog, menus, changelog and privacy policy (Next.js 16), a static export on Cloudflare Workers at `utdining.app`.
 - `apps/scraper`: FoodPro menu scraper and places sync, plain ESM TypeScript run by Node from GitHub Actions.
 - `apps/cli`: `pnpm -s admin`, the dashboard for agents (see Production below).
 - `packages/core`: pure domain logic shared by the apps (hours, open/closed status, Central-time dates, sync planning). New logic that more than one app can use goes here, with a Vitest test next to it.
