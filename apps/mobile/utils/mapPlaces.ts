@@ -23,6 +23,13 @@ export const isPinned = (place: Place): place is PinnedPlace => place.coordinate
 
 export type Cluster = { id: string; coordinates: Coordinates; places: PinnedPlace[] };
 
+export const CAMPUS_REGION: Region = {
+  latitude: 30.285548,
+  longitude: -97.737384,
+  latitudeDelta: 0.012,
+  longitudeDelta: 0.012,
+};
+
 export type ZoomLevel = 'pins' | 'labels';
 
 const LABELS_BELOW_DELTA = 0.0055;
