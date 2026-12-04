@@ -1,6 +1,8 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { placePath } from '@/lib/place-page';
+import { getPlacePages } from '@/lib/place-pages';
 import { APP_STORE_URL, asset, GITHUB_URL, STATUS_URL } from '@/lib/site';
 import { getServiceHealth } from '@/lib/status';
 import { StatusPill } from './StatusPill';
@@ -14,12 +16,13 @@ const themeChoices = [
 ] as const;
 
 export async function SiteFooter() {
-  const health = await getServiceHealth();
+  const [health, places] = await Promise.all([getServiceHealth(), getPlacePages()]);
+  const halls = places.filter((place) => place.kind === 'dining-hall');
 
   return (
     <footer className="mx-auto max-w-290 px-6 pt-10 pb-8 text-sm md:pt-16">
       <div className="bg-tile grid gap-7 rounded-[28px] px-6 py-7 md:gap-9 md:p-10">
-        <div className="grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-[1.6fr_1fr_1fr] md:gap-8">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:gap-8">
           <div className="col-span-2 grid content-start justify-items-start gap-3.5 md:col-span-1">
             <Link href="/" className="flex items-center gap-2.5 text-[17px] font-bold">
               <Image
@@ -54,6 +57,19 @@ export async function SiteFooter() {
               Changelog
             </Link>
           </nav>
+          {halls.length > 0 && (
+            <nav
+              aria-label="Dining Halls"
+              className="grid content-start justify-items-start gap-2.25"
+            >
+              <h2 className="text-ink mb-1 text-[13px] font-semibold">Dining Halls</h2>
+              {halls.map((hall) => (
+                <Link key={hall.slug} href={placePath(hall)} className={linkClass}>
+                  {hall.name}
+                </Link>
+              ))}
+            </nav>
+          )}
           <nav aria-label="Resources" className="grid content-start justify-items-start gap-2.25">
             <h2 className="text-ink mb-1 text-[13px] font-semibold">Resources</h2>
             <a href={STATUS_URL} className={linkClass}>

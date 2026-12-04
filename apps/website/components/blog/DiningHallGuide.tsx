@@ -1,3 +1,5 @@
+import { slugify } from '@ut-dining/core';
+import Link from 'next/link';
 import {
   chartDays,
   type DiningHall,
@@ -7,6 +9,7 @@ import {
   shortHallName,
 } from '@/lib/blog/hours';
 import type { HallNote } from '@/lib/blog/types';
+import { placePath } from '@/lib/place-page';
 
 function joinNames(names: string[]) {
   const short = names.map(shortHallName);
@@ -54,10 +57,14 @@ export function DiningHallGuide({ halls, notes }: { halls: DiningHall[]; notes: 
     <div className="grid gap-4">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {notes.map((note) => (
-          <div key={note.name} className="bg-tile rounded-[22px] p-6">
+          <Link
+            key={note.name}
+            href={placePath({ slug: slugify(note.name) })}
+            className="press bg-tile hover:text-accent-text rounded-[22px] p-6 transition-colors"
+          >
             <p className="text-muted text-[13px]">{note.where}</p>
             <p className="mt-1.5 text-[28px] font-bold tracking-tight">{note.short}</p>
-          </div>
+          </Link>
         ))}
       </div>
       {groupHalls(halls).map((group) => (
