@@ -43,7 +43,11 @@ name: Favorites can be added from a food or a hold and removed with a hold
     commands:
       - tapOn:
           id: home-favorites-button
-      - waitForAnimationToEnd
+      - extendedWaitUntil:
+          visible:
+            id: favorites-screen
+          timeout: 5000
+          optional: true
 - assertVisible:
     id: favorites-screen
 - assertVisible: 'Maestro Veggie Burger(,.*)?'

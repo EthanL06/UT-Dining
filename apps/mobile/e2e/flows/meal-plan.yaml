@@ -43,7 +43,11 @@ name: Meal plan items can be added and removed
     commands:
       - tapOn:
           id: home-meal-plan-button
-      - waitForAnimationToEnd
+      - extendedWaitUntil:
+          visible:
+            id: meal-plan-screen
+          timeout: 5000
+          optional: true
 - assertVisible:
     id: meal-plan-screen
 - runFlow:
