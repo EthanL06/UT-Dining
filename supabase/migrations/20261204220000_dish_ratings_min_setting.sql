@@ -1,5 +1,5 @@
 alter table public.app_information
-  add column min_dish_ratings integer not null default 1
+  add column if not exists min_dish_ratings integer not null default 1
   constraint app_information_min_dish_ratings_positive check (min_dish_ratings >= 1);
 
 create or replace function private.counted_dish_ratings()
