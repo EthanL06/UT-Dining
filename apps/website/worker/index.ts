@@ -1,4 +1,4 @@
-import { parseSharePath } from '@ut-dining/core';
+import { parseShareLook, parseSharePath } from '@ut-dining/core';
 import { getShareView, type ShareView } from '@/lib/share-data';
 import { embedShareView } from '@/lib/share-embed';
 import { shareMeta } from '@/lib/share-meta';
@@ -54,7 +54,8 @@ const sharePage = async (url: URL, env: Env, context: ExecutionContext): Promise
     env.ASSETS.fetch(new URL(`/${target.kind}/_/`, url)),
   ]);
   if (view.kind === 'missing' || !shell.ok) return notFound(url, env);
-  const meta = shareMeta(target, view, env.WEBSITE_SITE_URL ?? url.origin);
+  const look = parseShareLook(url.searchParams.get('look'));
+  const meta = shareMeta(target, view, env.WEBSITE_SITE_URL ?? url.origin, look);
   const page = new HTMLRewriter()
     .on(REPLACED_TAGS, {
       element: (element) => {

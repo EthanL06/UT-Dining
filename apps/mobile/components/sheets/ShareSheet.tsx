@@ -1,3 +1,4 @@
+import { shareUrlWithLook } from '@ut-dining/core';
 import {
   CirclePlus,
   Download,
@@ -76,6 +77,8 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
   const [look, setLook] = useState<ShareLook>('orange');
   const [done, setDone] = useState<Done>('none');
   const abilities = useMemo(shareAbilities, []);
+  const link = shareUrlWithLook(content.url, look);
+  const message = content.message.replace(content.url, link);
 
   const track = (destination: Destination) => {
     analytics.capture('share', { kind: content.kind, destination, look });
@@ -104,7 +107,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       background: '#34C759',
       iconColor: '#FFFFFF',
       shown: true,
-      action: () => openMessages(content.message),
+      action: () => openMessages(message),
     },
     {
       id: 'stories' as const,
@@ -123,7 +126,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       iconColor: theme.label,
       shown: abilities.copy,
       action: async () => {
-        await copyLink(content.url);
+        await copyLink(link);
         haptics.success();
         setDone('copied');
       },
@@ -160,7 +163,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       background: theme.sheetCard,
       iconColor: theme.label,
       shown: true,
-      action: () => (abilities.image ? withCard(shareImage) : shareText(content.message)),
+      action: () => (abilities.image ? withCard(shareImage) : shareText(message)),
     },
   ].filter((destination) => destination.shown);
 
