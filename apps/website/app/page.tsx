@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AppRatingLine } from '@/components/AppRatingLine';
 import { AppStoreButton } from '@/components/AppStoreButton';
 import { HomeTips } from '@/components/HomeTips';
 import { FeatureGrid } from '@/components/home/FeatureGrid';
@@ -8,6 +9,7 @@ import { tileScreenshots } from '@/components/home/tiles';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
 import { LinkPill } from '@/components/ui/LinkPill';
+import { getAppRating } from '@/lib/app-rating';
 import { getPost, postHref } from '@/lib/blog/posts';
 import { getChangelog } from '@/lib/changelog';
 import {
@@ -30,7 +32,7 @@ function whatsNewHref() {
 }
 
 export default async function Home() {
-  const [latest] = await getChangelog();
+  const [[latest], rating] = await Promise.all([getChangelog(), getAppRating()]);
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -91,7 +93,10 @@ export default async function Home() {
               Your companion for dining at UT Austin. Browse menus, check hours, and find your next
               meal.
             </p>
-            <AppStoreButton />
+            <div className="flex flex-col items-start gap-2.5 md:items-end">
+              <AppStoreButton />
+              {rating && <AppRatingLine rating={rating} />}
+            </div>
           </div>
         </section>
 

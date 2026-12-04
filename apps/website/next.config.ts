@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   turbopack: { rules: { '*.md': { type: 'text' } } },
   transpilePackages: ['@ut-dining/core'],
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  ...(staticExport
+    ? {}
+    : { redirects: async () => [{ source: '/faq', destination: '/', permanent: true }] }),
 };
 
 export default nextConfig;
