@@ -1,4 +1,4 @@
-import { parseSharePath } from '@ut-dining/core';
+import { parseSharePath, sharePath } from '@ut-dining/core';
 import { getShareView, type ShareView } from '@/lib/share-data';
 import { embedShareView } from '@/lib/share-embed';
 import { shareMeta } from '@/lib/share-meta';
@@ -46,9 +46,23 @@ const cachedView = async (
   return view;
 };
 
+const prebuiltPlace = async (path: string, url: URL, env: Env): Promise<Response | null> => {
+  const page = await env.ASSETS.fetch(new URL(path, url));
+  return page.ok ? page : null;
+};
+
 const sharePage = async (url: URL, env: Env, context: ExecutionContext): Promise<Response> => {
   const target = parseSharePath(url.pathname);
   if (!target) return notFound(url, env);
+  if (target.kind === 'place') {
+    const page = await prebuiltPlace(sharePath(target), url, env);
+    if (page) {
+      return withHeaders(page, env, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=0, must-revalidate',
+      });
+    }
+  }
   const [view, shell] = await Promise.all([
     cachedView(url, context, () => getShareView(target)),
     env.ASSETS.fetch(new URL(`/${target.kind}/_/`, url)),
