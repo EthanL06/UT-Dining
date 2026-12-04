@@ -2,7 +2,7 @@ import { formatHhmm } from '@ut-dining/core';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, type View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { StatusDot } from '~/components/ui/Grouped';
 import { CloseButton } from '~/components/ui/IconButton';
 import { Text } from '~/components/ui/Text';
@@ -112,24 +112,28 @@ export const MealStrip = ({
   );
 
   return (
-    <Pressable
-      testID="meal-strip"
-      accessibilityRole="button"
-      accessibilityLabel={`${strip.meal.name} at ${displayName}, until ${formatHhmm(strip.meal.end_time)}. Open menu.`}
-      onPress={() => {
-        router.push({ pathname: '/location/[location]', params: { location: locationName } });
-      }}
+    <View
       ref={stripRef}
       onLayout={trackTop}
-      className="h-full flex-row items-center gap-x-2.5 pr-2 pl-4"
+      className="h-full flex-row items-center gap-x-2.5 pr-2"
     >
-      <StatusDot open />
-      <Text variant="subheadline" emphasized numberOfLines={1} className="flex-1">
-        {strip.meal.name} at {displayName}
-      </Text>
-      <Text variant="subheadline" tone="secondary">
-        until {formatHhmm(strip.meal.end_time)}
-      </Text>
+      <Pressable
+        testID="meal-strip"
+        accessibilityRole="button"
+        accessibilityLabel={`${strip.meal.name} at ${displayName}, until ${formatHhmm(strip.meal.end_time)}. Open menu.`}
+        onPress={() => {
+          router.push({ pathname: '/location/[location]', params: { location: locationName } });
+        }}
+        className="h-full flex-1 flex-row items-center gap-x-2.5 pl-4"
+      >
+        <StatusDot open />
+        <Text variant="subheadline" emphasized numberOfLines={1} className="flex-1">
+          {strip.meal.name} at {displayName}
+        </Text>
+        <Text variant="subheadline" tone="secondary">
+          until {formatHhmm(strip.meal.end_time)}
+        </Text>
+      </Pressable>
       <CloseButton
         testID="meal-strip-dismiss"
         accessibilityLabel="Hide until the next meal"
@@ -139,6 +143,6 @@ export const MealStrip = ({
           dismissMeal(strip.mealKey);
         }}
       />
-    </Pressable>
+    </View>
   );
 };
