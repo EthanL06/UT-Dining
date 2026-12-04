@@ -8,10 +8,12 @@
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
-    "typecheck": "next typegen && node ../../node_modules/tsgo/bin/tsc --noEmit"
+    "typecheck": "next typegen && node ../../node_modules/tsgo/bin/tsc --noEmit && node ../../node_modules/tsgo/bin/tsc --noEmit -p worker",
+    "test": "vitest run"
   },
   "dependencies": {
     "@ut-dining/core": "workspace:*",
+    "@ut-dining/food-icons": "workspace:*",
     "lucide-react": "^0.475.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
@@ -19,6 +21,7 @@
     "react-markdown": "^10.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/typography": "^0.5.16",
     "@types/node": "catalog:",
@@ -26,6 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "postcss": "^8",
     "tailwindcss": "^4.3.3",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "^5.0.5"
   }
 }

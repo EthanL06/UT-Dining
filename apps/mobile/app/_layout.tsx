@@ -33,8 +33,13 @@ import * as Device from 'expo-device';
 import * as Network from 'expo-network';
 import { AppErrorScreen, MIGRATION_ERROR_COPY } from '~/components/AppErrorScreen';
 import { NearbyAlertsInitializer } from '~/components/nearby/NearbyAlertsInitializer';
+import { PersonalNotificationsInitializer } from '~/components/notifications/PersonalNotificationsInitializer';
+import { QuickActionsInitializer } from '~/components/quickActions/QuickActionsInitializer';
 import { stackContainerProps } from '~/components/TabStack';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
+import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitializer';
+import { useAutoApplyUpdates } from '~/hooks/useAutoApplyUpdates';
 import { usePostHogScreens } from '~/hooks/usePostHogScreens';
 import { POSTHOG_CONFIG, posthogClient } from '~/services/analytics/posthog';
 import { configureConnection, DATABASE_NAME, writerDb } from '~/services/database/connection';
@@ -94,6 +99,7 @@ const AppContent = () => {
   const { incrementLaunchCount } = useAppLaunchStore();
   useSyncQueries({ queryClient });
   usePostHogScreens();
+  useAutoApplyUpdates();
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
 
   useEffect(() => {
@@ -129,8 +135,21 @@ const AppContent = () => {
             <ThemeProvider value={navigationTheme(isDarkMode)}>
               <SheetProvider>
                 <VersionCheckProvider>
-                  <PushNotificationsInitializer />
-                  <NearbyAlertsInitializer />
+                  <SectionBoundary name="push-notifications">
+                    <PushNotificationsInitializer />
+                  </SectionBoundary>
+                  <SectionBoundary name="nearby-alerts">
+                    <NearbyAlertsInitializer />
+                  </SectionBoundary>
+                  <SectionBoundary name="personal-notifications">
+                    <PersonalNotificationsInitializer />
+                  </SectionBoundary>
+                  <SectionBoundary name="home-widgets">
+                    <HomeWidgetsInitializer />
+                  </SectionBoundary>
+                  <SectionBoundary name="quick-actions">
+                    <QuickActionsInitializer />
+                  </SectionBoundary>
                   <Stack
                     unstable_nativeProps={stackContainerProps}
                     screenOptions={{
@@ -172,12 +191,25 @@ const AppContent = () => {
                     />
 
                     <Stack.Screen
+                      name="report"
+                      options={{
+                        presentation: 'formSheet',
+                        sheetGrabberVisible: true,
+                        sheetAllowedDetents: 'fitToContents',
+                        headerShown: false,
+                        contentStyle: { backgroundColor: getTheme(isDarkMode).sheet },
+                      }}
+                    />
+
+                    <Stack.Screen
                       name="dish/[food]"
                       options={{
                         headerShown: false,
                         fullScreenGestureEnabled: false,
                       }}
                     />
+
+                    <Stack.Screen name="shared" options={{ animation: 'fade' }} />
 
                     <Stack.Screen
                       name="favorites"

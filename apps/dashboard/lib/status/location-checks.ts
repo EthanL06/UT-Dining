@@ -1,5 +1,6 @@
 import {
-  getOpenRanges,
+  isClosingHhmm,
+  isHhmm,
   isOpenAt,
   type MealTime,
   type ServiceHours,
@@ -24,14 +25,22 @@ export const getHourProblems = (location: CheckedLocation): string[] => {
   const hours = location.regular_service_hours as ServiceHours | null;
   const problems: string[] = [];
 
-  const openDays = WEEKDAYS.filter((day) => getOpenRanges(hours, day) !== null);
+  const storedRanges = (day: (typeof WEEKDAYS)[number]): { open: unknown; close: unknown }[] => {
+    const schedule = hours?.[day];
+    if (!schedule || schedule.isClosed || !Array.isArray(schedule.timeRanges)) return [];
+    return schedule.timeRanges;
+  };
+
+  const openDays = WEEKDAYS.filter((day) => storedRanges(day).length > 0);
   if (openDays.length === 0) problems.push('No open hours on any day');
 
   for (const day of WEEKDAYS) {
-    const ranges = getOpenRanges(hours, day) ?? [];
-    for (const range of ranges) {
-      if (toMinutes(range.close) <= toMinutes(range.open)) {
-        problems.push(`Closes before it opens on ${day[0].toUpperCase()}${day.slice(1)}`);
+    const name = `${day[0].toUpperCase()}${day.slice(1)}`;
+    for (const { open, close } of storedRanges(day)) {
+      if (!isHhmm(open) || !isClosingHhmm(close)) {
+        problems.push(`Hours on ${name} are not valid times`);
+      } else if (toMinutes(close) <= toMinutes(open)) {
+        problems.push(`Closes before it opens on ${name}`);
       }
     }
   }

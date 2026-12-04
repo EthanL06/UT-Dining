@@ -1,0 +1,55 @@
+import { Navigation } from 'lucide-react-native';
+import { View } from 'react-native';
+import { Button } from '~/components/ui/Button';
+import { CloseButton } from '~/components/ui/IconButton';
+import { Text } from '~/components/ui/Text';
+import { useTheme } from '~/utils/theme';
+
+export const NearestPrompt = ({
+  canAsk,
+  onAllow,
+  onDismiss,
+}: {
+  canAsk: boolean;
+  onAllow: () => void;
+  onDismiss: () => void;
+}) => {
+  const theme = useTheme();
+  return (
+    <View
+      testID="home-nearest-prompt"
+      className="mx-4 mb-4 flex-row gap-x-3 p-4"
+      style={{ backgroundColor: theme.card, borderRadius: 26, borderCurve: 'continuous' }}
+    >
+      <View
+        className="size-9 items-center justify-center rounded-full"
+        style={{ backgroundColor: theme.tintSoft }}
+      >
+        <Navigation size={17} color={theme.tint} fill={theme.tint} />
+      </View>
+      <View className="flex-1">
+        <Text variant="headline" className="mb-0.5 pr-7">
+          See what's closest first
+        </Text>
+        <Text variant="subheadline" tone="secondary" paragraph className="mb-3">
+          {canAsk
+            ? "Allow location and we'll sort open places by distance. Your location never leaves your phone."
+            : "Allow location in Settings and we'll sort open places by distance. Your location never leaves your phone."}
+        </Text>
+        <Button
+          testID="home-nearest-allow"
+          label={canAsk ? 'Allow Location' : 'Open Settings'}
+          size="sm"
+          onPress={onAllow}
+        />
+      </View>
+      <CloseButton
+        testID="home-nearest-dismiss"
+        accessibilityLabel="Dismiss"
+        size="sm"
+        onPress={onDismiss}
+        style={{ position: 'absolute', top: 10, right: 10 }}
+      />
+    </View>
+  );
+};

@@ -1,4 +1,4 @@
-import { formatCentralDateKey } from '@ut-dining/core';
+import { formatCentralDateKey, toCentralTime, toMinutes } from '@ut-dining/core';
 import { Stack } from 'expo-router';
 import { ChefHat, Flame } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
@@ -7,14 +7,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayStrip } from '~/components/DayStrip';
 import { EdgeSwipeDismissal } from '~/components/EdgeSwipeDismissal';
 import { formatGrams, formatNumber } from '~/components/mealPlan/format';
+import { MealCheckinCard } from '~/components/mealPlan/MealCheckinCard';
 import { PlanRow } from '~/components/mealPlan/PlanRow';
 import { UndoToast } from '~/components/mealPlan/UndoToast';
 import { CountUpText } from '~/components/motion/CountUpText';
 import { DaySlide } from '~/components/motion/DaySlide';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
+import { Chip } from '~/components/ui/Chip';
+import { EmptyState } from '~/components/ui/EmptyState';
+import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
+import { useMealTimes } from '~/hooks/useMealTimes';
+import { useNow } from '~/hooks/useNow';
+import { useDishVotesStore } from '~/store/useDishVotesStore';
 import {
   type MealPlanItem,
   sumNutrient,
@@ -25,6 +31,7 @@ import {
 } from '~/store/useMealPlanStore';
 import { formatDateForDisplay } from '~/utils/date';
 import { haptics } from '~/utils/haptics';
+import { pickMealCheckin } from '~/utils/mealCheckin';
 import { planStripDates, PLAN_RANGE_STEP as RANGE_STEP } from '~/utils/mealPlanDays';
 import { type Theme, useTheme } from '~/utils/theme';
 
@@ -115,6 +122,22 @@ const MealPlan = () => {
     [today, range, planDates, selectedDate],
   );
   const editable = selectedDate >= today;
+  const now = useNow();
+  const mealTimes = useMealTimes();
+  const dismissedCheckins = useDishVotesStore((state) => state.dismissedCheckins);
+  const dismissCheckin = useDishVotesStore((state) => state.dismissCheckin);
+  const checkin = useMemo(
+    () =>
+      pickMealCheckin({
+        date: selectedDate,
+        today,
+        nowMinutes: toMinutes(toCentralTime(now).time),
+        items,
+        mealTimes,
+        dismissed: new Set(dismissedCheckins),
+      }),
+    [selectedDate, today, now, items, mealTimes, dismissedCheckins],
+  );
   const dayLabel = formatPlanDay(selectedDate);
 
   const meals = [...new Set(items.map((item) => item.menuName || 'Other'))].sort(
@@ -151,6 +174,7 @@ const MealPlan = () => {
         options={{
           title: 'Meal Plan',
           ...pushedScreenHeaderOptions(theme),
+          ...headerGlassBackOptions,
           headerRight:
             editable && items.length > 0
               ? () => (
@@ -190,23 +214,20 @@ const MealPlan = () => {
             labelTestID="meal-plan-day"
             labelAccessory={
               selectedDate !== today && (
-                <PressableScale
+                <Chip
                   testID="meal-plan-today"
-                  accessibilityRole="button"
+                  label="Today"
+                  size="xs"
+                  surface="card"
                   hitSlop={8}
                   onPress={() => goTo(today)}
-                  className="h-8 justify-center rounded-full px-3"
-                  style={{ backgroundColor: theme.card }}
-                >
-                  <Text variant="footnote" emphasized tone="tint">
-                    Today
-                  </Text>
-                </PressableScale>
+                />
               )
             }
             dayTestID={(date) => `meal-plan-day-${date}`}
             markedDates={markedDates}
             scrollable
+            bleed={16}
             onReachStart={() =>
               setRange((current) => ({ ...current, before: current.before + RANGE_STEP }))
             }
@@ -218,15 +239,15 @@ const MealPlan = () => {
 
         <DaySlide day={selectedDate} direction={travel}>
           {items.length === 0 ? (
-            <View className="mx-8 mt-12 items-center gap-y-2">
-              <ChefHat size={36} color={theme.tertiaryLabel} />
-              <Text variant="headline">{editable ? 'Empty Meal Plan!' : 'Nothing logged'}</Text>
-              <Text variant="subheadline" paragraph tone="secondary" className="text-center">
-                {editable
+            <EmptyState
+              icon={ChefHat}
+              title={editable ? 'Empty Meal Plan!' : 'Nothing logged'}
+              body={
+                editable
                   ? 'Press and hold a food on any menu to add it here.'
-                  : 'You had nothing in your meal plan this day.'}
-              </Text>
-            </View>
+                  : 'You had nothing in your meal plan this day.'
+              }
+            />
           ) : (
             <>
               <View className="mx-4 mb-2">
@@ -265,6 +286,10 @@ const MealPlan = () => {
                 />
                 <Tile label="Fat" value={sumNutrient(items, 'total_fat')} theme={theme} />
               </View>
+
+              {checkin && (
+                <MealCheckinCard checkin={checkin} onDismiss={() => dismissCheckin(checkin.key)} />
+              )}
 
               {meals.map((meal) => {
                 const mealItems = items.filter((item) => (item.menuName || 'Other') === meal);

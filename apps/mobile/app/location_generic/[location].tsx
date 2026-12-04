@@ -1,6 +1,6 @@
 import * as Device from 'expo-device';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { MapPin, Navigation, X } from 'lucide-react-native';
+import { MapPin, Navigation } from 'lucide-react-native';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -12,9 +12,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PLACE_ICONS, usePlaceColor } from '~/components/map/MapSheet';
 import PlaceDetails, { openPlaceDirections } from '~/components/PlaceDetails';
 import { PlaceDetailsSkeleton } from '~/components/PlaceDetailsSkeleton';
-import { GlassButton, useLiquidGlass } from '~/components/ui/Glass';
+import { openReport } from '~/components/report/openReport';
+import { ReportSentToast } from '~/components/report/ReportSentToast';
+import { Button } from '~/components/ui/Button';
+import { EmptyState } from '~/components/ui/EmptyState';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
-import { PressableScale } from '~/components/ui/PressableScale';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import { Text } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
@@ -29,7 +32,6 @@ const COVER_HEIGHT = 240;
 export default function LocationGenericScreen() {
   const { location } = useLocalSearchParams<{ location: string }>();
   const theme = useTheme();
-  const hasGlass = useLiquidGlass();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
@@ -77,15 +79,13 @@ export default function LocationGenericScreen() {
           <PlaceDetailsSkeleton />
         </SkeletonPulse>
         <View className="absolute top-4 left-4">
-          <GlassButton
+          <CloseButton
             testID="back-button"
-            accessibilityLabel="Close"
-            size={44}
-            fallbackColor="rgba(0,0,0,0.35)"
+            size="lg"
+            surface="glass"
+            overImage
             onPress={() => router.back()}
-          >
-            <X size={20} color={hasGlass ? theme.label : '#FFFFFF'} />
-          </GlassButton>
+          />
         </View>
       </View>
     );
@@ -93,25 +93,18 @@ export default function LocationGenericScreen() {
 
   if (!locationData) {
     return (
-      <View
-        className="flex-1 items-center justify-center gap-y-4 px-8"
-        style={{ backgroundColor: theme.background }}
-      >
-        <Text variant="headline" className="text-center" testID="place-unavailable">
-          {lookup === 'error' ? "Couldn't load this place" : "This place isn't listed anymore"}
-        </Text>
-        <PressableScale
-          testID="back-button"
-          accessibilityRole="button"
-          onPress={() => router.back()}
-          className="h-11 justify-center rounded-full px-5"
-          style={{ backgroundColor: theme.fill }}
-        >
-          <Text variant="callout" emphasized>
-            Close
-          </Text>
-        </PressableScale>
-      </View>
+      <EmptyState
+        placement="fill"
+        backgroundColor={theme.background}
+        titleTestID="place-unavailable"
+        title={lookup === 'error' ? "Couldn't load this place" : "This place isn't listed anymore"}
+        action={{
+          label: 'Close',
+          variant: 'secondary',
+          testID: 'back-button',
+          onPress: () => router.back(),
+        }}
+      />
     );
   }
 
@@ -152,15 +145,13 @@ export default function LocationGenericScreen() {
             )}
           </Animated.View>
           <Animated.View className="absolute top-4 left-4" style={closeStyle}>
-            <GlassButton
+            <CloseButton
               testID="back-button"
-              accessibilityLabel="Close"
-              size={44}
-              fallbackColor="rgba(0,0,0,0.35)"
+              size="lg"
+              surface="glass"
+              overImage
               onPress={() => router.back()}
-            >
-              <X size={20} color={hasGlass ? theme.label : '#FFFFFF'} />
-            </GlassButton>
+            />
           </Animated.View>
         </View>
 
@@ -191,35 +182,35 @@ export default function LocationGenericScreen() {
         </View>
 
         <View className="mx-4 mb-5">
-          <PressableScale
+          <Button
             testID="generic-directions-button"
-            accessibilityRole="button"
+            label="Directions"
+            icon={Navigation}
+            size="lg"
+            fullWidth
             onPress={openDirections}
-            className="h-12 flex-row items-center justify-center gap-x-2 rounded-full"
-            style={{ backgroundColor: theme.tint }}
-          >
-            <Navigation size={17} color="#FFFFFF" />
-            <Text variant="callout" emphasized tone="onTint">
-              Directions
-            </Text>
-          </PressableScale>
+          />
         </View>
 
-        <PlaceDetails place={locationData} />
+        <PlaceDetails
+          place={locationData}
+          onReport={() => {
+            openReport({ location: locationData.name ?? location, start: 'place' });
+          }}
+        />
 
         {isTablet && (
-          <PressableScale
-            accessibilityRole="button"
+          <Button
+            label="Back to Home"
+            size="lg"
+            variant="secondary"
+            fullWidth
+            containerStyle={{ marginHorizontal: 16, marginTop: 8 }}
             onPress={() => router.dismissTo('/')}
-            className="mx-4 mt-2 h-12 items-center justify-center rounded-full"
-            style={{ backgroundColor: theme.fill }}
-          >
-            <Text variant="callout" emphasized>
-              Back to Home
-            </Text>
-          </PressableScale>
+          />
         )}
       </Animated.ScrollView>
+      <ReportSentToast bottom={insets.bottom + 12} />
     </View>
   );
 }

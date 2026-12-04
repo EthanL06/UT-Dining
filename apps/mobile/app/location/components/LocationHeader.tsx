@@ -1,15 +1,18 @@
-import { Info } from 'lucide-react-native';
+import { Info, Share, Timer } from 'lucide-react-native';
 import React, { type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import FilterBar from '~/components/FilterBar';
+import { HEADER_EDGE_NUDGE, HeaderGlassButton, headerGlassItem } from '~/components/ui/HeaderGlass';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
+import { useClosingActivity } from '~/hooks/useClosingActivity';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
 import { useNow } from '~/hooks/useNow';
 import { getTodayInCentralTime } from '~/utils/date';
 import { isLocationOpenNow } from '~/utils/locationStatus';
 import { useMealTimes } from '~/utils/locations';
+import { placeShareContent, type ShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 import { getLocationStatusText } from '~/utils/time';
 import MenuSearchField from './MenuSearchField';
@@ -30,51 +33,82 @@ interface LocationHeaderProps {
   onSearchCancel: () => void;
 }
 
-export const LocationHeaderButtons = ({
+const DoneButton = ({ onPress }: { onPress: () => void }) => (
+  <Pressable
+    testID="select-done-button"
+    accessibilityRole="button"
+    onPress={onPress}
+    hitSlop={8}
+    className="px-1.5"
+  >
+    <Text variant="callout" emphasized tone="tint">
+      Done
+    </Text>
+  </Pressable>
+);
+
+export const useLocationHeaderItems = ({
   location,
   selecting,
   onDoneSelecting,
+  menuShare,
 }: {
   location: string;
   selecting: boolean;
   onDoneSelecting: () => void;
+  menuShare: ShareContent | null;
 }) => {
   const theme = useTheme();
   const { locationData } = useLocationDetails(location);
+  const now = useNow();
+  const closing = useClosingActivity(location, locationData, now);
 
-  if (selecting) {
-    return (
-      <Pressable
-        testID="select-done-button"
-        accessibilityRole="button"
-        onPress={onDoneSelecting}
-        hitSlop={8}
-        className="px-1.5"
-      >
-        <Text variant="callout" emphasized tone="tint">
-          Done
-        </Text>
-      </Pressable>
-    );
-  }
-
-  return (
-    <Pressable
-      testID="location-info-button"
-      accessibilityLabel="Hours and info"
-      accessibilityRole="button"
-      hitSlop={8}
-      onPress={() => {
-        if (!locationData) return;
-        void SheetManager.show('location-about', {
-          payload: { location: locationData },
-        });
-      }}
-      className="size-9 items-center justify-center"
-    >
-      <Info size={20} color={theme.label} />
-    </Pressable>
-  );
+  return () => {
+    if (selecting) {
+      return [{ type: 'custom' as const, element: <DoneButton onPress={onDoneSelecting} /> }];
+    }
+    return [
+      headerGlassItem(
+        <View
+          className="flex-row gap-x-2"
+          style={{ transform: [{ translateX: HEADER_EDGE_NUDGE }] }}
+        >
+          {closing.button !== 'hidden' && (
+            <HeaderGlassButton
+              testID="location-countdown-button"
+              accessibilityLabel={closing.button === 'stop' ? 'Stop Tracking' : 'Track Until Close'}
+              tintColor={closing.button === 'stop' ? theme.tint : undefined}
+              onPress={closing.toggle}
+            >
+              <Timer size={20} color={closing.button === 'stop' ? '#FFFFFF' : theme.label} />
+            </HeaderGlassButton>
+          )}
+          <HeaderGlassButton
+            testID="location-share-button"
+            accessibilityLabel="Share"
+            onPress={() => {
+              const content =
+                menuShare ?? (locationData ? placeShareContent(locationData, new Date()) : null);
+              if (!content) return;
+              void SheetManager.show('share', { payload: { content } });
+            }}
+          >
+            <Share size={19} color={theme.label} />
+          </HeaderGlassButton>
+          <HeaderGlassButton
+            testID="location-info-button"
+            accessibilityLabel="Hours and info"
+            onPress={() => {
+              if (!locationData) return;
+              void SheetManager.show('location-about', { payload: { location: locationData } });
+            }}
+          >
+            <Info size={20} color={theme.label} />
+          </HeaderGlassButton>
+        </View>,
+      ),
+    ];
+  };
 };
 
 const LocationHeader = React.memo(
@@ -143,7 +177,11 @@ const LocationHeader = React.memo(
             </View>
           )}
 
-          <WeekStrip selectedDate={selectedDate} onDateChange={onDateChange} />
+          <WeekStrip
+            locationId={locationData?.id ?? null}
+            selectedDate={selectedDate}
+            onDateChange={onDateChange}
+          />
         </View>
 
         {filters && filters.length >= 1 && (

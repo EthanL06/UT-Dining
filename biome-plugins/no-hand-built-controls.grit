@@ -1,0 +1,56 @@
+language js
+
+or {
+  `import { $specifiers } from $source` where {
+    $source <: or {
+      `"react-native"`,
+      `'react-native'`
+    },
+    $specifiers <: contains or {
+      `TouchableOpacity`,
+      `TouchableHighlight`,
+      `TouchableWithoutFeedback`
+    } as $touchable,
+    register_diagnostic(span=$touchable, message="Use Button, IconButton or Chip from ~/components/ui (or PressableScale for a custom row) instead of a Touchable.", severity="error")
+  },
+  `import $default from $source` as $import where {
+    $source <: or {
+      `"react-native-actions-sheet"`,
+      `'react-native-actions-sheet'`
+    },
+    $default <: contains `ActionSheet`,
+    register_diagnostic(span=$import, message="Build sheets from AppSheet and SheetHeader in ~/components/sheets/SheetParts instead of ActionSheet.", severity="error")
+  },
+  `import { $specifiers } from $source` where {
+    $source <: or {
+      `"react-native"`,
+      `'react-native'`
+    },
+    $specifiers <: contains `Switch` as $switch,
+    register_diagnostic(span=$switch, message="Use Switch from ~/components/ui/Switch, which centers itself in a row, instead of the react-native Switch.", severity="error")
+  },
+  `import { $specifiers } from $source` where {
+    $source <: or {
+      `"expo-glass-effect"`,
+      `'expo-glass-effect'`
+    },
+    $specifiers <: contains `GlassView` as $glass,
+    register_diagnostic(span=$glass, message="Use IconButton, GlassSurface or AnimatedGlassView from ~/components/ui instead of GlassView.", severity="error")
+  },
+  `import { $specifiers } from $source` where {
+    $source <: or {
+      `"~/components/ui/Glass"`,
+      `'~/components/ui/Glass'`
+    },
+    $specifiers <: contains `GlassButton` as $glass,
+    register_diagnostic(span=$glass, message="Round glass buttons are IconButton with the glass surface, from ~/components/ui/IconButton.", severity="error")
+  },
+  `<PressableScale $attributes>$children</PressableScale>` as $element where {
+    $attributes <: r"(?s).*className=\"[^\"]*rounded-full.*",
+    register_diagnostic(span=$element, message="A rounded PressableScale is a button, chip or icon button. Use Button, Chip or IconButton from ~/components/ui.", severity="error")
+  },
+  `<PressableScale $attributes />` as $element where {
+    $attributes <: r"(?s).*className=\"[^\"]*rounded-full.*",
+    register_diagnostic(span=$element, message="A rounded PressableScale is a button, chip or icon button. Use Button, Chip or IconButton from ~/components/ui.", severity="error")
+  }
+}

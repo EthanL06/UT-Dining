@@ -37,7 +37,7 @@ measure_website() {
     cd "$repo/apps/website"
     rm -rf out .lighthouseci
     env -u WEBSITE_SUPABASE_URL -u WEBSITE_SUPABASE_ANON_KEY \
-      WEBSITE_STATIC_EXPORT=1 WEBSITE_BASE_PATH='' WEBSITE_SITE_URL=https://utdining.app \
+      WEBSITE_STATIC_EXPORT=1 WEBSITE_SITE_URL=https://utdining.app \
       pnpm build >/dev/null
   )
   lhci_dir="$repo/apps/website/.lighthouseci"

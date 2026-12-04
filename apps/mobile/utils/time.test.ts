@@ -32,7 +32,7 @@ const location = (overrides: Partial<schema.Location> = {}): schema.Location =>
     ...overrides,
   }) as unknown as schema.Location;
 
-const at = (isoLocal: string) => new Date(isoLocal);
+const at = (central: string) => new Date(`${central}-06:00`);
 
 describe('timeOfDay', () => {
   it('uses fixed cutoffs without meal times', () => {
@@ -132,9 +132,9 @@ describe('getMinutesUntilClose', () => {
 });
 
 describe('statusDotTone', () => {
-  it('turns amber in the last 30 minutes', () => {
-    expect(statusDotTone(true, 31)).toBe('open');
-    expect(statusDotTone(true, 30)).toBe('closingSoon');
+  it('turns amber in the last hour', () => {
+    expect(statusDotTone(true, 61)).toBe('open');
+    expect(statusDotTone(true, 60)).toBe('closingSoon');
     expect(statusDotTone(true, 1)).toBe('closingSoon');
   });
 

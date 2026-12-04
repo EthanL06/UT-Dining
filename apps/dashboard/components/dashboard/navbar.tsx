@@ -2,7 +2,6 @@
 import { Center, Stack, Tooltip, UnstyledButton } from '@mantine/core';
 import {
   IconBell,
-  IconBug,
   IconCode,
   IconFlag,
   IconHeartbeat,
@@ -10,8 +9,11 @@ import {
   type IconHome2,
   IconLogout,
   IconMapPin,
+  IconMessageReport,
   IconSettings,
   IconSpeakerphone,
+  IconThumbUp,
+  IconUsers,
 } from '@tabler/icons-react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -42,6 +44,7 @@ function NavbarLink({ icon: Icon, label, href, active, onClick }: NavbarLinkProp
   return (
     <Tooltip label={label} position="right" transitionProps={{ duration: 0 }}>
       <UnstyledButton
+        aria-label={label}
         component={href ? 'a' : 'button'}
         onClick={handleClick}
         href={href}
@@ -73,12 +76,14 @@ const mockdata = [
   },
   { icon: IconHistory, label: 'Changelog', href: '/dashboard/changelog' },
   { icon: IconHeartbeat, label: 'Status', href: '/dashboard/status' },
+  { icon: IconUsers, label: 'App Users', href: '/dashboard/users' },
   {
     icon: IconSpeakerphone,
     label: 'Announcements',
     href: '/dashboard/announcements',
   },
-  { icon: IconBug, label: 'Issue Reporting', href: '/dashboard/issues' },
+  { icon: IconMessageReport, label: 'Reports', href: '/dashboard/reports' },
+  { icon: IconThumbUp, label: 'Dish Ratings', href: '/dashboard/ratings' },
   { icon: IconFlag, label: 'Feature Flags', href: '/dashboard/feature-flags' },
 ];
 
@@ -118,6 +123,7 @@ export function DashboardNavbar() {
         {isDevelopment && (
           <Tooltip label="Development Mode" position="right" transitionProps={{ duration: 0 }}>
             <UnstyledButton
+              aria-label="Development Mode"
               className="group flex items-center justify-center rounded-md hover:!bg-[var(--mantine-color-blue-7)]"
               h={50}
               w={50}

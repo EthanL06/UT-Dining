@@ -16,6 +16,15 @@ export const notifications = sqliteTable('notifications', {
   sent_at: text('sent_at').default('CURRENT_TIMESTAMP'),
 });
 
+export const personal_notifications = sqliteTable('personal_notifications', {
+  id: text('id').primaryKey(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  redirect_url: text('redirect_url'),
+  kind: text('kind').notNull(),
+  sent_at: text('sent_at').notNull(),
+});
+
 export const location_type = sqliteTable('location_type', {
   id: text('id').primaryKey(),
   name: text('name').notNull().unique(),
@@ -198,6 +207,14 @@ export const app_information = sqliteTable('app_information', {
   app_version: text('app_version'),
 });
 
+export const dish_score = sqliteTable('dish_score', {
+  id: text('id').primaryKey(),
+  location_id: text('location_id').notNull(),
+  dish: text('dish').notNull(),
+  liked: integer('liked').notNull(),
+  total: integer('total').notNull(),
+});
+
 export type Location = typeof location.$inferSelect;
 export type LocationType = typeof location_type.$inferSelect;
 export type Menu = typeof menu.$inferSelect;
@@ -211,6 +228,7 @@ export interface LocationWithType extends Location {
 }
 export type NotificationType = typeof notification_types.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
+export type PersonalNotification = typeof personal_notifications.$inferSelect;
 
 type AppInfo = typeof app_information.$inferSelect;
 export interface AppInformation extends AppInfo {

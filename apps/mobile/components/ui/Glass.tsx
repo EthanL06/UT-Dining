@@ -12,6 +12,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { useSettingsStore } from '~/store/useSettingsStore';
 
 const isGlassSupported = Platform.OS === 'ios' && isLiquidGlassAvailable();
@@ -39,6 +40,8 @@ const useReduceTransparency = () => {
 
   return isReduced;
 };
+
+export const AnimatedGlassView = Reanimated.createAnimatedComponent(GlassView);
 
 export const useLiquidGlass = () => {
   const isReduced = useReduceTransparency();
@@ -90,6 +93,8 @@ export const GlassButton = ({
   testID,
   accessibilityLabel,
   hitSlop,
+  elevated = false,
+  disabled = false,
   style,
   children,
 }: {
@@ -97,22 +102,32 @@ export const GlassButton = ({
   fallbackColor: ColorValue;
   tintColor?: ColorValue;
   onPress: () => void;
-  testID: string;
+  testID?: string;
   accessibilityLabel: string;
   hitSlop?: number | Insets;
+  elevated?: boolean;
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) => {
   const radius = size / 2;
+  const hasGlass = useLiquidGlass();
 
   return (
     <Pressable
       testID={testID}
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       accessibilityRole="button"
       hitSlop={hitSlop}
       onPress={onPress}
-      style={[{ width: size, height: size, borderRadius: radius }, style]}
+      style={[
+        { width: size, height: size, borderRadius: radius },
+        elevated && !hasGlass && styles.shadow,
+        disabled && { opacity: 0.5 },
+        style,
+      ]}
     >
       <GlassSurface
         isInteractive
@@ -129,4 +144,10 @@ export const GlassButton = ({
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
+  shadow: {
+    shadowColor: '#000',
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+  },
 });

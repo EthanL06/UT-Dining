@@ -1,0 +1,309 @@
+import { formatCentralDateKey } from '@ut-dining/core';
+import { router } from 'expo-router';
+import {
+  Clock,
+  Ellipsis,
+  type LucideIcon,
+  MapPin,
+  Store,
+  UtensilsCrossed,
+} from 'lucide-react-native';
+import { useReducer } from 'react';
+import { Keyboard, Pressable, View } from 'react-native';
+import { SheetHeader } from '~/components/sheets/SheetParts';
+import { Button } from '~/components/ui/Button';
+import { Chip } from '~/components/ui/Chip';
+import { Text, TextInput } from '~/components/ui/Text';
+import { useLocationDetails } from '~/hooks/useLocationDetails';
+import { submitReport } from '~/services/reports/reports';
+import { useReportToastStore } from '~/store/useReportToastStore';
+import { useSettingsStore } from '~/store/useSettingsStore';
+import { haptics } from '~/utils/haptics';
+import { useLocationName } from '~/utils/locations';
+import {
+  canSend,
+  detailChoices,
+  initialReportForm,
+  NOTE_LIMIT,
+  type ReportKind,
+  type ReportStart,
+  type ReportTarget,
+  reportFormReducer,
+  reportHeading,
+  reportKinds,
+  reportPayload,
+} from '~/utils/reportForm';
+import { useTheme } from '~/utils/theme';
+
+const KIND_ICONS: Record<ReportKind, LucideIcon> = {
+  hours: Clock,
+  menu: UtensilsCrossed,
+  open_closed: Store,
+  place: MapPin,
+  other: Ellipsis,
+};
+
+const subtitleFor = (
+  start: ReportStart,
+  placeName: string,
+  payload: { foodName?: string; date?: string; meal?: string },
+) => {
+  switch (start) {
+    case 'place':
+      return "Pick one. We'll take a look.";
+    case 'dish':
+      return [payload.foodName, placeName].filter(Boolean).join(' · ');
+    case 'menu': {
+      const parts = [placeName];
+      if (payload.meal) parts.push(payload.meal);
+      if (payload.date)
+        parts.push(
+          formatCentralDateKey(payload.date, { weekday: 'short', month: 'short', day: 'numeric' }),
+        );
+      return parts.join(' · ');
+    }
+  }
+};
+
+const notePlaceholder = (start: ReportStart, report: ReportKind) => {
+  if (start === 'dish') return 'For example, the label says it has nuts.';
+  switch (report) {
+    case 'hours':
+    case 'open_closed':
+      return 'For example, the sign on the door says 07:00 PM.';
+    case 'menu':
+      return "For example, there's no tofu bowl at lunch.";
+    case 'place':
+      return 'For example, the entrance is on 21st Street.';
+    case 'other':
+      return 'Tell us what you saw.';
+  }
+};
+
+const ReportChip = ({
+  testID,
+  label,
+  Icon,
+  selected,
+  disabled,
+  onPress,
+}: {
+  testID: string;
+  label: string;
+  Icon?: LucideIcon;
+  selected: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}) => {
+  const theme = useTheme();
+  const color = selected ? '#FFFFFF' : theme.label;
+
+  return (
+    <Chip
+      testID={testID}
+      label={label}
+      selected={selected}
+      disabled={disabled}
+      size="md"
+      surface="sheet"
+      role="radio"
+      leading={Icon && <Icon size={17} color={color} strokeWidth={2.2} />}
+      onPress={onPress}
+    />
+  );
+};
+
+export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
+  const theme = useTheme();
+  const { start } = payload;
+  const [form, dispatch] = useReducer(reportFormReducer, start, initialReportForm);
+  const { locationData } = useLocationDetails(payload.location ?? '');
+  const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
+  const placeName = useLocationName(payload.location ?? '', useColloquialNames);
+  const showToast = useReportToastStore((state) => state.show);
+  const { step } = form;
+  const sendable = canSend(form) && locationData !== null;
+  const sending = step.kind === 'editing' && step.send === 'sending';
+
+  const send = async () => {
+    const body = reportPayload(form);
+    if (!sendable || !body || !locationData) return;
+    dispatch({ type: 'submit' });
+    const outcome = await submitReport({
+      locationId: locationData.id,
+      ...body,
+      foodName: payload.foodName,
+      menuDate: body.kind === 'menu' ? payload.date : undefined,
+      meal: body.kind === 'menu' ? payload.meal : undefined,
+    });
+    dispatch({ type: 'result', outcome });
+    switch (outcome) {
+      case 'sent':
+      case 'duplicate':
+        haptics.success();
+        showToast();
+        router.back();
+        return;
+      case 'limited':
+        haptics.warning();
+        return;
+      case 'failed':
+        haptics.error();
+        return;
+    }
+  };
+
+  return (
+    <Pressable
+      accessible={false}
+      onPress={Keyboard.dismiss}
+      style={{ backgroundColor: theme.sheet }}
+    >
+      <View className="pt-5">
+        <SheetHeader
+          title={reportHeading(start, placeName)}
+          subtitle={subtitleFor(start, placeName, payload)}
+          align="leading"
+          dismiss={{ kind: 'close', testID: 'report-close-button', onPress: () => router.back() }}
+        />
+      </View>
+
+      {step.kind === 'editing' && (
+        <>
+          <View>
+            <View className="gap-y-4 px-4 pb-4">
+              {start === 'place' && (
+                <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+                  {reportKinds(locationData?.has_menus ?? false).map((choice) => {
+                    const kind = choice.id as ReportKind;
+                    return (
+                      <ReportChip
+                        key={kind}
+                        testID={`report-kind-${kind}`}
+                        label={choice.label}
+                        Icon={KIND_ICONS[kind]}
+                        selected={step.report === kind}
+                        disabled={sending}
+                        onPress={() => {
+                          if (step.report !== kind) haptics.selection();
+                          dispatch({ type: 'pickKind', report: kind });
+                        }}
+                      />
+                    );
+                  })}
+                </View>
+              )}
+
+              {step.report !== null && detailChoices(step.report, start).length > 0 && (
+                <View className="gap-y-2">
+                  <Text variant="footnote" tone="secondary" className="px-1">
+                    What did you see?
+                  </Text>
+                  <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+                    {detailChoices(step.report, start).map((choice) => (
+                      <ReportChip
+                        key={choice.id}
+                        testID={`report-detail-${choice.id}`}
+                        label={choice.label}
+                        selected={step.detail === choice.id}
+                        disabled={sending}
+                        onPress={() => {
+                          if (step.detail !== choice.id) haptics.selection();
+                          dispatch({ type: 'pickDetail', detail: choice.id });
+                        }}
+                      />
+                    ))}
+                  </View>
+                </View>
+              )}
+
+              {step.report !== null && (
+                <View className="gap-y-2">
+                  <Text variant="footnote" tone="secondary" className="px-1">
+                    {step.report === 'other' ? 'What did you see?' : 'Add a note (optional)'}
+                  </Text>
+                  <TextInput
+                    testID="report-note-input"
+                    accessibilityLabel="Note"
+                    multiline
+                    returnKeyType="done"
+                    submitBehavior="blurAndSubmit"
+                    maxLength={NOTE_LIMIT}
+                    value={step.note}
+                    editable={!sending}
+                    onChangeText={(note) => dispatch({ type: 'editNote', note })}
+                    placeholder={notePlaceholder(start, step.report)}
+                    style={{
+                      minHeight: 48,
+                      maxHeight: 72,
+                      backgroundColor: theme.sheetCard,
+                      borderRadius: 24,
+                      borderCurve: 'continuous',
+                      paddingHorizontal: 16,
+                      paddingTop: 13,
+                      paddingBottom: 13,
+                      textAlignVertical: 'top',
+                    }}
+                  />
+                </View>
+              )}
+            </View>
+          </View>
+
+          <View className="px-4 pt-1 pb-6">
+            {step.send === 'limited' && (
+              <View
+                testID="report-limited"
+                accessibilityLiveRegion="polite"
+                className="mb-3 px-4 py-3"
+                style={{
+                  backgroundColor: theme.warningSoft,
+                  borderRadius: 20,
+                  borderCurve: 'continuous',
+                }}
+              >
+                <Text variant="subheadline" emphasized color={theme.warning}>
+                  You've sent a lot of reports today
+                </Text>
+                <Text variant="footnote" tone="secondary" className="mt-0.5">
+                  Thanks for the help. You can send more tomorrow.
+                </Text>
+              </View>
+            )}
+            {step.send === 'failed' && (
+              <View
+                testID="report-failed"
+                accessibilityLiveRegion="polite"
+                className="mb-3 px-4 py-3"
+                style={{
+                  backgroundColor: theme.dangerSoft,
+                  borderRadius: 20,
+                  borderCurve: 'continuous',
+                }}
+              >
+                <Text variant="subheadline" emphasized color={theme.danger}>
+                  We couldn't send your report
+                </Text>
+                <Text variant="footnote" tone="secondary" className="mt-0.5">
+                  Check your connection and try again.
+                </Text>
+              </View>
+            )}
+            <Button
+              testID="report-send-button"
+              label={sending ? 'Sending…' : 'Send Report'}
+              size="xl"
+              fullWidth
+              disabled={!sendable}
+              busy={sending}
+              style={{ boxShadow: sendable ? '0 8px 20px rgba(191, 87, 0, 0.3)' : undefined }}
+              onPress={() => {
+                void send();
+              }}
+            />
+          </View>
+        </>
+      )}
+    </Pressable>
+  );
+};

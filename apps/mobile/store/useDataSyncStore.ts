@@ -8,9 +8,11 @@ interface DataSyncState {
   lastSupabaseQueryTime: number | null;
   menuDayVersions: MenuDayVersions;
   sharedTablesVersion: string | null;
+  dishScoresVersion: string | null;
   setLastSupabaseQueryTime: (timestamp: number) => void;
   setMenuDayVersions: (versions: MenuDayVersions) => void;
   setSharedTablesVersion: (version: string | null) => void;
+  setDishScoresVersion: (version: string | null) => void;
 }
 
 export const useDataSyncStore = create<DataSyncState>()(
@@ -19,6 +21,7 @@ export const useDataSyncStore = create<DataSyncState>()(
       lastSupabaseQueryTime: null,
       menuDayVersions: {},
       sharedTablesVersion: null,
+      dishScoresVersion: null,
 
       setLastSupabaseQueryTime: (timestamp: number) => {
         set({ lastSupabaseQueryTime: timestamp });
@@ -30,6 +33,10 @@ export const useDataSyncStore = create<DataSyncState>()(
 
       setSharedTablesVersion: (version: string | null) => {
         set({ sharedTablesVersion: version });
+      },
+
+      setDishScoresVersion: (version: string | null) => {
+        set({ dishScoresVersion: version });
       },
     }),
     {

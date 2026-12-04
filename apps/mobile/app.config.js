@@ -1,9 +1,91 @@
 import { execSync } from 'node:child_process';
+import configPlugins from 'expo/config-plugins';
+
+const { withPodfile } = configPlugins;
 
 const VARIANT = process.env.APP_VARIANT ?? 'production';
 const IS_DEV = VARIANT !== 'production';
 const STAGING_CHANNEL = 'staging';
 const DEV_UPDATES_ENABLED = process.env.DEV_UPDATES === '1';
+const BUNDLE_ID = IS_DEV ? 'com.ethanl06.ut-dining.dev' : 'com.ethanl06.ut-dining';
+
+const HALL_PARAMETER = {
+  title: 'Dining Hall',
+  type: 'enum',
+  dynamic: true,
+  values: [
+    { name: 'J2', value: 'J2_Dining' },
+    { name: 'JCL', value: 'JCL_Dining' },
+    { name: 'Kins', value: 'Kins_Dining' },
+  ],
+  default: 'J2_Dining',
+};
+
+const widgetsConfig = {
+  bundleIdentifier: `${BUNDLE_ID}.widgets`,
+  groupIdentifier: `group.${BUNDLE_ID}`,
+  widgets: [
+    {
+      name: 'OpenNow',
+      displayName: 'Open Now',
+      description: 'See which dining spots are open and when they close.',
+      ios: {
+        supportedFamilies: [
+          'systemSmall',
+          'systemMedium',
+          'systemLarge',
+          'accessoryCircular',
+          'accessoryInline',
+        ],
+      },
+    },
+    {
+      name: 'CurrentMeal',
+      displayName: 'Current Meal',
+      description: "See what's being served at your dining hall right now.",
+      ios: {
+        supportedFamilies: [
+          'systemSmall',
+          'systemMedium',
+          'systemLarge',
+          'accessoryRectangular',
+          'accessoryInline',
+        ],
+        configuration: { title: 'Dining Hall', parameters: { hall: HALL_PARAMETER } },
+      },
+    },
+    {
+      name: 'Favorites',
+      displayName: 'Favorites Today',
+      description: 'See when your favorite foods are on the menu today.',
+      ios: {
+        supportedFamilies: [
+          'systemSmall',
+          'systemMedium',
+          'systemLarge',
+          'accessoryRectangular',
+          'accessoryCircular',
+          'accessoryInline',
+        ],
+      },
+    },
+    {
+      name: 'StatusGrid',
+      displayName: 'Dining Status',
+      description: 'See how long your dining hall stays open, or every spot at a glance.',
+      ios: {
+        supportedFamilies: [
+          'systemSmall',
+          'systemMedium',
+          'systemLarge',
+          'accessoryCircular',
+          'accessoryInline',
+        ],
+        configuration: { title: 'Dining Hall', parameters: { hall: HALL_PARAMETER } },
+      },
+    },
+  ],
+};
 
 const updatesConfig = () => {
   const url = 'https://u.expo.dev/005ee5ea-5ec3-4d96-af00-5d6203694b74';
@@ -16,6 +98,15 @@ const updatesConfig = () => {
     requestHeaders: { 'expo-channel-name': STAGING_CHANNEL },
   };
 };
+
+const withoutInsights = (config) =>
+  withPodfile(config, (podfile) => {
+    podfile.modResults.contents = podfile.modResults.contents.replace(
+      /use_expo_modules!(?!\()/,
+      "use_expo_modules!(exclude: ['expo-insights'])",
+    );
+    return podfile;
+  });
 
 const readGitCommit = () => {
   if (process.env.EAS_BUILD_GIT_COMMIT_HASH) {
@@ -34,7 +125,7 @@ export default {
   expo: {
     name: IS_DEV ? 'UT Dining (Dev)' : 'UT Dining',
     slug: 'ut-dining',
-    version: '2.0.0',
+    version: '2.1.0',
     scheme: IS_DEV ? ['ut-dining', 'ut-dining-dev'] : 'ut-dining',
     web: {
       bundler: 'metro',
@@ -80,6 +171,25 @@ export default {
       ],
       'expo-notifications',
       'expo-localization',
+      [
+        'expo-quick-actions',
+        {
+          iosActions: [
+            { id: 'favorites', title: 'Favorites', icon: 'symbol:heart' },
+            { id: 'map', title: 'Map', icon: 'symbol:map' },
+          ],
+        },
+      ],
+      ['expo-widgets', widgetsConfig],
+      [
+        'expo-media-library',
+        {
+          photosPermission: 'UT Dining saves the cards you share to your photos.',
+          savePhotosPermission: 'UT Dining saves the cards you share to your photos.',
+          isAccessMediaLocationEnabled: false,
+        },
+      ],
+      ...(IS_DEV ? [withoutInsights] : []),
     ],
     experiments: {
       typedRoutes: true,
@@ -97,7 +207,8 @@ export default {
         light: './assets/icons/ios-light.png',
         tinted: './assets/icons/ios-tinted.png',
       },
-      bundleIdentifier: IS_DEV ? 'com.ethanl06.ut-dining.dev' : 'com.ethanl06.ut-dining',
+      bundleIdentifier: BUNDLE_ID,
+      associatedDomains: ['applinks:utdining.app'],
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
         NSLocationWhenInUseUsageDescription:

@@ -192,6 +192,218 @@ export type Database = {
         };
         Relationships: [];
       };
+      data_reports: {
+        Row: {
+          app_version: string | null;
+          created_at: string;
+          detail: string | null;
+          device_id: string;
+          food_name: string | null;
+          id: number;
+          kind: string;
+          location_id: string | null;
+          location_name: string;
+          meal: string | null;
+          menu_date: string | null;
+          note: string | null;
+          resolved_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version?: string | null;
+          created_at?: string;
+          detail?: string | null;
+          device_id: string;
+          food_name?: string | null;
+          id?: never;
+          kind: string;
+          location_id?: string | null;
+          location_name: string;
+          meal?: string | null;
+          menu_date?: string | null;
+          note?: string | null;
+          resolved_at?: string | null;
+          status?: string;
+        };
+        Update: {
+          app_version?: string | null;
+          created_at?: string;
+          detail?: string | null;
+          device_id?: string;
+          food_name?: string | null;
+          id?: never;
+          kind?: string;
+          location_id?: string | null;
+          location_name?: string;
+          meal?: string | null;
+          menu_date?: string | null;
+          note?: string | null;
+          resolved_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'data_reports_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'location';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      device_favorites: {
+        Row: {
+          device_id: string;
+          favorites: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          device_id: string;
+          favorites?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          device_id?: string;
+          favorites?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      dish_rating_events: {
+        Row: {
+          created_at: string;
+          id: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      dish_rating_flags: {
+        Row: {
+          created_at: string;
+          reason: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          reason: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          reason?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      dish_ratings: {
+        Row: {
+          created_at: string;
+          dish: string;
+          location_id: string;
+          updated_at: string;
+          user_id: string;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          dish: string;
+          location_id: string;
+          updated_at?: string;
+          user_id: string;
+          value: number;
+        };
+        Update: {
+          created_at?: string;
+          dish?: string;
+          location_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dish_ratings_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'location';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      favorite_alert_runs: {
+        Row: {
+          accepted: number;
+          alert_date: string;
+          devices: number;
+          errors: NonNullable<Json>;
+          failed_batches: number;
+          id: number;
+          ran_at: string;
+          rejected: number;
+          removed_tokens: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted?: number;
+          alert_date: string;
+          devices?: number;
+          errors?: NonNullable<Json>;
+          failed_batches?: number;
+          id?: never;
+          ran_at?: string;
+          rejected?: number;
+          removed_tokens?: number;
+        };
+        Update: {
+          accepted?: number;
+          alert_date?: string;
+          devices?: number;
+          errors?: NonNullable<Json>;
+          failed_batches?: number;
+          id?: never;
+          ran_at?: string;
+          rejected?: number;
+          removed_tokens?: number;
+        };
+        Relationships: [];
+      };
+      favorite_alert_sends: {
+        Row: {
+          alert_date: string;
+          device_id: string;
+          matches: number;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alert_date: string;
+          device_id: string;
+          matches?: number;
+          sent_at?: string;
+        };
+        Update: {
+          alert_date?: string;
+          device_id?: string;
+          matches?: number;
+          sent_at?: string;
+        };
+        Relationships: [];
+      };
       food_item: {
         Row: {
           allergens_id: number | null;
@@ -344,25 +556,31 @@ export type Database = {
       };
       menu: {
         Row: {
+          content_hash: string | null;
           date: string;
           id: number;
           location_id: string | null;
           name: string | null;
+          scraped_at: string | null;
           updated_at: string | null;
         };
         ComputedFields: never;
         Insert: {
+          content_hash?: string | null;
           date: string;
           id?: number;
           location_id?: string | null;
           name?: string | null;
+          scraped_at?: string | null;
           updated_at?: string | null;
         };
         Update: {
+          content_hash?: string | null;
           date?: string;
           id?: number;
           location_id?: string | null;
           name?: string | null;
+          scraped_at?: string | null;
           updated_at?: string | null;
         };
         Relationships: [
@@ -565,6 +783,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_dish_scores: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          dish: string;
+          left_out: number;
+          liked: number;
+          liked_last_day: number;
+          location_id: string;
+          location_name: string;
+          total: number;
+          total_last_day: number;
+        }[];
+      };
       admin_menu_freshness: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -575,15 +806,55 @@ export type Database = {
         }[];
       };
       dashboard_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      dish_scores: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          dish: string;
+          liked: number;
+          location_id: string;
+          total: number;
+        }[];
+      };
+      favorite_alert_matches: {
+        Args: { p_date: string };
+        Returns: {
+          device_id: string;
+          matches: Json;
+          push_token: string;
+        }[];
+      };
+      favorite_alert_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_menu_calendar: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_menu_day: { Args: { arg_date: string }; Returns: Json };
       insert_location_and_menus: { Args: { arg_data: Json }; Returns: boolean };
       insert_multiple_locations_and_menus: { Args: { arg_data_array: Json[] }; Returns: boolean };
       is_dashboard_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      normalize_dish_name: { Args: { p_name: string }; Returns: string };
       prune_location_day_menus: {
         Args: { arg_date: string; arg_location_name: string; arg_menu_names: string[] };
         Returns: number;
       };
       prune_old_menus: { Args: { arg_keep_days: number; arg_limit?: number }; Returns: number };
       public_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      rate_dish: {
+        Args: { p_dish: string; p_location_id: string; p_value: number };
+        Returns: string;
+      };
+      set_device_favorites: { Args: { p_device_id: string; p_favorites: Json }; Returns: number };
+      submit_data_report: {
+        Args: {
+          p_app_version?: string;
+          p_detail?: string;
+          p_device_id: string;
+          p_food_name?: string;
+          p_kind: string;
+          p_location_id: string;
+          p_meal?: string;
+          p_menu_date?: string;
+          p_note?: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       payment_method: 'Bevo Pay' | 'Cash' | 'Credit/Debit' | 'Dine In Dollars';

@@ -1,8 +1,10 @@
+import { type AllergyProfile, isHiddenByProfile, isHidingAllergies } from '@ut-dining/core';
 import type { RowPosition } from '~/components/FoodComponent';
 import type * as schema from '~/services/database/schema';
 import type { FoodItem, MenuCategory } from '~/services/database/types';
 import type { FiltersState } from '~/store/useFiltersStore';
 import { foodFilter, hasActiveFilters } from './filter';
+import { DEFAULT_MENU_SORT, isSorting, type MenuSort, sortFoods, sortHeading } from './menuSort';
 
 export type HeaderRow = { type: 'category_header'; id: string; title: string; isExpanded: boolean };
 export type FoodRow = {
@@ -49,45 +51,85 @@ const cached = <T extends MenuRow>(cache: RowCache, key: string, make: () => T):
   return row;
 };
 
+type SourceFood = MenuSource[number]['foods'][number];
+
+const pushSection = (
+  rows: MenuRow[],
+  cache: RowCache,
+  section: { id: string; title: string; foods: { food: SourceFood; categoryId: string }[] },
+  collapsed: ReadonlySet<string>,
+) => {
+  const isExpanded = !collapsed.has(section.id);
+  rows.push(
+    cached(cache, `h|${section.id}|${isExpanded}`, () => ({
+      type: 'category_header',
+      id: section.id,
+      title: section.title,
+      isExpanded,
+    })),
+  );
+  if (!isExpanded) return;
+  const count = section.foods.length;
+  section.foods.forEach(({ food, categoryId }, index) => {
+    const position = positionAt(index, count);
+    rows.push(
+      cached(cache, `f|${food.id}|${position}`, () => ({
+        type: 'food_item',
+        id: food.id,
+        categoryId,
+        data: food.data,
+        position,
+      })),
+    );
+  });
+};
+
+export const sortedSectionId = (sort: MenuSort) => `sorted|${sortHeading(sort)}`;
+
 export const buildMenuRows = (
   source: MenuSource,
   {
     collapsed,
     matches,
+    sort = DEFAULT_MENU_SORT,
+    favoriteNames,
   }: {
     collapsed: ReadonlySet<string>;
     matches?: (food: FoodItem, categoryId: string) => boolean;
+    sort?: MenuSort;
+    favoriteNames?: ReadonlySet<string>;
   },
   cache: RowCache,
 ): MenuRow[] => {
   const rows: MenuRow[] = [];
-  for (const category of source) {
-    const foods = matches
+  const sections = source.map((category) => ({
+    id: category.id,
+    title: category.title,
+    foods: (matches
       ? category.foods.filter((food) => matches(food.data, category.id))
-      : category.foods;
-    if (matches && foods.length === 0) continue;
-    const isExpanded = !collapsed.has(category.id);
-    rows.push(
-      cached(cache, `h|${category.id}|${isExpanded}`, () => ({
-        type: 'category_header',
-        id: category.id,
-        title: category.title,
-        isExpanded,
-      })),
+      : category.foods
+    ).map((food) => ({ food, categoryId: category.id })),
+  }));
+  if (isSorting(sort)) {
+    const foods = sortFoods(
+      sections.flatMap((section) => section.foods),
+      sort,
+      (entry) => entry.food.data,
+      favoriteNames,
     );
-    if (!isExpanded) continue;
-    foods.forEach((food, index) => {
-      const position = positionAt(index, foods.length);
-      rows.push(
-        cached(cache, `f|${food.id}|${position}`, () => ({
-          type: 'food_item',
-          id: food.id,
-          categoryId: category.id,
-          data: food.data,
-          position,
-        })),
+    if (foods.length > 0) {
+      pushSection(
+        rows,
+        cache,
+        { id: sortedSectionId(sort), title: sortHeading(sort), foods },
+        collapsed,
       );
-    });
+    }
+    return rows;
+  }
+  for (const section of sections) {
+    if (matches && section.foods.length === 0) continue;
+    pushSection(rows, cache, section, collapsed);
   }
   return rows;
 };
@@ -97,18 +139,22 @@ export const foodMatcher = ({
   filters,
   favorites,
   isInMealPlan,
+  allergyProfile,
 }: {
   query: string;
   filters: FiltersState['filters'];
   favorites: schema.Favorite[];
   isInMealPlan: (food: FoodItem, categoryId: string) => boolean;
+  allergyProfile?: AllergyProfile;
 }): ((food: FoodItem, categoryId: string) => boolean) | undefined => {
   const needle = query.trim().toLowerCase();
   const filtering = hasActiveFilters(filters);
-  if (!needle && !filtering) return undefined;
+  const hiding = allergyProfile !== undefined && isHidingAllergies(allergyProfile);
+  if (!needle && !filtering && !hiding) return undefined;
   const passesFilters = filtering ? foodFilter(filters, favorites, isInMealPlan) : null;
   return (food, categoryId) => {
     if (needle && !(food.name ?? '').toLowerCase().includes(needle)) return false;
+    if (allergyProfile && isHiddenByProfile(food.allergens, allergyProfile)) return false;
     return passesFilters === null || passesFilters(food, categoryId);
   };
 };

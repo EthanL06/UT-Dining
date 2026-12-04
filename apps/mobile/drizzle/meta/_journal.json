@@ -120,6 +120,20 @@
       "when": 1795798587623,
       "tag": "0016_cache_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796202142019,
+      "tag": "0017_personal_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796284670990,
+      "tag": "0018_dish_scores",
+      "breakpoints": true
     }
   ]
 }

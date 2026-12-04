@@ -1,20 +1,21 @@
+import { WEEKDAYS_FROM_MONDAY } from '@ut-dining/core';
 import type { Location, MealTime, TimeRange } from '@/types/location';
 
-export const daysOfWeek = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-] as const;
+export const daysOfWeek = WEEKDAYS_FROM_MONDAY;
 
 export const mealTimeOptions = [
   { value: 'Breakfast', label: 'Breakfast' },
   { value: 'Lunch', label: 'Lunch' },
   { value: 'Dinner', label: 'Dinner' },
 ];
+
+export function validateMapsLink(value: string | null | undefined, app: string) {
+  const link = value?.trim() ?? '';
+  if (link === '') return `${app} link is required`;
+  if (!/^https:\/\/[^/?#\s]+[/?#][^\s/]\S*$/.test(link) || link.split('https://').length > 2)
+    return `Paste the full ${app} link, starting with https://`;
+  return null;
+}
 
 export function validateServiceHours(value: { timeRanges: TimeRange[]; isClosed: boolean }) {
   if (value.isClosed) {

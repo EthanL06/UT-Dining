@@ -16,6 +16,7 @@ jobs:
   check:
     name: Lint, typecheck, test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -67,6 +68,10 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: scripts/dev/check-state-machines.sh
 
+      - name: UI rules
+        if: steps.scope.outputs.docs_only != 'true'
+        run: scripts/dev/check-ui-rules.sh
+
       - name: Simulator lease and sweeper tests
         if: steps.scope.outputs.docs_only != 'true'
         run: scripts/dev/sim-lease-test.sh
@@ -88,6 +93,13 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: pnpm turbo run typecheck test --cache-dir=.turbo/cache
 
+      - name: Tests in another time zone
+        if: steps.scope.outputs.docs_only != 'true'
+        run: pnpm -r --if-present run test
+        env:
+          TZ: Asia/Tokyo
+          TEST_TZ: Asia/Tokyo
+
       - name: Build web apps
         if: steps.scope.outputs.docs_only != 'true'
         run: pnpm turbo run build --filter=@ut-dining/dashboard --filter=@ut-dining/website --cache-dir=.turbo/cache
@@ -99,6 +111,7 @@ jobs:
     name: Conventional PR title
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       pull-requests: read
     steps:

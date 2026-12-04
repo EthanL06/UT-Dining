@@ -1,0 +1,220 @@
+import {
+  CirclePlus,
+  Download,
+  Ellipsis,
+  Link as LinkIcon,
+  type LucideIcon,
+  MessageCircle,
+} from 'lucide-react-native';
+import { type ComponentRef, useMemo, useRef, useState } from 'react';
+import { Alert, Linking, View } from 'react-native';
+import { type SheetProps, useSheetRef } from 'react-native-actions-sheet';
+import { SHARE_LOOKS, ShareCard, type ShareLook } from '~/components/share/ShareCard';
+import { PressableScale } from '~/components/ui/PressableScale';
+import { SwatchPicker } from '~/components/ui/SwatchPicker';
+import { Text } from '~/components/ui/Text';
+import { analytics } from '~/services/analytics/posthog';
+import {
+  captureCard,
+  copyLink,
+  openMessages,
+  saveImage,
+  shareAbilities,
+  shareImage,
+  shareText,
+} from '~/services/share/shareActions';
+import { haptics } from '~/utils/haptics';
+import { log } from '~/utils/log';
+import { SHARE_KIND_TITLE, type ShareContent } from '~/utils/shareContent';
+import { useTheme } from '~/utils/theme';
+import { AppSheet, SheetHeader } from './SheetParts';
+
+type Destination = 'messages' | 'stories' | 'copy' | 'save' | 'more';
+type Done = 'none' | 'copied' | 'saved';
+
+const LOOKS = Object.keys(SHARE_LOOKS) as ShareLook[];
+
+const DestinationButton = ({
+  testID,
+  label,
+  Icon,
+  background,
+  iconColor,
+  onPress,
+}: {
+  testID: string;
+  label: string;
+  Icon: LucideIcon;
+  background: string;
+  iconColor: string;
+  onPress: () => void;
+}) => (
+  <PressableScale
+    testID={testID}
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    onPress={onPress}
+    containerStyle={{ flex: 1 }}
+    className="items-center gap-y-1.5"
+  >
+    <View
+      className="size-14 items-center justify-center rounded-full"
+      style={{ backgroundColor: background }}
+    >
+      <Icon size={24} color={iconColor} />
+    </View>
+    <Text variant="caption" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+      {label}
+    </Text>
+  </PressableScale>
+);
+
+const ShareSheetBody = ({ content }: { content: ShareContent }) => {
+  const sheetRef = useSheetRef();
+  const theme = useTheme();
+  const cardRef = useRef<ComponentRef<typeof View>>(null);
+  const [look, setLook] = useState<ShareLook>('orange');
+  const [done, setDone] = useState<Done>('none');
+  const abilities = useMemo(shareAbilities, []);
+
+  const track = (destination: Destination) => {
+    analytics.capture('share', { kind: content.kind, destination, look });
+  };
+
+  const withCard = async (action: (uri: string) => Promise<void>) => {
+    const view = cardRef.current;
+    if (!view) return;
+    await action(await captureCard(view));
+  };
+
+  const run = (destination: Destination, action: () => Promise<void>) => {
+    track(destination);
+    action().catch((error: unknown) => {
+      log.error('Share failed', error, { destination, kind: content.kind });
+      haptics.error();
+      Alert.alert("Couldn't share", 'Try again, or use More to share the link.');
+    });
+  };
+
+  const destinations = [
+    {
+      id: 'messages' as const,
+      label: 'Messages',
+      Icon: MessageCircle,
+      background: '#34C759',
+      iconColor: '#FFFFFF',
+      shown: true,
+      action: () => openMessages(content.message),
+    },
+    {
+      id: 'stories' as const,
+      label: 'Stories',
+      Icon: CirclePlus,
+      background: '#3A3A3C',
+      iconColor: '#FFFFFF',
+      shown: abilities.image,
+      action: () => withCard(shareImage),
+    },
+    {
+      id: 'copy' as const,
+      label: done === 'copied' ? 'Copied' : 'Copy Link',
+      Icon: LinkIcon,
+      background: theme.sheetCard,
+      iconColor: theme.label,
+      shown: abilities.copy,
+      action: async () => {
+        await copyLink(content.url);
+        haptics.success();
+        setDone('copied');
+      },
+    },
+    {
+      id: 'save' as const,
+      label: done === 'saved' ? 'Saved' : 'Save Image',
+      Icon: Download,
+      background: theme.sheetCard,
+      iconColor: theme.label,
+      shown: abilities.save,
+      action: () =>
+        withCard(async (uri) => {
+          const result = await saveImage(uri);
+          if (result === 'saved') {
+            haptics.success();
+            setDone('saved');
+            return;
+          }
+          Alert.alert(
+            'Allow adding photos',
+            'Turn on photo access for UT Dining in Settings to save cards.',
+            [
+              { text: 'Not Now', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => void Linking.openSettings() },
+            ],
+          );
+        }),
+    },
+    {
+      id: 'more' as const,
+      label: 'More',
+      Icon: Ellipsis,
+      background: theme.sheetCard,
+      iconColor: theme.label,
+      shown: true,
+      action: () => (abilities.image ? withCard(shareImage) : shareText(content.message)),
+    },
+  ].filter((destination) => destination.shown);
+
+  return (
+    <View>
+      <SheetHeader
+        title={SHARE_KIND_TITLE[content.kind]}
+        align="center"
+        dismiss={{
+          kind: 'close',
+          testID: 'share-close-button',
+          onPress: () => sheetRef.current?.hide(),
+        }}
+      />
+      <View className="gap-y-5 px-5 pb-6">
+        <ShareCard ref={cardRef} content={content} look={look} />
+
+        {abilities.image && (
+          <SwatchPicker
+            swatches={LOOKS.map((option) => ({
+              id: option,
+              label: SHARE_LOOKS[option].label,
+              color: SHARE_LOOKS[option].swatch,
+              testID: `share-look-${option}`,
+            }))}
+            selectedId={look}
+            onSelect={setLook}
+          />
+        )}
+
+        <View className="flex-row justify-between">
+          {destinations.map((destination) => (
+            <DestinationButton
+              key={destination.id}
+              testID={`share-${destination.id}`}
+              label={destination.label}
+              Icon={destination.Icon}
+              background={destination.background}
+              iconColor={destination.iconColor}
+              onPress={() => run(destination.id, destination.action)}
+            />
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const ShareSheet = ({ sheetId, payload }: SheetProps<'share'>) => {
+  const lastContent = useRef<ShareContent | null>(null);
+  if (payload?.content) lastContent.current = payload.content;
+  const content = payload?.content ?? lastContent.current;
+
+  return <AppSheet id={sheetId}>{content && <ShareSheetBody content={content} />}</AppSheet>;
+};
+
+export default ShareSheet;

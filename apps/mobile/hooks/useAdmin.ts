@@ -1,10 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ReportStatus } from '@ut-dining/core';
+import { fetchDishScores, fetchFavoriteAlertStatus } from '~/services/admin/insights';
+import { fetchAdminReports, setAdminReportStatus } from '~/services/admin/reports';
 import { checkAdminAccess, signInAsAdmin, signOutAdmin } from '~/services/admin/session';
 import {
   type AdminPlace,
   fetchAdminHealth,
   fetchAdminPlace,
   fetchAdminPlaces,
+  fetchAppUsers,
   type PlaceChanges,
   refreshHall,
   saveAdminPlace,
@@ -13,6 +17,10 @@ import {
 const ACCESS_KEY = ['admin', 'access'];
 const HEALTH_KEY = ['admin', 'health'];
 const PLACES_KEY = ['admin', 'places'];
+const USERS_KEY = ['admin', 'users'];
+const REPORTS_KEY = ['admin', 'reports'];
+const FAVORITE_ALERTS_KEY = ['admin', 'favoriteAlerts'];
+const DISH_SCORES_KEY = ['admin', 'dishScores'];
 
 export const useAdminAccess = () =>
   useQuery({ queryKey: ACCESS_KEY, queryFn: checkAdminAccess, staleTime: 60_000, retry: false });
@@ -47,6 +55,9 @@ export const useAdminHealth = () =>
     },
   });
 
+export const useAdminAppUsers = () =>
+  useQuery({ queryKey: USERS_KEY, queryFn: fetchAppUsers, retry: false, staleTime: 60_000 });
+
 export const useRefreshHall = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -75,3 +86,35 @@ export const useSaveAdminPlace = (id: string) => {
     },
   });
 };
+
+export const useAdminReports = (status: ReportStatus) =>
+  useQuery({
+    queryKey: [...REPORTS_KEY, status],
+    queryFn: () => fetchAdminReports(status),
+    retry: false,
+  });
+
+export const useSetAdminReportStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, status }: { ids: number[]; status: ReportStatus }) =>
+      setAdminReportStatus(ids, status),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),
+  });
+};
+
+export const useAdminFavoriteAlerts = () =>
+  useQuery({
+    queryKey: FAVORITE_ALERTS_KEY,
+    queryFn: fetchFavoriteAlertStatus,
+    retry: false,
+    staleTime: 60_000,
+  });
+
+export const useAdminDishScores = () =>
+  useQuery({
+    queryKey: DISH_SCORES_KEY,
+    queryFn: fetchDishScores,
+    retry: false,
+    staleTime: 60_000,
+  });

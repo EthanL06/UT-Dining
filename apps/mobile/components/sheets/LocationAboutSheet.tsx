@@ -1,61 +1,34 @@
 import { View } from 'react-native';
-import ActionSheet, { ScrollView, type SheetProps, useSheetRef } from 'react-native-actions-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SheetManager, type SheetProps, useSheetRef } from 'react-native-actions-sheet';
 import PlaceDetails from '~/components/PlaceDetails';
 import { PlaceDetailsSkeleton } from '~/components/PlaceDetailsSkeleton';
-import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { PressableScale } from '~/components/ui/PressableScale';
+import { openReport } from '~/components/report/openReport';
 import { SkeletonPulse } from '~/components/ui/Skeleton';
 import { Text } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { useLocationName } from '~/utils/locations';
-import { useTheme } from '~/utils/theme';
+import { AppSheet, SheetHeader, SheetScroll } from './SheetParts';
 
 const LocationAboutSheet = ({ sheetId, payload }: SheetProps<'location-about'>) => {
-  const insets = useSafeAreaInsets();
   const sheetRef = useSheetRef();
-  const theme = useTheme();
   const locationName = payload?.location?.name;
   const { status, locationData } = useLocationDetails(locationName || '');
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const displayName = useLocationName(locationName || '', useColloquialNames);
 
   return (
-    <ActionSheet
-      id={sheetId}
-      defaultOverlayOpacity={0.3}
-      containerStyle={{
-        backgroundColor: theme.background,
-        borderTopLeftRadius: 34,
-        borderTopRightRadius: 34,
-      }}
-      indicatorStyle={{ backgroundColor: theme.tertiaryLabel, width: 36 }}
-      gestureEnabled
-      safeAreaInsets={insets}
-      useBottomSafeAreaPadding
-    >
-      <View className="flex-row items-center justify-between gap-x-3 px-4 pt-1 pb-3">
-        <Text variant="title2" numberOfLines={1} className="flex-1 pl-1">
-          {displayName}
-        </Text>
-        <PressableScale
-          testID="location-about-done-button"
-          accessibilityRole="button"
-          onPress={() => sheetRef.current?.hide()}
-          className="h-9 justify-center rounded-full px-3.5"
-          style={{ backgroundColor: theme.card }}
-        >
-          <Text variant="subheadline" emphasized tone="tint">
-            Done
-          </Text>
-        </PressableScale>
-      </View>
-      <OverflowScrollView
-        as={ScrollView}
-        showsVerticalScrollIndicator={false}
-        style={{ maxHeight: 560 }}
-      >
+    <AppSheet id={sheetId}>
+      <SheetHeader
+        title={displayName}
+        align="leading"
+        dismiss={{
+          kind: 'close',
+          testID: 'location-about-close-button',
+          onPress: () => sheetRef.current?.hide(),
+        }}
+      />
+      <SheetScroll>
         {status === 'loading' ? (
           <SkeletonPulse
             testID="location-about-loading"
@@ -70,11 +43,18 @@ const LocationAboutSheet = ({ sheetId, payload }: SheetProps<'location-about'>) 
           </Text>
         ) : (
           <View className="pb-4">
-            <PlaceDetails place={locationData} />
+            <PlaceDetails
+              place={locationData}
+              onReport={() => {
+                void SheetManager.hide(sheetId).then(() =>
+                  openReport({ location: locationName ?? '', start: 'place' }),
+                );
+              }}
+            />
           </View>
         )}
-      </OverflowScrollView>
-    </ActionSheet>
+      </SheetScroll>
+    </AppSheet>
   );
 };
 

@@ -1,9 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { MealStrip, useCurrentMealStrip } from '~/components/MealStrip';
+import { TabMenuFreshnessToast } from '~/components/MenuFreshnessToast';
 import { StatusToast } from '~/components/StatusToast';
+import { SectionBoundary, useQaBreakRevision } from '~/components/ui/SectionBoundary';
 import { useUnreadNotifications } from '~/hooks/useUnreadNotifications';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
@@ -11,7 +14,10 @@ import { useTheme } from '~/utils/theme';
 export default function Layout() {
   const theme = useTheme();
   const { unreadCount, hasUnread } = useUnreadNotifications();
-  const mealStrip = useCurrentMealStrip();
+  const currentStrip = useCurrentMealStrip();
+  const revision = useQaBreakRevision();
+  const [stripHiddenAt, setStripHiddenAt] = useState<number | null>(null);
+  const mealStrip = stripHiddenAt === revision ? null : currentStrip;
   const contentStyle = { backgroundColor: theme.background };
 
   return (
@@ -29,7 +35,9 @@ export default function Layout() {
       >
         {mealStrip && (
           <NativeTabs.BottomAccessory>
-            <MealStrip strip={mealStrip} />
+            <SectionBoundary name="meal-strip" onHide={setStripHiddenAt}>
+              <MealStrip strip={mealStrip} />
+            </SectionBoundary>
           </NativeTabs.BottomAccessory>
         )}
         <NativeTabs.Trigger
@@ -88,7 +96,12 @@ export default function Layout() {
           <NativeTabs.Trigger.Label hidden>Search</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       </NativeTabs>
-      <StatusToast hasAccessory={Boolean(mealStrip)} />
+      <SectionBoundary name="status-toast">
+        <StatusToast hasAccessory={Boolean(mealStrip)} />
+      </SectionBoundary>
+      <SectionBoundary name="menu-freshness-toast">
+        <TabMenuFreshnessToast hasAccessory={Boolean(mealStrip)} />
+      </SectionBoundary>
     </View>
   );
 }

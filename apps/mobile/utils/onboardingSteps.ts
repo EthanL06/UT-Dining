@@ -1,6 +1,13 @@
 export type OnboardingScreenKey = 'home' | 'menu' | 'map' | 'food' | 'notifications';
 
-export type OnboardingAction = 'continue' | 'notifications' | 'nearby' | 'finish';
+export type OnboardingAction =
+  | 'continue'
+  | 'allergies'
+  | 'notifications'
+  | 'location'
+  | 'nearby'
+  | 'favoriteAlerts'
+  | 'finish';
 
 export type SpotlightRect = { x: number; y: number; width: number; height: number; radius: number };
 
@@ -80,6 +87,18 @@ export const ONBOARDING_FLOW: OnboardingStep[] = [
     banner: null,
   },
   {
+    id: 'allergies',
+    title: 'Avoiding any foods?',
+    body: 'We’ll flag dishes that contain them.',
+    screen: 'menu',
+    shift: 0,
+    spotlight: rect(12, 421, 366, 124, 26),
+    dim: 0.45,
+    action: 'allergies',
+    primary: 'Save',
+    banner: null,
+  },
+  {
     id: 'notifications',
     title: 'Know when a hall closes',
     body: 'We’ll also tell you when something new is on the menu.',
@@ -95,6 +114,18 @@ export const ONBOARDING_FLOW: OnboardingStep[] = [
     },
   },
   {
+    id: 'location',
+    title: 'See what’s closest first',
+    body: 'We’ll sort open places by distance. Your location never leaves your phone.',
+    screen: 'home',
+    shift: 0,
+    spotlight: rect(12, 312, 366, 230, 26),
+    dim: 0.45,
+    action: 'location',
+    primary: 'Turn On',
+    banner: null,
+  },
+  {
     id: 'nearby',
     title: 'See the menu when you walk in',
     body: 'Choose Always to see the menu as you arrive. Your location never leaves your phone.',
@@ -107,6 +138,21 @@ export const ONBOARDING_FLOW: OnboardingStep[] = [
     banner: {
       title: 'You’re near J2 Dining',
       body: 'Lunch is being served until 02:00 PM. Tap to see the menu.',
+    },
+  },
+  {
+    id: 'favorite-alerts',
+    title: 'Know when a favorite is served',
+    body: 'Get a morning heads-up when a favorite is on the menu. Your name is never shared.',
+    screen: 'notifications',
+    shift: 0,
+    spotlight: rect(10, 388, 370, 94, 22),
+    dim: 0.45,
+    action: 'favoriteAlerts',
+    primary: 'Turn On',
+    banner: {
+      title: 'Chicken Tikka is on today’s menu',
+      body: 'It’s at J2 Dining for lunch.',
     },
   },
   {
@@ -135,7 +181,23 @@ export const clampStep = (step: number) =>
   Math.max(0, Math.min(ONBOARDING_FLOW.length - 1, Math.floor(step)));
 
 export const hasDecline = (step: OnboardingStep) =>
-  step.action === 'notifications' || step.action === 'nearby';
+  step.action === 'allergies' ||
+  step.action === 'notifications' ||
+  step.action === 'location' ||
+  step.action === 'nearby' ||
+  step.action === 'favoriteAlerts';
+
+export const nextOnboardingStep = (current: number, options: { locationGranted: boolean }) => {
+  let next = clampStep(current + 1);
+  while (
+    options.locationGranted &&
+    ONBOARDING_FLOW[next]?.action === 'location' &&
+    next < ONBOARDING_FLOW.length - 1
+  ) {
+    next = clampStep(next + 1);
+  }
+  return next;
+};
 
 export type OnboardingFrame = {
   shift: number;

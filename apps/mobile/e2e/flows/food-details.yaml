@@ -19,6 +19,10 @@ name: A food item opens its nutrition details
     id: food-favorite-button
 - assertVisible:
     id: food-meal-plan-button
+- assertVisible:
+    id: food-liked-button
+- assertVisible:
+    id: food-not-for-me-button
 - takeScreenshot: food-details
 - tapOn:
     id: back-button

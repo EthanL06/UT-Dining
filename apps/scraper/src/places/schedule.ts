@@ -7,6 +7,8 @@ export interface ScheduleInput {
   periods: HoursPeriod[];
   hoursRow?: string;
   truckWeek?: WeekRanges;
+  weeklyFrom?: string;
+  openOnBreaks?: boolean;
 }
 
 export interface DaySource {
@@ -43,6 +45,8 @@ export const buildSchedule = ({
   periods,
   hoursRow,
   truckWeek,
+  weeklyFrom = 'Food truck weekly hours',
+  openOnBreaks = false,
 }: ScheduleInput): ScheduleResult => {
   const hours = {} as ServiceHours;
   const days: DaySource[] = [];
@@ -56,12 +60,12 @@ export const buildSchedule = ({
     }
     if (truckWeek) {
       const period = periodFor(periods, date);
-      if (period && BREAK_PERIOD.test(period.title)) {
+      if (period && !openOnBreaks && BREAK_PERIOD.test(period.title)) {
         hours[day] = CLOSED;
-        days.push({ date, day, from: `${period.title} (food trucks close for breaks)` });
+        days.push({ date, day, from: `${period.title} (closed for the break)` });
       } else {
         hours[day] = toDay(truckWeek[day]);
-        days.push({ date, day, from: 'Food truck weekly hours' });
+        days.push({ date, day, from: weeklyFrom });
       }
       continue;
     }

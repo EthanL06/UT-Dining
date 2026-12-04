@@ -1,5 +1,5 @@
-import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import 'jsr:@supabase/functions-js@2.120.0/edge-runtime.d.ts';
+import { createClient } from 'jsr:@supabase/supabase-js@2.120.0';
 import {
   CRASH_QUERY,
   isRunActive,
@@ -11,6 +11,16 @@ import {
   toScraperRuns,
 } from '../_shared/admin-tools.ts';
 import { appStoreToken, countDownloads, reportPeriods } from '../_shared/app-store.ts';
+import {
+  expoErrorDetail,
+  type InsightsSummary,
+  insightsVariables,
+  LAUNCHES_QUERY,
+  RUNTIME_QUERY,
+  STORE_BUILDS_QUERY,
+  storeRuntimes,
+  toInsightsSummary,
+} from '../_shared/expo-insights.ts';
 import { log } from '../_shared/log.ts';
 import { json } from '../_shared/push.ts';
 
@@ -47,6 +57,15 @@ const appStore = {
   appId: Deno.env.get('ADMIN_ASC_APP_ID'),
   startYear: Number(Deno.env.get('ADMIN_ASC_START_YEAR') ?? '2023'),
 };
+
+const expo = {
+  token: Deno.env.get('ADMIN_EXPO_TOKEN'),
+  projectId: Deno.env.get('ADMIN_EXPO_PROJECT_ID') ?? '005ee5ea-5ec3-4d96-af00-5d6203694b74',
+  channel: Deno.env.get('ADMIN_EXPO_CHANNEL') ?? 'production',
+};
+
+const INSIGHTS_CACHE_KEY = 'eas_insights';
+const INSIGHTS_MAX_AGE_MS = 15 * 60 * 1000;
 
 const DOWNLOADS_CACHE_KEY = 'app_store_downloads';
 const DOWNLOADS_MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -196,6 +215,77 @@ const fetchDownloads = async (): Promise<Downloads> => {
   }
 };
 
+type Insights =
+  | InsightsSummary
+  | { status: 'not_configured'; missing: string[] }
+  | { status: 'failed'; detail: string };
+
+class ExpoError extends Error {}
+
+const expoQuery = async (token: string, query: string, variables: Record<string, unknown>) => {
+  const response = await fetch('https://api.expo.dev/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, variables }),
+  });
+  const body = await response.json().catch(() => null);
+  const detail = expoErrorDetail(body);
+  if (response.status === 401 || response.status === 403) {
+    throw new ExpoError('Expo refused ADMIN_EXPO_TOKEN. Make a new access token on expo.dev.');
+  }
+  if (!response.ok || detail) {
+    throw new ExpoError(`Expo answered ${response.status}${detail ? ` (${detail})` : ''}`);
+  }
+  return body;
+};
+
+const fetchInsights = async (): Promise<Insights> => {
+  const token = expo.token;
+  if (!token) return { status: 'not_configured', missing: ['ADMIN_EXPO_TOKEN'] };
+
+  const { data: cached } = await service
+    .from('admin_cache')
+    .select('value, updated_at')
+    .eq('key', INSIGHTS_CACHE_KEY)
+    .maybeSingle();
+  if (cached && Date.now() - Date.parse(cached.updated_at) < INSIGHTS_MAX_AGE_MS) {
+    return cached.value as Insights;
+  }
+
+  try {
+    const now = Date.now();
+    const runtimes = storeRuntimes(
+      await expoQuery(token, STORE_BUILDS_QUERY, { appId: expo.projectId }),
+    );
+    const [launches, ...bodies] = await Promise.all([
+      expoQuery(token, LAUNCHES_QUERY, insightsVariables(expo.projectId, now)),
+      ...runtimes.map((runtime) =>
+        expoQuery(
+          token,
+          RUNTIME_QUERY,
+          insightsVariables(expo.projectId, now, { channel: expo.channel, runtime }),
+        ),
+      ),
+    ]);
+    const summary = toInsightsSummary(
+      runtimes.map((version, index) => ({ version, body: bodies[index] })),
+      launches,
+      now,
+    );
+    await service
+      .from('admin_cache')
+      .upsert({ key: INSIGHTS_CACHE_KEY, value: summary, updated_at: summary.checkedAt });
+    return summary;
+  } catch (error) {
+    log.warn('EAS Insights failed', error);
+    if (cached) return cached.value as Insights;
+    return {
+      status: 'failed',
+      detail: error instanceof ExpoError ? error.message : 'Expo could not be reached',
+    };
+  }
+};
+
 const health = async () => {
   const [runs, crashes, downloads] = await Promise.all([
     fetchRuns(),
@@ -257,6 +347,8 @@ Deno.serve(async (req) => {
   switch (request.action) {
     case 'health':
       return health();
+    case 'insights':
+      return json(await fetchInsights());
     case 'refresh':
       return refresh(request.location);
   }

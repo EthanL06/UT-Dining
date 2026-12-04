@@ -1,4 +1,5 @@
 import {
+  COUNTDOWN_MINUTES,
   formatHhmm,
   getNextOpening,
   getOpenRanges,
@@ -8,6 +9,7 @@ import {
   type TimeRange,
   toCentralTime,
   toMinutes,
+  WEEKDAYS_FROM_MONDAY,
   type Weekday,
 } from '@ut-dining/core';
 
@@ -111,7 +113,7 @@ export function getLocationTimeMessage(
   return 'Closed';
 }
 
-export const CLOSING_SOON_MINUTES = 30;
+export const CLOSING_SOON_MINUTES = COUNTDOWN_MINUTES;
 
 export function getMinutesUntilClose(
   locationData: schema.Location | null,
@@ -160,15 +162,9 @@ export function generateSchedule(
   if (!locationData?.regular_service_hours) return [];
 
   const serviceHours = locationData.regular_service_hours as Partial<ServiceHours>;
-  const dayOrder: WeekDay[] = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
+  const dayOrder = WEEKDAYS_FROM_MONDAY.map(
+    (day) => `${day.charAt(0).toUpperCase()}${day.slice(1)}` as WeekDay,
+  );
 
   const rangesFor = (weekDay: WeekDay) =>
     getOpenRanges(serviceHours, weekDay.toLowerCase() as Weekday);

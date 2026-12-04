@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { allergyProfileSummary, BRAND_COLORS } from '@ut-dining/core';
 import { router, Stack } from 'expo-router';
 import {
   Accessibility,
@@ -18,19 +19,22 @@ import {
   Moon,
   RefreshCcw,
   Shield,
+  ShieldCheck,
   Star,
   Type,
   Users,
   Wrench,
 } from 'lucide-react-native';
 import React from 'react';
-import { Linking, Switch, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
 import { VersionLabel } from '~/components/admin/VersionLabel';
 import { NearbyAlertsRow } from '~/components/nearby/NearbyAlertsRow';
+import { PersonalAlertRows } from '~/components/settings/PersonalAlertRows';
 import { TabSwipe } from '~/components/TabSwipe';
 import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
+import { Switch } from '~/components/ui/Switch';
 import { Text } from '~/components/ui/Text';
 import { useAppInformation } from '~/hooks/useAppInformation';
 import { forceMenuSync } from '~/hooks/useMenuSync';
@@ -38,6 +42,7 @@ import { type PermissionState, usePermission } from '~/hooks/usePermission';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
 import type { AppInformation } from '~/services/database/schema';
 import { getOrCreateDeviceId } from '~/services/device/deviceId';
+import { useAllergyProfile } from '~/store/useAllergyProfileStore';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { showQaTools } from '~/utils/appVariant';
@@ -52,7 +57,7 @@ const ROW_INSET = 58;
 
 const ICON_COLORS = {
   red: '#E0463F',
-  orange: '#BF5700',
+  orange: BRAND_COLORS.burntOrange,
   blue: '#0A84FF',
   indigo: '#3B3B8F',
   purple: '#8E5BD0',
@@ -119,7 +124,6 @@ const ToggleRow = ({
   isFirst?: boolean;
   testID: string;
 }) => {
-  const theme = useTheme();
   return (
     <GroupedRow
       isFirst={isFirst}
@@ -127,13 +131,7 @@ const ToggleRow = ({
       leading={<IconSquare Icon={Icon} color={color} />}
       title={title}
       trailing={
-        <Switch
-          testID={testID}
-          accessibilityLabel={title}
-          value={value}
-          onValueChange={onToggle}
-          trackColor={{ true: theme.tint }}
-        />
+        <Switch testID={testID} accessibilityLabel={title} value={value} onValueChange={onToggle} />
       }
     />
   );
@@ -222,6 +220,7 @@ const PermissionRows = () => {
         onPress={open(location)}
       />
       <NearbyAlertsRow separatorInset={ROW_INSET} />
+      <PersonalAlertRows separatorInset={ROW_INSET} />
     </>
   );
 };
@@ -328,6 +327,7 @@ const SettingsPage = () => {
     toggleColorBlindMode,
   } = useSettingsStore();
   const { data: appInfo } = useAppInformation();
+  const allergyProfile = useAllergyProfile();
   const deviceId = getOrCreateDeviceId();
 
   return (
@@ -362,6 +362,15 @@ const SettingsPage = () => {
               Icon={Filter}
               color={ICON_COLORS.blue}
               onPress={() => SheetManager.show('filters', { context: 'settings' })}
+            />
+            <LinkRow
+              title="Allergies"
+              testID="settings-allergies"
+              detailTestID="settings-allergies-summary"
+              Icon={ShieldCheck}
+              color={ICON_COLORS.green}
+              detail={allergyProfileSummary(allergyProfile)}
+              onPress={() => SheetManager.show('allergies', { context: 'settings' })}
             />
           </GroupedSection>
 

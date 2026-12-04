@@ -1,4 +1,4 @@
-import type { ServiceHours } from '@ut-dining/core';
+import { type AppUsers, assertServiceHours, type ServiceHours } from '@ut-dining/core';
 import type { Json } from '@ut-dining/supabase';
 import { adminClient } from './client';
 
@@ -102,6 +102,12 @@ export const fetchAdminHealth = async (): Promise<AdminHealth> => {
   };
 };
 
+export const fetchAppUsers = async (): Promise<AppUsers> => {
+  const result = await invokeTools<AppUsers>({ action: 'insights' });
+  if (result?.status) return result;
+  throw new Error('Admin tools did not answer');
+};
+
 export type RefreshResult =
   | { status: 'started'; location: string; startedAt: string }
   | { status: 'busy' }
@@ -172,6 +178,7 @@ export interface PlaceChanges {
 }
 
 export const saveAdminPlace = async (id: string, changes: PlaceChanges): Promise<AdminPlace> => {
+  assertServiceHours(changes.hours);
   const { data, error } = await adminClient
     .from('location')
     .update({

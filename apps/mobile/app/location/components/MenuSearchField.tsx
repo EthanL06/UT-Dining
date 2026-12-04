@@ -1,6 +1,7 @@
-import { Search, X } from 'lucide-react-native';
+import { Search } from 'lucide-react-native';
 import type { Ref } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
+import { CloseButton } from '~/components/ui/IconButton';
 import { Text, TextInput, type TextInputHandle } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
@@ -45,14 +46,12 @@ const MenuSearchField = ({
           clearButtonMode="never"
         />
         {query.length > 0 && (
-          <Pressable
-            accessibilityRole="button"
+          <CloseButton
             accessibilityLabel="Clear search"
-            hitSlop={8}
+            surface="plain"
+            strokeWidth={2}
             onPress={() => onQueryChange('')}
-          >
-            <X size={16} color={theme.secondaryLabel} />
-          </Pressable>
+          />
         )}
       </View>
       {searching && (

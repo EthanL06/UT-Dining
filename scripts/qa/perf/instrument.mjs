@@ -11,6 +11,7 @@ const renderCounters = [
   ['app/(tabs)/map.tsx', 'MapPage'],
   ['components/sheets/FiltersSheet.tsx', 'Chip'],
   ['components/sheets/FiltersSheet.tsx', 'FiltersSheet'],
+  ['components/DayStrip.tsx', 'DayStrip'],
 ];
 
 const edits = [
@@ -21,9 +22,13 @@ const edits = [
   {
     file: 'app/(tabs)/(home)/index.tsx',
     prepend:
-      "import { hooks as perfHooks, painted, usePerfRender } from '~/utils/perf';\nimport { runHarness } from '~/utils/perf-runs';\n",
+      "import { hooks as perfHooks, painted, usePerfRender } from '~/utils/perf';\nimport { runHarness } from '~/utils/perf-runs';\nimport { useDatabase as usePerfDatabase } from '~/hooks/useDatabase';\n",
     anchors: [
-      [/export default function Home\(\) \{\n/, (m) => `${m}  usePerfRender('home');\n`],
+      [
+        /export default function Home\(\) \{\n/,
+        (m) =>
+          `${m}  usePerfRender('home');\n  const drizzleDb = usePerfDatabase();\n  perfHooks.db = drizzleDb;\n`,
+      ],
       [
         /\n {2}const handleRefresh = async \(\) => \{\n/,
         (m) =>
@@ -61,19 +66,24 @@ const edits = [
   },
   {
     file: 'app/location/[location].tsx',
-    prepend: "import { hooks as perfHooks, usePerfLocation, usePerfRender } from '~/utils/perf';\n",
+    prepend:
+      "import { hooks as perfHooks, usePerfDay, usePerfLocation, usePerfRender } from '~/utils/perf';\n",
     anchors: [
       [
         /\n {2}const selectedEntries = useMemo\(/,
         (m) =>
-          `\n  perfHooks.loc = { setSearchQuery, toggleCategory, startSelecting, stopSelecting, items: displayedItems, db, location, selectedMenu };\n  usePerfLocation(menuStatus, displayedItems, debouncedSearchQuery);\n  usePerfRender('location');${m}`,
+          `\n  perfHooks.loc = { setSearchQuery, toggleCategory, startSelecting, stopSelecting, setDate: handleDateChange, items: displayedItems, db: perfHooks.db, location, selectedMenu };\n  usePerfLocation(menuStatus, displayedItems, debouncedSearchQuery);\n  usePerfDay(selectedDate, menuStatus, displayedItems);\n  usePerfRender('location');${m}`,
       ],
     ],
   },
   {
+    file: 'hooks/useSearchToday.ts',
+    prepend: "import { hooks as perfHooks } from '~/utils/perf';\n",
+    append: '\nperfHooks.searchToday = searchToday;\n',
+  },
+  {
     file: 'app/(tabs)/search/index.tsx',
     prepend: "import { hooks as perfHooks, usePerfRender } from '~/utils/perf';\n",
-    append: '\nperfHooks.searchToday = searchToday;\n',
     anchors: [
       [/export default function Search\(\) \{\n/, (m) => `${m}  usePerfRender('search');\n`],
       [

@@ -1,3 +1,4 @@
+import type { PaymentMethod } from '@ut-dining/core';
 import type { Region } from 'react-native-maps';
 
 export type Coordinates = { latitude: number; longitude: number };
@@ -10,6 +11,7 @@ export type Place = {
   coordinates: Coordinates | null;
   type: string;
   hasMenu: boolean;
+  paymentMethods: PaymentMethod[];
   note?: string;
   isOpen: boolean;
   status: string;
@@ -20,6 +22,13 @@ export type PinnedPlace = Place & { coordinates: Coordinates };
 export const isPinned = (place: Place): place is PinnedPlace => place.coordinates !== null;
 
 export type Cluster = { id: string; coordinates: Coordinates; places: PinnedPlace[] };
+
+export const CAMPUS_REGION: Region = {
+  latitude: 30.285548,
+  longitude: -97.737384,
+  latitudeDelta: 0.012,
+  longitudeDelta: 0.012,
+};
 
 export type ZoomLevel = 'pins' | 'labels';
 

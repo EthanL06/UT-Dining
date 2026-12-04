@@ -1,6 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter_Tight } from 'next/font/google';
-import { APP_STORE_ID, asset, ogImages, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import { SiteHeader } from '@/components/SiteHeader';
+import {
+  APP_STORE_ID,
+  asset,
+  ogImages,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from '@/lib/site';
 import './globals.css';
 
 const interTight = Inter_Tight({
@@ -12,7 +21,7 @@ const interTight = Inter_Tight({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'UT Dining · Menus and hours for every place to eat at UT Austin',
+    default: SITE_TITLE,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -49,7 +58,10 @@ export default function RootLayout({
       <head>
         <script src={asset('/theme.js')} />
       </head>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <SiteHeader />
+        {children}
+      </body>
     </html>
   );
 }

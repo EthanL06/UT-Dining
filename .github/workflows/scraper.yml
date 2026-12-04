@@ -30,6 +30,7 @@ jobs:
     name: Check for a recent scrape
     if: github.event_name == 'schedule' || inputs.scheduled
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       actions: read
       contents: read
@@ -122,6 +123,7 @@ jobs:
     name: Keep schedule enabled
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       actions: write
     steps:

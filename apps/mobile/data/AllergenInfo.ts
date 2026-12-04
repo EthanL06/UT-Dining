@@ -1,35 +1,23 @@
-const BeefIcon = require('../assets/allergen-icons/Beef.webp');
-const EggIcon = require('../assets/allergen-icons/Eggs.webp');
-const FishIcon = require('../assets/allergen-icons/Fish.webp');
-const HalalIcon = require('../assets/allergen-icons/Halal.webp');
-const MilkIcon = require('../assets/allergen-icons/Milk.webp');
-const PeanutsIcon = require('../assets/allergen-icons/Peanuts.webp');
-const PorkIcon = require('../assets/allergen-icons/Pork.webp');
-const SesameSeedsIcon = require('../assets/allergen-icons/Sesame.webp');
-const ShellfishIcon = require('../assets/allergen-icons/Shellfish.webp');
-const SoyIcon = require('../assets/allergen-icons/Soy.webp');
-const TreeNutsIcon = require('../assets/allergen-icons/Tree_Nuts.webp');
-const VeganIcon = require('../assets/allergen-icons/Vegan.webp');
-const VegetarianIcon = require('../assets/allergen-icons/Veggie.webp');
-const WheatIcon = require('../assets/allergen-icons/Wheat.webp');
+import type { AllergenKey as CoreAllergenKey, DietKey } from '@ut-dining/core';
 
-export type AllergenKey =
-  | 'beef'
-  | 'egg'
-  | 'fish'
-  | 'peanuts'
-  | 'pork'
-  | 'shellfish'
-  | 'soy'
-  | 'tree_nuts'
-  | 'wheat'
-  | 'sesame_seeds'
-  | 'vegetarian'
-  | 'vegan'
-  | 'halal'
-  | 'milk';
+const BeefIcon = require('@ut-dining/food-icons/Beef.webp');
+const EggIcon = require('@ut-dining/food-icons/Eggs.webp');
+const FishIcon = require('@ut-dining/food-icons/Fish.webp');
+const HalalIcon = require('@ut-dining/food-icons/Halal.webp');
+const MilkIcon = require('@ut-dining/food-icons/Milk.webp');
+const PeanutsIcon = require('@ut-dining/food-icons/Peanuts.webp');
+const PorkIcon = require('@ut-dining/food-icons/Pork.webp');
+const SesameSeedsIcon = require('@ut-dining/food-icons/Sesame.webp');
+const ShellfishIcon = require('@ut-dining/food-icons/Shellfish.webp');
+const SoyIcon = require('@ut-dining/food-icons/Soy.webp');
+const TreeNutsIcon = require('@ut-dining/food-icons/Tree_Nuts.webp');
+const VeganIcon = require('@ut-dining/food-icons/Vegan.webp');
+const VegetarianIcon = require('@ut-dining/food-icons/Veggie.webp');
+const WheatIcon = require('@ut-dining/food-icons/Wheat.webp');
 
-const ALLERGEN_ICONS: Record<AllergenKey, number> = {
+export type FoodFlagKey = CoreAllergenKey | DietKey;
+
+const ALLERGEN_ICONS: Record<FoodFlagKey, number> = {
   beef: BeefIcon,
   egg: EggIcon,
   fish: FishIcon,
@@ -81,4 +69,13 @@ const DAILY_VALUES: Record<string, number> = {
 const INDENTED_NUTRITION = new Set(['Saturated Fat', 'Trans Fat', 'Dietary Fiber', 'Total Sugars']);
 const ALLERGEN_EXCEPTIONS = new Set(['halal', 'vegan', 'vegetarian']);
 
-export { ALLERGEN_EXCEPTIONS, ALLERGEN_ICONS, DAILY_VALUES, INDENTED_NUTRITION, NUTRITION_ORDER };
+const FOOD_FLAG_ICONS = Object.entries(ALLERGEN_ICONS) as [FoodFlagKey, number][];
+
+export {
+  ALLERGEN_EXCEPTIONS,
+  ALLERGEN_ICONS,
+  DAILY_VALUES,
+  FOOD_FLAG_ICONS,
+  INDENTED_NUTRITION,
+  NUTRITION_ORDER,
+};

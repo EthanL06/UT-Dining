@@ -22,6 +22,19 @@ export const getLocationMenuNames = async (
   return data.map((row) => row.menu?.name).filter((name) => name !== undefined);
 };
 
+export const hasLocationMenuOnDate = async (
+  db: ExpoSQLiteDatabase<typeof schema>,
+  locationId: string,
+  date: string,
+) => {
+  const rows = await db
+    .select({ id: schema.menu.id })
+    .from(schema.menu)
+    .where(and(eq(schema.menu.location_id, locationId), eq(schema.menu.date, date)))
+    .limit(1);
+  return rows.length > 0;
+};
+
 export const getLocationMenuData = async (
   db: ExpoSQLiteDatabase<typeof schema>,
   locationName: string,
