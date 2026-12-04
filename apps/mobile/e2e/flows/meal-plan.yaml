@@ -46,6 +46,17 @@ name: Meal plan items can be added and removed
       - waitForAnimationToEnd
 - assertVisible:
     id: meal-plan-screen
+- runFlow:
+    when:
+      visible:
+        id: meal-checkin-card
+    commands:
+      - tapOn:
+          id: meal-checkin-dismiss
+      - extendedWaitUntil:
+          notVisible:
+            id: meal-checkin-card
+          timeout: 5000
 - extendedWaitUntil:
     visible: 'Maestro Grilled Chicken(,.*)?'
     timeout: 10000
