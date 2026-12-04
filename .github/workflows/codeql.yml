@@ -9,6 +9,10 @@ on:
       - '**/*.md'
       - .agents/**
       - LICENSE
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - '**/package.json'
+      - patches/**
   schedule:
     - cron: '17 9 * * 1'
   workflow_dispatch:

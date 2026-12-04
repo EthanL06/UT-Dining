@@ -316,7 +316,7 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Open data | [EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data) | `open-data.yml`, after each production scrape |
 | Database migrations and edge functions | Supabase | Applied by hand. No workflow deploys them. Migrations must stay backwards compatible with the app versions already installed. |
 
-Vercel only builds an app when its files, a workspace package it uses or a root build file changed, and only for `main`, `staging` or a branch with an open PR (`scripts/vercel-ignore.mjs`). That keeps the project under the free plan's 100 deployments a day.
+Vercel only builds an app when its files, a workspace package it uses or a root build file changed, and only for `main`, `staging` or a branch with an open PR (`scripts/vercel-ignore.mjs`). A dependency update counts only when it changes the packages that app installs (`scripts/ci/deps-scope.mjs`). That keeps the project under the free plan's 100 deployments a day.
 
 ### Branches and releases
 
