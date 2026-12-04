@@ -316,13 +316,13 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Open data | [EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data) | `open-data.yml`, after each production scrape |
 | Database migrations and edge functions | Supabase | Applied by hand. No workflow deploys them. Migrations must stay backwards compatible with the app versions already installed. |
 
-Vercel only builds an app when its files, a workspace package it uses or a root build file changed, and only for `main`, `staging` or a branch with an open PR (`scripts/vercel-ignore.mjs`). That keeps the project under the free plan's 100 deployments a day.
+Vercel only builds an app when its files, a workspace package it uses or a root build file changed, and only for `main`, `staging` or a branch with an open PR (`scripts/vercel-ignore.mjs`). A dependency update counts only when it changes the packages that app installs (`scripts/ci/deps-scope.mjs`). That keeps the project under the free plan's 100 deployments a day.
 
 ### Branches and releases
 
 1. Branch from `staging` and open a PR into `staging`. CI runs **Lint, typecheck, test** and **Conventional PR title**, and both must pass.
 2. PRs into `staging` are squash merged.
-3. To release, a PR from `staging` into `main` is merged with a merge commit. Only Ethan promotes `staging` to `main`, which ships production. That PR also runs the Maestro E2E suite on an iOS Simulator (`mobile-e2e.yml`).
+3. To release, a PR from `staging` into `main` is merged with a merge commit. Only Ethan promotes `staging` to `main`, which ships production. That PR also needs the Maestro E2E suite to pass on an iOS Simulator (`mobile-e2e.yml`), which runs after each merge to `staging` that changes the app, so the promotion usually reuses that result.
 
 `main` requires a PR, and `staging` can't be force-pushed or deleted.
 

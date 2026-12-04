@@ -29,7 +29,9 @@ Runs the Maestro flows in apps/mobile/e2e on an iOS Simulator against local Supa
                            (qa) or 54338 (e2e), shared by every run of the same suite on this Mac.
   --status-bar             Set a clean status bar (9:41, full battery) on every simulator used.
   --retry-failed           Run the flows that failed once more, in a fresh Maestro session. The
-                           exit code comes from the retry. Reports go to <output>/retry.
+                           exit code comes from the retry. Reports go to <output>/retry. When
+                           Maestro stops before any flow finishes (its iOS driver did not
+                           start), every flow runs once more first, in <output>/restart.
   --suite qa               Run the regression flows in apps/mobile/e2e/qa against the sample data
                            of scripts/dev/sample (make db-sample, or the fixture server's sample
                            set) instead of the e2e flows and their fixture menus.
@@ -304,6 +306,22 @@ run_maestro "$OUT" "$SHARDS" "${MAESTRO_ARGS[@]}"
 RESULT=$?
 set -e
 REPORT="$OUT/report.xml"
+
+if [[ "$RESULT" -ne 0 && "$RETRIES" -gt 0 ]] && ! grep -q '<testcase ' "$REPORT" 2>/dev/null; then
+  step "Maestro stopped before any flow finished, usually because its iOS driver did not start. Running every flow once more. Output: $OUT/restart"
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    echo "::warning title=Maestro restarted::Maestro stopped before any flow finished and was started again"
+  fi
+  for device in "${DEVICES[@]}"; do
+    xcrun simctl terminate "$device" "$APP_ID" 2>/dev/null || true
+  done
+  OUT="$OUT/restart"
+  set +e
+  run_maestro "$OUT" "$SHARDS" "${MAESTRO_ARGS[@]}"
+  RESULT=$?
+  set -e
+  REPORT="$OUT/report.xml"
+fi
 
 if [[ "$RESULT" -ne 0 && "$RETRIES" -gt 0 && -f "$REPORT" ]]; then
   FAILED=()

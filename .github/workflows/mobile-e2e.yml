@@ -3,11 +3,32 @@ name: Mobile E2E
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [staging]
+    paths:
+      - apps/mobile/**
+      - packages/core/**
+      - packages/food-icons/**
+      - patches/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .node-version
+      - scripts/qa/**
+      - scripts/dev/sample/**
+      - scripts/ci/find-artifact.sh
+      - .github/workflows/mobile-e2e.yml
+      - .github/actions/ios-sim-app/**
   workflow_dispatch:
+    inputs:
+      reuse_from:
+        description: Branch whose green run of the same app files counts for this one (empty runs everything)
+        required: false
+        default: ''
 
 concurrency:
   group: mobile-e2e-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -18,8 +39,14 @@ jobs:
     if: github.event_name != 'pull_request' || github.head_ref == 'staging'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     outputs:
       app: ${{ steps.diff.outputs.app }}
+      key: ${{ steps.diff.outputs.key }}
+      reused: ${{ steps.reuse.outputs.run }}
+      reuse-from: ${{ steps.diff.outputs.reuse-from }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -30,14 +57,22 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          REUSE_FROM: ${{ github.event_name == 'pull_request' && 'staging' || inputs.reuse_from }}
         run: |
+          APP_PATHS=(
+            apps/mobile packages/core packages/food-icons patches package.json pnpm-lock.yaml
+            pnpm-workspace.yaml .node-version scripts/qa scripts/dev/sample scripts/ci/find-artifact.sh
+            .github/workflows/mobile-e2e.yml .github/actions/ios-sim-app
+          )
+          KEY="$(git ls-tree -r HEAD -- "${APP_PATHS[@]}" | sha256sum | cut -c1-40)"
+          echo "Key of the app and test files: $KEY"
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+          echo "reuse-from=$REUSE_FROM" >> "$GITHUB_OUTPUT"
           if [[ "$EVENT" != pull_request ]]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          CHANGED="$(git diff --name-only "$BASE...$HEAD" -- \
-            apps/mobile packages/core pnpm-lock.yaml scripts/qa scripts/dev/sample \
-            .github/workflows/mobile-e2e.yml .github/actions/ios-sim-app)"
+          CHANGED="$(git diff --name-only "$BASE...$HEAD" -- "${APP_PATHS[@]}")"
           if [[ -n "$CHANGED" ]]; then
             printf 'App files changed:\n%s\n' "$CHANGED"
             echo "app=true" >> "$GITHUB_OUTPUT"
@@ -46,12 +81,34 @@ jobs:
             echo "app=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Look for a green run of the same files
+        id: reuse
+        if: steps.diff.outputs.app == 'true' && steps.diff.outputs.reuse-from != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ steps.diff.outputs.key }}
+          BRANCH: ${{ steps.diff.outputs.reuse-from }}
+        run: |
+          FOUND="$(scripts/ci/find-artifact.sh "e2e-passed-$KEY" "$BRANCH" .github/workflows/mobile-e2e.yml || true)"
+          if [[ -z "$FOUND" ]]; then
+            echo "No green run on $BRANCH has these exact app and test files, so the suite runs here."
+            exit 0
+          fi
+          read -r _ RUN <<<"$FOUND"
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN"
+          echo "Every flow already passed on $BRANCH with the same app and test files: $URL"
+          echo "Every flow already passed on \`$BRANCH\` with the same app and test files, so this run reuses [that result]($URL)." >> "$GITHUB_STEP_SUMMARY"
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build the iOS app
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.reused == ''
     runs-on: macos-26
     timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
     outputs:
       key: ${{ steps.app.outputs.key }}
     env:
@@ -64,6 +121,30 @@ jobs:
 
       - id: app
         uses: ./.github/actions/ios-sim-app
+        with:
+          reuse-from: ${{ needs.changes.outputs.reuse-from }}
+          github-token: ${{ github.token }}
+
+      - name: Restore the built app
+        if: github.event_name != 'pull_request' && steps.app.outputs.cached == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .context/app
+          key: ${{ steps.app.outputs.key }}
+          fail-on-cache-miss: true
+
+      - name: Pack the app for promotion PRs
+        if: github.event_name != 'pull_request'
+        run: tar -czf "$RUNNER_TEMP/app.tar.gz" -C .context app
+
+      - name: Upload the app for promotion PRs
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.app.outputs.key }}
+          path: ${{ runner.temp }}/app.tar.gz
+          retention-days: 30
+          compression-level: 0
 
   e2e:
     name: Maestro shard ${{ matrix.shard }}
@@ -73,12 +154,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(github.event_name == 'push' && '["1 2", "3 4"]' || '["1", "2", "3", "4"]') }}
     env:
       MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
       MAESTRO_VERSION: 2.12.1
-      SHARD_1_FLOWS: onboarding food-details menu-meals-and-dates
-      SHARD_2_FLOWS: favorites tabs settings
+      SHARD_1_FLOWS: onboarding tab-swipe tabs menu-search
+      SHARD_2_FLOWS: favorites no-menu-location map search
+      SHARD_3_FLOWS: sort changelog filters save-hold-and-select settings
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -125,11 +207,16 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          case "$SHARD" in
-            1) NAMES="$SHARD_1_FLOWS" ;;
-            2) NAMES="$SHARD_2_FLOWS" ;;
-            *) NAMES="$(ls apps/mobile/e2e/flows/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | grep -vxF -f <(tr ' ' '\n' <<<"$SHARD_1_FLOWS $SHARD_2_FLOWS") | tr '\n' ' ')" ;;
-          esac
+          LISTED="$SHARD_1_FLOWS $SHARD_2_FLOWS $SHARD_3_FLOWS"
+          NAMES=""
+          for group in $SHARD; do
+            case "$group" in
+              1) NAMES="$NAMES $SHARD_1_FLOWS" ;;
+              2) NAMES="$NAMES $SHARD_2_FLOWS" ;;
+              3) NAMES="$NAMES $SHARD_3_FLOWS" ;;
+              *) NAMES="$NAMES $(ls apps/mobile/e2e/flows/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | grep -vxF -f <(tr ' ' '\n' <<<"$LISTED") | tr '\n' ' ')" ;;
+            esac
+          done
           FLOWS=""
           for name in $NAMES; do
             [[ -f "apps/mobile/e2e/flows/$name.yaml" ]] || { echo "::error::No flow named $name"; exit 1; }
@@ -156,12 +243,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - env:
+      - id: result
+        env:
           CHANGES: ${{ needs.changes.result }}
+          REUSED: ${{ needs.changes.outputs.reused }}
           BUILD: ${{ needs.build.result }}
           E2E: ${{ needs.e2e.result }}
         run: |
-          echo "changes=$CHANGES build=$BUILD e2e=$E2E"
+          echo "changes=$CHANGES reused=$REUSED build=$BUILD e2e=$E2E"
           if [[ "$CHANGES" == failure ]]; then exit 1; fi
+          if [[ -n "$REUSED" ]]; then
+            echo "Passed on run $REUSED with the same app and test files."
+            exit 0
+          fi
           if [[ "$BUILD" == skipped ]]; then exit 0; fi
           [[ "$BUILD" == success && "$E2E" == success ]]
+          echo "ran=true" >> "$GITHUB_OUTPUT"
+
+      - name: Record the pass for promotion PRs
+        if: steps.result.outputs.ran == 'true' && github.event_name != 'pull_request'
+        env:
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: echo "$URL" > "$RUNNER_TEMP/passed.txt"
+
+      - name: Upload the pass for promotion PRs
+        if: steps.result.outputs.ran == 'true' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: e2e-passed-${{ needs.changes.outputs.key }}
+          path: ${{ runner.temp }}/passed.txt
+          retention-days: 30

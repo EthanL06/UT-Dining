@@ -84,6 +84,10 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: scripts/dev/sim-lease-test.sh
 
+      - name: Dependency scope tests
+        if: steps.scope.outputs.docs_only != 'true'
+        run: node --test 'scripts/ci/*.test.mjs'
+
       - name: No unused files, exports or dependencies
         if: steps.scope.outputs.docs_only != 'true'
         run: pnpm knip --no-progress --no-config-hints
