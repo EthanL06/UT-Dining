@@ -8,7 +8,6 @@ export const whatsNew21: Post = {
   dek: 'Ratings, allergy warnings, widgets and more.',
   category: 'Update',
   date: '2026-12-04',
-  draft: true,
   cover: {
     kind: 'phone',
     tone: 'accent',

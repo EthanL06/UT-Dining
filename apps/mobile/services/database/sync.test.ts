@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import type { MenuDayVersions } from '@ut-dining/core';
 import { drizzle } from 'drizzle-orm/sqlite-proxy';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as schema from './schema';
 
 const { DatabaseSync } = await import('node:sqlite');
@@ -234,6 +234,8 @@ const sync = async (
 };
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-03T12:00:00-06:00'));
   nextId = 1;
   state.sqlite = openCache();
   state.menuDayRequests = [];
@@ -246,6 +248,10 @@ beforeEach(() => {
     menuDay('2026-12-04', 'j2', ['Curry']),
     menuDay('2026-12-04', 'jcl', ['Ramen']),
   ];
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('syncCacheWithSupabase', () => {

@@ -13,7 +13,6 @@ export const favoriteAlerts: Post = {
   dek: 'Never miss your favorite again.',
   category: 'How to',
   date: '2026-12-03',
-  draft: true,
   cover: { kind: 'notification', tone: 'accent', ...alert },
   body: {
     kind: 'steps',
