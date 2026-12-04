@@ -154,7 +154,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(github.event_name == 'push' && '["1 2", "3 4"]' || '["1", "2", "3", "4"]') }}
     env:
       MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
       MAESTRO_VERSION: 2.12.1
@@ -208,12 +208,15 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           LISTED="$SHARD_1_FLOWS $SHARD_2_FLOWS $SHARD_3_FLOWS"
-          case "$SHARD" in
-            1) NAMES="$SHARD_1_FLOWS" ;;
-            2) NAMES="$SHARD_2_FLOWS" ;;
-            3) NAMES="$SHARD_3_FLOWS" ;;
-            *) NAMES="$(ls apps/mobile/e2e/flows/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | grep -vxF -f <(tr ' ' '\n' <<<"$LISTED") | tr '\n' ' ')" ;;
-          esac
+          NAMES=""
+          for group in $SHARD; do
+            case "$group" in
+              1) NAMES="$NAMES $SHARD_1_FLOWS" ;;
+              2) NAMES="$NAMES $SHARD_2_FLOWS" ;;
+              3) NAMES="$NAMES $SHARD_3_FLOWS" ;;
+              *) NAMES="$NAMES $(ls apps/mobile/e2e/flows/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | grep -vxF -f <(tr ' ' '\n' <<<"$LISTED") | tr '\n' ' ')" ;;
+            esac
+          done
           FLOWS=""
           for name in $NAMES; do
             [[ -f "apps/mobile/e2e/flows/$name.yaml" ]] || { echo "::error::No flow named $name"; exit 1; }
