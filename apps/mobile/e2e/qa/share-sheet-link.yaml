@@ -18,6 +18,7 @@ tags:
     timeout: 10000
 - takeScreenshot: share-sheet-open
 - openLink: ut-dining://shared?path=%2Fplace%2Fj2-dining%2F
+- runFlow: ../subflows/dismiss-alerts.yaml
 - extendedWaitUntil:
     notVisible:
       id: share-card
