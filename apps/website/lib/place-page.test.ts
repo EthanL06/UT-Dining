@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   buildPlacePage,
   buildPlacePages,
+  hourRanges,
+  nearbyPlaces,
   type PlaceRow,
   placeDescription,
   placeStructuredData,
@@ -32,6 +34,8 @@ const j2: PlaceRow = {
   },
   meal_times: [{ name: 'Breakfast', start_time: 700, end_time: 1100 }],
   location_type: { name: 'Dining Hall' },
+  latitude: 30.2827,
+  longitude: -97.7371,
 };
 
 const menus: TodayMenuRow[] = [
@@ -114,43 +118,68 @@ describe('place copy', () => {
 });
 
 describe('placeStructuredData', () => {
-  it('describes a dining hall with its address and opening hours', () => {
+  it('describes a dining hall with its address, hours and breadcrumbs', () => {
     const page = buildPlacePage(j2, menus, now);
     if (!page) throw new Error('missing page');
-    const data = placeStructuredData(
-      page,
-      'https://utdining.app/place/j2-dining/',
-      'https://utdining.app/menus/?place=j2-dining',
-    );
-    expect(data['@type']).toBe('Restaurant');
-    expect(data.alternateName).toBe('J2');
-    expect(data.address).toEqual({
-      '@type': 'PostalAddress',
-      streetAddress: '201 E 21st St',
-      addressLocality: 'Austin',
-      addressRegion: 'TX',
-      postalCode: '78705',
-      addressCountry: 'US',
-    });
-    expect(data.openingHoursSpecification).toEqual([
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: 'https://schema.org/Friday',
-        opens: '07:00',
-        closes: '21:00',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: 'https://schema.org/Saturday',
-        opens: '09:00',
-        closes: '14:00',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: 'https://schema.org/Saturday',
-        opens: '16:30',
-        closes: '23:59',
-      },
+    const url = 'https://utdining.app/place/j2-dining/';
+    const data = placeStructuredData(page, url, 'https://utdining.app/menus/?place=j2-dining', [
+      { name: 'Menus', url: 'https://utdining.app/menus/' },
+      { name: 'J2 Dining', url },
     ]);
+    const [place, breadcrumbs] = data['@graph'];
+    expect(place).toMatchObject({
+      '@type': 'Restaurant',
+      alternateName: 'J2',
+      geo: { '@type': 'GeoCoordinates', latitude: 30.2827, longitude: -97.7371 },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '201 E 21st St',
+        addressLocality: 'Austin',
+        addressRegion: 'TX',
+        postalCode: '78705',
+        addressCountry: 'US',
+      },
+      openingHoursSpecification: [
+        { dayOfWeek: 'https://schema.org/Friday', opens: '07:00', closes: '21:00' },
+        { dayOfWeek: 'https://schema.org/Saturday', opens: '09:00', closes: '14:00' },
+        { dayOfWeek: 'https://schema.org/Saturday', opens: '16:30', closes: '23:59' },
+      ],
+    });
+    expect(breadcrumbs).toEqual({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Menus', item: 'https://utdining.app/menus/' },
+        { '@type': 'ListItem', position: 2, name: 'J2 Dining', item: url },
+      ],
+    });
+  });
+});
+
+describe('nearbyPlaces', () => {
+  it('lists the closest other places first and skips places without a pin', () => {
+    const rows: PlaceRow[] = [
+      j2,
+      { ...j2, id: 'jcl', name: 'JCL Dining', latitude: 30.2828, longitude: -97.7372 },
+      { ...j2, id: 'kins', name: 'Kins Dining', latitude: 30.2905, longitude: -97.7404 },
+      { ...j2, id: 'far', name: 'Far Cafe', latitude: 30.3, longitude: -97.75 },
+      { ...j2, id: 'nopin', name: 'No Pin', latitude: null, longitude: null },
+    ];
+    const pages = buildPlacePages(rows, [], now);
+    const [first] = pages;
+    if (!first) throw new Error('missing page');
+    expect(nearbyPlaces(first, pages, 2).map((page) => page.name)).toEqual([
+      'JCL Dining',
+      'Kins Dining',
+    ]);
+  });
+});
+
+describe('hourRanges', () => {
+  it('splits several windows so each stays on one line', () => {
+    expect(hourRanges('06:30 AM to 10:00 AM, 05:00 PM to 10:00 PM')).toEqual([
+      '06:30 AM to 10:00 AM',
+      '05:00 PM to 10:00 PM',
+    ]);
+    expect(hourRanges('Closed today')).toEqual(['Closed today']);
   });
 });

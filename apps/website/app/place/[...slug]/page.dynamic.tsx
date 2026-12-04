@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { PlaceDetails } from '@/components/PlaceDetails';
 import { SiteFooter } from '@/components/SiteFooter';
-import { getPlacePage, placeMetadata } from '@/lib/place-pages';
+import { nearbyPlaces } from '@/lib/place-page';
+import { getPlacePage, getPlacePages, placeMetadata } from '@/lib/place-pages';
 
 export const revalidate = 300;
 
@@ -20,5 +21,11 @@ export const generateMetadata = async ({ params }: Props) => {
 export default async function Page({ params }: Props) {
   const page = await pageFor(params);
   if (!page) notFound();
-  return <PlaceDetails page={page} footer={<SiteFooter />} />;
+  return (
+    <PlaceDetails
+      page={page}
+      nearby={nearbyPlaces(page, await getPlacePages())}
+      footer={<SiteFooter />}
+    />
+  );
 }

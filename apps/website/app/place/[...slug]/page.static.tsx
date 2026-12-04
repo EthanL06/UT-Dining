@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { PlaceDetails } from '@/components/PlaceDetails';
 import { ShareShell } from '@/components/ShareShell';
 import { SiteFooter } from '@/components/SiteFooter';
+import { nearbyPlaces } from '@/lib/place-page';
 import { getPlacePage, getPlacePages, placeMetadata } from '@/lib/place-pages';
 
 export const dynamicParams = false;
@@ -26,5 +27,11 @@ export default async function Page({ params }: Props) {
   if (slug === SHELL) return <ShareShell footer={<SiteFooter />} />;
   const page = slug ? await getPlacePage(slug) : undefined;
   if (!page) notFound();
-  return <PlaceDetails page={page} footer={<SiteFooter />} />;
+  return (
+    <PlaceDetails
+      page={page}
+      nearby={nearbyPlaces(page, await getPlacePages())}
+      footer={<SiteFooter />}
+    />
+  );
 }

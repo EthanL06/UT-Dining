@@ -25,6 +25,8 @@ export type PlaceRow = {
   regular_service_hours: Hours;
   meal_times: MealTime[] | null;
   location_type: { name: string | null } | null;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export type TodayMenuRow = {
@@ -52,6 +54,7 @@ export type PlacePage = {
   meals: MealMenu[];
   hours: Hours;
   forceClosed: boolean;
+  geo: { latitude: number; longitude: number } | null;
 };
 
 const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -109,6 +112,10 @@ export const buildPlacePage = (
     meals: toMeals(menus.filter((menu) => menu.location_id === row.id)),
     hours: row.regular_service_hours,
     forceClosed,
+    geo:
+      typeof row.latitude === 'number' && typeof row.longitude === 'number'
+        ? { latitude: row.latitude, longitude: row.longitude }
+        : null,
   };
 };
 
@@ -125,6 +132,24 @@ export const buildPlacePages = (
     return true;
   });
 };
+
+const distance = (a: PlacePage['geo'], b: PlacePage['geo']) => {
+  if (!a || !b) return Number.POSITIVE_INFINITY;
+  const x = (b.longitude - a.longitude) * Math.cos(((a.latitude + b.latitude) * Math.PI) / 360);
+  const y = b.latitude - a.latitude;
+  return x * x + y * y;
+};
+
+export const nearbyPlaces = (page: PlacePage, pages: PlacePage[], count = 4): PlacePage[] =>
+  pages
+    .filter((other) => other.slug !== page.slug && other.geo)
+    .map((other) => ({ other, gap: distance(page.geo, other.geo) }))
+    .filter(({ gap }) => Number.isFinite(gap))
+    .sort((a, b) => a.gap - b.gap)
+    .slice(0, count)
+    .map(({ other }) => other);
+
+export const hourRanges = (hours: string): string[] => hours.split(', ');
 
 export const placePath = (page: Pick<PlacePage, 'slug'>) => `/place/${page.slug}/`;
 
@@ -178,8 +203,7 @@ const postalAddress = (address: string) => {
   };
 };
 
-export const placeStructuredData = (page: PlacePage, url: string, menuUrl: string) => ({
-  '@context': 'https://schema.org',
+const placeEntity = (page: PlacePage, url: string, menuUrl: string) => ({
   '@type': page.kind === 'dining-hall' ? 'Restaurant' : 'FoodEstablishment',
   '@id': `${url}#place`,
   name: page.name,
@@ -188,6 +212,7 @@ export const placeStructuredData = (page: PlacePage, url: string, menuUrl: strin
   url,
   ...(page.address ? { address: postalAddress(page.address) } : {}),
   ...(page.hasMenus ? { hasMenu: menuUrl } : {}),
+  ...(page.geo ? { geo: { '@type': 'GeoCoordinates', ...page.geo } } : {}),
   openingHoursSpecification: WEEKDAYS_FROM_MONDAY.flatMap((day) =>
     (getOpenRanges(page.hours, day) ?? []).map((range) => ({
       '@type': 'OpeningHoursSpecification',
@@ -196,4 +221,27 @@ export const placeStructuredData = (page: PlacePage, url: string, menuUrl: strin
       closes: schemaTime(range.close),
     })),
   ),
+});
+
+export type Crumb = { name: string; url: string };
+
+export const placeStructuredData = (
+  page: PlacePage,
+  url: string,
+  menuUrl: string,
+  crumbs: Crumb[],
+) => ({
+  '@context': 'https://schema.org',
+  '@graph': [
+    placeEntity(page, url, menuUrl),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: crumb.name,
+        item: crumb.url,
+      })),
+    },
+  ],
 });

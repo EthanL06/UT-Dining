@@ -2,10 +2,11 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JsonLd } from '@/components/JsonLd';
 import { GetTheApp, MenuBody, menusHref } from '@/components/SharePage';
+import { HoursText } from '@/components/ui/HoursText';
 import { type PlacePage, placeDay, placePath, placeStructuredData } from '@/lib/place-page';
 import { absoluteUrl } from '@/lib/site';
 
-const Row = ({ label, value, strong }: { label: string; value: string; strong?: boolean }) => (
+const Row = ({ label, value, strong }: { label: string; value: ReactNode; strong?: boolean }) => (
   <div className="flex items-center justify-between gap-4 px-4 py-3">
     <span className={strong ? 'text-[16px] font-semibold' : 'text-[16px]'}>{label}</span>
     <span className="text-muted text-right text-[15px]">{value}</span>
@@ -41,19 +42,38 @@ const TodayMenu = ({ page }: { page: PlacePage }) => {
   );
 };
 
-export function PlaceDetails({ page, footer }: { page: PlacePage; footer: ReactNode }) {
+export function PlaceDetails({
+  page,
+  nearby,
+  footer,
+}: {
+  page: PlacePage;
+  nearby: PlacePage[];
+  footer: ReactNode;
+}) {
   const url = absoluteUrl(placePath(page));
   const menuUrl = absoluteUrl(menusHref(page));
+  const crumbs = [
+    { name: 'UT Dining', url: absoluteUrl('/') },
+    { name: 'Menus', url: absoluteUrl('/menus/') },
+    { name: page.name, url },
+  ];
   return (
     <div className="min-h-screen">
-      <JsonLd data={placeStructuredData(page, url, menuUrl)} />
+      <JsonLd data={placeStructuredData(page, url, menuUrl, crumbs)} />
       <main className="mx-auto flex max-w-xl flex-col gap-8 px-6 pt-8 pb-16">
         <div className="flex flex-col gap-3">
           <div>
-            <p className="text-muted text-[15px]">{placeDay(page)}</p>
+            <nav aria-label="Breadcrumb" className="text-muted text-sm">
+              <Link href="/menus/" className="hover:text-accent-text">
+                Menus
+              </Link>{' '}
+              / {page.name}
+            </nav>
             <h1 className="mt-1 text-[34px] leading-tight font-bold tracking-[-0.02em]">
               {page.name}
             </h1>
+            <p className="text-muted mt-1 text-[15px]">{placeDay(page)}</p>
           </div>
           {page.description && (
             <p className="text-muted text-[16px] leading-relaxed whitespace-pre-line">
@@ -63,7 +83,7 @@ export function PlaceDetails({ page, footer }: { page: PlacePage; footer: ReactN
         </div>
 
         <div className="bg-tile divide-line divide-y rounded-[22px]">
-          <Row label="Today" value={page.todayHours} strong />
+          <Row label="Today" value={<HoursText hours={page.todayHours} />} strong />
           {page.address && <Row label="Address" value={page.address} />}
         </div>
 
@@ -82,7 +102,12 @@ export function PlaceDetails({ page, footer }: { page: PlacePage; footer: ReactN
         <Section title="Hours">
           <div className="bg-tile divide-line divide-y rounded-[22px]">
             {page.week.map((day) => (
-              <Row key={day.day} label={day.label} value={day.hours} strong={day.today} />
+              <Row
+                key={day.day}
+                label={day.label}
+                value={<HoursText hours={day.hours} />}
+                strong={day.today}
+              />
             ))}
           </div>
         </Section>
@@ -94,6 +119,26 @@ export function PlaceDetails({ page, footer }: { page: PlacePage; footer: ReactN
                 <Row key={meal.name} label={meal.name} value={meal.hours} />
               ))}
             </div>
+          </Section>
+        )}
+
+        {nearby.length > 0 && (
+          <Section title="Nearby">
+            <ul className="bg-tile divide-line divide-y rounded-[22px]">
+              {nearby.map((place) => (
+                <li key={place.slug} className="flex flex-col px-4 py-3">
+                  <Link
+                    href={placePath(place)}
+                    className="hover:text-accent-text self-start text-[16px] font-semibold"
+                  >
+                    {place.name}
+                  </Link>
+                  <span className="text-muted text-[14px]">
+                    Today: <HoursText hours={place.todayHours} />
+                  </span>
+                </li>
+              ))}
+            </ul>
           </Section>
         )}
 

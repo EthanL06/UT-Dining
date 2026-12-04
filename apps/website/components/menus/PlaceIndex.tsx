@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HoursText } from '@/components/ui/HoursText';
 import { type PlacePage, placePath } from '@/lib/place-page';
 
 const GROUPS = [
@@ -28,7 +29,9 @@ export function PlaceIndex({ places }: { places: PlacePage[] }) {
                   >
                     {place.hasMenus ? `${place.name} Menu` : place.name}
                   </Link>
-                  <span className="text-muted text-[14px]">Today: {place.todayHours}</span>
+                  <span className="text-muted text-[14px]">
+                    Today: <HoursText hours={place.todayHours} />
+                  </span>
                 </li>
               ))}
             </ul>

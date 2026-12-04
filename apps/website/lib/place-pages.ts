@@ -14,7 +14,7 @@ import { rest } from '@/lib/share-data';
 import { APP_STORE_ID, absoluteUrl, pageMetadata } from '@/lib/site';
 
 const PLACE_SELECT =
-  'id,name,colloquial_name,description,address,has_menus,force_close,regular_service_hours,meal_times,location_type(name)';
+  'id,name,colloquial_name,description,address,has_menus,force_close,regular_service_hours,meal_times,latitude,longitude,location_type(name)';
 
 export const getPlacePages = cache(async (): Promise<PlacePage[]> => {
   const now = toCentralTime();

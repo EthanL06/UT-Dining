@@ -2,6 +2,7 @@ import { placeShareTarget, sharePath } from '@ut-dining/core';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AppStoreButton } from '@/components/AppStoreButton';
+import { HoursText } from '@/components/ui/HoursText';
 import {
   type Dish,
   formatDay,
@@ -71,7 +72,9 @@ const PlaceBody = ({ place, note }: { place: Place; note: string | null }) => (
     <div className="bg-tile divide-line divide-y rounded-[22px]">
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <span className="text-[16px]">Today</span>
-        <span className="text-muted text-right text-[15px]">{place.todayHours}</span>
+        <span className="text-muted text-right text-[15px]">
+          <HoursText hours={place.todayHours} />
+        </span>
       </div>
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <span className="text-[16px]">Address</span>
