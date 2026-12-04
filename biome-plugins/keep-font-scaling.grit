@@ -1,0 +1,5 @@
+language js
+
+`allowFontScaling={false}` as $attribute where {
+  register_diagnostic(span=$attribute, message="Text follows Dynamic Type. Pick a variant from ~/components/ui/Text and let it scale instead of turning font scaling off.", severity="error")
+}

@@ -1,0 +1,11 @@
+language js
+
+or {
+  `process.env.VERCEL_ENV` as $env where {
+    register_diagnostic(span=$env, message="Read the environment through siteEnvironment() in lib/environment.ts. Cloudflare builds set WEBSITE_ENV, not VERCEL_ENV.", severity="error")
+  },
+  `import $clause from $source` as $import where {
+    $source <: r"['\"](?:node:)?fs(?:/promises)?['\"]",
+    register_diagnostic(span=$import, message="The website runs on Cloudflare Workers, which have no file system. Import the file instead (.md files import as strings, see app/privacy-policy/page.tsx).", severity="error")
+  }
+}
