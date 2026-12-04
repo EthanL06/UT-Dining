@@ -556,25 +556,31 @@ export type Database = {
       };
       menu: {
         Row: {
+          content_hash: string | null;
           date: string;
           id: number;
           location_id: string | null;
           name: string | null;
+          scraped_at: string | null;
           updated_at: string | null;
         };
         ComputedFields: never;
         Insert: {
+          content_hash?: string | null;
           date: string;
           id?: number;
           location_id?: string | null;
           name?: string | null;
+          scraped_at?: string | null;
           updated_at?: string | null;
         };
         Update: {
+          content_hash?: string | null;
           date?: string;
           id?: number;
           location_id?: string | null;
           name?: string | null;
+          scraped_at?: string | null;
           updated_at?: string | null;
         };
         Relationships: [
