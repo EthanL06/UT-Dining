@@ -39,6 +39,9 @@ scripts/dev/check-state-machines.sh || failed=1
 step "UI rules"
 scripts/dev/check-ui-rules.sh || failed=1
 
+step "Repo rules"
+scripts/dev/check-repo-rules.sh || failed=1
+
 step "Unused files, exports and dependencies"
 pnpm exec knip --no-progress --no-config-hints || failed=1
 
@@ -62,7 +65,7 @@ has '^supabase/migrations/' && hint "migration changed: verifier-data skill, the
 has '^supabase/functions/' && hint "edge function changed: deploy to dev only (supabase functions deploy <name> --project-ref bdnlfwyfgvaployvrivk); prod deploys happen with the cutover"
 has '^apps/scraper/' && hint "scraper changed: verifier-data skill step 5 (one day against local Supabase)"
 has '^(apps/dashboard|apps/website|packages/)|^pnpm-lock.yaml$' && hint "web app or package changed: make build, then the verifier-browser skill for UI changes"
-has '^apps/mobile/(app|components)/' && hint "mobile UI changed: verifier-mobile skill (macOS) or the screenshots described in apps/mobile/AGENTS.md"
+has '^apps/mobile/(app|components)/' && hint "mobile UI changed: screenshots on a Simulator (make pr-screenshots, runbook: Screenshots)"
 has '^apps/mobile/(app\.config\.js|eas\.json|package\.json)$' && hint "native config changed: needs a new development build before it can be verified"
 [[ $hinted -eq 1 ]] || note "nothing else for this diff"
 

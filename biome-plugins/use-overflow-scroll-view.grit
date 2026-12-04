@@ -1,0 +1,12 @@
+language js
+
+or {
+  `<ScrollView $attributes>$children</ScrollView>` as $element where {
+    not $attributes <: contains `horizontal`,
+    register_diagnostic(span=$element, message="Vertical scrolling goes through OverflowScrollView from ~/components/ui/OverflowScrollView, which scrolls only when content overflows and draws a divider under a pinned header. Horizontal chip rows may keep ScrollView with horizontal.", severity="error")
+  },
+  `<ScrollView $attributes />` as $element where {
+    not $attributes <: contains `horizontal`,
+    register_diagnostic(span=$element, message="Vertical scrolling goes through OverflowScrollView from ~/components/ui/OverflowScrollView, which scrolls only when content overflows and draws a divider under a pinned header. Horizontal chip rows may keep ScrollView with horizontal.", severity="error")
+  }
+}
