@@ -2,7 +2,7 @@ import { ShareRoute, type ShareRouteProps, shareMetadata } from '@/lib/share-pag
 
 export const revalidate = 300;
 
-export const generateMetadata = ({ params }: ShareRouteProps) => shareMetadata('dish', params);
+export const generateMetadata = (props: ShareRouteProps) => shareMetadata('dish', props);
 
 export default function Page({ params }: ShareRouteProps) {
   return <ShareRoute kind="dish" params={params} />;

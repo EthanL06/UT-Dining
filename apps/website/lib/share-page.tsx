@@ -1,4 +1,4 @@
-import { parseSharePath, type ShareTarget } from '@ut-dining/core';
+import { parseShareLook, parseSharePath, type ShareTarget } from '@ut-dining/core';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SharePage } from '@/components/SharePage';
@@ -8,18 +8,25 @@ import { shareMeta } from '@/lib/share-meta';
 import { APP_STORE_ID, SITE_NAME, SITE_URL } from '@/lib/site';
 
 type Kind = ShareTarget['kind'];
-type Props = { params: Promise<{ slug: string[] }> };
+type Props = {
+  params: Promise<{ slug: string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const targetFor = async (kind: Kind, params: Props['params']) => {
   const { slug } = await params;
   return parseSharePath(`/${kind}/${slug.join('/')}`);
 };
 
-export const shareMetadata = async (kind: Kind, params: Props['params']): Promise<Metadata> => {
+export const shareMetadata = async (
+  kind: Kind,
+  { params, searchParams }: Props,
+): Promise<Metadata> => {
   const target = await targetFor(kind, params);
   if (!target) return {};
-  const view = await getShareView(target);
-  const { title, description, url, image } = shareMeta(target, view, SITE_URL);
+  const [view, search] = await Promise.all([getShareView(target), searchParams]);
+  const look = parseShareLook(typeof search.look === 'string' ? search.look : null);
+  const { title, description, url, image } = shareMeta(target, view, SITE_URL, look);
   const images = [{ url: image, width: 1200, height: 630, alt: title }];
   return {
     title,
