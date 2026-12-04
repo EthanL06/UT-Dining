@@ -1,7 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
-import { SheetManager } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { SkeletonBar, SkeletonGroupedSection, SkeletonPulse } from '~/components/ui/Skeleton';
@@ -32,10 +31,6 @@ export default function SharedLink() {
   const resolution = useShareLink(target);
   const opened = useRef(false);
   const missing = resolution.status === 'missing';
-
-  useEffect(() => {
-    SheetManager.hideAll('share');
-  }, []);
 
   useEffect(() => {
     if (resolution.status !== 'ready' || opened.current) return;

@@ -51,7 +51,7 @@ export const RULES: FlowRule[] = [
   },
   {
     match:
-      /^apps\/mobile\/(app\/shared\.tsx|components\/sheets\/ShareSheet|components\/share\/|utils\/shareLink)/,
+      /^apps\/mobile\/(app\/shared\.tsx|app\/_layout\.tsx|hooks\/useCloseShareSheetOnLink|components\/sheets\/ShareSheet|components\/share\/|utils\/shareLink)/,
     flows: ['share-sheet-link'],
   },
 ];
