@@ -7,8 +7,20 @@ export const fetchFavoriteAlertStatus = async (): Promise<FavoriteAlertStatus | 
   return (data ?? { latest: null }) as unknown as FavoriteAlertStatus;
 };
 
-export const fetchDishScores = async (): Promise<AdminDishScoreRow[]> => {
-  const { data, error } = await adminClient.rpc('admin_dish_scores');
-  if (error) throw new Error(error.message);
-  return data ?? [];
+export const fetchDishScores = async (): Promise<{
+  rows: AdminDishScoreRow[];
+  minRatings: number;
+}> => {
+  const [scores, settings] = await Promise.all([
+    adminClient.rpc('admin_dish_scores'),
+    adminClient
+      .from('app_information')
+      .select('min_dish_ratings')
+      .order('created_at')
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (scores.error) throw new Error(scores.error.message);
+  if (settings.error) throw new Error(settings.error.message);
+  return { rows: scores.data ?? [], minRatings: settings.data?.min_dish_ratings ?? 1 };
 };

@@ -10,7 +10,6 @@ export type DishRatingView =
 
 export type MenuScoreView = { kind: 'none' } | { kind: 'score'; percent: number };
 
-export const MIN_RATINGS = 10;
 export const MENU_SCORE_FLOOR = 50;
 
 export const normalizeDishName = (name: string): string =>
@@ -18,6 +17,14 @@ export const normalizeDishName = (name: string): string =>
 
 export const dishScoreKey = (locationId: string, dishName: string): string =>
   `${locationId}|${normalizeDishName(dishName)}`;
+
+export const rankedFooter = (minRatings: number): string =>
+  minRatings === 1
+    ? 'Dishes with at least one counted vote.'
+    : `Dishes with ${minRatings} or more counted votes.`;
+
+export const ratingCount = (total: number): string =>
+  `${total} ${total === 1 ? 'rating' : 'ratings'}`;
 
 export const likedPercent = (score: DishScore): number =>
   score.total > 0 ? Math.round((score.liked / score.total) * 100) : 0;
@@ -33,7 +40,7 @@ export const dishRatingView = (input: {
 }): DishRatingView => {
   if (!canRateDish(input.menuDate, input.today)) return { kind: 'unavailable' };
   if (!input.scoresLoaded) return { kind: 'loading' };
-  if (!input.score || input.score.total < MIN_RATINGS) return { kind: 'few', vote: input.vote };
+  if (!input.score || input.score.total === 0) return { kind: 'few', vote: input.vote };
   return {
     kind: 'scored',
     percent: likedPercent(input.score),
@@ -43,7 +50,7 @@ export const dishRatingView = (input: {
 };
 
 export const menuScoreView = (score: DishScore | undefined): MenuScoreView => {
-  if (!score || score.total < MIN_RATINGS) return { kind: 'none' };
+  if (!score || score.total === 0) return { kind: 'none' };
   const percent = likedPercent(score);
   if (percent < MENU_SCORE_FLOOR) return { kind: 'none' };
   return { kind: 'score', percent };
@@ -87,9 +94,12 @@ export const REPORT_LIST_SIZE = 10;
 export const SWING_MIN_LAST_DAY = 5;
 export const SWING_MIN_CHANGE = 15;
 
-export const dishRatingsReport = (rows: readonly AdminDishScoreRow[]): DishRatingsReport => {
+export const dishRatingsReport = (
+  rows: readonly AdminDishScoreRow[],
+  minRatings: number,
+): DishRatingsReport => {
   const ranked = rows
-    .filter((row) => row.total >= MIN_RATINGS)
+    .filter((row) => row.total >= minRatings)
     .map((row) => ({
       key: `${row.location_id}|${row.dish}`,
       place: row.location_name,
@@ -100,7 +110,7 @@ export const dishRatingsReport = (rows: readonly AdminDishScoreRow[]): DishRatin
   const byPercent = (direction: 1 | -1) => (a: RankedDish, b: RankedDish) =>
     direction * (b.percent - a.percent) || b.total - a.total || a.dish.localeCompare(b.dish);
   const swings = rows
-    .filter((row) => row.total >= MIN_RATINGS && row.total_last_day >= SWING_MIN_LAST_DAY)
+    .filter((row) => row.total >= minRatings && row.total_last_day >= SWING_MIN_LAST_DAY)
     .map((row) => {
       const percent = likedPercent(row);
       const lastDayPercent = likedPercent({ liked: row.liked_last_day, total: row.total_last_day });
@@ -124,22 +134,5 @@ export const dishRatingsReport = (rows: readonly AdminDishScoreRow[]): DishRatin
     mostLiked: [...ranked].sort(byPercent(1)).slice(0, REPORT_LIST_SIZE),
     leastLiked: [...ranked].sort(byPercent(-1)).slice(0, REPORT_LIST_SIZE),
     swings: swings.slice(0, REPORT_LIST_SIZE),
-  };
-};
-
-export const OWN_VOTE_COUNTS_AFTER_MS = 24 * 60 * 60 * 1000;
-
-export const ownVoteCounted = (accountCreatedAt: number | null, now: number): boolean =>
-  accountCreatedAt !== null && now - accountCreatedAt > OWN_VOTE_COUNTS_AFTER_MS;
-
-export const withOwnVote = (
-  score: DishScore | undefined,
-  vote: DishVote | null,
-  counted: boolean,
-): DishScore | undefined => {
-  if (counted || vote === null) return score;
-  return {
-    liked: (score?.liked ?? 0) + (vote === 1 ? 1 : 0),
-    total: (score?.total ?? 0) + 1,
   };
 };

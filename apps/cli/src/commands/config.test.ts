@@ -49,6 +49,13 @@ describe('config commands', () => {
     expect(saved(fake).app_version).toBe('2.1.0');
   });
 
+  it('sets the votes a dish needs before its score shows', async () => {
+    const fake = seed();
+    expect(await failure(run(fake, 'config', 'set-min-ratings', '0'))).toContain('1 or more');
+    await run(fake, 'config', 'set-min-ratings', '3');
+    expect(saved(fake).min_dish_ratings).toBe(3);
+  });
+
   it('lists support links in order and adds one at a position', async () => {
     const fake = seed();
     const { data } = await run(fake, 'support-links', 'list');
