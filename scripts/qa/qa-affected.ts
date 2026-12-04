@@ -49,6 +49,11 @@ export const RULES: FlowRule[] = [
       /^apps\/mobile\/(app\/food\/|app\/location_generic\/|hooks\/(useFoodData|useLocationDetails))/,
     flows: ['missing-screens'],
   },
+  {
+    match:
+      /^apps\/mobile\/(app\/shared\.tsx|components\/sheets\/ShareSheet|components\/share\/|utils\/shareLink)/,
+    flows: ['share-sheet-link'],
+  },
 ];
 
 const IGNORED = /(\.test\.ts$|\.md$|^apps\/mobile\/e2e\/(?!qa\/)|^apps\/mobile\/drizzle\/meta\/)/;

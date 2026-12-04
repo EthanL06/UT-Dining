@@ -1,0 +1,25 @@
+appId: com.ethanl06.ut-dining.dev
+name: Opening a shared link closes the share sheet
+tags:
+  - qa
+---
+- runFlow: subflows/start-at.yaml
+- openLink: ut-dining://location/J2%20Dining
+- runFlow: ../subflows/dismiss-alerts.yaml
+- extendedWaitUntil:
+    visible:
+      id: location-share-button
+    timeout: 15000
+- tapOn:
+    id: location-share-button
+- extendedWaitUntil:
+    visible:
+      id: share-card
+    timeout: 10000
+- takeScreenshot: share-sheet-open
+- openLink: ut-dining://shared?path=%2Fplace%2Fj2-dining%2F
+- extendedWaitUntil:
+    notVisible:
+      id: share-card
+    timeout: 10000
+- takeScreenshot: share-sheet-closed-after-link
