@@ -1,0 +1,11 @@
+language js
+
+JsxAttribute() as $attribute where {
+  $attribute <: r"className=.*",
+  $attribute <: within or {
+    JsxSelfClosingElement(name=$tag),
+    JsxOpeningElement(name=$tag)
+  },
+  $tag <: r"Animated\..*",
+  register_diagnostic(span=$attribute, message="NativeWind does not style Reanimated views, so this className is ignored. Put the layout in style, or wrap the Animated view in a View that takes the className.", severity="error")
+}
