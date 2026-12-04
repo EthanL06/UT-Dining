@@ -1,20 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { relative } from 'node:path';
+import { appScope } from './ci/deps-scope.mjs';
 
 const BUILD = 1;
 const SKIP = 0;
 
-const ROOT_FILES = [
-  'package.json',
-  'pnpm-lock.yaml',
-  'pnpm-workspace.yaml',
-  'turbo.json',
-  '.node-version',
-  '.npmrc',
-  'scripts/vercel-ignore.mjs',
-];
-const ROOT_DIRS = ['patches/'];
 const ALWAYS_PREVIEW_BRANCHES = ['staging'];
 const FALLBACK_BASE_BRANCH = 'staging';
 const FORK_SEARCH_DEPTH = 200;
@@ -91,46 +81,6 @@ const resolveBase = (root, env, log) => {
   return null;
 };
 
-const workspaceDirs = (root) => {
-  const dirs = new Map();
-  for (const group of ['apps', 'packages']) {
-    const groupDir = join(root, group);
-    if (!existsSync(groupDir)) continue;
-    for (const entry of readdirSync(groupDir, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      const manifest = join(groupDir, entry.name, 'package.json');
-      if (!existsSync(manifest)) continue;
-      const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
-      dirs.set(pkg.name, { dir: `${group}/${entry.name}/`, pkg });
-    }
-  }
-  return dirs;
-};
-
-export const relevantDirs = (root, appDir) => {
-  const workspaces = workspaceDirs(root);
-  const appPkg = JSON.parse(readFileSync(join(root, appDir, 'package.json'), 'utf8'));
-  const seen = new Set([`${appDir.replace(/\/?$/, '/')}`]);
-  const queue = [appPkg];
-  while (queue.length > 0) {
-    const pkg = queue.shift();
-    const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
-    for (const [name, version] of Object.entries(deps)) {
-      if (!String(version).startsWith('workspace:')) continue;
-      const workspace = workspaces.get(name);
-      if (!workspace || seen.has(workspace.dir)) continue;
-      seen.add(workspace.dir);
-      queue.push(workspace.pkg);
-    }
-  }
-  return [...seen].sort();
-};
-
-export const isRelevant = (file, dirs) =>
-  ROOT_FILES.includes(file) ||
-  ROOT_DIRS.some((dir) => file.startsWith(dir)) ||
-  dirs.some((dir) => file.startsWith(dir));
-
 export const decide = ({ root, appDir, env, log = console.log }) => {
   if (!env.VERCEL) {
     log('Not running on Vercel, building');
@@ -160,14 +110,9 @@ export const decide = ({ root, appDir, env, log = console.log }) => {
     return BUILD;
   }
 
-  const dirs = relevantDirs(root, appDir);
-  const hits = changed.filter((file) => isRelevant(file, dirs));
-  if (hits.length === 0) {
-    log(`Skipping: none of ${changed.length} changed files affect ${dirs.join(', ')}`);
-    return SKIP;
-  }
-  log(`Building: ${hits.length} changed files affect this app, for example ${hits[0]}`);
-  return BUILD;
+  const result = appScope({ root, base, appDir, changed });
+  log(`${result.affected ? 'Building' : 'Skipping'}: ${result.reason}`);
+  return result.affected ? BUILD : SKIP;
 };
 
 const isMain = process.argv[1] && import.meta.filename === process.argv[1];
