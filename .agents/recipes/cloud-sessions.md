@@ -52,3 +52,8 @@ The container has no iOS Simulator. Screenshots of the iOS app come from Ethan's
 The Database workflow also runs on every push to `staging`, so drift from two PRs that merged one after the other shows up there; fix it with the same steps in a new PR.
 
 Migration file names start with a timestamp and run in that order. When `staging` gained a migration with a later timestamp than yours, and yours depends on it, rename yours with `make db-new` and move the SQL, before the PR merges. A migration already on `staging` is never edited or renamed.
+
+## Known noise
+
+- `make db-types` with some Supabase CLI versions adds `ComputedFields: never`, so the diff is never empty even with no schema change; `make db-check` decides whether the types are current.
+- Turborepo warns "no output files found" for `test` tasks. It is harmless.

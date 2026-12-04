@@ -39,6 +39,9 @@ scripts/dev/check-state-machines.sh || failed=1
 step "UI rules"
 scripts/dev/check-ui-rules.sh || failed=1
 
+step "Repo rules"
+scripts/dev/check-repo-rules.sh || failed=1
+
 step "Unused files, exports and dependencies"
 pnpm exec knip --no-progress --no-config-hints || failed=1
 

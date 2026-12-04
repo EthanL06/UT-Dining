@@ -1,0 +1,7 @@
+language js
+
+`import $clause from $source` as $import where {
+  $source <: r"['\"](?:react-native-view-shot|expo-clipboard|expo-media-library(?:/.*)?)['\"]",
+  not $import <: r"^import\s+type\s[\s\S]*",
+  register_diagnostic(span=$import, message="App Store binaries older than 2.1 lack this native module and take OTA updates. Load it with await import() inside services/share/shareActions.ts, after shareAbilities checks it exists.", severity="error")
+}
