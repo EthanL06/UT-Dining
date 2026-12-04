@@ -67,6 +67,12 @@ Decide with one question: did the iOS fingerprint change? It changes with native
 - Prod hotfix ahead of a promotion (Ethan's OK, for example #347 for egress): first compare prod's live function bodies with the repo (`md5` of `prosrc` without whitespace, read-only in the prod SQL editor), then paste the migration into the prod SQL editor. Write it to be re-runnable (`if not exists`, `create or replace`), so the cutover `db push` applies it again harmlessly.
 - Production (ref `yrmylgizphirqqkzgbth`): needs Ethan's OK for each change. Show him `supabase db push --dry-run` against the prod link (the exact list of migrations), wait for his yes, apply in timestamp order, then check the app and dashboard still load. Prod migrations go in before the code that needs them reaches `main`; pending ones are listed in PR #25.
 
+## Edge functions on production
+
+- Deploy from GitHub, no Mac needed: Actions > "Deploy edge functions" (`functions-deploy.yml`) > Run workflow on `main`, with the names separated by spaces (`admin-tools manual-push-notification`). It refuses any other branch, checks each name against `supabase/functions/`, deploys with the CLI's server-side bundling (`--use-api`, no Docker) to `yrmylgizphirqqkzgbth`, and lists the live functions at the end. It needs the `SUPABASE_PROD_ACCESS_TOKEN` repository secret, a personal access token of the prod Supabase account that Ethan adds.
+- Each run changes production, so it needs Ethan's OK first. It deploys what `main` has, so a function change reaches prod only after the promotion that carries it.
+- Dev functions still deploy by hand: `supabase functions deploy <name> --project-ref bdnlfwyfgvaployvrivk`.
+
 ## Scheduled scrapes
 
 - GitHub's `schedule` trigger is best effort, and in this repo it drops or delays runs by hours (2026-11-30: the 07:00 UTC prod scrape never fired, the 15:17 one started at 20:04, the every-10-minutes status snapshot ran 3 times in a day). So Supabase starts the scrapes: pg_cron jobs `scheduled-scrape-night` (07:10 UTC) and `scheduled-scrape-morning` (15:25 UTC) call `private.dispatch_scheduled_scrape()`, which dispatches the scraper workflow with `scheduled=true` through pg_net.
