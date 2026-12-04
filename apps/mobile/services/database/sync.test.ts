@@ -254,6 +254,10 @@ beforeEach(() => {
   ];
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('syncCacheWithSupabase', () => {
   it('fills an empty cache with the places and every menu day', async () => {
     const result = await sync();
