@@ -19,7 +19,7 @@ WEBSITE_STATIC_EXPORT=1 pnpm --filter @ut-dining/website build   # static copy i
 
 ## SEO
 
-- `WEBSITE_SITE_URL` sets the absolute site URL used for canonical links, Open Graph, the sitemap and JSON-LD. On Vercel it falls back to the production or branch URL.
+- `WEBSITE_SITE_URL` sets the absolute site URL used for canonical links, Open Graph, the sitemap and JSON-LD. Without it, Vercel builds fall back to the production or branch URL.
 - Each page sets its own title, description and canonical URL through `pageMetadata()` in `lib/site.ts`.
 - `public/og.png` is the share image for Open Graph and Twitter cards.
 - The home page has JSON-LD for the Organization, WebSite and MobileApplication.
@@ -38,7 +38,7 @@ WEBSITE_STATIC_EXPORT=1 WEBSITE_SHARE_IMAGES=1 WEBSITE_SUPABASE_URL=<dev url> WE
 npx wrangler@4.168.0 dev --config wrangler.site.jsonc --var WEBSITE_SUPABASE_URL:<dev url> --var WEBSITE_SUPABASE_ANON_KEY:<dev anon key>
 ```
 
-Until the DNS cutover, the Vercel project `ut-dining-website` still serves `utdining.app` from `main`. `vercel.json` runs `scripts/vercel-ignore.mjs` before each build (see the root `AGENTS.md`), and it never builds `assets/*` branches.
+`utdining.app` is a Custom Domain of the `ut-dining-website` Worker, declared in `wrangler.site.jsonc` (production has no workers.dev URL). `www` redirects to it. The Vercel project `ut-dining-website` still builds `main` as a rollback for about a week after the 2026-12-04 move, then goes away with `vercel.json`.
 
 ## License
 
