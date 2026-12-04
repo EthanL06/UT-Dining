@@ -56,7 +56,7 @@ It refuses to run unless `supabase status` reports a `http://127.0.0.1:` API URL
 | `search.yaml` | The search tab finds a food on today's menus and opens it, and a miss shows the empty state |
 | `meal-strip.yaml` | When a dining hall is serving a meal, the strip opens its menu, and its x hides it after a relaunch. Skipped when no meal is being served at run time |
 
-Every flow except `onboarding.yaml` starts from a clean install on Home (`subflows/start.yaml`: clear state, open Metro, skip onboarding). It opens `ut-dining://e2e-setup`, which marks onboarding done only in the dev bundle id (`com.ethanl06.ut-dining.dev`) and then goes Home. Flows tagged `smoke` are the short set.
+Every flow except `onboarding.yaml` starts from a clean install on Home (`subflows/start.yaml`: clear state, open Metro, skip onboarding). It opens `ut-dining://e2e-setup`, which marks onboarding done only in the dev bundle id (`com.ethanl06.ut-dining.dev`) and then goes Home. iOS asks to open the link in the app; the subflow keeps tapping Open while that prompt is up, because on a cold CI simulator it can appear late or swallow the first tap. Flows tagged `smoke` are the short set.
 
 ## Regression QA (`make qa`)
 
