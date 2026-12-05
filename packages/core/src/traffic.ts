@@ -330,3 +330,24 @@ export const rangeSummary = (selection: TrafficSelection, today: string) => {
   const short = (key: string) => formatCentralDateKey(key, { month: 'short', day: 'numeric' });
   return `${short(from)} to ${short(to)}`;
 };
+
+export const RUSH_FIRST_HOUR = 6;
+
+export const rushHourBars = (cells: number[][], weekday: number) =>
+  (cells[weekday] ?? []).slice(RUSH_FIRST_HOUR).map((value, index) => ({
+    hour: index + RUSH_FIRST_HOUR,
+    value,
+  }));
+
+export const quietestWeekday = (cells: number[][]) => {
+  const totals = cells.slice(0, 5).map((row) => row.reduce((sum, value) => sum + value, 0));
+  const busiest = Math.max(...totals);
+  if (!(busiest > 0)) return null;
+  const quietest = Math.min(...totals);
+  const weekday = totals.indexOf(quietest);
+  return {
+    weekday,
+    label: WEEKDAY_PLURAL[weekday]?.slice(0, -1) ?? '',
+    share: 1 - quietest / busiest,
+  };
+};

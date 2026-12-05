@@ -13,8 +13,10 @@ import {
   isValidCustomSpan,
   metricSeries,
   niceMax,
+  quietestWeekday,
   type ReadyTrafficReport,
   rangeSummary,
+  rushHourBars,
   settleInterval,
   sourceNotice,
   trafficDelta,
@@ -182,6 +184,15 @@ describe('rush hours', () => {
     expect(busiestSlot(cells)).toEqual({ weekday: 2, hour: 12, value: 300, label: 'Wed 12:00 PM' });
     expect(busiestHourOn(cells, 0)).toEqual({ hour: 18, label: '06:00 PM', value: 100 });
     expect(busiestSlot([[0]])).toBeNull();
+  });
+
+  it('lists one weekday from 6 AM and finds the quietest weekday', () => {
+    const bars = rushHourBars(cells, 2);
+    expect(bars).toHaveLength(18);
+    expect(bars[0]).toEqual({ hour: 6, value: 0 });
+    expect(bars[6]).toEqual({ hour: 12, value: 300 });
+    expect(quietestWeekday(cells)).toEqual({ weekday: 0, label: 'Monday', share: 0.75 });
+    expect(quietestWeekday([[0], [0]])).toBeNull();
   });
 
   it('shades cells in five steps', () => {
