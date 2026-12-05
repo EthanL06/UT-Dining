@@ -64,13 +64,9 @@ export const withFeatureSwitch = (
   key: FeatureSwitch,
   enabled: boolean,
 ): Record<string, unknown> => {
-  const stored = { ...(asObject(value) ?? {}) };
-  if (enabled) {
-    delete stored[key];
-  } else {
-    stored[key] = false;
-  }
-  return stored;
+  const others = Object.entries(asObject(value) ?? {}).filter(([name]) => name !== key);
+  if (enabled || !isFeatureSwitch(key)) return Object.fromEntries(others);
+  return Object.fromEntries([...others, [key, false]]);
 };
 
 export const UPDATE_MESSAGE_MAX = 300;
