@@ -77,7 +77,10 @@ const liveCalendar = async (): Promise<MenuCalendarDay[] | null> => {
   }
 };
 
+const SAFE_PATH = /^\/api\/menus\/v1\/(?:calendar|days\/\d{4}-\d{2}-\d{2})\.json$/;
+
 const write = async (path: string, value: unknown) => {
+  if (!SAFE_PATH.test(path)) throw new Error(`Refusing to write ${path}`);
   const file = join(outDir, path);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, JSON.stringify(value));

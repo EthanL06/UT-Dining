@@ -13,9 +13,6 @@ on:
       - .github/workflows/website-deploy.yml
   schedule:
     - cron: '23 */3 * * *'
-  workflow_run:
-    workflows: [Scrape menus]
-    types: [completed]
   workflow_dispatch:
 
 permissions: {}
@@ -33,7 +30,7 @@ jobs:
           ${{ fromJSON(
             (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
               && format('["{0}"]', github.ref_name)
-              || (github.event_name == 'workflow_run' && '["main"]' || '["main","staging"]')
+              || '["main","staging"]'
           ) }}
     concurrency:
       group: website-deploy-${{ matrix.branch }}
