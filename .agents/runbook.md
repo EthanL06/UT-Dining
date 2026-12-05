@@ -107,6 +107,12 @@ Decide with one question: did the iOS fingerprint change? It changes with native
 - The scraper deletes menus older than the `MENU_RETENTION_DAYS` repo variable (90, Ethan's choice on 2026-11-27) after each run; `DEV_MENU_RETENTION_DAYS` does the same for `scraper-dev.yml`. Unset means no pruning. Set the prod variable only once the open data export has the full history in the repo. The export (EthanL06/ut-dining-data) is the archive: if it stops committing for more than about 80 days, unset `MENU_RETENTION_DAYS` until it catches up, so no unarchived day is pruned.
 - Deleted rows free space for reuse but do not shrink the reported size. After a large one-time prune, run `VACUUM FULL nutrition, food_item, allergens, menu_category, menu;` in the SQL editor (prod needs Ethan's OK). It locks those tables for a few seconds, so run it outside meal times.
 
+## Load testing
+
+1. `scripts/load/` holds a k6 script that plays app opens, votes and website visits against hosted dev only (`scripts/load/README.md` has the traffic model and costs).
+2. Run the **Load test (dev)** workflow with `smoke` first. `peak` (10x, about 300 MB of dev egress) and `stress` (up to 40x, about 650 MB) need Ethan's OK each time, and never on production.
+3. The run cleans up after itself (voters, `loadtest-` devices). Read the report in the run summary and put new findings in an issue.
+
 ## Production data changes
 
 1. Do it on dev first: `pnpm -s admin <group> <command> --dev`, check the result in the app or dashboard.
