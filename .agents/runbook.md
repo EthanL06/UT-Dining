@@ -104,6 +104,11 @@ Decide with one question: did the iOS fingerprint change? It changes with native
 - The scraper deletes menus older than the `MENU_RETENTION_DAYS` repo variable (90, Ethan's choice on 2026-11-27) after each run; `DEV_MENU_RETENTION_DAYS` does the same for `scraper-dev.yml`. Unset means no pruning. Set the prod variable only once the open data export has the full history in the repo. The export (EthanL06/ut-dining-data) is the archive: if it stops committing for more than about 80 days, unset `MENU_RETENTION_DAYS` until it catches up, so no unarchived day is pruned.
 - Deleted rows free space for reuse but do not shrink the reported size. After a large one-time prune, run `VACUUM FULL nutrition, food_item, allergens, menu_category, menu;` in the SQL editor (prod needs Ethan's OK). It locks those tables for a few seconds, so run it outside meal times.
 
+## Rate limits
+
+- Most people use the app on UT Wi-Fi, which reaches us from a few shared public addresses, so never limit, block or count by IP. Limit per device ID or per account: `submit_data_report` (5 an hour, 20 a day per device), `rate_dish` (60 an hour, 200 a day per anonymous account), `set_device_favorites` (one list per device), and the `user_devices` trigger (`check_user_device`: valid device ID and Expo push token, server-set timestamps, at most 100 new devices a minute across the app).
+- The only per-IP limits are Supabase Auth's, set per project in Authentication > Rate Limits. Prod is anonymous sign-ins 1,000 an hour and token refreshes 1,500 per 5 minutes (Ethan, 2026-12-05); the defaults (30 and 150) would block a dorm. Dish votes wait in the app and resend when one trips. Changing them is a prod change and needs Ethan's OK.
+
 ## Production data changes
 
 1. Do it on dev first: `pnpm -s admin <group> <command> --dev`, check the result in the app or dashboard.
