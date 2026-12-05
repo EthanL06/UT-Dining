@@ -340,3 +340,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/favorite-alerts/deno.json"
 entrypoint = "./functions/favorite-alerts/index.ts"
+
+[functions.push-worker]
+enabled = true
+verify_jwt = false
+import_map = "./functions/push-worker/deno.json"
+entrypoint = "./functions/push-worker/index.ts"

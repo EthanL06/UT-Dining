@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
   if (!TOKEN_PATTERN.test(token)) return json({ error: 'token must be an Expo push token' }, 400);
 
   const sentAt = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
-  const { report } = await sendPush(
+  const [outcome] = await sendPush(
     [token],
     {
       title: 'QA test push',
@@ -26,6 +26,6 @@ Deno.serve(async (req) => {
     { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') },
   );
 
-  if (report.accepted === 1) return json({ success: true });
-  return json({ error: report.errors[0] ?? 'Expo did not accept the push' }, 502);
+  if (outcome?.outcome === 'accepted') return json({ success: true });
+  return json({ error: outcome?.error ?? 'Expo did not accept the push' }, 502);
 });

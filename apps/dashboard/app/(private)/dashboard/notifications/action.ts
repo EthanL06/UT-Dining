@@ -44,7 +44,10 @@ export async function sendNotification(data: NotificationData) {
 
   return {
     success: true,
-    message: `Notification sent successfully to ${response.sent} devices.`,
+    message:
+      response.pending > 0
+        ? `Notification sent to ${response.sent} devices so far. ${response.pending} more go out within a few minutes.`
+        : `Notification sent successfully to ${response.sent} devices.`,
   };
 }
 
