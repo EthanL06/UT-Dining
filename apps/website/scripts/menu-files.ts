@@ -6,7 +6,6 @@ import {
   menuDayFilePath,
   menuFileUrl,
   parseMenuCalendar,
-  planMenuFiles,
 } from '@ut-dining/core';
 import { log } from '../lib/log.ts';
 
@@ -92,16 +91,29 @@ const freshDay = async (date: string): Promise<unknown[]> => {
   return value;
 };
 
-const dayFile = async (date: string, reuse: boolean): Promise<'reused' | 'fetched'> => {
-  if (reuse) {
-    const live = await fetchLive(menuDayFilePath(date));
-    if (Array.isArray(live)) {
-      await write(menuDayFilePath(date), live);
-      return 'reused';
-    }
+type DayResult = { day: MenuCalendarDay; source: 'reused' | 'fetched' | 'stale' | 'missing' };
+
+const dayFile = async (
+  day: MenuCalendarDay,
+  live: MenuCalendarDay | undefined,
+): Promise<DayResult> => {
+  const path = menuDayFilePath(day.date);
+  const liveFile = live ? await fetchLive(path) : null;
+  if (live?.version === day.version && Array.isArray(liveFile)) {
+    await write(path, liveFile);
+    return { day, source: 'reused' };
   }
-  await write(menuDayFilePath(date), await freshDay(date));
-  return 'fetched';
+  try {
+    await write(path, await freshDay(day.date));
+    return { day, source: 'fetched' };
+  } catch (error) {
+    log.warn(`Menu file for ${day.date} kept from the last deploy or left out`, String(error));
+  }
+  if (live && Array.isArray(liveFile)) {
+    await write(path, liveFile);
+    return { day: live, source: 'stale' };
+  }
+  return { day, source: 'missing' };
 };
 
 const inBatches = async <T, R>(items: readonly T[], run: (item: T) => Promise<R>) => {
@@ -112,19 +124,32 @@ const inBatches = async <T, R>(items: readonly T[], run: (item: T) => Promise<R>
   return results;
 };
 
+const freshCalendar = async (live: MenuCalendarDay[] | null) => {
+  try {
+    return parseMenuCalendar(await rpc('get_menu_calendar', {}));
+  } catch (error) {
+    log.warn('get_menu_calendar failed, keeping the live menu files', String(error));
+    return live;
+  }
+};
+
 const main = async () => {
-  const calendarValue = await rpc('get_menu_calendar', {});
-  const fresh = parseMenuCalendar(calendarValue);
-  const plan = planMenuFiles({ fresh, live: await liveCalendar() });
-  const reuse = new Set(plan.reuse);
-  const results = await inBatches(
-    fresh.map((day) => day.date),
-    (date) => dayFile(date, reuse.has(date)),
+  const live = await liveCalendar();
+  const fresh = await freshCalendar(live);
+  if (!fresh) {
+    log.warn('No menu files written: Supabase and the live site both failed.');
+    return;
+  }
+  const liveDays = new Map((live ?? []).map((day) => [day.date, day]));
+  const results = await inBatches(fresh, (day) => dayFile(day, liveDays.get(day.date)));
+  await write(
+    menuCalendarFilePath(),
+    results.map((result) => result.day),
   );
-  await write(menuCalendarFilePath(), calendarValue);
-  const fetched = results.filter((result) => result === 'fetched').length;
+  const counts = (source: DayResult['source']) =>
+    results.filter((result) => result.source === source).length;
   log.info(
-    `Menu files: ${fresh.length} days in ${outDir}, ${fresh.length - fetched} copied from ${liveSite ?? 'nowhere'}, ${fetched} read from Supabase.`,
+    `Menu files: ${results.length} days in ${outDir}. ${counts('reused')} copied from ${liveSite ?? 'nowhere'}, ${counts('fetched')} read from Supabase, ${counts('stale')} kept from the last deploy, ${counts('missing')} left out.`,
   );
 };
 
