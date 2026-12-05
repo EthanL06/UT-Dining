@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Effective Date:** July 27, 2025  
-**Last Updated:** December 3, 2026
+**Last Updated:** December 5, 2026
 
 **UT Dining** (“we,” “our,” or “us”) is committed to respecting your privacy. This Privacy Policy explains how our app handles your information when you use UT Dining.
 
@@ -28,6 +28,7 @@ However, we may collect certain non-personal, technical information automaticall
 We use the following third-party services in our app:
 
 - **Supabase** – For backend functionality like content and data delivery
+- **Cloudflare** – To deliver menus to the app from utdining.app. Like any web host, it keeps standard request logs, such as IP addresses
 - **PostHog** – For anonymous usage analytics, crash reports, and performance tracking
 - **Expo Push Notifications** (with Apple Push Notification service) – To deliver push notifications
 - **Expo Insights** – To count app launches by app version and phone system

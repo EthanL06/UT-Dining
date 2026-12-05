@@ -29,7 +29,7 @@
       "ignoreDependencies": ["tailwind-preset-mantine", "tailwindcss", "postcss"]
     },
     "apps/website": {
-      "entry": ["app/**/*.{dynamic,static}.tsx", "worker/index.ts"],
+      "entry": ["app/**/*.{dynamic,static}.tsx", "worker/index.ts", "scripts/menu-files.ts"],
       "project": ["**/*.{ts,tsx}"],
       "ignoreDependencies": [
         "tailwindcss",
