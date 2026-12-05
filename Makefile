@@ -22,7 +22,7 @@ export DB SEED DAYS SIM FORCE METRO_PORT SUPABASE_EXCLUDE
 	env-local env-dev \
 	check verify pre-push check-staged check-comments check-size check-state check-ui check-repo check-unused functions fix lint typecheck test build \
 	sim sims sim-lease sim-release sim-leases sims-idle sim-sweep sim-sweeper test-sims e2e e2e-fixtures qa screenshots check-screenshots pr-screenshots ios-app perf-build size-report \
-	merge-pr agent-permissions \
+	merge-pr agent-permissions load-test \
 	worktree worktree-rm worktrees \
 	clean clean-metro clean-sims clean-worktrees clean-caches clean-deps stop
 
@@ -46,6 +46,7 @@ help:
 	'  scrape          Run the scraper once with apps/scraper/.env.local' \
 	'  places          Sync UT-run restaurant, cafe and food truck hours (dry run unless ENABLE_SUPABASE=true)' \
 	'  admin           Dashboard data CLI (dev by default). ARGS="locations list --local". See apps/cli/README.md' \
+	'  load-test       k6 app traffic against hosted dev, never prod. PROFILE=smoke|peak|stress SCALE=10. See scripts/load/README.md' \
 	'' \
 	'Database (local Supabase in Docker)' \
 	'  db-up           Start Docker and Supabase, point every app at it. Moves ports if 54321 is taken.' \
@@ -177,6 +178,9 @@ places:
 
 admin:
 	@node apps/cli/src/index.ts $(ARGS)
+
+load-test:
+	@PROFILE=$(or $(PROFILE),smoke) $(if $(SCALE),SCALE=$(SCALE)) $(DEV)/load-test.sh
 
 db-up:
 	@$(DEV)/db.sh up
