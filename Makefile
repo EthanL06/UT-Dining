@@ -135,6 +135,7 @@ help:
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
 	'  update-prs      Merge staging into open PRs that share files with the latest staging change. ARGS="--all --dry-run"' \
 	'  ota-check       Follow the staging OTA update for a merge until it is live. PR=<merged n> or ARGS="--sha <sha>"' \
+	'  release-health  Errors per user for an App Store release or production OTA from the last 72 hours vs the previous one. ARGS="--dry-run"' \
 	'  cleanup         Merged branches (remote and local), finished worktrees, stale simulator clones. YES=1 deletes' \
 	'  data-change     Admin CLI commands as one change: backup, dry run, apply, read back.' \
 	'                  PLAN=<file> TARGET=local|dev|prod APPLY=1 CONFIRM=<prod ref>' \
@@ -372,7 +373,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status pr-ready pr-setup update-prs ota-check cleanup data-change cutover
+.PHONY: status pr-ready pr-setup update-prs ota-check release-health cleanup data-change cutover
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -388,6 +389,9 @@ update-prs:
 
 ota-check:
 	@$(OPS)/ota-check.ts $(if $(PR),--pr $(PR)) $(ARGS)
+
+release-health:
+	@node apps/cli/src/release/health-main.ts $(ARGS)
 
 cleanup:
 	@$(OPS)/cleanup.ts $(if $(filter 1,$(YES)),--yes) $(ARGS)
