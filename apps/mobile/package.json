@@ -11,12 +11,14 @@
     "prebuild": "expo prebuild",
     "web": "expo start --web",
     "typecheck": "node ../../node_modules/tsgo/bin/tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eas-build-post-install": "[ -z \"$HOG_PERSONAL_API_KEY\" ] || npm install -g hog@1.1.1"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.18",
     "@expo/ngrok": "^4.1.0",
     "@expo/ui": "~58.1.0",
+    "@posthog/react-native-plugin": "^3.0.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "catalog:",
     "@tanstack/react-query": "^5.81.2",
@@ -57,7 +59,7 @@
     "expo-widgets": "~58.0.31",
     "lucide-react-native": "^1.61.0",
     "nativewind": "^4.2.7",
-    "posthog-react-native": "^4.83.0",
+    "posthog-react-native": "^4.90.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
