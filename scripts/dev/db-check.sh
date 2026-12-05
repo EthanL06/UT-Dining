@@ -18,7 +18,8 @@ usage() {
     'Never touches the shared local stack, hosted dev or production.' \
     'FORCE=1 runs even when nothing database related changed. ALLOW_BREAKING=1 turns breaking' \
     'changes into warnings (CI sets it from the breaking-migration label). STATIC=1 runs only the' \
-    'file checks (1 and 2) without Docker, as the pre-push hook does.'
+    'file checks (1 and 2) without Docker, as the pre-push hook does. FIX_TYPES=1 writes the generated' \
+    'types over the committed file instead of failing on 6 (CI commits the result to the PR).'
 }
 
 case "${1:-}" in
@@ -151,6 +152,10 @@ if pnpm exec supabase gen types typescript --local --workdir "$work" 2>"$work/ty
   pnpm exec biome format --stdin-file-path="$TYPES" >"$work/types.ts" 2>>"$work/types.err"; then
   if cmp -s "$work/types.ts" "$TYPES"; then
     ok "generated types match"
+  elif [[ "${FIX_TYPES:-}" == "1" ]]; then
+    diff -u -L committed -L generated "$TYPES" "$work/types.ts" | head -80 || true
+    cp "$work/types.ts" "$TYPES"
+    warn "generated types were out of date; wrote the generated file to $TYPES (FIX_TYPES=1)"
   else
     diff -u -L committed -L generated "$TYPES" "$work/types.ts" | head -80 || true
     bad "generated types are out of date; run make db-up db-reset db-types and commit the result"
