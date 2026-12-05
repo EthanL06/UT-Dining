@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
+    "menu-files": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/menu-files.ts",
     "typecheck": "next typegen && node ../../node_modules/tsgo/bin/tsc --noEmit && node ../../node_modules/tsgo/bin/tsc --noEmit -p worker",
     "test": "vitest run"
   },
