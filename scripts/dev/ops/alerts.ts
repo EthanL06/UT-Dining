@@ -213,6 +213,20 @@ const summary = [
 ].join('\n');
 
 console.log(summary);
+if (env('GITHUB_ACTIONS')) {
+  const oneLine = (text: string) => text.replace(/[\r\n]+/g, ' ').replace(/%/g, '%25');
+  console.log(
+    `::notice title=Usage::${oneLine(metrics.map((metric) => `${metric.service} ${metric.name} ${formatAmount(metric.used, metric.unit)} of ${formatAmount(metric.limit, metric.unit)} (${Math.round(percentOf(metric))}%)`).join('; ') || 'no usage read')}`,
+  );
+  const acted = results.filter((result) => result.done.length > 0);
+  console.log(
+    `::notice title=Issues${dryRun ? ' (dry run)' : ''}::${oneLine(acted.map((result) => `${result.key}: ${result.done.join(', ')}`).join('; ') || 'nothing to change')}`,
+  );
+  for (const source of sources.filter((item) => item.status !== 'ready')) {
+    const level = source.status === 'failed' ? 'warning' : 'notice';
+    console.log(`::${level} title=${source.source}::${oneLine(source.detail ?? source.status)}`);
+  }
+}
 const stepSummary = env('GITHUB_STEP_SUMMARY');
 if (stepSummary) appendFileSync(stepSummary, `${summary}\n`);
 if (values.out) {
