@@ -67,6 +67,15 @@ Decide with one question: did the iOS fingerprint change? It changes with native
 - Labels never cancel a PR preview: a `labeled` run for any label other than `dev-build` (`screenshots`, `qa`, `migration` and the rest) gets its own concurrency group in `mobile-preview.yml` and skips its job, so the OTA publish already running for that PR finishes. A push, `reopened`, `ready_for_review` or the `dev-build` label still cancels the older run, because the new run publishes again. If a preview is still missing from QA Menu, rerun the newest Mobile preview run of the PR.
 - App Store releases (`production` profile, channel `production`) happen only from `main` through `release.yml`, gated by the `app-store` environment. Never publish an update to `production` from a branch.
 
+## Release health
+
+- `.github/workflows/release-health.yml` runs at 8 AM and 8 PM Central (from `main`, like every schedule) and by hand with `gh workflow run release-health.yml --ref staging`. Locally: `make release-health ARGS=--dry-run` prints the report without touching GitHub.
+- It watches the newest App Store version (iTunes lookup with a cache-busting parameter, because the plain lookup lags a day) and the newest iOS update on the EAS `production` branch, for 72 hours after each goes out. The previous version is the newest lower App Store runtime on EAS; for an OTA it is everyone else on the same app version.
+- Users per version (or per update group) come from EAS Insights for the window since the release; errors and fatal errors come from PostHog `$exception` events from the App Store app only (`$app_namespace`), split by `$app_version` or by the `update_id` property the app adds since #379. Errors the new version has that the previous one never had in 30 days are listed by PostHog error tracking issue.
+- One issue per release, labelled `release-health`. Each run updates its body quietly; it comments at 24 hours, at 48 hours, and when a release first gets flagged (assigning Ethan). Flagged means at least 1.5× the previous errors per user, with at least 50 users and 10 errors. A release that is not flagged by the 48-hour check is closed as all clear.
+- After publishing a production OTA, run `gh workflow run release-health.yml --ref main` so the watch starts right away.
+- Secrets: `EXPO_TOKEN` (already set) and `HOG_PERSONAL_API_KEY`, a PostHog personal API key with `query:read` (the same key as the EAS one from App errors and crashes can carry both scopes). Without it the run warns and exits.
+
 ## Database migrations
 
 - Write: `make db-new NAME=<name>`, keep it backwards compatible, `make db-reset`, `make db-types`, `make db-check`. Never edit a migration that is already on `staging`.

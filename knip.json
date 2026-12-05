@@ -7,7 +7,7 @@
       "project": ["scripts/**/*.{ts,mjs,js}"]
     },
     "apps/cli": {
-      "entry": ["src/index.ts", "src/release/main.ts"],
+      "entry": ["src/index.ts", "src/release/main.ts", "src/release/health-main.ts"],
       "project": ["src/**/*.ts"]
     },
     "apps/scraper": {
