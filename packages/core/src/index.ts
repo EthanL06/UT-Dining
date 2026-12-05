@@ -22,3 +22,4 @@ export * from './service-status.ts';
 export * from './share-links.ts';
 export * from './share-looks.ts';
 export * from './sync.ts';
+export * from './traffic.ts';
