@@ -1,7 +1,7 @@
 import type { Check, SourceResult } from './alert-rules.ts';
 import { env, PROD_REF, tryGh } from './github.ts';
 import { fetchJson, isoDay } from './ops-fetch.ts';
-import { supabaseHeaders, supabaseSql } from './usage-sources.ts';
+import { supabaseHeaders, supabaseLogs, supabaseSql } from './usage-supabase.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -209,25 +209,6 @@ export const edgeCheck = (stats: FunctionStats[], today: string): Check => {
   };
 };
 
-const logsQuery = async (
-  sql: string,
-  now: Date,
-): Promise<SourceResult<Record<string, unknown>[]>> => {
-  const query = new URLSearchParams({
-    sql,
-    iso_timestamp_start: new Date(now.getTime() - DAY_MS + 60 * 1000).toISOString(),
-    iso_timestamp_end: now.toISOString(),
-  });
-  const result = await fetchJson(
-    `https://api.supabase.com/v1/projects/${PROD_REF}/analytics/endpoints/logs.all?${query}`,
-    { headers: supabaseHeaders() },
-  );
-  if (!result.ok) return { status: 'failed', detail: result.detail };
-  const data = result.data as { result?: Record<string, unknown>[]; error?: unknown } | null;
-  if (data?.error) return { status: 'failed', detail: JSON.stringify(data.error).slice(0, 300) };
-  return { status: 'ready', value: data?.result ?? [] };
-};
-
 const EDGE_STATUS_SQL = `select regexp_extract(req.path, r'^/functions/v1/([^/?]+)') as name, count(*) as calls, countif(res.status_code >= 500) as server_errors
 from edge_logs cross join unnest(metadata) as m cross join unnest(m.request) as req cross join unnest(m.response) as res
 where starts_with(req.path, '/functions/v1/')
@@ -241,7 +222,7 @@ group by function_id`;
 export const readFunctionStats = async (now: Date): Promise<SourceResult<FunctionStats[]>> => {
   if (!env('SUPABASE_ACCESS_TOKEN'))
     return { status: 'not_configured', missing: ['SUPABASE_ACCESS_TOKEN'] };
-  const statuses = await logsQuery(EDGE_STATUS_SQL, now);
+  const statuses = await supabaseLogs(EDGE_STATUS_SQL, now);
   if (statuses.status !== 'ready') return statuses;
   const stats = new Map<string, FunctionStats>();
   for (const row of statuses.value) {
@@ -254,7 +235,7 @@ export const readFunctionStats = async (now: Date): Promise<SourceResult<Functio
       errorLogs: 0,
     });
   }
-  const errors = await logsQuery(FUNCTION_ERRORS_SQL, now);
+  const errors = await supabaseLogs(FUNCTION_ERRORS_SQL, now);
   const functions = await fetchJson(`https://api.supabase.com/v1/projects/${PROD_REF}/functions`, {
     headers: supabaseHeaders(),
   });

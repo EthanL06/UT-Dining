@@ -12,6 +12,7 @@ on:
       - scripts/dev/ops/ops-fetch.ts
       - scripts/dev/ops/usage-hosting.ts
       - scripts/dev/ops/usage-sources.ts
+      - scripts/dev/ops/usage-supabase.ts
   workflow_dispatch:
     inputs:
       dry_run:
@@ -40,7 +41,7 @@ jobs:
       REPO: ${{ github.repository }}
       ASSIGNEE: ${{ github.repository_owner }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_PROD_ACCESS_TOKEN }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_PROD_MONITOR_TOKEN || secrets.SUPABASE_PROD_ACCESS_TOKEN }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}

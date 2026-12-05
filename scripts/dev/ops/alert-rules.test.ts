@@ -21,6 +21,7 @@ import {
 } from './failure-checks.ts';
 import { countByDay } from './usage-hosting.ts';
 import { easMetrics, posthogPeriodStart } from './usage-sources.ts';
+import { apiRequestsByDay, egressCheck, estimateDayBytes } from './usage-supabase.ts';
 
 const RUN = 'https://github.com/EthanL06/UT-Dining/actions/runs/1';
 
@@ -302,5 +303,73 @@ describe('usage readers', () => {
       ],
     );
     assert.match(metrics[1]?.extra?.[0] ?? '', /\$3\.62/);
+  });
+});
+
+describe('Supabase readers', () => {
+  it('sums API requests per day across services', () => {
+    assert.deepEqual(
+      apiRequestsByDay([
+        {
+          timestamp: '2026-12-04T00:00:00Z',
+          total_rest_requests: 10,
+          total_auth_requests: 2,
+          total_storage_requests: 0,
+          total_realtime_requests: 1,
+        },
+        {
+          timestamp: '2026-12-04T12:00:00Z',
+          total_rest_requests: 5,
+          total_auth_requests: 0,
+          total_storage_requests: 0,
+          total_realtime_requests: 0,
+        },
+        {
+          timestamp: '2026-12-03T00:00:00Z',
+          total_rest_requests: 1,
+          total_auth_requests: 0,
+          total_storage_requests: 0,
+          total_realtime_requests: 0,
+        },
+      ]),
+      [
+        { date: '2026-12-03', value: 1 },
+        { date: '2026-12-04', value: 18 },
+      ],
+    );
+  });
+
+  it('fires when a day of egress paces past 5 GB a cycle, scaling for unsized responses', () => {
+    const gb = 1024 ** 3;
+    assert.equal(estimateDayBytes({ requests: 100, unknown: 50, bytes: 0.1 * gb }), 0.2 * gb);
+    const fast = firing(
+      egressCheck({ requests: 5000, unknown: 0, bytes: 1.3 * gb }, '2026-12-05', false),
+    );
+    assert.equal(fast.title, 'Supabase egress is on pace for 780% of the free plan');
+    assert.equal(
+      egressCheck({ requests: 100, unknown: 0, bytes: 0.15 * gb }, '2026-12-05', true).state,
+      'hold',
+    );
+    assert.equal(
+      egressCheck({ requests: 100, unknown: 0, bytes: 0.1 * gb }, '2026-12-05', true).state,
+      'clear',
+    );
+  });
+
+  it('only fires a request metric with no limit on a spike', () => {
+    const requests: Metric = {
+      ...egress(500),
+      key: 'supabase-requests',
+      name: 'API requests',
+      unit: 'count',
+      limit: Number.POSITIVE_INFINITY,
+      period: 'today so far (UTC)',
+    };
+    assert.equal(usageCheck(requests, '2026-12-05', false).state, 'clear');
+    const spiking = { ...requests, daily: week([100, 110, 90, 100, 105, 400, 50], '2026-12-05') };
+    assert.match(
+      firing(usageCheck(spiking, '2026-12-05', false)).body,
+      /^\*\*Supabase API requests:\*\* 500 today so far/,
+    );
   });
 });

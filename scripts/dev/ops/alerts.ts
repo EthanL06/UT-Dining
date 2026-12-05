@@ -4,16 +4,15 @@ import { parseArgs } from 'node:util';
 import {
   ALERT_LABEL,
   type Check,
-  formatAmount,
   type IssueAction,
   issueKey,
   type Metric,
   type OpenIssue,
-  percentOf,
   planIssue,
   readerCheck,
   type SourceResult,
   usageCheck,
+  usedText,
 } from './alert-rules.ts';
 import {
   edgeCheck,
@@ -27,7 +26,8 @@ import {
 import { ETHAN, env, gh, ghAll, REPO, tryGh } from './github.ts';
 import { isoDay } from './ops-fetch.ts';
 import { readCloudflare, readVercel } from './usage-hosting.ts';
-import { readEas, readPosthog, readSupabase } from './usage-sources.ts';
+import { readEas, readPosthog } from './usage-sources.ts';
+import { egressCheck, readEgress, readSupabase } from './usage-supabase.ts';
 
 const USAGE = `Usage: make alerts [ARGS="--dry-run | --out <dir>"]
 
@@ -90,9 +90,10 @@ const take = <T>(source: string, result: SourceResult<T>): T | null => {
   }
 };
 
-const [supabase, posthog, vercel, cloudflare, functionStats, alertRuns, cronDetail] =
+const [supabase, egress, posthog, vercel, cloudflare, functionStats, alertRuns, cronDetail] =
   await Promise.all([
     readSupabase(now),
+    readEgress(now),
     readPosthog(now),
     readVercel(now),
     readCloudflare(now),
@@ -134,6 +135,10 @@ const checks: Check[] = metrics.map((metric) =>
   usageCheck(metric, today, openFor(metric.key) !== null),
 );
 
+const egressDay = take('Supabase egress logs', egress);
+if (egressDay) {
+  checks.push(egressCheck(egressDay, today, openFor('supabase-egress-rate') !== null));
+}
 const runs = take('GitHub scraper runs', scraperRuns);
 if (runs) checks.push(...scrapeChecks(runs, now, cronDetail));
 const stats = take('Supabase edge logs', functionStats);
@@ -187,14 +192,13 @@ const results = planned.map(({ check, actions }) => ({
 }));
 
 const metricRows = metrics.map(
-  (metric) =>
-    `| ${metric.service} ${metric.name} | ${formatAmount(metric.used, metric.unit)} of ${formatAmount(metric.limit, metric.unit)} | ${Math.round(percentOf(metric))}% |`,
+  (metric) => `| ${metric.service} ${metric.name} | ${usedText(metric)} |`,
 );
 const summary = [
   `## Ops alerts${dryRun ? ' (dry run)' : ''}`,
   '',
-  '| Usage | Used | Of free plan |',
-  '| --- | --- | ---: |',
+  '| Usage | Used |',
+  '| --- | --- |',
   ...metricRows,
   '',
   '| Check | State | Action |',
@@ -216,7 +220,7 @@ console.log(summary);
 if (env('GITHUB_ACTIONS')) {
   const oneLine = (text: string) => text.replace(/[\r\n]+/g, ' ').replace(/%/g, '%25');
   console.log(
-    `::notice title=Usage::${oneLine(metrics.map((metric) => `${metric.service} ${metric.name} ${formatAmount(metric.used, metric.unit)} of ${formatAmount(metric.limit, metric.unit)} (${Math.round(percentOf(metric))}%)`).join('; ') || 'no usage read')}`,
+    `::notice title=Usage::${oneLine(metrics.map((metric) => `${metric.service} ${metric.name} ${usedText(metric)}`).join('; ') || 'no usage read')}`,
   );
   const acted = results.filter((result) => result.done.length > 0);
   console.log(

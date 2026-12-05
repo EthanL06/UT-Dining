@@ -103,7 +103,12 @@ export const planIssue = (check: Check, open: OpenIssue | null, runUrl: string):
 };
 
 export const percentOf = (metric: Pick<Metric, 'used' | 'limit'>) =>
-  metric.limit > 0 ? (metric.used / metric.limit) * 100 : 0;
+  metric.limit > 0 && Number.isFinite(metric.limit) ? (metric.used / metric.limit) * 100 : 0;
+
+export const usedText = (metric: Metric) =>
+  Number.isFinite(metric.limit)
+    ? `${formatAmount(metric.used, metric.unit)} of ${formatAmount(metric.limit, metric.unit)} ${metric.period} (${Math.round(percentOf(metric))}%)`
+    : `${formatAmount(metric.used, metric.unit)} ${metric.period}`;
 
 export interface Spike {
   date: string;
@@ -164,10 +169,7 @@ const dayLabel = (date: string) => {
 };
 
 export const describeMetric = (metric: Metric, spike: Spike | null) => {
-  const percent = Math.round(percentOf(metric));
-  const lines = [
-    `**${metric.service} ${metric.name}:** ${formatAmount(metric.used, metric.unit)} of ${formatAmount(metric.limit, metric.unit)} ${metric.period} (${percent}%).`,
-  ];
+  const lines = [`**${metric.service} ${metric.name}:** ${usedText(metric)}.`];
   if (metric.resetsAt) lines.push('', `Resets ${dayLabel(metric.resetsAt.slice(0, 10))}.`);
   if (spike) {
     lines.push(
@@ -223,7 +225,7 @@ export const usageCheck = (metric: Metric, today: string, open: boolean): Check 
       notes,
     };
   }
-  const summary = `${metric.service} ${metric.name} is at ${rounded}% of the free plan (${formatAmount(metric.used, metric.unit)} of ${formatAmount(metric.limit, metric.unit)}).`;
+  const summary = `${metric.service} ${metric.name}: ${usedText(metric)}.`;
   if (percent < CLEAR_PERCENT || !open) return { key: metric.key, state: 'clear', summary };
   return { key: metric.key, state: 'hold', summary };
 };
