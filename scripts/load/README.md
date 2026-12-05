@@ -19,6 +19,8 @@ Egress counts toward the dev project's monthly quota (the Free plan includes 5 G
 
 `app_open` is one launch or return to the app (`apps/mobile/services/database/sync.ts`): the shared tables, dish scores and the menu calendar in parallel, every page of menu versions, then one full menu day for a share of opens (the download a phone does after a scrape changed that day), the push token check, and for a few opens a new push token or a favorites upload. `vote` is one rating (`rate_dish`) from an anonymous account, then the score refresh the app does after it. `website` is a visitor on utdining.app/menus (`get_menu_calendar` and `get_menu_day`). Requests send `Accept-Encoding: gzip` like iOS does.
 
+Set `MENU_FILES_URL` (the workflow sets the staging site) to play the app since #393: the menu calendar and versions come from `calendar.json` and menu days from `days/<date>.json` on that site, with `get_menu_day` on Supabase only when a file is missing. Without it, menus come from Supabase like 2.1.0 and older apps. `utdining.app` is refused.
+
 ## Traffic model
 
 `traffic.json` holds today's busiest-hour numbers, which every profile multiplies:
