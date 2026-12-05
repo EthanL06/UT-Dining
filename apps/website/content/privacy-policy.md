@@ -28,6 +28,7 @@ However, we may collect certain non-personal, technical information automaticall
 We use the following third-party services in our app:
 
 - **Supabase** – For backend functionality like content and data delivery
+- **Cloudflare** – To deliver menus to the app from utdining.app. Like any web host, it keeps standard request logs, such as IP addresses
 - **PostHog** – For anonymous usage analytics, crash reports, and performance tracking
 - **Expo Push Notifications** (with Apple Push Notification service) – To deliver push notifications
 - **Expo Insights** – To count app launches by app version and phone system

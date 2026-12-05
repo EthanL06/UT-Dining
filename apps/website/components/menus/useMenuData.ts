@@ -4,11 +4,14 @@ import {
   type LoadState,
   type MenuCalendarDay,
   type MenuDay,
+  menuCalendarFilePath,
+  menuDayFilePath,
   parseMenuCalendar,
   parseMenuDay,
 } from '@ut-dining/core';
 import { useCallback, useEffect, useState } from 'react';
 import type { MenuSource } from '@/lib/menus';
+import { asset } from '@/lib/site';
 
 async function rpc(source: MenuSource, name: string, body: object): Promise<unknown> {
   const res = await fetch(`${source.url}/rest/v1/rpc/${name}`, {
@@ -24,14 +27,34 @@ async function rpc(source: MenuSource, name: string, body: object): Promise<unkn
   return res.json();
 }
 
+async function menuFile(path: string): Promise<unknown> {
+  const res = await fetch(asset(path));
+  if (!res.ok) throw new Error(`${path} failed with ${res.status}`);
+  return res.json();
+}
+
+async function fileOrRpc<T>(
+  path: string,
+  fallback: () => Promise<unknown>,
+  parse: (value: unknown) => T,
+): Promise<T> {
+  try {
+    return parse(await menuFile(path));
+  } catch {
+    return parse(await fallback());
+  }
+}
+
 const days = new Map<string, Promise<MenuDay>>();
 let calendar: Promise<MenuCalendarDay[]> | null = null;
 
 export function loadMenuDay(source: MenuSource, date: string): Promise<MenuDay> {
   const cached = days.get(date);
   if (cached !== undefined) return cached;
-  const request = rpc(source, 'get_menu_day', { arg_date: date }).then((value) =>
-    parseMenuDay(date, value),
+  const request = fileOrRpc(
+    menuDayFilePath(date),
+    () => rpc(source, 'get_menu_day', { arg_date: date }),
+    (value) => parseMenuDay(date, value),
   );
   days.set(date, request);
   request.catch(() => days.delete(date));
@@ -40,7 +63,11 @@ export function loadMenuDay(source: MenuSource, date: string): Promise<MenuDay> 
 
 function loadCalendar(source: MenuSource): Promise<MenuCalendarDay[]> {
   if (calendar) return calendar;
-  const request = rpc(source, 'get_menu_calendar', {}).then(parseMenuCalendar);
+  const request = fileOrRpc(
+    menuCalendarFilePath(),
+    () => rpc(source, 'get_menu_calendar', {}),
+    parseMenuCalendar,
+  );
   calendar = request;
   request.catch(() => {
     calendar = null;

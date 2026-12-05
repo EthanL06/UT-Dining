@@ -119,6 +119,20 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  menu-files:
+    name: Publish the menu files
+    needs: scrape
+    if: ${{ !cancelled() && needs.scrape.result == 'success' && github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Deploy the website with the new menus
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/website-deploy.yml/dispatches" -f ref=main
+
   keepalive:
     name: Keep schedule enabled
     if: github.event_name == 'schedule'
