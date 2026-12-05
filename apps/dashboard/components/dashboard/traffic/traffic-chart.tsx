@@ -101,7 +101,7 @@ export function TrafficChart({ label, series, buckets, interval, compare }: Traf
                 className="stroke-gray-200"
               />
             ))}
-            <path d={current.area} className="fill-UTColors-6 opacity-10" />
+            <path d={current.area} className="fill-UTColors-600 opacity-10" />
             {compare && (
               <path
                 d={before.line}
@@ -118,7 +118,7 @@ export function TrafficChart({ label, series, buckets, interval, compare }: Traf
               strokeWidth={2.25}
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
-              className="stroke-UTColors-7"
+              className="stroke-UTColors-700"
             />
           </svg>
           {hover !== null && (
@@ -129,7 +129,7 @@ export function TrafficChart({ label, series, buckets, interval, compare }: Traf
               />
               {top !== null && (
                 <Box
-                  className="bg-UTColors-7 pointer-events-none absolute -mt-[5px] -ml-[5px] size-[10px] rounded-full border-2 border-white"
+                  className="bg-UTColors-700 pointer-events-none absolute -mt-[5px] -ml-[5px] size-[10px] rounded-full border-2 border-white"
                   style={{ left: `${left}%`, top }}
                 />
               )}

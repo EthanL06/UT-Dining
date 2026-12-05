@@ -71,7 +71,7 @@ function RankedList({ rows, tone }: { rows: RankedName[]; tone: 'brand' | 'gray'
           <Box
             className={cn(
               'absolute inset-y-0 left-0 rounded-md',
-              tone === 'brand' ? 'bg-UTColors-0' : 'bg-gray-100',
+              tone === 'brand' ? 'bg-UTColors-50' : 'bg-gray-100',
             )}
             style={{ width: `${(row.views / top) * 100}%` }}
           />
@@ -164,7 +164,7 @@ export function TrafficShell({ selection, metric, report, today, places }: Traff
                 className={cn(
                   'border-r border-gray-100 px-5 py-4 text-left',
                   active
-                    ? 'bg-UTColors-0 shadow-[inset_0_-3px_0_var(--mantine-color-UTColors-7)]'
+                    ? 'bg-UTColors-50 shadow-[inset_0_-3px_0_var(--mantine-color-UTColors-7)]'
                     : 'hover:bg-gray-50',
                 )}
               >
@@ -190,7 +190,7 @@ export function TrafficShell({ selection, metric, report, today, places }: Traff
           <Group justify="space-between" mb="sm" wrap="wrap" gap="sm">
             <Group gap="md">
               <Group gap={6}>
-                <Box className="bg-UTColors-7 h-[3px] w-3.5 rounded-sm" />
+                <Box className="bg-UTColors-700 h-[3px] w-3.5 rounded-sm" />
                 <Text fz="xs" c="dimmed">
                   {shownLabel}
                 </Text>
@@ -239,11 +239,14 @@ export function TrafficShell({ selection, metric, report, today, places }: Traff
               </Text>
             </Box>
           )}
-          {app.status === 'ready' && app.gaps.length > 0 && shown !== 'web' && (
-            <Text fz="xs" c="dimmed" mt="xs">
-              Gray days have no data. PostHog stopped recording when the free monthly limit ran out.
-            </Text>
-          )}
+          {shown !== 'web' &&
+            shownSource.status === 'ready' &&
+            shownSource.series.current.some((value) => value === null) && (
+              <Text fz="xs" c="dimmed" mt="xs">
+                Gray days have no data. PostHog stopped recording when the free monthly limit ran
+                out.
+              </Text>
+            )}
         </Box>
       </Card>
 

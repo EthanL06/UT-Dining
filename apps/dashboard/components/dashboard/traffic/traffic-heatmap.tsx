@@ -13,10 +13,10 @@ import { cn } from '@/lib/utils';
 
 const LEVEL_CLASSES = [
   'bg-gray-100',
-  'bg-UTColors-1',
-  'bg-UTColors-3',
-  'bg-UTColors-6',
-  'bg-UTColors-9',
+  'bg-UTColors-100',
+  'bg-UTColors-300',
+  'bg-UTColors-600',
+  'bg-UTColors-900',
 ];
 const AXIS_HOURS = [0, 3, 6, 9, 12, 15, 18, 21];
 

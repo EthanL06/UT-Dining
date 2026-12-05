@@ -123,7 +123,7 @@ describe('traffic numbers', () => {
     expect(trafficDelta(5, 0)).toBeNull();
     expect(formatDelta(4.25)).toBe('+4.3% vs before');
     expect(formatDelta(-3)).toBe('−3.0% vs before');
-    expect(formatDelta(null)).toBe('No earlier data');
+    expect(formatDelta(null)).toBe('No comparison');
   });
 
   it('formats counts', () => {

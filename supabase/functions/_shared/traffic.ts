@@ -313,9 +313,10 @@ export const toAppTraffic = (
       gaps.has(key),
     ),
   );
+  const comparable = currentDays.size === 0 && previousDays.size === 0;
   const total = (column: number): [number | null, number | null] => [
-    currentDays.size > 0 ? null : num(totalsFor(1)?.[column]),
-    previousDays.size > 0 ? null : num(totalsFor(0)?.[column]),
+    num(totalsFor(1)?.[column]),
+    comparable ? num(totalsFor(0)?.[column]) : null,
   ];
 
   const cells = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => 0));

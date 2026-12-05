@@ -159,7 +159,7 @@ export const trafficDelta = (total: number | null, previous: number | null): num
 
 export const formatDelta = (delta: number | null) =>
   delta === null
-    ? 'No earlier data'
+    ? 'No comparison'
     : `${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)}% vs before`;
 
 export const trafficHourLabel = (hour: number) =>

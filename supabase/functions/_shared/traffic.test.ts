@@ -225,6 +225,7 @@ Deno.test('toAppTraffic fills empty buckets, hides gap days and averages the hea
   assertEquals(traffic.people.previous, [0, 0, null, 0]);
   assertEquals(traffic.people.total, 2400);
   assertEquals(traffic.people.previousTotal, null);
+  assertEquals(traffic.opens.total, 9000);
   assertEquals(traffic.heatmap.cells[1][12], 300);
   assertEquals(traffic.heatmap.days, 1);
   assertEquals(traffic.places, [
