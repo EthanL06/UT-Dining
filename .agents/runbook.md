@@ -67,6 +67,16 @@ Decide with one question: did the iOS fingerprint change? It changes with native
 - Labels never cancel a PR preview: a `labeled` run for any label other than `dev-build` (`screenshots`, `qa`, `migration` and the rest) gets its own concurrency group in `mobile-preview.yml` and skips its job, so the OTA publish already running for that PR finishes. A push, `reopened`, `ready_for_review` or the `dev-build` label still cancels the older run, because the new run publishes again. If a preview is still missing from QA Menu, rerun the newest Mobile preview run of the PR.
 - App Store releases (`production` profile, channel `production`) happen only from `main` through `release.yml`, gated by the `app-store` environment. Never publish an update to `production` from a branch.
 
+## App errors and crashes (PostHog)
+
+- The App Store app reports errors to PostHog error tracking (project 193923): uncaught JS errors, unhandled promise rejections, `log.error` calls (which includes `SectionBoundary` and the router `ErrorBoundary`) and native iOS crashes through `@posthog/react-native-plugin`. `__DEV__` builds send nothing.
+- `utils/errorReports.ts` is the `before_send` filter: it adds `screen`, `update_id`, `update_channel`, `runtime_version`, `embedded_launch` and `app_variant` to each `$exception` (PostHog adds `$app_version` and `$app_build`), sends each distinct error once per launch, at most 5 a launch, and drops offline errors such as "Network request failed". That keeps errors to a small share of the free 1M events a month.
+- The native plugin also captures push opens, push tokens and rage taps by default. All three are off (`capturePushNotification*`, `rageClickConfig` in `services/analytics/posthog.ts` and the `com.posthog.posthog.CAPTURE_PUSH_NOTIFICATION_OPENED` Info.plist key). Keep them off: they would send new data and use events.
+- Native crashes also need "Enable exception autocapture" on in PostHog's error tracking settings.
+- Readable stack traces need source maps. `metro.config.cjs` uses `getPostHogExpoConfig`, which stamps a debug ID into each bundle and its map.
+  - EAS `production` builds: when the EAS `production` environment has `HOG_PERSONAL_API_KEY` (a PostHog personal API key with `error_tracking:write`, visibility Secret) and `HOG_PROJECT_ID` (`193923`), `app.config.js` adds the `posthog-react-native/expo` plugin and the `eas-build-post-install` script installs `hog`, so Xcode uploads the Hermes map and the dSYMs during the build. Without the key the build is unchanged. Dev variants never upload.
+  - Production OTA updates: right after `eas update --channel production` in `apps/mobile`, run `make ota-sourcemaps` with the same two variables set; it uploads `apps/mobile/dist`. An update published without it still reports errors, only with minified stack traces.
+
 ## Database migrations
 
 - Write: `make db-new NAME=<name>`, keep it backwards compatible, `make db-reset`, `make db-types`, `make db-check`. Never edit a migration that is already on `staging`.
