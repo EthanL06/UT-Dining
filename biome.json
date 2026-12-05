@@ -358,7 +358,7 @@
       }
     },
     {
-      "includes": ["scripts/qa/perf/**"],
+      "includes": ["scripts/qa/perf/**", "scripts/load/app-traffic.js"],
       "linter": {
         "rules": {
           "correctness": {

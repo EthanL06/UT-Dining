@@ -45,7 +45,7 @@
       "project": ["src/**/*.ts"]
     }
   },
-  "ignore": ["scripts/qa/perf/**"],
+  "ignore": ["scripts/qa/perf/**", "scripts/load/app-traffic.js"],
   "ignoreBinaries": [
     "make",
     "scripts/dev/check-comments.sh",
