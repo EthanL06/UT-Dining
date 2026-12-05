@@ -51,6 +51,9 @@ jobs:
     needs: fresh
     if: ${{ !cancelled() && needs.fresh.outputs.fresh != 'true' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -88,6 +91,7 @@ jobs:
         run: pnpm --filter @ut-dining/scraper start
 
       - name: Retry scrape after 10 minutes
+        id: retry
         if: steps.scrape.outcome == 'failure'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -102,6 +106,7 @@ jobs:
           pnpm --filter @ut-dining/scraper start
 
       - name: Sync restaurants, cafés and food trucks
+        id: places
         if: always() && !inputs.location
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -118,6 +123,43 @@ jobs:
           path: apps/scraper/data/*.json
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Open or close the failed scrape issue
+        if: always() && !inputs.location && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ASSIGNEE: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LABEL: scrape-failed
+          LABEL_DESCRIPTION: The prod menu scrape or places sync failed
+          TITLE: The menu scrape or hours sync failed
+          REPORT: ${{ runner.temp }}/scrape-report.json
+          BODY: ${{ runner.temp }}/scrape-report.md
+          FAIL_ON_PROBLEMS: '0'
+          SCRAPE: ${{ steps.scrape.outcome }}
+          RETRY: ${{ steps.retry.outcome }}
+          PLACES: ${{ steps.places.outcome }}
+        run: |
+          problems=()
+          if [ "$SCRAPE" = skipped ]; then
+            problems+=("The scrape never ran because a step before it failed (install or secrets). Menus in the app stop updating until a scrape works.")
+          elif [ "$SCRAPE" != success ] && [ "$RETRY" != success ]; then
+            problems+=("The menu scrape failed, and so did the retry 10 minutes later. Menus in the app stop updating until a scrape works.")
+          fi
+          if [ "$PLACES" = failure ]; then
+            problems+=("The restaurant, café and food truck hours sync failed.")
+          fi
+          healthy=$([ "${#problems[@]}" -eq 0 ] && echo true || echo false)
+          echo "{\"healthy\": $healthy}" > "$REPORT"
+          {
+            for problem in "${problems[@]}"; do echo "- $problem"; done
+            echo
+            echo "Failed at $(TZ=America/Chicago date '+%b %-d, %I:%M %p') Central. Open the run's log to see the error, then start the workflow again from the Actions page once it is fixed."
+            echo
+            echo "- Run: $RUN_URL"
+          } > "$BODY"
+          scripts/ci/health-issue.sh
 
   keepalive:
     name: Keep schedule enabled
