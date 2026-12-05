@@ -11,6 +11,7 @@ export * from './hours.ts';
 export * from './hours-check.ts';
 export * from './menu-calendar.ts';
 export * from './menu-export.ts';
+export * from './menu-files.ts';
 export * from './menu-sync.ts';
 export * from './menu-view.ts';
 export * from './notifications.ts';

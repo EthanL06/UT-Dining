@@ -85,6 +85,7 @@
         "!apps/website/lib/environment.ts",
         "!apps/website/**/*.test.ts",
         "!apps/website/next.config.ts",
+        "!apps/website/scripts/**",
         "!apps/website/vitest.config.ts"
       ]
     }

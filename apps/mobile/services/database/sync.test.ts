@@ -10,6 +10,8 @@ type Row = Record<string, unknown>;
 type Result = { data: unknown; error: { message: string } | null };
 
 const state = vi.hoisted(() => ({
+  files: 'missing' as 'missing' | 'served' | 'offline',
+  fileRequests: [] as string[],
   sqlite: null as unknown as import('node:sqlite').DatabaseSync,
   remote: {
     location: [] as Record<string, unknown>[],
@@ -34,45 +36,56 @@ const sharedRows = (table: string) => {
   return [];
 };
 
-const menuVersions = (from: number, to: number) =>
-  toResult(
-    state.remote.menus
-      .map(({ id, date, updated_at }) => ({ id, date, updated_at }))
-      .slice(from, to + 1),
-  );
-
-const menuDayTree = async (date: string) => {
-  state.menuDayRequests.push(date);
-  if (state.remote.failDates.has(date)) return toResult(null, `timeout for ${date}`);
-  return toResult(state.remote.menus.filter((item) => item.date === date));
+const menuCalendar = () => {
+  const byDate = new Map<string, Record<string, unknown>[]>();
+  for (const item of state.remote.menus) {
+    const date = String(item.date);
+    byDate.set(date, [...(byDate.get(date) ?? []), item]);
+  }
+  return [...byDate].map(([date, items]) => ({
+    date,
+    version: items.map((item) => `${item.id}:${item.updated_at}`).join('|'),
+    locations: [...new Set(items.map((item) => String(item.location_id)))],
+  }));
 };
+
+const menuDayRows = (date: string) => state.remote.menus.filter((item) => item.date === date);
 
 const query = (table: string) => ({
   select: () => ({
-    order: () =>
-      Object.assign(
-        Promise.resolve(
-          state.remote.failTables.has(table)
-            ? toResult(null, `${table} unavailable`)
-            : toResult(sharedRows(table)),
-        ),
-        {
-          range: async (from: number, to: number) => menuVersions(from, to),
-        },
-      ),
-    eq: (_column: string, date: string) => menuDayTree(date),
+    order: async () =>
+      state.remote.failTables.has(table)
+        ? toResult(null, `${table} unavailable`)
+        : toResult(sharedRows(table)),
   }),
 });
 
 vi.mock('~/utils/supabase', () => ({
   supabase: {
     from: (table: string) => query(table),
-    rpc: async (name: string, args: { arg_date: string }) => {
-      if (name !== 'get_menu_day') return toResult(null, `unknown function ${name}`);
-      return toResult(state.remote.menus.filter((item) => item.date === args.arg_date));
+    rpc: async (name: string, args?: { arg_date: string }) => {
+      if (name === 'get_menu_calendar') return toResult(menuCalendar());
+      if (name !== 'get_menu_day' || !args) return toResult(null, `unknown function ${name}`);
+      state.menuDayRequests.push(args.arg_date);
+      if (state.remote.failDates.has(args.arg_date)) {
+        return toResult(null, `timeout for ${args.arg_date}`);
+      }
+      return toResult(menuDayRows(args.arg_date));
     },
   },
 }));
+
+vi.mock('~/utils/backend', () => ({ menuFilesSite: () => 'https://menus.test' }));
+
+const fileFetch = async (input: string) => {
+  const path = new URL(input).pathname;
+  state.fileRequests.push(path);
+  if (state.files === 'offline') throw new Error('offline');
+  if (state.files === 'missing') return new Response('Not found', { status: 404 });
+  if (path === '/api/menus/v1/calendar.json') return Response.json(menuCalendar());
+  const date = /\/days\/(\d{4}-\d{2}-\d{2})\.json$/.exec(path)?.[1];
+  return date ? Response.json(menuDayRows(date)) : new Response('Not found', { status: 404 });
+};
 
 vi.mock('~/utils/log', () => ({ log: { debug: () => {}, warn: () => {}, error: () => {} } }));
 
@@ -235,6 +248,7 @@ const sync = async (
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 beforeEach(() => {
@@ -243,6 +257,9 @@ beforeEach(() => {
   nextId = 1;
   state.sqlite = openCache();
   state.menuDayRequests = [];
+  state.fileRequests = [];
+  state.files = 'missing';
+  vi.stubGlobal('fetch', fileFetch);
   state.remote.failDates = new Set();
   state.remote.failTables = new Set();
   state.remote.notifications = [notice('welcome')];
@@ -403,6 +420,54 @@ describe('syncCacheWithSupabase', () => {
 
     expect(second.changed).toBe(true);
     expect(count('location')).toBe(2);
+  });
+});
+
+describe('menu files', () => {
+  it('fills the cache from the menu files without asking Supabase for menus', async () => {
+    state.files = 'served';
+
+    const result = await sync();
+
+    expect(cachedFoods('2026-12-03')).toEqual(['Pasta', 'Tacos']);
+    expect(cachedFoods('2026-12-04')).toEqual(['Curry', 'Ramen']);
+    expect(state.menuDayRequests).toEqual([]);
+    expect(state.fileRequests).toEqual([
+      '/api/menus/v1/calendar.json',
+      '/api/menus/v1/days/2026-12-03.json',
+      '/api/menus/v1/days/2026-12-04.json',
+    ]);
+    expect(Object.keys(result.versions).sort()).toEqual(['2026-12-03', '2026-12-04']);
+  });
+
+  it('uses the same versions as Supabase, so switching sources downloads nothing', async () => {
+    state.files = 'served';
+    const first = await sync();
+    state.files = 'offline';
+    state.menuDayRequests = [];
+
+    const second = await sync(first.versions, first.shared);
+
+    expect(second.changed).toBe(false);
+    expect(state.menuDayRequests).toEqual([]);
+  });
+
+  it('falls back to Supabase when the files are offline', async () => {
+    state.files = 'offline';
+
+    await sync();
+
+    expect(cachedFoods('2026-12-04')).toEqual(['Curry', 'Ramen']);
+    expect(state.menuDayRequests.sort()).toEqual(['2026-12-03', '2026-12-04']);
+  });
+
+  it('downloads one older day from its file', async () => {
+    state.files = 'served';
+
+    await downloadMenuDay('2026-12-04');
+
+    expect(cachedFoods('2026-12-04')).toEqual(['Curry', 'Ramen']);
+    expect(state.menuDayRequests).toEqual([]);
   });
 });
 

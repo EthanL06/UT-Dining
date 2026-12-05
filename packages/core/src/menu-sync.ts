@@ -1,18 +1,4 @@
-export interface MenuVersionRow {
-  id: number;
-  date: string;
-  updated_at: string | null;
-}
-
 export type MenuDayVersions = Record<string, string>;
-
-export const getMenuDayVersions = (rows: readonly MenuVersionRow[]): MenuDayVersions => {
-  const byDate = new Map<string, string[]>();
-  for (const row of rows) {
-    byDate.set(row.date, [...(byDate.get(row.date) ?? []), `${row.id}:${row.updated_at}`]);
-  }
-  return Object.fromEntries([...byDate].map(([date, parts]) => [date, parts.sort().join('|')]));
-};
 
 export interface MenuDayPlanInput {
   remote: MenuDayVersions;
