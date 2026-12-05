@@ -278,7 +278,7 @@ UT-Dining/
 │   ├── supabase/          # @ut-dining/supabase: generated database types shared by all apps
 │   └── tsconfig/          # @ut-dining/tsconfig: shared TypeScript presets
 ├── supabase/              # Supabase config, migrations, seed data and edge functions (push notifications, admin tools)
-├── .github/workflows/     # CI, scrapers, open data, deploys, app previews, E2E, screenshots, size reports
+├── .github/workflows/     # CI, scrapers, open data, backups, deploys, app previews, E2E, screenshots, size reports
 ├── .agents/               # agent runbook and verifier skills (AGENTS.md at the root and in the web, dashboard and scraper apps)
 ├── biome-plugins/         # custom Biome lint rules
 ├── scripts/
@@ -314,6 +314,7 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Scraper (production) | GitHub Actions | `scraper.yml`, daily at 07:00 and 15:17 UTC (1 AM and 9 AM Central), with one retry 10 minutes after a failure, and on demand |
 | Scraper (dev) | GitHub Actions | `scraper-dev.yml`, daily at 07:30 UTC, on pushes to `staging` and on demand |
 | Open data | [EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data) | `open-data.yml`, after each production scrape |
+| Database backups | Cloudflare R2 (private) | `db-backup.yml`, once a day after the production scrape: an encrypted dump that is restored into a throwaway database and checked before upload. Kept 35 days, plus one a month for a year. Steps in `.agents/runbook.md` (Production backups) |
 | Database migrations and edge functions | Supabase | Applied by hand. No workflow deploys them. Migrations must stay backwards compatible with the app versions already installed. |
 
 Vercel only builds an app when its files, a workspace package it uses or a root build file changed, and only for `main`, `staging` or a branch with an open PR (`scripts/vercel-ignore.mjs`). A dependency update counts only when it changes the packages that app installs (`scripts/ci/deps-scope.mjs`). That keeps the project under the free plan's 100 deployments a day.
