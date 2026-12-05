@@ -13,6 +13,9 @@ on:
       - .github/workflows/website-deploy.yml
   schedule:
     - cron: '23 */3 * * *'
+  workflow_run:
+    workflows: [Scrape menus]
+    types: [completed]
   workflow_dispatch:
 
 permissions: {}
@@ -30,7 +33,7 @@ jobs:
           ${{ fromJSON(
             (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
               && format('["{0}"]', github.ref_name)
-              || '["main","staging"]'
+              || (github.event_name == 'workflow_run' && '["main"]' || '["main","staging"]')
           ) }}
     concurrency:
       group: website-deploy-${{ matrix.branch }}
@@ -110,11 +113,18 @@ jobs:
           WEBSITE_SITE_URL: ${{ steps.target.outputs.url }}
         run: pnpm --filter @ut-dining/website build
 
+      - name: Write the menu files
+        if: steps.ready.outputs.go == 'true'
+        env:
+          WEBSITE_SITE_URL: ${{ steps.target.outputs.url }}
+        run: pnpm --filter @ut-dining/website menu-files
+
       - name: Add response headers
         if: steps.ready.outputs.go == 'true'
         working-directory: apps/website/out
         run: |
           printf '/.well-known/apple-app-site-association\n  Content-Type: application/json\n' > _headers
+          printf '/api/*\n  Access-Control-Allow-Origin: *\n  X-Robots-Tag: noindex\n' >> _headers
           if [ "$PRODUCTION" != "true" ]; then
             printf '/*\n  X-Robots-Tag: noindex\n' >> _headers
           fi

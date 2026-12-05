@@ -132,6 +132,7 @@ flowchart LR
     Dashboard -- hours, closures, changelog, notifications --> Supabase
     Supabase -- menus and status --> Status
     Supabase -- changelog --> Website
+    Supabase -- menu files after each scrape --> Website
     Status -- /api/status --> Website
     App -- syncs menus --> Supabase
     App <--> SQLite
@@ -308,6 +309,7 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Mobile app updates | EAS Update | JavaScript-only changes ship over the air to the build that matches them |
 | Mobile app previews | EAS Update (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a preview that opens from the QA Menu. It makes a new development build only when native code changed. |
 | Website | [utdining.app](https://utdining.app) on a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. The Vercel website project builds `main` only, as a rollback, until it is removed (see "Website hosting" in `.agents/runbook.md`). |
+| Menu files | `utdining.app/api/menus/v1/` on the website Worker | Written by `website-deploy.yml` on every deploy and after each production scrape: `calendar.json` and one file per day in `days/`, the same JSON as the `get_menu_calendar` and `get_menu_day` functions. Static files on Workers Free are free and unlimited, so menu reads stay off Supabase. |
 | Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. |
 | Dashboard | [dashboard.utdining.app](https://dashboard.utdining.app) on Vercel | Production builds from `main`, previews for `staging` and branches with an open PR |
 | Public status page | [status.utdining.app](https://status.utdining.app) | Served by the dashboard app, so it ships with the dashboard |
