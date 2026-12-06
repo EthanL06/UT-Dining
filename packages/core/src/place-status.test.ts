@@ -32,6 +32,36 @@ describe('placeStatus', () => {
     expect(placeStatusText(status)).toEqual({ label: 'Open', detail: 'until 09:00 PM' });
   });
 
+  it('closes after midnight when the hours run into the next day', () => {
+    const lateNight = {
+      isClosed: false,
+      timeRanges: [
+        { open: 0, close: 400 },
+        { open: 1000, close: 2359 },
+      ],
+    };
+    const overnight = {
+      force_close: false,
+      regular_service_hours: { friday: lateNight, saturday: lateNight },
+    };
+    const evening = placeStatus(overnight, { date: '2026-12-04', day: 'friday', time: 2051 });
+    expect(evening).toEqual({ kind: 'open', until: 400 });
+    expect(placeStatusText(evening)).toEqual({ label: 'Open', detail: 'until 04:00 AM' });
+    expect(placeStatus(overnight, { date: '2026-12-05', day: 'saturday', time: 200 })).toEqual({
+      kind: 'open',
+      until: 400,
+    });
+  });
+
+  it('closes at midnight when the next day does not carry over', () => {
+    const lateNight = { isClosed: false, timeRanges: [{ open: 1000, close: 2359 }] };
+    const status = placeStatus(
+      { force_close: false, regular_service_hours: { friday: lateNight } },
+      { date: '2026-12-04', day: 'friday', time: 2051 },
+    );
+    expect(status).toEqual({ kind: 'open', until: 2359 });
+  });
+
   it('opens later today or tomorrow', () => {
     expect(placeStatus(place, { date: '2026-12-02', day: 'tuesday', time: 600 })).toEqual({
       kind: 'opens-today',
