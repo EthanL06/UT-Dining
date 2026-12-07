@@ -9,14 +9,14 @@ import {
   favoriteAlertMessage,
   isAlertHour,
 } from '../_shared/favorite-alerts.ts';
+import { json } from '../_shared/push.ts';
 import {
-  checkReceiptsLater,
-  createDeviceStore,
-  json,
-  type PushMessage,
-  pruneDeadTokens,
-  sendMessages,
-} from '../_shared/push.ts';
+  createPushQueue,
+  type PushReport,
+  type QueuedPush,
+  sendJob,
+  toReport,
+} from '../_shared/push-queue.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -26,7 +26,7 @@ if (!supabaseUrl || !serviceRoleKey) {
 }
 
 const supabase = createClient(supabaseUrl, serviceRoleKey);
-const devices = createDeviceStore(supabase);
+const queue = createPushQueue(supabase);
 const isAllowedCaller = createCallerCheck({ supabaseUrl, serviceRoleKey, anonKey });
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -79,13 +79,14 @@ Deno.serve(async (req) => {
     (row) => onlyDevice === null || row.device_id === onlyDevice,
   );
   const deviceByToken = new Map<string, MatchRow>();
-  const messages: PushMessage[] = [];
+  const messages: QueuedPush[] = [];
   for (const row of rows) {
     const alert = favoriteAlertMessage(row.matches);
     if (!alert || deviceByToken.has(row.push_token)) continue;
     deviceByToken.set(row.push_token, row);
     messages.push({
-      to: row.push_token,
+      device_id: row.device_id,
+      push_token: row.push_token,
       title: alert.title,
       body: alert.body,
       data: {
@@ -110,26 +111,38 @@ Deno.serve(async (req) => {
     return json({ success: true, date, devices: 0 });
   }
 
-  const pushOptions = { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') };
-  const { report, deadTokens, acceptedTokens, tickets } = await sendMessages(messages, pushOptions);
-  checkReceiptsLater(devices, tickets, pushOptions);
-
-  const sends = acceptedTokens.flatMap((token) => {
-    const row = deviceByToken.get(token);
-    return row ? [{ device_id: row.device_id, alert_date: date, matches: row.matches.length }] : [];
-  });
-  if (sends.length > 0) {
+  const recordSends = async () => {
+    const sends = messages.flatMap((message) => {
+      const row = deviceByToken.get(message.push_token);
+      return row
+        ? [{ device_id: row.device_id, alert_date: date, matches: row.matches.length }]
+        : [];
+    });
     const { error: logError } = await supabase
       .from('favorite_alert_sends')
       .upsert(sends, { onConflict: 'device_id,alert_date' });
-    if (logError) report.errors.push(`Failed to record sends: ${logError.message}`);
-  }
-  if (deadTokens.length > 0) {
-    try {
-      report.removedTokens = await pruneDeadTokens(devices, deadTokens);
-    } catch (pruneError) {
-      report.errors.push(pruneError instanceof Error ? pruneError.message : String(pruneError));
-    }
+    if (logError) log.error('Failed to record favorite alert sends:', logError);
+  };
+
+  let report: PushReport;
+  try {
+    report = toReport(
+      await sendJob(
+        queue,
+        { kind: 'favorite', messages },
+        { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN'), afterEnqueue: recordSends },
+      ),
+    );
+  } catch (sendError) {
+    const message = sendError instanceof Error ? sendError.message : String(sendError);
+    log.error('Failed to send favorite alerts:', sendError);
+    await recordRun({
+      alert_date: date,
+      devices: messages.length,
+      failed_batches: 1,
+      errors: [message],
+    });
+    return json({ error: message }, 500);
   }
 
   await recordRun({
@@ -137,7 +150,7 @@ Deno.serve(async (req) => {
     devices: messages.length,
     accepted: report.accepted,
     rejected: report.rejected,
-    failed_batches: report.failedBatches,
+    failed_batches: report.failed,
     removed_tokens: report.removedTokens,
     errors: report.errors,
   });
