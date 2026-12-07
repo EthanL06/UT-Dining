@@ -1,26 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  flattenMenuTree,
-  getMenuDayVersions,
-  getTablesVersion,
-  planMenuDays,
-} from './menu-sync.ts';
-
-describe('getMenuDayVersions', () => {
-  it('gives one version per day that does not depend on row order', () => {
-    const a = { id: 1, date: '2026-11-04', updated_at: 'x' };
-    const b = { id: 2, date: '2026-11-04', updated_at: 'y' };
-    const c = { id: 3, date: '2026-11-05', updated_at: 'z' };
-    expect(getMenuDayVersions([a, b, c])).toEqual(getMenuDayVersions([c, b, a]));
-    expect(Object.keys(getMenuDayVersions([a, b, c]))).toEqual(['2026-11-04', '2026-11-05']);
-  });
-
-  it('changes when a row changes', () => {
-    const before = getMenuDayVersions([{ id: 1, date: 'd', updated_at: 'x' }]);
-    const after = getMenuDayVersions([{ id: 1, date: 'd', updated_at: 'y' }]);
-    expect(before).not.toEqual(after);
-  });
-});
+import { flattenMenuTree, getTablesVersion, planMenuDays } from './menu-sync.ts';
 
 describe('planMenuDays', () => {
   const today = '2026-11-04';

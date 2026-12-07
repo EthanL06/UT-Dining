@@ -37,3 +37,18 @@ export const dashboardLink = (supabaseUrl: string | undefined | null): Dashboard
   describeBackend(supabaseUrl).kind === 'prod'
     ? { url: PROD_DASHBOARD_URL, label: 'dashboard.utdining.app' }
     : { url: STAGING_DASHBOARD_URL, label: 'Staging dashboard with dev data' };
+
+export const PROD_MENU_FILES_SITE = 'https://utdining.app';
+export const STAGING_MENU_FILES_SITE = 'https://ut-dining-website-staging.ethanlanting.workers.dev';
+
+export const menuFilesSite = (supabaseUrl: string | undefined | null): string | null => {
+  switch (describeBackend(supabaseUrl).kind) {
+    case 'prod':
+      return PROD_MENU_FILES_SITE;
+    case 'dev':
+      return STAGING_MENU_FILES_SITE;
+    case 'local':
+    case 'unknown':
+      return null;
+  }
+};

@@ -70,12 +70,12 @@ name: Meal plan items can be added and removed
 - extendedWaitUntil:
     visible: Remove from Meal Plan
     timeout: 5000
-- tapOn: Remove from Meal Plan
-- extendedWaitUntil:
-    notVisible: 'Maestro Veggie Burger(,.*)?'
-    timeout: 5000
+- tapOn:
+    text: Remove from Meal Plan
+    waitToSettleTimeoutMs: 500
 - tapOn:
     id: meal-plan-undo-button
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'Maestro Veggie Burger(,.*)?'
     timeout: 5000

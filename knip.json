@@ -29,7 +29,7 @@
       "ignoreDependencies": ["tailwind-preset-mantine", "tailwindcss", "postcss"]
     },
     "apps/website": {
-      "entry": ["app/**/*.{dynamic,static}.tsx", "worker/index.ts"],
+      "entry": ["app/**/*.{dynamic,static}.tsx", "worker/index.ts", "scripts/menu-files.ts"],
       "project": ["**/*.{ts,tsx}"],
       "ignoreDependencies": [
         "tailwindcss",
@@ -45,7 +45,7 @@
       "project": ["src/**/*.ts"]
     }
   },
-  "ignore": ["scripts/qa/perf/**"],
+  "ignore": ["scripts/qa/perf/**", "scripts/load/app-traffic.js"],
   "ignoreBinaries": [
     "make",
     "scripts/dev/check-comments.sh",
