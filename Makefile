@@ -18,7 +18,7 @@ export DB SEED DAYS SIM FORCE METRO_PORT SUPABASE_EXCLUDE
 
 .PHONY: help setup install doctor \
 	dev mobile ios android dashboard website scrape places admin mobile-preview \
-	db-up db-down db-status db-reset db-migrate db-new db-types db-check db-push-dev db-seed db-fixtures db-sample db-fresh db-psql db-studio \
+	db-up db-down db-status db-reset db-migrate db-new db-types db-check db-push-dev db-seed db-fixtures db-sample db-fresh db-psql db-studio db-backup \
 	env-local env-dev \
 	check verify pre-push check-staged check-comments check-size check-state check-ui check-repo check-unused functions fix lint typecheck test build \
 	sim sims sim-lease sim-release sim-leases sims-idle sim-sweep sim-sweeper test-sims e2e e2e-fixtures qa screenshots check-screenshots pr-screenshots ios-app perf-build size-report \
@@ -68,6 +68,8 @@ help:
 	'  db-fresh        Reset and load the sample data: a known local database in one command' \
 	'  db-psql         psql on the local database. ARGS="-c \"select count(*) from menu\""' \
 	'  db-studio       Print and open Supabase Studio' \
+	'  db-backup       Dump, pack or restore-check a backup. ARGS="verify backup.tar.gz.age" (AGE_KEY_FILE=...)' \
+	'                  KEEP=1 leaves the restored throwaway database running' \
 	'  env-local       Point every app at local Supabase' \
 	'  env-dev         Point every app at the hosted dev project (needs SUPABASE_DEV_* vars)' \
 	'' \
@@ -139,6 +141,7 @@ help:
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
 	'  update-prs      Merge staging into open PRs that share files with the latest staging change. ARGS="--all --dry-run"' \
 	'  ota-check       Follow the staging OTA update for a merge until it is live. PR=<merged n> or ARGS="--sha <sha>"' \
+	'  ota-sourcemaps  Upload an OTA update'"'"'s source maps to PostHog error tracking. DIST=<dir> (default apps/mobile/dist)' \
 	'  release-health  Errors per user for an App Store release or production OTA from the last 72 hours vs the previous one. ARGS="--dry-run"' \
 	'  cleanup         Merged branches (remote and local), finished worktrees, stale simulator clones. YES=1 deletes' \
 	'  data-change     Admin CLI commands as one change: backup, dry run, apply, read back.' \
@@ -230,6 +233,9 @@ db-psql:
 
 db-studio:
 	@$(DEV)/db.sh studio
+
+db-backup:
+	@$(DEV)/db-backup.sh $(ARGS)
 
 env-local:
 	@node scripts/env.ts --local
@@ -380,7 +386,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status pr-ready pr-setup update-prs ota-check release-health cleanup data-change cutover
+.PHONY: status pr-ready pr-setup update-prs ota-check ota-sourcemaps release-health cleanup data-change cutover
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -396,6 +402,9 @@ update-prs:
 
 ota-check:
 	@$(OPS)/ota-check.ts $(if $(PR),--pr $(PR)) $(ARGS)
+
+ota-sourcemaps:
+	@scripts/dev/ota-sourcemaps.sh $(DIST)
 
 release-health:
 	@node apps/cli/src/release/health-main.ts $(ARGS)
