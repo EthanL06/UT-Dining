@@ -205,6 +205,8 @@ export const app_information = sqliteTable('app_information', {
   credits_contributors: text('credits_contributors', { mode: 'json' }),
   support_links: text('support_links', { mode: 'json' }),
   app_version: text('app_version'),
+  feature_switches: text('feature_switches', { mode: 'json' }),
+  update_message: text('update_message'),
 });
 
 export const dish_score = sqliteTable('dish_score', {
