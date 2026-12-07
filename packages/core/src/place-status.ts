@@ -1,5 +1,6 @@
 import type { ZonedNow } from './central-time.ts';
 import {
+  closingTime,
   type DaySchedule,
   getNextOpening,
   getOpenRanges,
@@ -34,7 +35,7 @@ export const placeStatus = (place: PlaceHoursInput, now: ZonedNow): PlaceStatus 
   const ranges = getOpenRanges(hours, now.day);
   if (isWithinRanges(ranges, now.time)) {
     const range = ranges?.find((entry) => isWithinRanges([entry], now.time));
-    return { kind: 'open', until: range ? range.close : null };
+    return { kind: 'open', until: range ? closingTime(hours, now.day, range) : null };
   }
   const next = getNextOpening(hours, now.day, now.time);
   if (next?.daysFromNow === 0) return { kind: 'opens-today', at: next.open };

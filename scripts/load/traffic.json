@@ -1,0 +1,10 @@
+{
+  "dailyUsers": 1300,
+  "appOpensPerMinute": 18,
+  "menuDayShare": 0.2,
+  "newDeviceShare": 0.02,
+  "favoritesShare": 0.05,
+  "votesPerMinute": 3,
+  "websiteVisitsPerMinute": 2,
+  "voters": 25
+}

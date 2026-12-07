@@ -1,4 +1,5 @@
-import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import { createServer, type IncomingMessage } from 'node:http';
 import { buildRestTables, type FixtureData } from './e2e-fixtures.ts';
 
 const port = Number(process.argv[2] ?? process.env.FIXTURE_PORT ?? 54331);
@@ -134,6 +135,40 @@ const shape = (table: string, row: Row, select: SelectItem[]): Row => {
   return result;
 };
 
+const menuCalendar = () => {
+  const byDate = new Map<string, Row[]>();
+  for (const menu of currentTables().menu ?? []) {
+    if (typeof menu.date !== 'string') continue;
+    byDate.set(menu.date, [...(byDate.get(menu.date) ?? []), menu]);
+  }
+  return [...byDate.keys()].sort().map((date) => {
+    const menus = (byDate.get(date) ?? []).sort((a, b) => Number(a.id) - Number(b.id));
+    const parts = menus.map((menu) => `${menu.id}:${menu.updated_at ?? ''}`).join('|');
+    return {
+      date,
+      version: createHash('md5').update(parts).digest('hex'),
+      locations: [...new Set(menus.map((menu) => menu.location_id).filter((id) => id != null))],
+    };
+  });
+};
+
+const MENU_DAY_SELECT = parseSelect(
+  '*,menu_category(*,food_item(*,nutrition!food_item_nutrition_id_fkey(*),allergens!food_item_allergens_id_fkey(*)))',
+);
+
+const menuDay = (date: unknown) =>
+  (currentTables().menu ?? [])
+    .filter((menu) => menu.date === date)
+    .map((menu) => shape('menu', menu, MENU_DAY_SELECT));
+
+const readJsonBody = async (req: IncomingMessage): Promise<Row> => {
+  let body = '';
+  for await (const chunk of req) body += chunk;
+  if (!body) return {};
+  const parsed: unknown = JSON.parse(body);
+  return parsed && typeof parsed === 'object' ? (parsed as Row) : {};
+};
+
 const send = (res: import('node:http').ServerResponse, status: number, body: unknown) => {
   const json = JSON.stringify(body);
   res.writeHead(status, {
@@ -154,6 +189,13 @@ const server = createServer((req, res) => {
     return send(res, 200, { status: 'operational', label: 'Operational', components: [] });
   }
   if (url.pathname === '/rest/v1/rpc/dish_scores') return send(res, 200, dishScores());
+  if (url.pathname === '/rest/v1/rpc/get_menu_calendar') return send(res, 200, menuCalendar());
+  if (url.pathname === '/rest/v1/rpc/get_menu_day') {
+    readJsonBody(req)
+      .then((args) => send(res, 200, menuDay(args.arg_date ?? url.searchParams.get('arg_date'))))
+      .catch((error: unknown) => send(res, 400, { message: String(error) }));
+    return;
+  }
   if (!match) return send(res, 404, { message: `No route for ${url.pathname}` });
 
   const table = match[1];
