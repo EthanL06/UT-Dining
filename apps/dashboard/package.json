@@ -19,7 +19,7 @@
     "@mantine/hooks": "^8.0.1",
     "@mantine/modals": "^8.1.1",
     "@mantine/notifications": "^8.1.1",
-    "@supabase/ssr": "^0.6.1",
+    "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "catalog:",
     "@tabler/icons-react": "^3.33.0",
     "@ut-dining/core": "workspace:*",
