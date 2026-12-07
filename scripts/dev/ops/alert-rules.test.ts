@@ -204,22 +204,13 @@ describe('scrape checks', () => {
 });
 
 describe('edgeCheck', () => {
-  it('fires above the 5xx threshold or on many error logs', () => {
+  it('fires above the 5xx threshold', () => {
     assert.equal(
-      edgeCheck([{ name: 'admin-tools', calls: 400, serverErrors: 3, errorLogs: 0 }], '2026-12-05')
-        .state,
+      edgeCheck([{ name: 'admin-tools', calls: 400, serverErrors: 3 }], '2026-12-05').state,
       'clear',
     );
     assert.equal(
-      edgeCheck([{ name: 'admin-tools', calls: 100, serverErrors: 3, errorLogs: 0 }], '2026-12-05')
-        .state,
-      'firing',
-    );
-    assert.equal(
-      edgeCheck(
-        [{ name: 'manual-push-notification', calls: 1, serverErrors: 0, errorLogs: 5 }],
-        '2026-12-05',
-      ).state,
+      edgeCheck([{ name: 'admin-tools', calls: 100, serverErrors: 3 }], '2026-12-05').state,
       'firing',
     );
   });

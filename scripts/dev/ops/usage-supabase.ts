@@ -39,7 +39,7 @@ export const supabaseLogs = async (
     iso_timestamp_start: new Date(now.getTime() - DAY_MS + 60 * 1000).toISOString(),
     iso_timestamp_end: now.toISOString(),
   });
-  const result = await fetchJson(`${API}/analytics/endpoints/logs.all?${query}`, {
+  const result = await fetchJson(`${API}/analytics/endpoints/logs?${query}`, {
     headers: supabaseHeaders(),
   });
   if (!result.ok) return failed(result.detail);
@@ -120,8 +120,8 @@ export const readSupabase = async (now: Date): Promise<SourceResult<Metric[]>> =
   return { status: 'ready', value: metrics };
 };
 
-const EGRESS_SQL = `select count(*) as requests, countif(h.content_length is null) as unknown, sum(safe_cast(h.content_length as int64)) as bytes
-from edge_logs cross join unnest(metadata) as m cross join unnest(m.response) as res cross join unnest(res.headers) as h`;
+const EGRESS_SQL = `select count() as requests, countIf(log_attributes['response.headers.content_length'] = '') as unknown, sum(toInt64OrZero(log_attributes['response.headers.content_length'])) as bytes
+from logs where source = 'edge_logs' limit 1`;
 
 export interface EgressDay {
   requests: number;

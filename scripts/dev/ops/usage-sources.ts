@@ -89,7 +89,7 @@ export const readPosthog = async (now: Date): Promise<SourceResult<Metric[]>> =>
         period: 'this billing period',
         periodStart: isoDay(start),
         resetsAt: nextMonth(start).toISOString(),
-        daily,
+        daily: daily?.filter((day) => day.date >= isoDay(start)),
         link: `${POSTHOG_HOST}/project/${POSTHOG_PROJECT}/settings/billing`,
         advice:
           'Find the event that grew in PostHog (Activity, grouped by event). Past 100% PostHog drops new events until the period resets.',

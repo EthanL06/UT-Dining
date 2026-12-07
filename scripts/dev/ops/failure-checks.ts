@@ -1,7 +1,7 @@
 import type { Check, SourceResult } from './alert-rules.ts';
 import { env, PROD_REF, tryGh } from './github.ts';
 import { fetchJson, isoDay } from './ops-fetch.ts';
-import { supabaseHeaders, supabaseLogs, supabaseSql } from './usage-supabase.ts';
+import { supabaseLogs, supabaseSql } from './usage-supabase.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -10,7 +10,6 @@ const TIMER_WINDOW_MS = 30 * 60 * 1000;
 const TIMER_GRACE_MS = 45 * 60 * 1000;
 const EDGE_5XX_MIN = 3;
 const EDGE_5XX_RATE = 0.02;
-const EDGE_ERROR_LOGS_MIN = 5;
 const FUNCTIONS_URL = `https://supabase.com/dashboard/project/${PROD_REF}/functions`;
 
 export interface WorkflowRun {
@@ -168,15 +167,12 @@ export interface FunctionStats {
   name: string;
   calls: number;
   serverErrors: number;
-  errorLogs: number;
 }
 
 export const edgeCheck = (stats: FunctionStats[], today: string): Check => {
   const bad = stats.filter(
     (fn) =>
-      (fn.serverErrors >= EDGE_5XX_MIN &&
-        fn.serverErrors / Math.max(fn.calls, 1) >= EDGE_5XX_RATE) ||
-      fn.errorLogs >= EDGE_ERROR_LOGS_MIN,
+      fn.serverErrors >= EDGE_5XX_MIN && fn.serverErrors / Math.max(fn.calls, 1) >= EDGE_5XX_RATE,
   );
   if (bad.length === 0) {
     return {
@@ -186,8 +182,7 @@ export const edgeCheck = (stats: FunctionStats[], today: string): Check => {
     };
   }
   const lines = bad.map(
-    (fn) =>
-      `- \`${fn.name}\`: ${fn.serverErrors} of ${fn.calls} calls failed with a 5xx, ${fn.errorLogs} errors logged`,
+    (fn) => `- \`${fn.name}\`: ${fn.serverErrors} of ${fn.calls} calls failed with a 5xx`,
   );
   return {
     key: 'edge-functions',
@@ -209,15 +204,9 @@ export const edgeCheck = (stats: FunctionStats[], today: string): Check => {
   };
 };
 
-const EDGE_STATUS_SQL = `select regexp_extract(req.path, r'^/functions/v1/([^/?]+)') as name, count(*) as calls, countif(res.status_code >= 500) as server_errors
-from edge_logs cross join unnest(metadata) as m cross join unnest(m.request) as req cross join unnest(m.response) as res
-where starts_with(req.path, '/functions/v1/')
-group by name`;
-
-const FUNCTION_ERRORS_SQL = `select m.function_id as function_id, count(*) as errors
-from function_logs cross join unnest(metadata) as m
-where m.level = 'error'
-group by function_id`;
+const EDGE_STATUS_SQL = `select extract(log_attributes['request.path'], '^/functions/v1/([^/?]+)') as name, count() as calls, countIf(toInt32OrZero(log_attributes['response.status_code']) >= 500) as server_errors
+from logs where source = 'edge_logs' and startsWith(log_attributes['request.path'], '/functions/v1/')
+group by name order by calls desc limit 100`;
 
 export const readFunctionStats = async (now: Date): Promise<SourceResult<FunctionStats[]>> => {
   if (!env('SUPABASE_ACCESS_TOKEN'))
@@ -232,27 +221,7 @@ export const readFunctionStats = async (now: Date): Promise<SourceResult<Functio
       name,
       calls: Number(row.calls ?? 0),
       serverErrors: Number(row.server_errors ?? 0),
-      errorLogs: 0,
     });
-  }
-  const errors = await supabaseLogs(FUNCTION_ERRORS_SQL, now);
-  const functions = await fetchJson(`https://api.supabase.com/v1/projects/${PROD_REF}/functions`, {
-    headers: supabaseHeaders(),
-  });
-  if (errors.status === 'ready' && functions.ok && Array.isArray(functions.data)) {
-    const slugs = new Map(
-      (functions.data as { id?: string; slug?: string }[]).map((fn) => [
-        fn.id ?? '',
-        fn.slug ?? '',
-      ]),
-    );
-    for (const row of errors.value) {
-      const slug = slugs.get(String(row.function_id ?? ''));
-      if (!slug) continue;
-      const current = stats.get(slug) ?? { name: slug, calls: 0, serverErrors: 0, errorLogs: 0 };
-      current.errorLogs += Number(row.errors ?? 0);
-      stats.set(slug, current);
-    }
   }
   return { status: 'ready', value: [...stats.values()] };
 };
