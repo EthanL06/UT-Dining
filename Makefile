@@ -18,7 +18,7 @@ export DB SEED DAYS SIM FORCE METRO_PORT SUPABASE_EXCLUDE
 
 .PHONY: help setup install doctor \
 	dev mobile ios android dashboard website scrape places admin mobile-preview \
-	db-up db-down db-status db-reset db-migrate db-new db-types db-check db-seed db-fixtures db-sample db-fresh db-psql db-studio \
+	db-up db-down db-status db-reset db-migrate db-new db-types db-check db-push-dev db-seed db-fixtures db-sample db-fresh db-psql db-studio \
 	env-local env-dev \
 	check verify pre-push check-staged check-comments check-size check-state check-ui check-repo check-unused functions fix lint typecheck test build \
 	sim sims sim-lease sim-release sim-leases sims-idle sim-sweep sim-sweeper test-sims e2e e2e-fixtures qa screenshots check-screenshots pr-screenshots ios-app perf-build size-report \
@@ -34,7 +34,9 @@ help:
 	'  setup           Everything: Node, pnpm, deps, env files, local Supabase, menu data. Safe to re-run.' \
 	'                  DB=auto|local|dev|none picks the database. SEED=0 skips scraping menus.' \
 	'  install         pnpm install with the lockfile' \
-	'  doctor          Check tools, deps, env files, database and simulators. Exits 1 on problems.' \
+	'  doctor          Check tools, deps, env files, database and simulators, and which tasks (dev data,' \
+	'                  dev migrations, iOS, prod reads, ...) this machine can do and what to add for the' \
+	'                  rest. TASK=dev-migrations[,ios] checks only those and exits 1 when one is missing' \
 	'' \
 	'Run' \
 	'  dev             Local Supabase (if the apps use it), then dashboard, website and Metro together' \
@@ -58,6 +60,8 @@ help:
 	'  db-types        Regenerate packages/supabase types from the local schema' \
 	'  db-check        Throwaway Postgres check of new migrations: backwards compatible, seed, types.' \
 	'                  BASE=origin/staging. Leaves the local stack alone' \
+	'  db-push-dev     List new migrations for hosted DEV over HTTPS; ARGS=--apply applies them. Works from' \
+	'                  the cloud. Needs SUPABASE_DEV_ACCESS_TOKEN (dev account only)' \
 	'  db-seed         Scrape real UT menus into the local database. DAYS=3' \
 	'  db-fixtures     Load the fixed E2E test menus' \
 	'  db-sample       Load sample menus and edge-case places (no network)' \
@@ -149,7 +153,7 @@ install:
 	@pnpm install --frozen-lockfile
 
 doctor:
-	@$(DEV)/doctor.sh
+	@TASK="$(TASK)" $(DEV)/doctor.sh
 
 dev:
 	@$(DEV)/db.sh ensure
@@ -205,6 +209,9 @@ db-types:
 
 db-check:
 	@$(DEV)/db-check.sh
+
+db-push-dev:
+	@$(DEV)/db-push-dev.sh $(ARGS)
 
 db-seed:
 	@$(DEV)/db.sh seed "$(DAYS)"
