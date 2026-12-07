@@ -11,6 +11,7 @@ import {
 } from 'lucide-react-native';
 
 import { GroupedSection } from '~/components/ui/Grouped';
+import { useAppInformation } from '~/hooks/useAppInformation';
 import { useAppLaunchStore } from '~/store/useAppLaunchStore';
 import {
   refreshChangelog,
@@ -26,6 +27,7 @@ export const PromptsSection = () => {
   const resetChangelog = useChangelogStore((state) => state.resetChangelog);
   const resetRatingPrompt = useAppLaunchStore((state) => state.resetRatingPrompt);
   const { run, detail } = useActionStatus();
+  const { data: appInformation } = useAppInformation();
 
   const showWhatsNew = async () => {
     await refreshChangelog();
@@ -39,6 +41,7 @@ export const PromptsSection = () => {
       version: latestVersion(),
       required,
       releaseNotes: null,
+      message: appInformation?.update_message ?? null,
       preview: true,
     });
   };
@@ -46,7 +49,7 @@ export const PromptsSection = () => {
   return (
     <GroupedSection
       header="Prompts"
-      footer="Required update is dismissible only in this dev build. The App Store build keeps it blocking."
+      footer="Required update is dismissible only in this dev build. The App Store build keeps it blocking. It shows the update message from the dashboard when one is set."
     >
       <ActionRow
         isFirst

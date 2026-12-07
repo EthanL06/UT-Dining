@@ -40,6 +40,7 @@ export type ChangelogPrompt =
       version: string;
       required: boolean;
       releaseNotes: string | null;
+      message?: string | null;
       preview?: boolean;
     }
   | { kind: 'whats-new'; version: string; preview?: boolean };
