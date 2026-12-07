@@ -84,9 +84,9 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: scripts/dev/sim-lease-test.sh
 
-      - name: Dependency scope tests
+      - name: Script tests
         if: steps.scope.outputs.docs_only != 'true'
-        run: node --test 'scripts/ci/*.test.mjs'
+        run: node --test 'scripts/ci/*.test.mjs' 'scripts/dev/ops/*.test.ts'
 
       - name: No unused files, exports or dependencies
         if: steps.scope.outputs.docs_only != 'true'
