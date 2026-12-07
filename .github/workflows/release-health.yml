@@ -22,7 +22,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      HOG_PERSONAL_API_KEY: ${{ secrets.HOG_PERSONAL_API_KEY }}
+      POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -36,8 +36,8 @@ jobs:
 
       - name: Check releases from the last 48 hours
         run: |
-          if [ -z "$HOG_PERSONAL_API_KEY" ] || [ -z "$EXPO_TOKEN" ]; then
-            echo "::warning::Release health needs the HOG_PERSONAL_API_KEY and EXPO_TOKEN secrets. See Release health in .agents/runbook.md."
+          if [ -z "$POSTHOG_PERSONAL_API_KEY" ] || [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::Release health needs the POSTHOG_PERSONAL_API_KEY and EXPO_TOKEN secrets. See Release health in .agents/runbook.md."
             exit 0
           fi
           node apps/cli/src/release/health-main.ts

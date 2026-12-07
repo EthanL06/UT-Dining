@@ -72,7 +72,7 @@ const expo = (query: string, variables: Record<string, unknown>) =>
 const hogql = (query: string) =>
   postJson(
     `https://us.posthog.com/api/projects/${POSTHOG_PROJECT}/query/`,
-    required('HOG_PERSONAL_API_KEY'),
+    required('POSTHOG_PERSONAL_API_KEY'),
     { query: { kind: 'HogQLQuery', query } },
   );
 

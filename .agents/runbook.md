@@ -74,7 +74,7 @@ Decide with one question: did the iOS fingerprint change? It changes with native
 - Users per version (or per update group) come from EAS Insights for the window since the release; errors and fatal errors come from PostHog `$exception` events from the App Store app only (`$app_namespace`), split by `$app_version` or by the `update_id` property the app adds since #379. Errors the new version has that the previous one never had in 30 days are listed by PostHog error tracking issue.
 - One issue per release, labelled `release-health`. Each run updates its body quietly; it comments at 24 hours, at 48 hours, and when a release first gets flagged (assigning Ethan). Flagged means at least 1.5× the previous errors per user, with at least 50 users and 10 errors. A release that is not flagged by the 48-hour check is closed as all clear.
 - After publishing a production OTA, run `gh workflow run release-health.yml --ref main` so the watch starts right away.
-- Secrets: `EXPO_TOKEN` (already set) and `HOG_PERSONAL_API_KEY`, a PostHog personal API key with `query:read` (the same key as the EAS one from App errors and crashes can carry both scopes). Without it the run warns and exits.
+- Secrets: `EXPO_TOKEN` and `POSTHOG_PERSONAL_API_KEY`, a PostHog personal API key with `query:read`. Without it the run warns and exits.
 
 ## Database migrations
 
