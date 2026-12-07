@@ -1,9 +1,22 @@
+import * as Updates from 'expo-updates';
 import { PostHog } from 'posthog-react-native';
+import { isDevVariant } from '~/utils/appVariant';
+import { createErrorReportFilter, type ErrorReportContext } from '~/utils/errorReports';
+import { currentScreen } from './screen';
 
 type PostHogEventProperties = Parameters<PostHog['capture']>[1];
 
 export const POSTHOG_API_KEY = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
 const IS_DEV = __DEV__;
+
+const errorReportContext = (): ErrorReportContext => ({
+  screen: currentScreen(),
+  updateId: Updates.updateId ?? null,
+  updateChannel: Updates.channel ?? null,
+  runtimeVersion: Updates.runtimeVersion ?? null,
+  embeddedLaunch: Updates.isEmbeddedLaunch,
+  appVariant: isDevVariant ? 'development' : 'production',
+});
 
 export const POSTHOG_CONFIG = {
   apiKey: POSTHOG_API_KEY,
@@ -11,12 +24,17 @@ export const POSTHOG_CONFIG = {
     host: 'https://us.i.posthog.com',
     enableSessionReplay: false,
     disabled: IS_DEV,
+    capturePushNotificationSubscriptions: false,
+    capturePushNotificationOpened: false,
+    rageClickConfig: { enabled: false },
     errorTracking: {
       autocapture: {
         uncaughtExceptions: true,
         unhandledRejections: true,
+        nativeCrashes: true,
       },
     },
+    before_send: createErrorReportFilter(errorReportContext),
   },
   autocapture: {
     captureScreens: false,
