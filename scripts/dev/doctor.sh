@@ -1,7 +1,22 @@
 #!/usr/bin/env bash
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+. "$(dirname "${BASH_SOURCE[0]}")/doctor-tasks.sh"
 cd "$ROOT"
+
+if [[ -n "${TASK:-}" ]]; then
+  step "Can this machine do: ${TASK//,/, }"
+  missing=0
+  for name in ${TASK//,/ }; do
+    if ! task_summary "$name" >/dev/null; then
+      bad "unknown task '$name'. Tasks: $TASKS"
+      missing=1
+      continue
+    fi
+    report_task "$name" true || missing=1
+  done
+  exit "$missing"
+fi
 
 failures=0
 fail_check() { bad "$*"; failures=$((failures + 1)); }
@@ -130,6 +145,9 @@ if is_mac; then
     [[ "$clones" -gt 0 ]] && warn "$clones leftover E2E simulator clone(s). Remove them with: make clean"
   fi
 fi
+
+step "Tasks (make doctor TASK=<name> checks one and exits 1 when it can't run here)"
+for name in $TASKS; do report_task "$name" false || true; done
 
 echo
 if [[ "$failures" -gt 0 ]]; then

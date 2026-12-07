@@ -54,3 +54,35 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           FORCE: ${{ github.event_name == 'push' && '1' || '' }}
           ALLOW_BREAKING: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-migration') && '1' || '' }}
+          FIX_TYPES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && '1' || '' }}
+
+      - name: Commit the generated types to the PR
+        if: >-
+          steps.scope.outputs.docs_only != 'true' && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          TOKEN: ${{ secrets.PR_UPDATE_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          TYPES: packages/supabase/src/database.types.ts
+        run: |
+          if git diff --quiet -- "$TYPES"; then
+            echo "Types match the migrations."
+            exit 0
+          fi
+          if [[ -z "$TOKEN" ]]; then
+            echo "::error::$TYPES is out of date and PR_UPDATE_TOKEN is not set, so CI cannot commit it. Run make db-types on a machine with Docker and commit it."
+            exit 1
+          fi
+          API="https://api.github.com/repos/$REPO/contents/$TYPES"
+          OLD_SHA="$(curl -fsS -H "Authorization: Bearer $TOKEN" -G "$API" --data-urlencode "ref=$HEAD_REF" | jq -r .sha)"
+          jq -n --arg message "chore(supabase): regenerate database types" --arg branch "$HEAD_REF" \
+            --arg sha "$OLD_SHA" --rawfile content <(base64 -w0 "$TYPES") \
+            '{message: $message, branch: $branch, sha: $sha, content: $content}' >"$RUNNER_TEMP/types-commit.json"
+          curl -fsS -X PUT -H "Authorization: Bearer $TOKEN" "$API" --data-binary @"$RUNNER_TEMP/types-commit.json" >/dev/null
+          echo "::notice::Committed the regenerated $TYPES to $HEAD_REF. CI runs again on that commit; pull before you push again."
+          {
+            echo "## Database types"
+            echo
+            echo "CI regenerated \`$TYPES\` from the migrations and committed it to \`$HEAD_REF\`. Pull before you push again."
+          } >>"$GITHUB_STEP_SUMMARY"
