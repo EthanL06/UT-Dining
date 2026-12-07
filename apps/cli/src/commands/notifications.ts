@@ -271,9 +271,10 @@ export const notificationCommands: Command[] = [
           `The manual-push-notification function failed: ${error.message} ${detail}`.trim(),
         );
       }
-      ctx.out.result(
-        { ...preview, applied: true, result: data },
-        () => `Sent to ${data?.sent ?? '?'} devices.`,
+      ctx.out.result({ ...preview, applied: true, result: data }, () =>
+        data?.pending > 0
+          ? `Sent to ${data?.sent ?? '?'} devices. ${data.pending} more are queued and go out within a few minutes.`
+          : `Sent to ${data?.sent ?? '?'} devices.`,
       );
     },
   },
