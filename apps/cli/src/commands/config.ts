@@ -1,3 +1,10 @@
+import {
+  cleanUpdateMessage,
+  FEATURE_SWITCHES,
+  isFeatureSwitch,
+  readFeatureSwitches,
+  withFeatureSwitch,
+} from '@ut-dining/core';
 import type { Json, Tables } from '@ut-dining/supabase';
 import {
   arg,
@@ -235,6 +242,14 @@ export const configCommands: Command[] = [
               `About description:  ${info.about_description ?? ''}`,
               `Required version:   ${info.app_version}`,
               `Votes for a score:  ${info.min_dish_ratings}`,
+              `Update message:     ${info.update_message ?? ''}`,
+              `Features off:       ${
+                FEATURE_SWITCHES.filter(
+                  ({ key }) => !readFeatureSwitches(info.feature_switches)[key],
+                )
+                  .map(({ key }) => key)
+                  .join(', ') || 'none'
+              }`,
               `Updated:            ${info.updated_at ?? ''}`,
               '',
               'Support links:',
@@ -324,6 +339,74 @@ export const configCommands: Command[] = [
           after: value,
         },
         () => saveInfo(ctx, info, { min_dish_ratings: value }),
+      );
+    },
+  },
+  {
+    path: ['config', 'switches'],
+    summary: 'List the feature switches and whether each feature is on',
+    usage: 'config switches',
+    run: async (ctx) => {
+      const info = await getInfo(ctx);
+      const switches = readFeatureSwitches(info?.feature_switches);
+      const rows = FEATURE_SWITCHES.map(({ key, label, off }) => ({
+        switch: key,
+        feature: label,
+        state: switches[key] ? 'on' : 'off',
+        when_off: off,
+      }));
+      ctx.out.result(rows, () => table(rows));
+    },
+  },
+  {
+    path: ['config', 'set-switch'],
+    summary: 'Turn a feature on or off for every install, without an app update',
+    usage: `config set-switch <${FEATURE_SWITCHES.map(({ key }) => key).join('|')}> <on|off>`,
+    details:
+      'app_information.feature_switches. A missing switch means on. The app reads it on its next menu refresh; the server stops ratings votes and scores, and favorite alerts, right away. Apps older than the version that added switches only get the server part.',
+    write: true,
+    run: async (ctx, args) => {
+      const name = arg(args, 0, 'switch');
+      if (!isFeatureSwitch(name)) {
+        throw new CliError(
+          `"${name}" is not a switch. Use one of: ${FEATURE_SWITCHES.map(({ key }) => key).join(', ')}.`,
+        );
+      }
+      const state = arg(args, 1, 'on|off').toLowerCase();
+      if (state !== 'on' && state !== 'off') throw new CliError(`Use on or off, not "${state}".`);
+      const info = await getInfo(ctx);
+      const before = readFeatureSwitches(info?.feature_switches)[name];
+      const next = withFeatureSwitch(info?.feature_switches, name, state === 'on');
+      await commit(
+        ctx,
+        {
+          action: `turn ${name} ${state}`,
+          before: before ? 'on' : 'off',
+          after: state,
+        },
+        () => saveInfo(ctx, info, { feature_switches: next as NonNullable<Json> }),
+      );
+    },
+  },
+  {
+    path: ['config', 'set-update-message'],
+    summary: 'Set the line the required update prompt shows under its title, or clear it',
+    usage: 'config set-update-message <text> | --clear',
+    details:
+      'app_information.update_message, up to 300 characters. Shown on the update prompt that config set-app-version forces, to say why this update matters. Blank or --clear goes back to the standard text.',
+    options: { clear: { type: 'boolean' } },
+    write: true,
+    run: async (ctx, args, opts) => {
+      const message = opts.clear === true ? null : cleanUpdateMessage(arg(args, 0, 'text'));
+      const info = await getInfo(ctx);
+      await commit(
+        ctx,
+        {
+          action: message ? 'set the update message' : 'clear the update message',
+          before: info?.update_message ?? null,
+          after: message,
+        },
+        () => saveInfo(ctx, info, { update_message: message }),
       );
     },
   },

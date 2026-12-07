@@ -1,6 +1,7 @@
 import type { PlaceHoursInput } from '@ut-dining/core';
 import { useEffect } from 'react';
 import { Alert, AppState } from 'react-native';
+import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import type { Location } from '~/services/database/schema';
 import {
   closingActivitySupported,
@@ -44,7 +45,8 @@ export const useClosingActivity = (
     : null;
   const label = name || location;
   const plan = hours ? planClosingActivity(hours, label, now) : ({ kind: 'closed' } as const);
-  const button = closingButton(closingActivitySupported, plan.kind, tracking);
+  const liveActivitiesOn = useFeatureEnabled('live_activities');
+  const button = closingButton(closingActivitySupported && liveActivitiesOn, plan.kind, tracking);
 
   const toggle = () => {
     if (tracking) {
@@ -82,11 +84,17 @@ export const useClosingActivity = (
 
 export const useClosingActivityCleanup = () => {
   const setTracked = useClosingActivityStore((state) => state.setTracked);
+  const liveActivitiesOn = useFeatureEnabled('live_activities');
 
   useEffect(() => {
     if (!closingActivitySupported) return;
     const run = async () => {
       const { tracked } = useClosingActivityStore.getState();
+      if (!liveActivitiesOn) {
+        if (tracked || (await hasClosingActivity())) await endClosingActivities();
+        if (tracked) setTracked(null);
+        return;
+      }
       if (!tracked) return;
       if (tracked.closesAt <= Date.now()) {
         await endClosingActivities();
@@ -104,5 +112,5 @@ export const useClosingActivityCleanup = () => {
       if (next === 'active') runSafely();
     });
     return () => subscription.remove();
-  }, [setTracked]);
+  }, [setTracked, liveActivitiesOn]);
 };

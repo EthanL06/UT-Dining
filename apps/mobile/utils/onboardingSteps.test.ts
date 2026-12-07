@@ -62,6 +62,22 @@ describe('ONBOARDING_FLOW', () => {
     );
   });
 
+  it('skips the Favorite Alerts step when the feature is switched off', () => {
+    const favoriteStep = ONBOARDING_FLOW.findIndex((step) => step.action === 'favoriteAlerts');
+    expect(
+      nextOnboardingStep(favoriteStep - 1, {
+        locationGranted: false,
+        favoriteAlertsAvailable: false,
+      }),
+    ).toBe(favoriteStep + 1);
+    expect(
+      nextOnboardingStep(favoriteStep - 1, {
+        locationGranted: false,
+        favoriteAlertsAvailable: true,
+      }),
+    ).toBe(favoriteStep);
+  });
+
   it('keeps every title short enough for one line and every body to two', () => {
     for (const step of ONBOARDING_FLOW) {
       expect(step.title.length).toBeLessThanOrEqual(30);
