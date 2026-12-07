@@ -187,13 +187,18 @@ export const hasDecline = (step: OnboardingStep) =>
   step.action === 'nearby' ||
   step.action === 'favoriteAlerts';
 
-export const nextOnboardingStep = (current: number, options: { locationGranted: boolean }) => {
+export const nextOnboardingStep = (
+  current: number,
+  options: { locationGranted: boolean; favoriteAlertsAvailable?: boolean },
+) => {
+  const skipped = (index: number) => {
+    const action = ONBOARDING_FLOW[index]?.action;
+    if (action === 'location') return options.locationGranted;
+    if (action === 'favoriteAlerts') return options.favoriteAlertsAvailable === false;
+    return false;
+  };
   let next = clampStep(current + 1);
-  while (
-    options.locationGranted &&
-    ONBOARDING_FLOW[next]?.action === 'location' &&
-    next < ONBOARDING_FLOW.length - 1
-  ) {
+  while (skipped(next) && next < ONBOARDING_FLOW.length - 1) {
     next = clampStep(next + 1);
   }
   return next;

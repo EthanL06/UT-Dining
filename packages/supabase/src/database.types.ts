@@ -115,9 +115,11 @@ export type Database = {
           app_version: string;
           created_at: string;
           credits_contributors: Json | null;
+          feature_switches: NonNullable<Json>;
           id: string;
           min_dish_ratings: number;
           support_links: Json | null;
+          update_message: string | null;
           updated_at: string | null;
         };
         ComputedFields: never;
@@ -127,9 +129,11 @@ export type Database = {
           app_version?: string;
           created_at?: string;
           credits_contributors?: Json | null;
+          feature_switches?: NonNullable<Json>;
           id?: string;
           min_dish_ratings?: number;
           support_links?: Json | null;
+          update_message?: string | null;
           updated_at?: string | null;
         };
         Update: {
@@ -138,9 +142,11 @@ export type Database = {
           app_version?: string;
           created_at?: string;
           credits_contributors?: Json | null;
+          feature_switches?: NonNullable<Json>;
           id?: string;
           min_dish_ratings?: number;
           support_links?: Json | null;
+          update_message?: string | null;
           updated_at?: string | null;
         };
         Relationships: [];
