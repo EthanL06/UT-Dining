@@ -1,6 +1,7 @@
 import { CalendarClock, Heart, type LucideIcon } from 'lucide-react-native';
 import { GroupedRow, IconSquare } from '~/components/ui/Grouped';
 import { Switch } from '~/components/ui/Switch';
+import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import { usePermission } from '~/hooks/usePermission';
 import { useSettingsStore } from '~/store/useSettingsStore';
 
@@ -54,6 +55,7 @@ export const PersonalAlertRows = ({ separatorInset }: { separatorInset: number }
     isMealRemindersEnabled,
     setMealRemindersEnabled,
   } = useSettingsStore();
+  const favoriteAlertsOn = useFeatureEnabled('favorite_alerts');
   const turn = (set: (value: boolean) => void) => (value: boolean) => {
     set(value);
     if (value && notifications.state === 'undetermined') void notifications.request();
@@ -61,18 +63,20 @@ export const PersonalAlertRows = ({ separatorInset }: { separatorInset: number }
 
   return (
     <>
-      <AlertRow
-        testID="favorite-alerts"
-        title="Favorite Alerts"
-        subtitle={
-          blocked ? NEEDS_NOTIFICATIONS : 'A morning heads-up when a favorite is on the menu'
-        }
-        Icon={Heart}
-        color="#E0245E"
-        value={isFavoriteAlertsEnabled}
-        onChange={turn(setFavoriteAlertsEnabled)}
-        separatorInset={separatorInset}
-      />
+      {favoriteAlertsOn && (
+        <AlertRow
+          testID="favorite-alerts"
+          title="Favorite Alerts"
+          subtitle={
+            blocked ? NEEDS_NOTIFICATIONS : 'A morning heads-up when a favorite is on the menu'
+          }
+          Icon={Heart}
+          color="#E0245E"
+          value={isFavoriteAlertsEnabled}
+          onChange={turn(setFavoriteAlertsEnabled)}
+          separatorInset={separatorInset}
+        />
+      )}
       <AlertRow
         testID="meal-reminders"
         title="Meal Reminders"

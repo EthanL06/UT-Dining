@@ -18,7 +18,7 @@ export DB SEED DAYS SIM FORCE METRO_PORT SUPABASE_EXCLUDE
 
 .PHONY: help setup install doctor \
 	dev mobile ios android dashboard website scrape places admin mobile-preview \
-	db-up db-down db-status db-reset db-migrate db-new db-types db-check db-seed db-fixtures db-sample db-fresh db-psql db-studio \
+	db-up db-down db-status db-reset db-migrate db-new db-types db-check db-push-dev db-seed db-fixtures db-sample db-fresh db-psql db-studio db-backup \
 	env-local env-dev \
 	check verify pre-push check-staged check-comments check-size check-state check-ui check-repo check-unused functions fix lint typecheck test build \
 	sim sims sim-lease sim-release sim-leases sims-idle sim-sweep sim-sweeper test-sims e2e e2e-fixtures qa screenshots check-screenshots pr-screenshots ios-app perf-build size-report \
@@ -34,7 +34,9 @@ help:
 	'  setup           Everything: Node, pnpm, deps, env files, local Supabase, menu data. Safe to re-run.' \
 	'                  DB=auto|local|dev|none picks the database. SEED=0 skips scraping menus.' \
 	'  install         pnpm install with the lockfile' \
-	'  doctor          Check tools, deps, env files, database and simulators. Exits 1 on problems.' \
+	'  doctor          Check tools, deps, env files, database and simulators, and which tasks (dev data,' \
+	'                  dev migrations, iOS, prod reads, ...) this machine can do and what to add for the' \
+	'                  rest. TASK=dev-migrations[,ios] checks only those and exits 1 when one is missing' \
 	'' \
 	'Run' \
 	'  dev             Local Supabase (if the apps use it), then dashboard, website and Metro together' \
@@ -58,12 +60,16 @@ help:
 	'  db-types        Regenerate packages/supabase types from the local schema' \
 	'  db-check        Throwaway Postgres check of new migrations: backwards compatible, seed, types.' \
 	'                  BASE=origin/staging. Leaves the local stack alone' \
+	'  db-push-dev     List new migrations for hosted DEV over HTTPS; ARGS=--apply applies them. Works from' \
+	'                  the cloud. Needs SUPABASE_DEV_ACCESS_TOKEN (dev account only)' \
 	'  db-seed         Scrape real UT menus into the local database. DAYS=3' \
 	'  db-fixtures     Load the fixed E2E test menus' \
 	'  db-sample       Load sample menus and edge-case places (no network)' \
 	'  db-fresh        Reset and load the sample data: a known local database in one command' \
 	'  db-psql         psql on the local database. ARGS="-c \"select count(*) from menu\""' \
 	'  db-studio       Print and open Supabase Studio' \
+	'  db-backup       Dump, pack or restore-check a backup. ARGS="verify backup.tar.gz.age" (AGE_KEY_FILE=...)' \
+	'                  KEEP=1 leaves the restored throwaway database running' \
 	'  env-local       Point every app at local Supabase' \
 	'  env-dev         Point every app at the hosted dev project (needs SUPABASE_DEV_* vars)' \
 	'' \
@@ -136,6 +142,7 @@ help:
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
 	'  update-prs      Merge staging into open PRs that share files with the latest staging change. ARGS="--all --dry-run"' \
 	'  ota-check       Follow the staging OTA update for a merge until it is live. PR=<merged n> or ARGS="--sha <sha>"' \
+	'  release-health  Errors per user for an App Store release or production OTA from the last 72 hours vs the previous one. ARGS="--dry-run"' \
 	'  cleanup         Merged branches (remote and local), finished worktrees, stale simulator clones. YES=1 deletes' \
 	'  data-change     Admin CLI commands as one change: backup, dry run, apply, read back.' \
 	'                  PLAN=<file> TARGET=local|dev|prod APPLY=1 CONFIRM=<prod ref>' \
@@ -149,7 +156,7 @@ install:
 	@pnpm install --frozen-lockfile
 
 doctor:
-	@$(DEV)/doctor.sh
+	@TASK="$(TASK)" $(DEV)/doctor.sh
 
 dev:
 	@$(DEV)/db.sh ensure
@@ -206,6 +213,9 @@ db-types:
 db-check:
 	@$(DEV)/db-check.sh
 
+db-push-dev:
+	@$(DEV)/db-push-dev.sh $(ARGS)
+
 db-seed:
 	@$(DEV)/db.sh seed "$(DAYS)"
 
@@ -223,6 +233,9 @@ db-psql:
 
 db-studio:
 	@$(DEV)/db.sh studio
+
+db-backup:
+	@$(DEV)/db-backup.sh $(ARGS)
 
 env-local:
 	@node scripts/env.ts --local
@@ -373,7 +386,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts pr-ready pr-setup update-prs ota-check cleanup data-change cutover
+.PHONY: status alerts pr-ready pr-setup update-prs ota-check release-health cleanup data-change cutover
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -392,6 +405,9 @@ update-prs:
 
 ota-check:
 	@$(OPS)/ota-check.ts $(if $(PR),--pr $(PR)) $(ARGS)
+
+release-health:
+	@node apps/cli/src/release/health-main.ts $(ARGS)
 
 cleanup:
 	@$(OPS)/cleanup.ts $(if $(filter 1,$(YES)),--yes) $(ARGS)

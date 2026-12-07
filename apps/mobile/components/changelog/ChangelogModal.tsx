@@ -112,7 +112,8 @@ export const ChangelogModal = ({ onUpdate, onIgnore, onDismissWhatsNew }: Change
               </Text>
               {isRequired && (
                 <Text variant="subheadline" paragraph color={bodyColor} className="mt-1.5">
-                  This version of UT Dining is no longer supported. Update to keep using the app.
+                  {prompt.message ||
+                    'This version of UT Dining is no longer supported. Update to keep using the app.'}
                 </Text>
               )}
               {isRequired && isDevVariant && (
