@@ -136,7 +136,7 @@ if (voteResults.size > 0) {
 }
 out.push(
   '',
-  `Downloaded ${(totalBytes / 1e6).toFixed(0)} MB from Supabase (counts toward its egress quota).`,
+  `Downloaded ${(totalBytes / 1e6).toFixed(0)} MB in total, Supabase plus any menu files.`,
 );
 out.push(
   '',

@@ -15,6 +15,10 @@ on:
       max_scale:
         description: Highest multiple the stress profile reaches
         default: '40'
+      menu_files:
+        description: Read menus from the staging site's menu files like the current app (off plays 2.1.0 and older apps, which read menus from Supabase)
+        type: boolean
+        default: true
 
 concurrency:
   group: load-test-dev
@@ -77,6 +81,7 @@ jobs:
           PROFILE: ${{ inputs.profile }}
           SCALE: ${{ inputs.scale }}
           MAX_SCALE: ${{ inputs.max_scale }}
+          MENU_FILES_URL: ${{ inputs.menu_files && 'https://ut-dining-website-staging.ethanlanting.workers.dev' || '' }}
         run: k6 run --quiet --out json=results.json.gz scripts/load/app-traffic.js
 
       - name: Remove load test devices
