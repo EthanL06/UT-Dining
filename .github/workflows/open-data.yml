@@ -22,6 +22,9 @@ jobs:
     name: Export to ut-dining-data
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
     env:
       HAS_DEPLOY_KEY: ${{ secrets.DATA_REPO_DEPLOY_KEY != '' }}
     steps:
@@ -29,7 +32,7 @@ jobs:
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -88,3 +91,29 @@ jobs:
           fi
           git commit -q -m "data: export $(TZ=America/Chicago date +%F) from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
           git push
+
+      - name: Open or close the failed export issue
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ASSIGNEE: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LABEL: open-data-failed
+          LABEL_DESCRIPTION: The daily export to ut-dining-data failed
+          TITLE: The open data export failed
+          REPORT: ${{ runner.temp }}/export-report.json
+          BODY: ${{ runner.temp }}/export-report.md
+          FAIL_ON_PROBLEMS: '0'
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          healthy=$([ "$JOB_STATUS" = success ] && echo true || echo false)
+          echo "{\"healthy\": $healthy}" > "$REPORT"
+          {
+            echo "The export of menus, dishes and locations to EthanL06/ut-dining-data failed at $(TZ=America/Chicago date '+%b %-d, %I:%M %p') Central, so the public data is a day behind."
+            echo
+            echo "Open the run's log to see the error. The next scrape starts the export again and closes this issue when it works."
+            echo
+            echo "- Run: $RUN_URL"
+          } > "$BODY"
+          scripts/ci/health-issue.sh

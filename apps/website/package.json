@@ -15,7 +15,7 @@
   "dependencies": {
     "@ut-dining/core": "workspace:*",
     "@ut-dining/food-icons": "workspace:*",
-    "lucide-react": "^0.475.0",
+    "lucide-react": "^0.577.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
