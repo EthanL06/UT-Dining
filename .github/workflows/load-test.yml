@@ -1,0 +1,104 @@
+name: Load test (dev)
+run-name: ${{ format('Load test {0}', inputs.profile) }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: smoke is 1 minute at today's peak (about 3 MB of dev egress), peak ramps to the scale and holds it 10 minutes (about 300 MB at 10x), stress climbs to 10x, half the max and the max (about 650 MB at 40x) and stops early once most app opens fail
+        type: choice
+        options: [smoke, peak, stress]
+        default: smoke
+      scale:
+        description: Multiple of today's peak traffic that the peak profile holds
+        default: '10'
+      max_scale:
+        description: Highest multiple the stress profile reaches
+        default: '40'
+      menu_files:
+        description: Read menus from the staging site's menu files like the current app (off plays 2.1.0 and older apps, which read menus from Supabase)
+        type: boolean
+        default: true
+
+concurrency:
+  group: load-test-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  K6_VERSION: 2.4.0
+  K6_SHA256: 25f2817218a45f3d9182e3302b09fb0fc1c138811b1314b36549121f1c79b84f
+
+jobs:
+  load:
+    name: Simulate app traffic on dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            scripts/load
+            .node-version
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+
+      - name: Install k6
+        run: |
+          curl --fail --silent --show-error --retry 3 -o k6.deb "https://dl.k6.io/deb/dists/stable/main/binary-amd64/k6-v${K6_VERSION}-amd64.deb"
+          echo "${K6_SHA256}  k6.deb" | sha256sum --check
+          sudo dpkg -i k6.deb
+          k6 version
+
+      - name: Check secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_DEV_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_DEV_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_DEV_SERVICE_KEY }}
+          PROD_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Add the SUPABASE_DEV_URL, SUPABASE_DEV_ANON_KEY and SUPABASE_DEV_SERVICE_KEY repository secrets."
+            exit 1
+          fi
+          if [ -n "$PROD_URL" ] && [ "$SUPABASE_URL" = "$PROD_URL" ]; then
+            echo "::error::SUPABASE_DEV_URL points at production."
+            exit 1
+          fi
+
+      - name: Run k6
+        id: k6
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_DEV_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_DEV_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_DEV_SERVICE_KEY }}
+          SUPABASE_PROD_URL: ${{ secrets.SUPABASE_URL }}
+          PROFILE: ${{ inputs.profile }}
+          SCALE: ${{ inputs.scale }}
+          MAX_SCALE: ${{ inputs.max_scale }}
+          MENU_FILES_URL: ${{ inputs.menu_files && 'https://ut-dining-website-staging.ethanlanting.workers.dev' || '' }}
+        run: k6 run --quiet --out json=results.json.gz scripts/load/app-traffic.js
+
+      - name: Remove load test devices
+        if: always()
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_DEV_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_DEV_SERVICE_KEY }}
+        run: node scripts/load/cleanup.ts
+
+      - name: Report
+        if: always() && hashFiles('results.json.gz') != ''
+        run: node scripts/load/report.ts results.json.gz | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: load-test-${{ inputs.profile }}-${{ github.run_id }}
+          path: results.json.gz
+          retention-days: 14
+          if-no-files-found: ignore

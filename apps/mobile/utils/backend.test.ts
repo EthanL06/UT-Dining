@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dashboardLink, describeBackend } from './backend';
+import { dashboardLink, describeBackend, menuFilesSite } from './backend';
 
 describe('describeBackend', () => {
   it.each([
@@ -34,4 +34,18 @@ describe('dashboardLink', () => {
       });
     },
   );
+});
+
+describe('menuFilesSite', () => {
+  it.each([
+    ['https://yrmylgizphirqqkzgbth.supabase.co', 'https://utdining.app'],
+    [
+      'https://bdnlfwyfgvaployvrivk.supabase.co',
+      'https://ut-dining-website-staging.ethanlanting.workers.dev',
+    ],
+    ['http://127.0.0.1:54321', null],
+    [undefined, null],
+  ])('reads menu files for %s from %s', (url, site) => {
+    expect(menuFilesSite(url)).toBe(site);
+  });
 });

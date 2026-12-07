@@ -85,6 +85,7 @@
         "!apps/website/lib/environment.ts",
         "!apps/website/**/*.test.ts",
         "!apps/website/next.config.ts",
+        "!apps/website/scripts/**",
         "!apps/website/vitest.config.ts"
       ]
     }
@@ -358,7 +359,7 @@
       }
     },
     {
-      "includes": ["scripts/qa/perf/**"],
+      "includes": ["scripts/qa/perf/**", "scripts/load/app-traffic.js"],
       "linter": {
         "rules": {
           "correctness": {

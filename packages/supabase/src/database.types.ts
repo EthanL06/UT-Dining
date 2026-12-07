@@ -765,6 +765,150 @@ export type Database = {
           },
         ];
       };
+      push_jobs: {
+        Row: {
+          accepted: number;
+          body: string | null;
+          created_at: string;
+          data: NonNullable<Json>;
+          errors: NonNullable<Json>;
+          failed: number;
+          finished_at: string | null;
+          id: string;
+          kind: string;
+          notification_id: string | null;
+          receipts_error: number;
+          receipts_ok: number;
+          rejected: number;
+          removed_tokens: number;
+          started_at: string | null;
+          status: string;
+          title: string | null;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted?: number;
+          body?: string | null;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          errors?: NonNullable<Json>;
+          failed?: number;
+          finished_at?: string | null;
+          id?: string;
+          kind: string;
+          notification_id?: string | null;
+          receipts_error?: number;
+          receipts_ok?: number;
+          rejected?: number;
+          removed_tokens?: number;
+          started_at?: string | null;
+          status?: string;
+          title?: string | null;
+          total?: number;
+        };
+        Update: {
+          accepted?: number;
+          body?: string | null;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          errors?: NonNullable<Json>;
+          failed?: number;
+          finished_at?: string | null;
+          id?: string;
+          kind?: string;
+          notification_id?: string | null;
+          receipts_error?: number;
+          receipts_ok?: number;
+          rejected?: number;
+          removed_tokens?: number;
+          started_at?: string | null;
+          status?: string;
+          title?: string | null;
+          total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_jobs_notification_id_fkey';
+            columns: ['notification_id'];
+            isOneToOne: false;
+            referencedRelation: 'notifications';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      push_messages: {
+        Row: {
+          attempts: number;
+          body: string | null;
+          created_at: string;
+          data: Json | null;
+          device_id: string | null;
+          error: string | null;
+          id: number;
+          job_id: string;
+          locked_until: string | null;
+          next_attempt_at: string;
+          push_token: string;
+          receipt: string | null;
+          receipt_checked_at: string | null;
+          receipt_error: string | null;
+          sent_at: string | null;
+          status: string;
+          ticket_id: string | null;
+          title: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          body?: string | null;
+          created_at?: string;
+          data?: Json | null;
+          device_id?: string | null;
+          error?: string | null;
+          id?: never;
+          job_id: string;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          push_token: string;
+          receipt?: string | null;
+          receipt_checked_at?: string | null;
+          receipt_error?: string | null;
+          sent_at?: string | null;
+          status?: string;
+          ticket_id?: string | null;
+          title?: string | null;
+        };
+        Update: {
+          attempts?: number;
+          body?: string | null;
+          created_at?: string;
+          data?: Json | null;
+          device_id?: string | null;
+          error?: string | null;
+          id?: never;
+          job_id?: string;
+          locked_until?: string | null;
+          next_attempt_at?: string;
+          push_token?: string;
+          receipt?: string | null;
+          receipt_checked_at?: string | null;
+          receipt_error?: string | null;
+          sent_at?: string | null;
+          status?: string;
+          ticket_id?: string | null;
+          title?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_messages_job_id_fkey';
+            columns: ['job_id'];
+            isOneToOne: false;
+            referencedRelation: 'push_jobs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_devices: {
         Row: {
           created_at: string | null;
@@ -814,6 +958,18 @@ export type Database = {
           location_name: string;
         }[];
       };
+      claim_push_messages: {
+        Args: { p_lease_seconds?: number; p_limit: number; p_max_attempts?: number };
+        Returns: {
+          attempts: number;
+          body: string;
+          data: Json;
+          id: number;
+          job_id: string;
+          push_token: string;
+          title: string;
+        }[];
+      };
       dashboard_status: { Args: Record<PropertyKey, never>; Returns: Json };
       dish_scores: {
         Args: Record<PropertyKey, never>;
@@ -823,6 +979,18 @@ export type Database = {
           location_id: string;
           total: number;
         }[];
+      };
+      enqueue_push_job: {
+        Args: {
+          p_body?: string;
+          p_data?: Json;
+          p_device_ids?: string[];
+          p_kind: string;
+          p_messages?: Json;
+          p_notification_id?: string;
+          p_title?: string;
+        };
+        Returns: Json;
       };
       favorite_alert_matches: {
         Args: { p_date: string };
@@ -838,16 +1006,30 @@ export type Database = {
       insert_location_and_menus: { Args: { arg_data: Json }; Returns: boolean };
       insert_multiple_locations_and_menus: { Args: { arg_data_array: Json[] }; Returns: boolean };
       is_dashboard_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      kick_push_worker: { Args: Record<PropertyKey, never>; Returns: number };
       normalize_dish_name: { Args: { p_name: string }; Returns: string };
+      pending_push_receipts: {
+        Args: { p_limit?: number; p_min_age_seconds?: number };
+        Returns: {
+          id: number;
+          ticket_id: string;
+        }[];
+      };
       prune_location_day_menus: {
         Args: { arg_date: string; arg_location_name: string; arg_menu_names: string[] };
         Returns: number;
       };
       prune_old_menus: { Args: { arg_keep_days: number; arg_limit?: number }; Returns: number };
       public_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      push_job_summary: { Args: { p_job_id: string }; Returns: Json };
       rate_dish: {
         Args: { p_dish: string; p_location_id: string; p_value: number };
         Returns: string;
+      };
+      record_push_receipts: { Args: { p_checked: number[]; p_receipts: Json }; Returns: undefined };
+      record_push_results: {
+        Args: { p_max_attempts?: number; p_results: Json };
+        Returns: undefined;
       };
       set_device_favorites: { Args: { p_device_id: string; p_favorites: Json }; Returns: number };
       submit_data_report: {
