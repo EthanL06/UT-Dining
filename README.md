@@ -386,7 +386,7 @@ A: Make sure you're using a development build and not Expo Go. If the error pers
 3. If issues continue, check Drizzle Studio (press `Shift + M` in terminal) to inspect the database, or reset local data from the QA Menu
 
 **Q: How do I test admin features?**  
-A: The dashboard lives in [`apps/dashboard`](apps/dashboard). Run `make dashboard` and open http://localhost:3000. Sign-in is Google only and limited to the emails in `public.dashboard_admins`, so the quickest way to try admin changes locally is the CLI: `pnpm -s admin locations list --local` (see [apps/cli](apps/cli/README.md)). The app also has admin screens for menus, places and app health, which only appear for dashboard admins.
+A: The dashboard lives in [`apps/dashboard`](apps/dashboard). Run `make dashboard` and open http://localhost:3000. Sign-in is Google only and limited to the emails in `public.dashboard_admins`, so the quickest way to try admin changes locally is the CLI: `pnpm -s admin locations list --local` (see [apps/cli](apps/cli/README.md)). The app also has admin screens for menus, places, app health, app users and traffic, which only appear for dashboard admins.
 
 ## Contributing
 

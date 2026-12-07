@@ -6,11 +6,16 @@ import {
   menuDayFilePath,
   menuFileUrl,
   parseMenuCalendar,
+  toCentralTime,
+  upcomingDaysFirst,
 } from '@ut-dining/core';
 import { log } from '../lib/log.ts';
 
 const PARALLEL = 2;
 const ATTEMPTS = 3;
+const REQUEST_TIMEOUT_MS = 30_000;
+const SUPABASE_BUDGET_MS = 8 * 60_000;
+const deadline = Date.now() + SUPABASE_BUDGET_MS;
 
 const required = (name: string) => {
   const value = process.env[name];
@@ -26,7 +31,9 @@ const outDir = resolve(process.env.MENU_FILES_OUT ?? 'out');
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 const rpcOnce = async (name: string, body: object): Promise<unknown> => {
+  if (Date.now() > deadline) throw new Error('Out of time for Supabase reads in this deploy');
   const response = await fetch(`${supabaseUrl}/rest/v1/rpc/${name}`, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     method: 'POST',
     headers: {
       apikey: supabaseKey,
@@ -47,7 +54,7 @@ const rpc = async (name: string, body: object): Promise<unknown> => {
     try {
       return await rpcOnce(name, body);
     } catch (error) {
-      if (attempt >= ATTEMPTS) throw error;
+      if (attempt >= ATTEMPTS || Date.now() > deadline) throw error;
       log.warn(`${name} failed, retrying`, { attempt, body, error: String(error) });
       await pause(2000 * attempt);
     }
@@ -141,10 +148,11 @@ const main = async () => {
     return;
   }
   const liveDays = new Map((live ?? []).map((day) => [day.date, day]));
-  const results = await inBatches(fresh, (day) => dayFile(day, liveDays.get(day.date)));
+  const upcomingFirst = upcomingDaysFirst(fresh, toCentralTime().date);
+  const results = await inBatches(upcomingFirst, (day) => dayFile(day, liveDays.get(day.date)));
   await write(
     menuCalendarFilePath(),
-    results.map((result) => result.day),
+    results.map((result) => result.day).sort((a, b) => a.date.localeCompare(b.date)),
   );
   const counts = (source: DayResult['source']) =>
     results.filter((result) => result.source === source).length;
