@@ -56,6 +56,36 @@ describe('config commands', () => {
     expect(saved(fake).min_dish_ratings).toBe(3);
   });
 
+  it('turns a feature off and back on, keeping the other switches', async () => {
+    const fake = seed();
+    await run(fake, 'config', 'set-switch', 'sharing', 'off');
+    await run(fake, 'config', 'set-switch', 'ratings', 'off');
+    expect(saved(fake).feature_switches).toEqual({ sharing: false, ratings: false });
+    await run(fake, 'config', 'set-switch', 'sharing', 'on');
+    expect(saved(fake).feature_switches).toEqual({ ratings: false });
+    const { data } = await run(fake, 'config', 'switches');
+    expect(data).toContainEqual(expect.objectContaining({ switch: 'ratings', state: 'off' }));
+    expect(data).toContainEqual(expect.objectContaining({ switch: 'sharing', state: 'on' }));
+  });
+
+  it('refuses unknown switches and states', async () => {
+    const fake = seed();
+    expect(await failure(run(fake, 'config', 'set-switch', 'maps', 'off'))).toContain(
+      'not a switch',
+    );
+    expect(await failure(run(fake, 'config', 'set-switch', 'ratings', 'maybe'))).toContain(
+      'on or off',
+    );
+  });
+
+  it('sets and clears the update message', async () => {
+    const fake = seed();
+    await run(fake, 'config', 'set-update-message', '  Fixes a crash   on the map. ');
+    expect(saved(fake).update_message).toBe('Fixes a crash on the map.');
+    await run(fake, 'config', 'set-update-message', '--clear');
+    expect(saved(fake).update_message).toBeNull();
+  });
+
   it('lists support links in order and adds one at a position', async () => {
     const fake = seed();
     const { data } = await run(fake, 'support-links', 'list');
