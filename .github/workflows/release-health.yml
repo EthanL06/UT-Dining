@@ -1,0 +1,43 @@
+name: Release health
+
+on:
+  schedule:
+    - cron: '0 2,14 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: release-health
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  check:
+    name: Compare errors after a release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            apps/cli/src/release
+            .node-version
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+
+      - name: Check releases from the last 48 hours
+        run: |
+          if [ -z "$POSTHOG_PERSONAL_API_KEY" ] || [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::Release health needs the POSTHOG_PERSONAL_API_KEY and EXPO_TOKEN secrets. See Release health in .agents/runbook.md."
+            exit 0
+          fi
+          node apps/cli/src/release/health-main.ts
