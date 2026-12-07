@@ -132,8 +132,10 @@ flowchart LR
     Dashboard -- hours, closures, changelog, notifications --> Supabase
     Supabase -- menus and status --> Status
     Supabase -- changelog --> Website
+    Supabase -- menu files after each scrape --> Website
     Status -- /api/status --> Website
-    App -- syncs menus --> Supabase
+    App -- menu files --> Website
+    App -- places, ratings, fallback menus --> Supabase
     App <--> SQLite
     Supabase -- push notifications --> ExpoPush
     ExpoPush --> App
@@ -146,7 +148,7 @@ flowchart LR
 
 At the core of the system is a scheduled **GitHub Actions** workflow that runs twice a day, at 1 AM and 9:17 AM Central. It scrapes the dining menus from UT Austin, sourced from [this page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx), and stores them in a **Supabase** database. The same run then syncs the hours and payment methods of the UT-run restaurants, cafés, markets and food trucks from UT's own sites; privately run places are kept up to date by hand. The scraper lives in [`apps/scraper`](apps/scraper), and a 5-day run finishes in under a minute ([performance](apps/scraper/README.md#performance)). After each scrape, every menu is published to the [open data](#open-data) repo, so the database only needs to keep recent menus.
 
-Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications, including Favorite Alerts each morning, are sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
+Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications, including Favorite Alerts each morning, are queued in the database and sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push, in batches with retries and a delivery record for each send. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
 
 The **Expo** mobile application checks the database for new menu data when it opens, when it comes back online and every 30 minutes while it is open, and downloads only the menu days that changed. The data is cached locally in an **SQLite** database using **Drizzle ORM**, so menus you have already loaded show right away, even offline, and a failed refresh never clears them. JavaScript-only changes reach the app over the air through **EAS Update**; native changes ship as a new App Store build.
 
@@ -308,6 +310,7 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Mobile app updates | EAS Update | JavaScript-only changes ship over the air to the build that matches them |
 | Mobile app previews | EAS Update (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a preview that opens from the QA Menu. It makes a new development build only when native code changed. |
 | Website | [utdining.app](https://utdining.app) on a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. The Vercel website project builds `main` only, as a rollback, until it is removed (see "Website hosting" in `.agents/runbook.md`). |
+| Menu files | `utdining.app/api/menus/v1/` on the website Worker | Written by `website-deploy.yml` on every deploy, which `scraper.yml` starts after each production scrape: `calendar.json` and one file per day in `days/`, the same JSON as the `get_menu_calendar` and `get_menu_day` functions. Static files on Workers Free are free and unlimited, so menu reads stay off Supabase. The app (`apps/mobile/services/database/menuFiles.ts`) and the website's menus page read them first and fall back to Supabase. |
 | Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. |
 | Dashboard | [dashboard.utdining.app](https://dashboard.utdining.app) on Vercel | Production builds from `main`, previews for `staging` and branches with an open PR |
 | Public status page | [status.utdining.app](https://status.utdining.app) | Served by the dashboard app, so it ships with the dashboard |
@@ -383,7 +386,7 @@ A: Make sure you're using a development build and not Expo Go. If the error pers
 3. If issues continue, check Drizzle Studio (press `Shift + M` in terminal) to inspect the database, or reset local data from the QA Menu
 
 **Q: How do I test admin features?**  
-A: The dashboard lives in [`apps/dashboard`](apps/dashboard). Run `make dashboard` and open http://localhost:3000. Sign-in is Google only and limited to the emails in `public.dashboard_admins`, so the quickest way to try admin changes locally is the CLI: `pnpm -s admin locations list --local` (see [apps/cli](apps/cli/README.md)). The app also has admin screens for menus, places and app health, which only appear for dashboard admins.
+A: The dashboard lives in [`apps/dashboard`](apps/dashboard). Run `make dashboard` and open http://localhost:3000. Sign-in is Google only and limited to the emails in `public.dashboard_admins`, so the quickest way to try admin changes locally is the CLI: `pnpm -s admin locations list --local` (see [apps/cli](apps/cli/README.md)). The app also has admin screens for menus, places, app health, app users and traffic, which only appear for dashboard admins.
 
 ## Contributing
 

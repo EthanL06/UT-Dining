@@ -9,6 +9,8 @@ const PROD_REF = 'yrmylgizphirqqkzgbth';
 const URL = (__ENV.SUPABASE_URL || '').replace(/\/$/, '');
 const ANON_KEY = __ENV.SUPABASE_ANON_KEY || '';
 const SERVICE_KEY = __ENV.SUPABASE_SERVICE_ROLE_KEY || '';
+const MENU_FILES = (__ENV.MENU_FILES_URL || '').replace(/\/$/, '');
+const MENU_FILES_PATH = '/api/menus/v1';
 const PROFILE = __ENV.PROFILE || 'smoke';
 const SCALE = Number(__ENV.SCALE || 10);
 const MAX_SCALE = Number(__ENV.MAX_SCALE || 40);
@@ -19,6 +21,9 @@ const VOTE_RESULTS = ['saved', 'cleared', 'limited', 'not_served'];
 if (!URL || !ANON_KEY) throw new Error('Set SUPABASE_URL and SUPABASE_ANON_KEY');
 if (URL.includes(PROD_REF) || __ENV.SUPABASE_PROD_URL === URL) {
   throw new Error('This load test never runs against production');
+}
+if (/^https:\/\/(www\.)?utdining\.app$/.test(MENU_FILES)) {
+  throw new Error('Menu files come from the staging site, never utdining.app');
 }
 
 const PROFILES = {
@@ -135,7 +140,30 @@ const pick = (items) => items[Math.floor(Math.random() * items.length)];
 const centralDate = (offsetDays = 0) =>
   new Date(Date.now() - 6 * 3600 * 1000 + offsetDays * 86400 * 1000).toISOString().slice(0, 10);
 
+const menuFile = (path, name) => ({
+  method: 'GET',
+  url: `${MENU_FILES}${MENU_FILES_PATH}/${path}`,
+  params: { headers: { 'Accept-Encoding': 'gzip' }, tags: { name } },
+});
+
+const menuDayRequest = (date, name, deviceId) =>
+  MENU_FILES
+    ? menuFile(`days/${date}.json`, name)
+    : get(
+        `menu?select=*,menu_category(*,food_item(*,nutrition!food_item_nutrition_id_fkey(*),allergens!food_item_allergens_id_fkey(*)))&date=eq.${date}`,
+        name,
+        deviceId,
+      );
+
+const menuCalendarRequest = (name, deviceId) =>
+  MENU_FILES ? menuFile('calendar.json', name) : rpc('get_menu_calendar', {}, name, deviceId);
+
 const menuVersions = (deviceId) => {
+  if (MENU_FILES) {
+    const response = send(menuCalendarRequest('menu versions file', deviceId));
+    if (response.status !== 200) return { ok: false, rows: [] };
+    return { ok: true, rows: response.json() };
+  }
   const rows = [];
   for (let from = 0; ; from += PAGE_SIZE) {
     const response = send(
@@ -191,7 +219,9 @@ const servedDishes = () => {
 };
 
 export function setup() {
-  const dates = [...new Set(menuVersions('loadtest-setup').rows.map((row) => row.date))];
+  const dates = [...new Set(menuVersions('loadtest-setup').rows.map((row) => row.date))].filter(
+    (date) => date >= centralDate(-3),
+  );
   if (dates.length === 0) throw new Error('The target has no menus to sync');
   const voters = [];
   for (let index = 0; index < VOTERS; index += 1) {
@@ -203,7 +233,7 @@ export function setup() {
   const voterIds = voters.map((voter) => voter.id);
   const dishes = servedDishes();
   console.log(
-    `Target ${URL}: ${dates.length} menu days, ${tokens.length}/${VOTERS} voters signed in, ${dishes.length} dishes to vote on, profile ${PROFILE}`,
+    `Target ${URL}${MENU_FILES ? ` with menu files from ${MENU_FILES}` : ''}: ${dates.length} menu days, ${tokens.length}/${VOTERS} voters signed in, ${dishes.length} dishes to vote on, profile ${PROFILE}`,
   );
   return { dates, tokens, voterIds, dishes };
 }
@@ -221,7 +251,7 @@ export function appOpen(data) {
       get('notifications?select=*&order=id', 'sync notifications', deviceId),
       get('notification_types?select=*&order=id', 'sync notification_types', deviceId),
       rpc('dish_scores', {}, 'sync dish_scores', deviceId),
-      rpc('get_menu_calendar', {}, 'menu calendar', deviceId),
+      menuCalendarRequest('menu calendar', deviceId),
     ])
     .map(note);
   const versions = menuVersions(deviceId);
@@ -229,13 +259,10 @@ export function appOpen(data) {
 
   if (ok && Math.random() < traffic.menuDayShare) {
     const date = pick(data.dates);
-    const response = send(
-      get(
-        `menu?select=*,menu_category(*,food_item(*,nutrition!food_item_nutrition_id_fkey(*),allergens!food_item_allergens_id_fkey(*)))&date=eq.${date}`,
-        'menu day download',
-        deviceId,
-      ),
-    );
+    let response = send(menuDayRequest(date, 'menu day download', deviceId));
+    if (MENU_FILES && response.status !== 200) {
+      response = send(rpc('get_menu_day', { arg_date: date }, 'menu day fallback', deviceId));
+    }
     menuDayDownloads.add(1);
     ok = response.status === 200;
   }
@@ -314,9 +341,11 @@ export function vote(data) {
 
 export function website(data) {
   const visitor = `loadtest-web-${crypto.randomUUID()}`;
-  const calendar = send(rpc('get_menu_calendar', {}, 'website calendar', visitor));
+  const calendar = send(menuCalendarRequest('website calendar', visitor));
   const day = send(
-    rpc('get_menu_day', { arg_date: pick(data.dates) }, 'website menu day', visitor),
+    MENU_FILES
+      ? menuFile(`days/${pick(data.dates)}.json`, 'website menu day')
+      : rpc('get_menu_day', { arg_date: pick(data.dates) }, 'website menu day', visitor),
   );
   check(null, {
     'website menus loaded': () => calendar.status === 200 && day.status === 200,

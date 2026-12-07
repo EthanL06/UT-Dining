@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReportStatus } from '@ut-dining/core';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ReportStatus, TrafficRequestBody } from '@ut-dining/core';
 import { fetchDishScores, fetchFavoriteAlertStatus } from '~/services/admin/insights';
 import { fetchAdminReports, setAdminReportStatus } from '~/services/admin/reports';
 import { checkAdminAccess, signInAsAdmin, signOutAdmin } from '~/services/admin/session';
@@ -9,6 +9,7 @@ import {
   fetchAdminPlace,
   fetchAdminPlaces,
   fetchAppUsers,
+  fetchTraffic,
   type PlaceChanges,
   refreshHall,
   saveAdminPlace,
@@ -18,6 +19,7 @@ const ACCESS_KEY = ['admin', 'access'];
 const HEALTH_KEY = ['admin', 'health'];
 const PLACES_KEY = ['admin', 'places'];
 const USERS_KEY = ['admin', 'users'];
+const TRAFFIC_KEY = ['admin', 'traffic'];
 const REPORTS_KEY = ['admin', 'reports'];
 const FAVORITE_ALERTS_KEY = ['admin', 'favoriteAlerts'];
 const DISH_SCORES_KEY = ['admin', 'dishScores'];
@@ -117,4 +119,13 @@ export const useAdminDishScores = () =>
     queryFn: fetchDishScores,
     retry: false,
     staleTime: 60_000,
+  });
+
+export const useAdminTraffic = (body: TrafficRequestBody) =>
+  useQuery({
+    queryKey: [...TRAFFIC_KEY, body],
+    queryFn: () => fetchTraffic(body),
+    retry: false,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
   });
