@@ -2,14 +2,8 @@ import { log } from '../_shared/log.ts';
 import 'jsr:@supabase/functions-js@2.120.0/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2.120.0';
 import { createCallerCheck } from '../_shared/callers.ts';
-import {
-  broadcast,
-  checkReceiptsLater,
-  createDeviceStore,
-  json,
-  pruneDeadTokens,
-  sendPush,
-} from '../_shared/push.ts';
+import { json } from '../_shared/push.ts';
+import { createPushQueue, type EnqueueRequest, sendJob, toReport } from '../_shared/push-queue.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -19,34 +13,17 @@ if (!supabaseUrl || !serviceRoleKey || !anonKey) {
 }
 
 const supabase = createClient(supabaseUrl, serviceRoleKey);
-
-const devices = createDeviceStore(supabase);
+const queue = createPushQueue(supabase);
 const isAllowedCaller = createCallerCheck({ supabaseUrl, serviceRoleKey, anonKey });
 
 const MAX_TARGETED_DEVICES = 20;
 
-const sendToDevices = async (
-  deviceIds: string[],
-  content: { title: string; body: string; data: Record<string, unknown> },
-) => {
-  const { data, error } = await supabase
-    .from('user_devices')
-    .select('push_token')
-    .in('device_id', deviceIds)
-    .not('push_token', 'is', null);
-  if (error) throw new Error(`Failed to look up devices: ${error.message}`);
-  const tokens = [
-    ...new Set((data ?? []).flatMap((row) => (row.push_token ? [row.push_token] : []))),
-  ];
-  const pushOptions = { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') };
-  const { report, deadTokens, tickets } = await sendPush(
-    tokens,
-    { ...content, data: { ...content.data, audience: 'personal' } },
-    pushOptions,
+const send = async (request: EnqueueRequest, title: string, body: string) => {
+  const report = toReport(
+    await sendJob(queue, request, { accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') }),
   );
-  checkReceiptsLater(devices, tickets, pushOptions);
-  if (deadTokens.length > 0) report.removedTokens = await pruneDeadTokens(devices, deadTokens);
-  return report;
+  log.info(`${request.kind} push run:`, JSON.stringify(report));
+  return json({ success: true, sent: report.accepted, title, body, ...report });
 };
 
 Deno.serve(async (req) => {
@@ -59,11 +36,7 @@ Deno.serve(async (req) => {
   }
   if (!type) return json({ error: 'Missing required field: type (UUID)' }, 400);
 
-  const content = {
-    title,
-    body,
-    data: { redirect_url, type, sent_at: new Date().toISOString() },
-  };
+  const data = { redirect_url, type, sent_at: new Date().toISOString() };
 
   if (device_ids !== undefined) {
     const ids = Array.isArray(device_ids)
@@ -73,22 +46,22 @@ Deno.serve(async (req) => {
       return json({ error: `device_ids must list 1 to ${MAX_TARGETED_DEVICES} device ids` }, 400);
     }
     try {
-      const report = await sendToDevices(ids, content);
-      log.info('Targeted push run:', JSON.stringify(report));
-      return json({ success: true, sent: report.accepted, title, body, ...report });
+      return await send(
+        { kind: 'targeted', title, body, data: { ...data, audience: 'personal' }, deviceIds: ids },
+        title,
+        body,
+      );
     } catch (error) {
       log.error('Failed to send targeted push:', error);
       return json({ error: error instanceof Error ? error.message : 'Failed to send' }, 500);
     }
   }
 
-  const { error: insertError } = await supabase.from('notifications').insert({
-    title,
-    body,
-    redirect_url,
-    sent: true,
-    type,
-  });
+  const { data: inserted, error: insertError } = await supabase
+    .from('notifications')
+    .insert({ title, body, redirect_url, sent: true, type })
+    .select('id')
+    .single();
 
   if (insertError) {
     log.error('Failed to insert notification:', insertError);
@@ -96,11 +69,11 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const report = await broadcast(devices, content, {
-      accessToken: Deno.env.get('EXPO_ACCESS_TOKEN'),
-    });
-    log.info('Manual push run:', JSON.stringify(report));
-    return json({ success: true, sent: report.accepted, title, body, ...report });
+    return await send(
+      { kind: 'broadcast', title, body, data, notificationId: inserted.id },
+      title,
+      body,
+    );
   } catch (error) {
     log.error('Failed to send manual push:', error);
     return json({ error: error instanceof Error ? error.message : 'Failed to send' }, 500);
