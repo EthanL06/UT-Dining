@@ -14,7 +14,7 @@ overrides:
   esbuild: ^0.25.6
   tanstack-query-dev-tools-expo-plugin>@expo/metro-runtime: ~58.0.15
   tanstack-query-dev-tools-expo-plugin>expo-device: ~58.0.5
-  '@xmldom/xmldom@>=0.7.0 <0.8.15': ^0.8.15
+  '@xmldom/xmldom@>=0.7.0 <0.8.15': ^0.9.0
   'ajv@>=8.0.0 <8.18.0': ^8.18.0
   'brace-expansion@>=2.0.0 <2.1.7': ^2.1.7
   'compression@<1.8.2': ^1.8.2
