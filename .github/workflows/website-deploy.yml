@@ -18,7 +18,7 @@ on:
 permissions: {}
 
 env:
-  WRANGLER_VERSION: 4.168.0
+  WRANGLER_VERSION: 4.171.0
 
 jobs:
   deploy:
