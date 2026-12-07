@@ -12,7 +12,8 @@ The worktree's .env.local files are restored afterwards, whatever the run points
 
   screen             A name from apps/mobile/e2e/screenshots.txt, or name=<deep link path>
                      for a one-off screen (j2=location/J2%20Dining). Default: every listed screen.
-  --ci               Skip the Mac: add the "screenshots" label so CI takes them and embeds them.
+  --ci               Skip the Mac: CI takes them and embeds them. Named screens start the workflow
+                     for just those screens; no screens adds the "screenshots" label (every screen).
   --wait <seconds>   How long to wait for a free simulator slot before falling back to CI.
                      Default 300.
   --fixture-server   Serve the fixture data instead of local Supabase (no Docker).
@@ -53,26 +54,6 @@ step() { echo "==> $*"; }
 [[ -n "$PR" ]] || { usage >&2; exit 1; }
 command -v gh >/dev/null || fail "gh is not installed."
 
-ci_fallback() {
-  step "Falling back to CI: $1"
-  gh api -X POST "repos/$REPO/issues/$PR/labels" -f 'labels[]=screenshots' >/dev/null
-  echo "Added the screenshots label to #$PR. The Mobile screenshots workflow takes both themes,"
-  echo "pushes them to assets/pr-$PR and embeds them in the PR body (about 30 min for a JS-only change)."
-  echo "The workflow runs only when the PR touches apps/mobile, packages/core, the lockfile or scripts/qa."
-  exit 0
-}
-
-[[ "$FORCE_CI" == true ]] && ci_fallback "asked for with --ci"
-[[ "$(uname)" == "Darwin" ]] || ci_fallback "no iOS Simulator on this machine"
-
-PR_JSON="$(gh api "repos/$REPO/pulls/$PR")"
-PR_HEAD="$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0,"utf8")).head.sha)' <<<"$PR_JSON")"
-LOCAL_HEAD="$(git -C "$ROOT" rev-parse HEAD)"
-if [[ "$PR_HEAD" != "$LOCAL_HEAD" ]]; then
-  echo "warn: this worktree is at ${LOCAL_HEAD:0:7}, PR #$PR is at ${PR_HEAD:0:7}. Screenshots show this worktree."
-fi
-git -C "$ROOT" diff --quiet HEAD || echo "warn: uncommitted changes are in the screenshots."
-
 WORK="$(mktemp -d)"
 SELECTED="$WORK/screens.txt"
 if [[ ${#SCREENS[@]} -eq 0 ]]; then
@@ -88,6 +69,40 @@ else
     fi
   done
 fi
+
+PR_JSON="$(gh api "repos/$REPO/pulls/$PR")"
+pr_field() { node -e 'const p=JSON.parse(require("fs").readFileSync(0,"utf8"));process.stdout.write(String(process.argv[1].split(".").reduce((o,k)=>o[k],p)))' "$1" <<<"$PR_JSON"; }
+PR_HEAD="$(pr_field head.sha)"
+
+ci_fallback() {
+  step "Falling back to CI: $1"
+  if [[ ${#SCREENS[@]} -gt 0 ]]; then
+    local head_ref
+    head_ref="$(pr_field head.ref)"
+    gh api -X POST "repos/$REPO/actions/workflows/mobile-screenshots.yml/dispatches" \
+      -f "ref=$head_ref" -f "inputs[pr]=$PR" -f "inputs[screens]=$(cat "$SELECTED")" >/dev/null
+    echo "Started the Mobile screenshots workflow on $head_ref for: $(awk '{print $1}' "$SELECTED" | tr '\n' ' ')"
+    echo "It takes both themes, pushes them to assets/pr-$PR and embeds them in the PR body (about 30 min"
+    echo "for a JS-only change). Follow it at https://github.com/$REPO/actions/workflows/mobile-screenshots.yml"
+  else
+    gh api -X POST "repos/$REPO/issues/$PR/labels" -f 'labels[]=screenshots' >/dev/null
+    echo "Added the screenshots label to #$PR. The Mobile screenshots workflow takes every screen in both"
+    echo "themes, pushes them to assets/pr-$PR and embeds them in the PR body (about 30 min for a JS-only"
+    echo "change), and again on every push while the label stays. It runs only when the PR touches"
+    echo "apps/mobile, packages/core, the lockfile or scripts/qa; name screens to run it on any PR."
+  fi
+  rm -rf "$WORK"
+  exit 0
+}
+
+[[ "$FORCE_CI" == true ]] && ci_fallback "asked for with --ci"
+[[ "$(uname)" == "Darwin" ]] || ci_fallback "no iOS Simulator on this machine"
+
+LOCAL_HEAD="$(git -C "$ROOT" rev-parse HEAD)"
+if [[ "$PR_HEAD" != "$LOCAL_HEAD" ]]; then
+  echo "warn: this worktree is at ${LOCAL_HEAD:0:7}, PR #$PR is at ${PR_HEAD:0:7}. Screenshots show this worktree."
+fi
+git -C "$ROOT" diff --quiet HEAD || echo "warn: uncommitted changes are in the screenshots."
 
 set +e
 LEASE="$("$ROOT/scripts/dev/sim-lease.sh" acquire --owner "pr-$PR" --wait "$WAIT")"
