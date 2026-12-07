@@ -6,6 +6,7 @@ import FilterBar from '~/components/FilterBar';
 import { HEADER_EDGE_NUDGE, HeaderGlassButton, headerGlassItem } from '~/components/ui/HeaderGlass';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
 import { useClosingActivity } from '~/hooks/useClosingActivity';
+import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
 import { useLocationIdsWithMenus } from '~/hooks/useLocationIdsWithMenus';
 import { useNow } from '~/hooks/useNow';
@@ -62,6 +63,7 @@ export const useLocationHeaderItems = ({
   const { locationData } = useLocationDetails(location);
   const now = useNow();
   const closing = useClosingActivity(location, locationData, now);
+  const sharingOn = useFeatureEnabled('sharing');
 
   return () => {
     if (selecting) {
@@ -83,18 +85,20 @@ export const useLocationHeaderItems = ({
               <Timer size={20} color={closing.button === 'stop' ? '#FFFFFF' : theme.label} />
             </HeaderGlassButton>
           )}
-          <HeaderGlassButton
-            testID="location-share-button"
-            accessibilityLabel="Share"
-            onPress={() => {
-              const content =
-                menuShare ?? (locationData ? placeShareContent(locationData, new Date()) : null);
-              if (!content) return;
-              void SheetManager.show('share', { payload: { content } });
-            }}
-          >
-            <Share size={19} color={theme.label} />
-          </HeaderGlassButton>
+          {sharingOn && (
+            <HeaderGlassButton
+              testID="location-share-button"
+              accessibilityLabel="Share"
+              onPress={() => {
+                const content =
+                  menuShare ?? (locationData ? placeShareContent(locationData, new Date()) : null);
+                if (!content) return;
+                void SheetManager.show('share', { payload: { content } });
+              }}
+            >
+              <Share size={19} color={theme.label} />
+            </HeaderGlassButton>
+          )}
           <HeaderGlassButton
             testID="location-info-button"
             accessibilityLabel="Hours and info"

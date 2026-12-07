@@ -5,6 +5,7 @@ import { getDishScores } from '~/services/database/database';
 import { useDishVotesStore } from '~/store/useDishVotesStore';
 import { getTodayInCentralTime } from '~/utils/date';
 import { useDatabase } from './useDatabase';
+import { useFeatureEnabled } from './useFeatureSwitches';
 
 export const DISH_SCORES_QUERY_KEY = 'dishScores';
 
@@ -12,6 +13,7 @@ const EMPTY_SCORES = new Map<string, DishScore>();
 
 export const useDishScores = () => {
   const db = useDatabase();
+  const ratingsOn = useFeatureEnabled('ratings');
   const revision = useDishVotesStore((state) => state.scoresRevision);
   const query = useQuery({
     queryKey: [DISH_SCORES_QUERY_KEY, revision],
@@ -20,10 +22,11 @@ export const useDishScores = () => {
   });
   const scores = query.data ?? EMPTY_SCORES;
   const scoreFor = useCallback(
-    (locationName: string, dish: string) => scores.get(dishScoreKey(locationName, dish)),
-    [scores],
+    (locationName: string, dish: string) =>
+      ratingsOn ? scores.get(dishScoreKey(locationName, dish)) : undefined,
+    [scores, ratingsOn],
   );
-  return { loaded: query.data !== undefined, scoreFor };
+  return { loaded: query.data !== undefined, ratingsOn, scoreFor };
 };
 
 export const useDishRating = (
@@ -31,8 +34,9 @@ export const useDishRating = (
   dish: string,
   menuDate: string,
 ): DishRatingView => {
-  const { loaded, scoreFor } = useDishScores();
+  const { loaded, ratingsOn, scoreFor } = useDishScores();
   const vote = useDishVotesStore((state) => state.votes[dishScoreKey(locationName, dish)] ?? null);
+  if (!ratingsOn) return { kind: 'unavailable' };
   return dishRatingView({
     scoresLoaded: loaded,
     menuDate,

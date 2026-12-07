@@ -10,6 +10,7 @@ import Reanimated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import { useNearbyAlerts } from '~/hooks/useNearbyAlerts';
 import { analytics } from '~/services/analytics/posthog';
 import { useAllergyProfileStore } from '~/store/useAllergyProfileStore';
@@ -45,6 +46,7 @@ const OnboardingFlow = () => {
   const setCurrentStep = useOnboardingStore((state) => state.setCurrentStep);
   const completeOnboarding = useOnboardingStore((state) => state.completeOnboarding);
   const { turnOn } = useNearbyAlerts();
+  const favoriteAlertsAvailable = useFeatureEnabled('favorite_alerts');
   const resetAllergyProfile = useAllergyProfileStore((state) => state.resetProfile);
   const previewStep = useOnboardingPreviewStore((state) => state.step);
   const setPreviewStep = useOnboardingPreviewStore((state) => state.setStep);
@@ -94,7 +96,7 @@ const OnboardingFlow = () => {
 
   const goNext = () => {
     setPhase('showing');
-    const next = nextOnboardingStep(stepIndex, { locationGranted });
+    const next = nextOnboardingStep(stepIndex, { locationGranted, favoriteAlertsAvailable });
     if (previewStep === null) setCurrentStep(next);
     else setPreviewStep(next);
   };
