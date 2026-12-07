@@ -1,15 +1,10 @@
-import type { Check, DailyValue, Metric, SourceResult } from './alert-rules.ts';
-import { formatAmount } from './alert-rules.ts';
+import type { DailyValue, Metric, SourceResult } from './alert-rules.ts';
 import { env, PROD_REF } from './github.ts';
 import { asArray, asNumber, asRecord, failed, fetchJson, isoDay, missing } from './ops-fetch.ts';
 
 const API = `https://api.supabase.com/v1/projects/${PROD_REF}`;
 const USAGE_URL = `https://supabase.com/dashboard/project/${PROD_REF}/settings/billing/usage`;
-const LOGS_URL = `https://supabase.com/dashboard/project/${PROD_REF}/logs/explorer`;
 const DATABASE_LIMIT_BYTES = 500 * 1024 ** 2;
-export const EGRESS_LIMIT_BYTES = 5 * 1024 ** 3;
-const CYCLE_DAYS = 30;
-const EGRESS_CLEAR_SHARE = 0.8;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const supabaseHeaders = () => ({
@@ -118,66 +113,4 @@ export const readSupabase = async (now: Date): Promise<SourceResult<Metric[]>> =
   }
   if (metrics.length === 0) return failed(problems.join('; '));
   return { status: 'ready', value: metrics };
-};
-
-const EGRESS_SQL = `select count() as requests, countIf(log_attributes['response.headers.content_length'] = '') as unknown, sum(toInt64OrZero(log_attributes['response.headers.content_length'])) as bytes
-from logs where source = 'edge_logs' limit 1`;
-
-export interface EgressDay {
-  requests: number;
-  bytes: number;
-  unknown: number;
-}
-
-export const estimateDayBytes = (day: EgressDay) => {
-  const known = day.requests - day.unknown;
-  return known > 0 ? (day.bytes * day.requests) / known : day.bytes;
-};
-
-export const egressCheck = (day: EgressDay, today: string, open: boolean): Check => {
-  const estimate = estimateDayBytes(day);
-  const projected = estimate * CYCLE_DAYS;
-  const share = projected / EGRESS_LIMIT_BYTES;
-  const percent = Math.round(share * 100);
-  const detail = `About ${formatAmount(estimate, 'bytes')} left Supabase in the last 24 hours (${day.requests.toLocaleString('en-US')} requests). At that rate a ${CYCLE_DAYS}-day cycle uses ${formatAmount(projected, 'bytes')}, ${percent}% of the free plan's 5 GB.`;
-  if (share >= 1) {
-    return {
-      key: 'supabase-egress-rate',
-      state: 'firing',
-      title: `Supabase egress is on pace for ${percent}% of the free plan`,
-      body: [
-        detail,
-        '',
-        `This is estimated from the API logs, which only keep a day on the free plan. The exact cycle total is on the usage page: ${USAGE_URL}`,
-        day.unknown > 0
-          ? `${day.unknown.toLocaleString('en-US')} responses had no size, so the estimate scales up from the rest.`
-          : '',
-        '',
-        `What to do: find the request path that downloads the most in Logs Explorer (${LOGS_URL}), edge_logs grouped by request path. Past 100% of the cycle, Supabase can restrict the project.`,
-      ]
-        .filter((line, index, lines) => line !== '' || lines[index - 1] !== '')
-        .join('\n'),
-      notes: [{ id: `pace-${today.slice(0, 7)}`, text: detail }],
-    };
-  }
-  if (share < EGRESS_CLEAR_SHARE || !open) {
-    return { key: 'supabase-egress-rate', state: 'clear', summary: detail };
-  }
-  return { key: 'supabase-egress-rate', state: 'hold', summary: detail };
-};
-
-export const readEgress = async (now: Date): Promise<SourceResult<EgressDay>> => {
-  const absent = missing(['SUPABASE_ACCESS_TOKEN']);
-  if (absent.length > 0) return { status: 'not_configured', missing: absent };
-  const rows = await supabaseLogs(EGRESS_SQL, now);
-  if (rows.status !== 'ready') return rows;
-  const row = rows.value[0] ?? {};
-  return {
-    status: 'ready',
-    value: {
-      requests: asNumber(row.requests) ?? 0,
-      unknown: asNumber(row.unknown) ?? 0,
-      bytes: asNumber(row.bytes) ?? 0,
-    },
-  };
 };

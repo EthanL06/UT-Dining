@@ -21,7 +21,7 @@ import {
 } from './failure-checks.ts';
 import { countByDay } from './usage-hosting.ts';
 import { easMetrics, posthogPeriodStart } from './usage-sources.ts';
-import { apiRequestsByDay, egressCheck, estimateDayBytes } from './usage-supabase.ts';
+import { apiRequestsByDay } from './usage-supabase.ts';
 
 const RUN = 'https://github.com/EthanL06/UT-Dining/actions/runs/1';
 
@@ -327,23 +327,6 @@ describe('Supabase readers', () => {
         { date: '2026-12-03', value: 1 },
         { date: '2026-12-04', value: 18 },
       ],
-    );
-  });
-
-  it('fires when a day of egress paces past 5 GB a cycle, scaling for unsized responses', () => {
-    const gb = 1024 ** 3;
-    assert.equal(estimateDayBytes({ requests: 100, unknown: 50, bytes: 0.1 * gb }), 0.2 * gb);
-    const fast = firing(
-      egressCheck({ requests: 5000, unknown: 0, bytes: 1.3 * gb }, '2026-12-05', false),
-    );
-    assert.equal(fast.title, 'Supabase egress is on pace for 780% of the free plan');
-    assert.equal(
-      egressCheck({ requests: 100, unknown: 0, bytes: 0.15 * gb }, '2026-12-05', true).state,
-      'hold',
-    );
-    assert.equal(
-      egressCheck({ requests: 100, unknown: 0, bytes: 0.1 * gb }, '2026-12-05', true).state,
-      'clear',
     );
   });
 

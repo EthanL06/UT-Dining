@@ -27,7 +27,7 @@ import { ETHAN, env, gh, ghAll, REPO, tryGh } from './github.ts';
 import { isoDay } from './ops-fetch.ts';
 import { readCloudflare, readVercel } from './usage-hosting.ts';
 import { readEas, readPosthog } from './usage-sources.ts';
-import { egressCheck, readEgress, readSupabase } from './usage-supabase.ts';
+import { readSupabase } from './usage-supabase.ts';
 
 const USAGE = `Usage: make alerts [ARGS="--dry-run | --out <dir>"]
 
@@ -90,10 +90,9 @@ const take = <T>(source: string, result: SourceResult<T>): T | null => {
   }
 };
 
-const [supabase, egress, posthog, vercel, cloudflare, functionStats, alertRuns, cronDetail] =
+const [supabase, posthog, vercel, cloudflare, functionStats, alertRuns, cronDetail] =
   await Promise.all([
     readSupabase(now),
-    readEgress(now),
     readPosthog(now),
     readVercel(now),
     readCloudflare(now),
@@ -135,15 +134,6 @@ const checks: Check[] = metrics.map((metric) =>
   usageCheck(metric, today, openFor(metric.key) !== null),
 );
 
-const egressDay = take('Supabase egress logs', egress);
-if (egressDay) {
-  if (env('GITHUB_ACTIONS')) {
-    console.log(
-      `::notice title=Supabase egress::${egressDay.requests} requests, ${egressDay.unknown} without a size, ${Math.round(egressDay.bytes / 1024 ** 2)} MB sized`,
-    );
-  }
-  checks.push(egressCheck(egressDay, today, openFor('supabase-egress-rate') !== null));
-}
 const runs = take('GitHub scraper runs', scraperRuns);
 if (runs) checks.push(...scrapeChecks(runs, now, cronDetail));
 const stats = take('Supabase edge logs', functionStats);
