@@ -137,6 +137,11 @@ const checks: Check[] = metrics.map((metric) =>
 
 const egressDay = take('Supabase egress logs', egress);
 if (egressDay) {
+  if (env('GITHUB_ACTIONS')) {
+    console.log(
+      `::notice title=Supabase egress::${egressDay.requests} requests, ${egressDay.unknown} without a size, ${Math.round(egressDay.bytes / 1024 ** 2)} MB sized`,
+    );
+  }
   checks.push(egressCheck(egressDay, today, openFor('supabase-egress-rate') !== null));
 }
 const runs = take('GitHub scraper runs', scraperRuns);
@@ -224,7 +229,7 @@ if (env('GITHUB_ACTIONS')) {
   );
   const acted = results.filter((result) => result.done.length > 0);
   console.log(
-    `::notice title=Issues${dryRun ? ' (dry run)' : ''}::${oneLine(acted.map((result) => `${result.key}: ${result.done.join(', ')}`).join('; ') || 'nothing to change')}`,
+    `::notice title=Issues${dryRun ? ' (dry run)' : ''}::${oneLine(acted.map((result) => `${result.key} (${result.title}): ${result.done.join(', ')}`).join('; ') || 'nothing to change')}`,
   );
   for (const source of sources.filter((item) => item.status !== 'ready')) {
     const level = source.status === 'failed' ? 'warning' : 'notice';
