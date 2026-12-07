@@ -7,6 +7,7 @@ import {
   MapPin,
   RefreshCw,
   ThumbsUp,
+  TrendingUp,
   Users,
 } from 'lucide-react-native';
 import { Linking } from 'react-native';
@@ -85,6 +86,14 @@ const AdminHomeScreen = () => {
               Icon={Users}
               color={COLORS.purple}
               onPress={() => router.push('/settings/admin/users')}
+            />
+            <ActionRow
+              testID="admin-traffic"
+              title="Traffic"
+              subtitle="When people use the app and website"
+              Icon={TrendingUp}
+              color={COLORS.blue}
+              onPress={() => router.push('/settings/admin/traffic')}
             />
           </GroupedSection>
           <GroupedSection header="Web">
