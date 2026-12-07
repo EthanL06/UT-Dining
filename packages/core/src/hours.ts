@@ -85,6 +85,22 @@ export const isOpenAt = (
   time: Hhmm,
 ): boolean => isWithinRanges(getOpenRanges(hours, day), time);
 
+const nextWeekday = (day: Weekday): Weekday =>
+  WEEKDAYS[(WEEKDAYS.indexOf(day) + 1) % WEEKDAYS.length];
+
+export const runsPastMidnight = (range: TimeRange): boolean =>
+  range.close >= 2359 && range.open > 0;
+
+export const closingTime = (
+  hours: Parameters<typeof getOpenRanges>[0],
+  day: Weekday,
+  range: TimeRange,
+): Hhmm => {
+  if (range.close < 2359) return range.close;
+  const carryOver = getOpenRanges(hours, nextWeekday(day))?.find((entry) => entry.open === 0);
+  return carryOver && carryOver.close < 2359 ? carryOver.close : range.close;
+};
+
 export interface NextOpening {
   day: Weekday;
   daysFromNow: number;
