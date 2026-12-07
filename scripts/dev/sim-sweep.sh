@@ -111,20 +111,23 @@ seen_before() {
 }
 
 stop_orphans() {
-  local slot used udid pids devices keep=" "
-  for slot in $(seq 1 "${SIM_MAX_SLOTS:-4}"); do
+  local slot=1 max_slots="${SIM_MAX_SLOTS:-4}" used udid pids devices keep=" "
+  while ((slot <= max_slots)); do
     used=false
     for udid in $(lease_files); do
       [[ "$(field "$udid" slot)" == "$slot" ]] && used=true
     done
-    [[ "$used" == false ]] || continue
-    pids="$(slot_pids "$slot" | tr '\n' ' ')"
-    [[ -n "${pids// /}" ]] || continue
-    keep+="slot-$slot "
-    seen_before "slot-$slot" || continue
-    act "stop processes $pids on the ports of unleased slot $slot" || continue
-    stop_pids "$pids"
-    rm -f "$ORPHANS/slot-$slot"
+    if [[ "$used" == false ]]; then
+      pids="$(slot_pids "$slot" | tr '\n' ' ')"
+      if [[ -n "${pids// /}" ]]; then
+        keep+="slot-$slot "
+        if seen_before "slot-$slot" && act "stop processes $pids on the ports of unleased slot $slot"; then
+          stop_pids "$pids"
+          rm -f "$ORPHANS/slot-$slot"
+        fi
+      fi
+    fi
+    slot=$((slot + 1))
   done
   devices="$(xcrun simctl list devices)"
   for udid in $(ps -axww -o command= 2>/dev/null | grep -E "$WORKER_RE" | grep -vE "$SELF_RE" | grep -E "$TARGET_RE" | grep -oE "$UDID_RE" | sort -u || true); do
@@ -141,9 +144,9 @@ stop_orphans() {
 }
 
 busy() {
-  local udid="$1" procs="$2" grace="$3"
+  local udid="$1" procs="$2" grace="$3" now="$4"
   if [[ -f "$STATE/$udid" ]]; then
-    (($(age "$udid") < grace * 60)) && return 0
+    (($(age "$udid" "$now") < grace * 60)) && return 0
     [[ -n "$(grep -F "$udid" <<<"$procs" | grep -vE "$METRO_RE" || true)" ]]
     return
   fi
@@ -168,7 +171,7 @@ idle() {
   while IFS= read -r line; do
     udid="$(grep -oE "$UDID_RE" <<<"$line" || true)"
     [[ -n "$udid" ]] || continue
-    if busy "$udid" "$procs" "$grace"; then
+    if busy "$udid" "$procs" "$grace" "$now"; then
       rm -f "$MARKS/$udid"
       continue
     fi

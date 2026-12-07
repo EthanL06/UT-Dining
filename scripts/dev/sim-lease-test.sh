@@ -2,11 +2,12 @@
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-T="$(mktemp -d)"
+T="$(cd "$(mktemp -d)" && pwd -P)"
 BIN="$T/bin"
 mkdir -p "$BIN" "$T/ports" "$T/gh" "$T/leases" "$T/home"
 : >"$T/devices"
 : >"$T/procs"
+echo 1 >"$T/seq"
 FAILED=0
 
 cleanup() {
@@ -18,17 +19,24 @@ cleanup() {
 }
 trap cleanup EXIT
 
+BASH_BIN="$(command -v bash)"
 stub() {
-  { printf '%s%s\n' '#' "!$(command -v bash)"; cat; } >"$BIN/$1"
+  { printf '%s%s\n' '#' "!$BASH_BIN"; cat; } >"$BIN/$1"
   chmod +x "$BIN/$1"
 }
 
 stub uname <<'EOF'
 echo Darwin
 EOF
-stub stat <<'EOF'
-/usr/bin/stat -c %Y "$3" 2>/dev/null || /usr/bin/stat -f %m "$3"
+if /usr/bin/stat -c %Y "$T" >/dev/null 2>&1; then
+  stub stat <<'EOF'
+exec /usr/bin/stat -c %Y "$3"
 EOF
+else
+  stub stat <<'EOF'
+exec /usr/bin/stat -f %m "$3"
+EOF
+fi
 stub sysctl <<'EOF'
 case "$2" in
   hw.memsize) echo 34359738368 ;;
@@ -41,52 +49,75 @@ DB="$SIM_TEST_DIR/devices"
 shift
 cmd="$1"
 shift || true
-set_state() { awk -F'|' -v u="$1" -v s="$2" 'BEGIN{OFS="|"} $1==u{$3=s} {print}' "$DB" >"$DB.tmp" && mv "$DB.tmp" "$DB"; }
 case "$cmd" in
-  help) exit 0 ;;
+  help | bootstatus | status_bar) exit 0 ;;
   list)
     while IFS='|' read -r udid name state; do
-      [[ -n "$udid" ]] || continue
-      [[ "${2:-}" == booted && "$state" != Booted ]] && continue
+      [ -n "$udid" ] || continue
+      [ "${2:-}" = booted ] && [ "$state" != Booted ] && continue
       printf '    %s (%s) (%s)\n' "$name" "$udid" "$state"
     done <"$DB"
     ;;
-  boot) set_state "$1" Booted ;;
-  shutdown) set_state "$1" Shutdown ;;
-  delete) grep -v "^$1|" "$DB" >"$DB.tmp" || true; mv "$DB.tmp" "$DB" ;;
-  clone)
-    udid="$(uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid)"
-    udid="$(tr '[:lower:]' '[:upper:]' <<<"$udid")"
-    echo "$udid|$2|Shutdown" >>"$DB"
-    echo "$udid"
+  boot | shutdown)
+    next=Booted
+    [ "$cmd" = shutdown ] && next=Shutdown
+    out=""
+    while IFS='|' read -r udid name state; do
+      [ -n "$udid" ] || continue
+      [ "$udid" = "$1" ] && state="$next"
+      out="${out}${udid}|${name}|${state}
+"
+    done <"$DB"
+    printf '%s' "$out" >"$DB"
     ;;
-  bootstatus | status_bar) exit 0 ;;
+  delete)
+    out=""
+    while IFS='|' read -r udid name state; do
+      [ -n "$udid" ] || continue
+      [ "$udid" = "$1" ] && continue
+      out="${out}${udid}|${name}|${state}
+"
+    done <"$DB"
+    printf '%s' "$out" >"$DB"
+    ;;
+  clone)
+    read -r seq <"$SIM_TEST_DIR/seq"
+    echo $((seq + 1)) >"$SIM_TEST_DIR/seq"
+    udid="$(printf '10000000-0000-0000-0000-%012X' "$seq")"
+    printf '%s|%s|Shutdown\n' "$udid" "$2" >>"$DB"
+    printf '%s\n' "$udid"
+    ;;
 esac
 EOF
 stub ps <<'EOF'
+want_pid=0
+case "$*" in *pid=*) want_pid=1 ;; esac
 while read -r pid command; do
-  [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null || continue
-  if [[ "$*" == *pid=* ]]; then echo "$pid $command"; else echo "$command"; fi
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || continue
+  if [ "$want_pid" -eq 1 ]; then echo "$pid $command"; else echo "$command"; fi
 done <"$SIM_TEST_DIR/procs"
 EOF
 stub lsof <<'EOF'
 port="${1#-tiTCP:}"
 f="$SIM_TEST_DIR/ports/$port"
-[[ -f "$f" ]] && kill -0 "$(cat "$f")" 2>/dev/null && cat "$f"
-true
+if [ -f "$f" ]; then
+  read -r pid <"$f"
+  kill -0 "$pid" 2>/dev/null && printf '%s\n' "$pid"
+fi
+exit 0
 EOF
 stub gh <<'EOF'
 url=""
 for arg in "$@"; do
   [[ "$arg" == repos/* ]] && url="$arg" && break
 done
-key="$(tr '/?&=:' '_____' <<<"$url")"
+key="${url//[\/?&=:]/_}"
 [[ " $* " == *" -X PUT "* ]] && key="$key.put"
 [[ -f "$SIM_TEST_DIR/gh/$key" ]] && cat "$SIM_TEST_DIR/gh/$key"
-true
+exit 0
 EOF
 for tool in osascript launchctl; do
-  stub "$tool" <<<'true'
+  stub "$tool" <<<'exit 0'
 done
 
 export PATH="$BIN:$PATH" SIM_TEST_DIR="$T" SIM_LEASE_DIR="$T/leases" HOME="$T/home" SIM_KILL_WAIT=0 SIM_ORPHAN_SECONDS=0
@@ -109,9 +140,15 @@ listen() {
   echo "$pid"
 }
 
-alive() { kill -0 "$1" 2>/dev/null && ! grep -q '^Z' <<<"$(/bin/ps -o stat= -p "$1" 2>/dev/null)"; }
+alive() {
+  kill -0 "$1" 2>/dev/null && [[ "$(/bin/ps -o stat= -p "$1" 2>/dev/null)" != Z* ]]
+}
 
-backdate() { perl -e '$t = time - $ARGV[0] * 60; utime $t, $t, $ARGV[1]' "$2" "$1"; }
+if date -v-1M +%Y%m%d%H%M.%S >/dev/null 2>&1; then
+  backdate() { touch -t "$(date -v-"$2"M +%Y%m%d%H%M.%S)" "$1"; }
+else
+  backdate() { touch -d "$2 minutes ago" "$1"; }
+fi
 
 check() {
   if eval "$2"; then
@@ -131,10 +168,15 @@ lease() {
   echo "${out%% *}"
 }
 
+BASE_REPO="$T/_base"
+git init -q -b _base "$BASE_REPO"
+git -C "$BASE_REPO" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+
 repo() {
   local dir="$T/$1"
-  git init -q -b "$2" "$dir"
-  git -C "$dir" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+  cp -R "$BASE_REPO" "$dir"
+  mv "$dir/.git/refs/heads/_base" "$dir/.git/refs/heads/$2"
+  printf 'ref: refs/heads/%s\n' "$2" >"$dir/.git/HEAD"
   echo "$dir"
 }
 
@@ -142,7 +184,7 @@ sweep() {
   "$SWEEP" sweep "$@" >"$T/sweep.log" 2>&1 || { cat "$T/sweep.log" >&2; die "sweep failed"; }
 }
 
-gh_answer() { printf '%s\n' "$2" >"$T/gh/$(tr '/?&=:' '_____' <<<"$1")"; }
+gh_answer() { printf '%s\n' "$2" >"$T/gh/${1//[\/?&=:]/_}"; }
 
 step "Leases record their PR, branch and worktree"
 WT_A="$(repo a fix-hours-spacing)"

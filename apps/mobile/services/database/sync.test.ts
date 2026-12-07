@@ -139,11 +139,16 @@ const schemaStatements = await generateSQLiteMigration(
   await generateSQLiteDrizzleJson(schema),
 );
 
-const openCache = () => {
-  const sqlite = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
-  for (const statement of schemaStatements) sqlite.exec(statement);
-  return sqlite;
-};
+const sqlite = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false });
+for (const statement of schemaStatements) sqlite.exec(statement);
+const clearCacheSql = (
+  sqlite
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+    .all() as { name: string }[]
+)
+  .map((row) => `DELETE FROM "${row.name}";`)
+  .join('');
+state.sqlite = sqlite;
 
 const hall = (id: string, name: string) => ({
   id,
@@ -255,7 +260,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-03T12:00:00-06:00'));
   nextId = 1;
-  state.sqlite = openCache();
+  sqlite.exec(clearCacheSql);
   state.menuDayRequests = [];
   state.fileRequests = [];
   state.files = 'missing';
@@ -269,10 +274,6 @@ beforeEach(() => {
     menuDay('2026-12-04', 'j2', ['Curry']),
     menuDay('2026-12-04', 'jcl', ['Ramen']),
   ];
-});
-
-afterEach(() => {
-  vi.useRealTimers();
 });
 
 describe('syncCacheWithSupabase', () => {

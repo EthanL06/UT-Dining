@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/index.ts",
     "typecheck": "node ../../node_modules/tsgo/bin/tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --no-isolate"
   },
   "engines": {
     "node": ">=22.18.0"

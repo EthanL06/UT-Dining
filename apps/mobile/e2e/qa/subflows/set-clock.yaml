@@ -6,13 +6,16 @@ env:
 ---
 - openLink: ut-dining://e2e-setup?clock=${encodeURIComponent(CLOCK)}&days=${DAYS}&rating=${RATING}
 - extendedWaitUntil:
-    visible: Open in .*
-    timeout: 10000
-    optional: true
-- tapOn:
-    text: Open
-    optional: true
-- extendedWaitUntil:
-    visible: 'Good (Morning|Afternoon|Evening).*|.*Would Like to Send You Notifications.*|.*to use your location.*'
+    visible: 'Open in .*|Good (Morning|Afternoon|Evening).*|.*Would Like to Send You Notifications.*|.*to use your location.*'
     timeout: 60000
+- runFlow:
+    when:
+      visible: Open in .*
+    commands:
+      - tapOn:
+          text: Open
+          optional: true
+      - extendedWaitUntil:
+          visible: 'Good (Morning|Afternoon|Evening).*|.*Would Like to Send You Notifications.*|.*to use your location.*'
+          timeout: 60000
 - assertNotVisible: '.*Would Like to Send You Notifications.*|.*to use your location.*'

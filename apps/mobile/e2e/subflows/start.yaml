@@ -40,9 +40,8 @@ env:
     commands:
       - openLink: ut-dining://e2e-setup
       - extendedWaitUntil:
-          visible: Open in .*
-          timeout: 10000
-          optional: true
+          visible: 'Open in .*|(Breakfast|Lunch|Dinner) is served.*|.*Would Like to Send You Notifications.*|.*to use your location.*|Enjoying.*'
+          timeout: 30000
       - runFlow:
           when:
             visible: Open in .*
@@ -57,9 +56,9 @@ env:
                       optional: true
                   - waitForAnimationToEnd:
                       timeout: 2000
-      - extendedWaitUntil:
-          visible: '(Breakfast|Lunch|Dinner) is served.*|.*Would Like to Send You Notifications.*|.*to use your location.*|Enjoying.*'
-          timeout: 30000
+            - extendedWaitUntil:
+                visible: '(Breakfast|Lunch|Dinner) is served.*|.*Would Like to Send You Notifications.*|.*to use your location.*|Enjoying.*'
+                timeout: 30000
 - runFlow:
     when:
       notVisible: '(Breakfast|Lunch|Dinner) is served.*'
