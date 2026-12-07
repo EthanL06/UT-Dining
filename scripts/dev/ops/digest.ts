@@ -240,6 +240,24 @@ const digest: Digest = {
 };
 
 const body = renderDigest(digest, runUrl);
+if (env('GITHUB_ACTIONS')) {
+  const sections: [string, Section<unknown>][] = [
+    ['Users by version', digest.versions],
+    ['Failed jobs', digest.failedRuns],
+    ['Alert issues', digest.alertIssues],
+    ['Slow queries', digest.slowQueries],
+    ['Advisors', digest.advisories],
+    ['Workers', digest.workers],
+  ];
+  for (const [name, section] of sections) {
+    console.log(
+      section.status === 'ready'
+        ? `::notice title=${name}::ready`
+        : `::warning title=${name}::${section.reason.replace(/[\r\n]+/g, ' ')}`,
+    );
+  }
+  console.log(`::notice title=Usage::${digest.metrics.length} usage numbers`);
+}
 console.log(`# ${title}\n\n${body}`);
 const stepSummary = env('GITHUB_STEP_SUMMARY');
 if (stepSummary)
