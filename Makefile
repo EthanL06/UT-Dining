@@ -400,6 +400,7 @@ ota-check:
 
 ota-sourcemaps:
 	@scripts/dev/ota-sourcemaps.sh $(DIST)
+
 release-health:
 	@node apps/cli/src/release/health-main.ts $(ARGS)
 
