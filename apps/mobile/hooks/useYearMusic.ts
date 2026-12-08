@@ -34,7 +34,8 @@ export const useYearMusic = (card: YearCardId, playing: boolean) => {
     const start = async () => {
       const audio = await import('expo-audio');
       if (cancelled) return;
-      await audio.setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'doNotMix' });
+      await audio.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix' });
+      await audio.setIsAudioActiveAsync(true);
       if (cancelled) return;
       for (const [id, player] of players.current) if (id !== card) player.pause();
       const existing = players.current.get(card);
@@ -47,7 +48,7 @@ export const useYearMusic = (card: YearCardId, playing: boolean) => {
       lastCard.current = card;
       if (!cancelled) player.play();
     };
-    start().catch((error: unknown) => log.warn('year music failed', { error: String(error) }));
+    start().catch((error: unknown) => log.error('year music failed', error, { card }));
     return () => {
       cancelled = true;
     };

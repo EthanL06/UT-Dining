@@ -30,7 +30,7 @@ const HourBars = () => (
         key={hour}
         className="w-[3.5px] rounded-t-[1px]"
         style={{
-          height: Math.max(4, Math.round((value / PEAK) * (CHART_HEIGHT + 6))),
+          height: Math.max(4, Math.round((value / PEAK) * (CHART_HEIGHT - 15))),
           backgroundColor: peak ? YEAR_IN_FOOD_COLORS.text : YEAR_IN_FOOD_COLORS.cardBar,
         }}
       />
