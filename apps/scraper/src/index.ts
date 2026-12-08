@@ -7,7 +7,7 @@ import { log } from './log.ts';
 import { pruneOldMenus } from './retention.ts';
 import { scrape } from './scrape.ts';
 import { createSupabase } from './supabase.ts';
-import { upload } from './upload.ts';
+import { syncDishes, upload } from './upload.ts';
 
 const DATA_DIR = join(import.meta.dirname, '..', 'data');
 
@@ -118,6 +118,10 @@ const main = async () => {
       `Uploaded ${uploads.length - failed}/${uploads.length} location-days in ${seconds(uploadStarted)}`,
     );
     if (failed > 0) process.exitCode = 1;
+
+    const dishes = await syncDishes();
+    if ('error' in dishes) log.warn(`Dish list did not update: ${dishes.error}`);
+    else log.info(`Dishes: ${dishes.added} new`);
   }
 
   if (result.failures.length > 0) process.exitCode = 1;

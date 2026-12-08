@@ -1,6 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReportStatus, TrafficRequestBody } from '@ut-dining/core';
-import { fetchDishScores, fetchFavoriteAlertStatus } from '~/services/admin/insights';
+import {
+  type DishLinkAction,
+  fetchDishScores,
+  fetchFavoriteAlertStatus,
+  runDishLinkAction,
+} from '~/services/admin/insights';
 import { fetchAdminReports, setAdminReportStatus } from '~/services/admin/reports';
 import { checkAdminAccess, signInAsAdmin, signOutAdmin } from '~/services/admin/session';
 import {
@@ -120,6 +125,14 @@ export const useAdminDishScores = () =>
     retry: false,
     staleTime: 60_000,
   });
+
+export const useDishLinkAction = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: DishLinkAction) => runDishLinkAction(action),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: DISH_SCORES_KEY }),
+  });
+};
 
 export const useAdminTraffic = (body: TrafficRequestBody) =>
   useQuery({

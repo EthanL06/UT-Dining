@@ -13,15 +13,20 @@ import {
 } from '@mantine/core';
 import {
   type AdminDishScoreRow,
+  type DishRenameCandidate,
   type DishSwing,
   dishRatingsReport,
   formatUsers,
+  type LinkedDish,
   type RankedDish,
   rankedFooter,
   SWING_MIN_CHANGE,
   SWING_MIN_LAST_DAY,
 } from '@ut-dining/core';
+import { LinkedDishes } from '@/components/dashboard/ratings/linked-dishes';
 import { MinRatingsForm } from '@/components/dashboard/ratings/min-ratings-form';
+import { RatingsTabs } from '@/components/dashboard/ratings/ratings-tabs';
+import { RenameQueue } from '@/components/dashboard/ratings/rename-queue';
 import { CountCard, UsersCard } from '@/components/dashboard/users/users-parts';
 import { createClient } from '@/lib/supabase/server';
 
@@ -89,7 +94,7 @@ const SwingTable = ({ swings }: { swings: DishSwing[] }) =>
 
 export default async function RatingsPage() {
   const supabase = await createClient();
-  const [{ data, error }, settings] = await Promise.all([
+  const [{ data, error }, settings, renames, linked] = await Promise.all([
     supabase.rpc('admin_dish_scores'),
     supabase
       .from('app_information')
@@ -97,7 +102,12 @@ export default async function RatingsPage() {
       .order('created_at')
       .limit(1)
       .maybeSingle(),
+    supabase.rpc('admin_dish_rename_candidates'),
+    supabase.rpc('admin_linked_dishes'),
   ]);
+  const candidates: DishRenameCandidate[] = renames.data ?? [];
+  const linkedDishes: LinkedDish[] = linked.data ?? [];
+  const linkError = renames.error ?? linked.error;
   const minRatings = settings.data?.min_dish_ratings ?? 1;
   const report = dishRatingsReport((data ?? []) as AdminDishScoreRow[], minRatings);
 
@@ -107,31 +117,57 @@ export default async function RatingsPage() {
         <Title order={1}>Dish ratings</Title>
         <Text c="dimmed">Votes from accounts that voted in a burst are left out.</Text>
       </Stack>
-      {error && (
-        <Card withBorder radius="md" bg="red.0">
-          <Text fz="sm">Ratings didn't load: {error.message}</Text>
-        </Card>
-      )}
-      <SimpleGrid cols={{ base: 1, sm: 3 }}>
-        <CountCard label="Rated dishes" value={report.dishes} />
-        <CountCard label="Counted votes" value={report.votes} />
-        <CountCard label="Votes left out" value={report.leftOut} />
-      </SimpleGrid>
-      <MinRatingsForm initialValue={minRatings} />
-      <SimpleGrid cols={{ base: 1, lg: 2 }}>
-        <UsersCard title="Most liked" footer={rankedFooter(minRatings)}>
-          <DishTable dishes={report.mostLiked} empty="No dish has enough votes yet." />
-        </UsersCard>
-        <UsersCard title="Least liked" footer={rankedFooter(minRatings)}>
-          <DishTable dishes={report.leastLiked} empty="No dish has enough votes yet." />
-        </UsersCard>
-      </SimpleGrid>
-      <UsersCard
-        title="Swings in the last day"
-        footer={`Dishes whose last day differs from their score by ${SWING_MIN_CHANGE} points or more, with at least ${SWING_MIN_LAST_DAY} votes that day.`}
-      >
-        <SwingTable swings={report.swings} />
-      </UsersCard>
+      <RatingsTabs
+        renameCount={candidates.length}
+        scores={
+          <Stack gap="lg">
+            {error && (
+              <Card withBorder radius="md" bg="red.0">
+                <Text fz="sm">Ratings didn't load: {error.message}</Text>
+              </Card>
+            )}
+            <SimpleGrid cols={{ base: 1, sm: 3 }}>
+              <CountCard label="Rated dishes" value={report.dishes} />
+              <CountCard label="Counted votes" value={report.votes} />
+              <CountCard label="Votes left out" value={report.leftOut} />
+            </SimpleGrid>
+            <MinRatingsForm initialValue={minRatings} />
+            <SimpleGrid cols={{ base: 1, lg: 2 }}>
+              <UsersCard title="Most liked" footer={rankedFooter(minRatings)}>
+                <DishTable dishes={report.mostLiked} empty="No dish has enough votes yet." />
+              </UsersCard>
+              <UsersCard title="Least liked" footer={rankedFooter(minRatings)}>
+                <DishTable dishes={report.leastLiked} empty="No dish has enough votes yet." />
+              </UsersCard>
+            </SimpleGrid>
+            <UsersCard
+              title="Swings in the last day"
+              footer={`Dishes whose last day differs from their score by ${SWING_MIN_CHANGE} points or more, with at least ${SWING_MIN_LAST_DAY} votes that day.`}
+            >
+              <SwingTable swings={report.swings} />
+            </UsersCard>
+          </Stack>
+        }
+        renames={
+          <UsersCard
+            title="Possible renames"
+            footer="A new name that reuses the UT recipe of a dish with votes. Same Dish keeps the old score; Different Dish hides the suggestion."
+          >
+            {linkError ? (
+              <Text fz="sm" c="red">
+                Renames didn't load: {linkError.message}
+              </Text>
+            ) : (
+              <RenameQueue candidates={candidates} />
+            )}
+          </UsersCard>
+        }
+        linked={
+          <UsersCard title="Linked names" footer="Unlink gives a name its own score again.">
+            <LinkedDishes dishes={linkedDishes} />
+          </UsersCard>
+        }
+      />
     </Stack>
   );
 }

@@ -68,6 +68,26 @@
           "name": "Grill",
           "foods": [
             {
+              "name": "Pork Pozole",
+              "calories": "310",
+              "protein": "22g",
+              "carbs": "28g",
+              "flags": ["pork"],
+              "meals": ["Dinner"],
+              "days": [-2, -1],
+              "recipe": "270051"
+            },
+            {
+              "name": "Pozole Rojo Soup",
+              "calories": "310",
+              "protein": "22g",
+              "carbs": "28g",
+              "flags": ["pork"],
+              "meals": ["Dinner"],
+              "days": [0, 1, 2, 3, 4, 5, 6],
+              "recipe": "270051"
+            },
+            {
               "name": "Grilled Chicken Breast",
               "calories": "240",
               "protein": "38g",
