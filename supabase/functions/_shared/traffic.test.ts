@@ -3,6 +3,8 @@ import {
   centralDayKey,
   centralHourKey,
   centralMidnight,
+  cloudflareLimits,
+  cloudflarePlan,
   gapDays,
   mondayOf,
   parseTrafficRequest,
@@ -277,13 +279,86 @@ Deno.test('toWebTraffic sums Cloudflare page views into buckets', () => {
       },
     },
   };
-  assertEquals(toWebTraffic(window, body), {
+  assertEquals(toWebTraffic(window, [body]), {
     current: [30, 40],
     previous: [10, 0],
     total: 70,
     previousTotal: 10,
   });
-  assertEquals(toWebTraffic(window, { errors: [{ message: 'no' }] }), null);
+  assertEquals(toWebTraffic(window, [body, { errors: [{ message: 'no' }] }]), null);
+});
+
+Deno.test('cloudflareLimits reads the plan limits for the right dataset', () => {
+  const body = {
+    data: {
+      viewer: {
+        zones: [
+          {
+            settings: {
+              httpRequests1hGroups: { enabled: true, maxDuration: 259200, notOlderThan: 604800 },
+              httpRequests1dGroups: { enabled: true, maxDuration: 2678400, notOlderThan: 31536000 },
+            },
+          },
+        ],
+      },
+    },
+  };
+  assertEquals(cloudflareLimits(body, 'hour'), {
+    maxDurationMs: 259_200_000,
+    notOlderThanMs: 604_800_000,
+  });
+  assertEquals(cloudflareLimits(body, 'week')?.maxDurationMs, 2_678_400_000);
+  assertEquals(cloudflareLimits({ data: null }, 'day'), null);
+});
+
+Deno.test('cloudflarePlan splits hourly ranges into 3 day queries and stops at retention', () => {
+  const window = trafficWindow(
+    {
+      action: 'traffic',
+      range: 'days',
+      from: '2026-11-28',
+      to: '2026-12-04',
+      interval: 'hour',
+      place: null,
+    },
+    NOW,
+  );
+  const limits = { maxDurationMs: 3 * 86_400_000, notOlderThanMs: 7 * 86_400_000 };
+  const plan = cloudflarePlan(window, limits, 'zone', NOW);
+  assertEquals(plan.floor > window.start, true);
+  assertEquals(plan.floor >= NOW - limits.notOlderThanMs, true);
+  for (const chunk of plan.chunks) {
+    assertEquals(Date.parse(chunk.to) - Date.parse(chunk.from) <= limits.maxDurationMs, true);
+  }
+  assertEquals(plan.chunks[0].from, new Date(plan.floor).toISOString());
+  assertEquals(plan.chunks.at(-1)?.to, new Date(window.end).toISOString());
+  const views = toWebTraffic(
+    window,
+    [{ data: { viewer: { zones: [{ httpRequests1hGroups: [] }] } } }],
+    plan.floor,
+  );
+  assertEquals(views?.previous[0], null);
+  assertEquals(views?.previousTotal, null);
+  assertEquals(views?.current.at(-1), 0);
+});
+
+Deno.test('cloudflarePlan covers long daily ranges in month sized queries', () => {
+  const window = trafficWindow(
+    {
+      action: 'traffic',
+      range: 'days',
+      from: '2026-09-06',
+      to: '2026-12-04',
+      interval: 'week',
+      place: null,
+    },
+    NOW,
+  );
+  const limits = { maxDurationMs: 31 * 86_400_000, notOlderThanMs: 365 * 86_400_000 };
+  const plan = cloudflarePlan(window, limits, 'zone', NOW);
+  assertEquals(plan.floor, window.start);
+  assertEquals(plan.chunks.length, 6);
+  assertEquals(plan.chunks.at(-1)?.to, '2026-12-04');
 });
 
 Deno.test('trafficCacheKey changes with the hour for the last 24 hours', () => {

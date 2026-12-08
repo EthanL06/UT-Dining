@@ -4,8 +4,10 @@ import {
   type AppTraffic,
   CLOUDFLARE_DAYS_QUERY,
   CLOUDFLARE_HOURS_QUERY,
+  CLOUDFLARE_LIMITS_QUERY,
   cloudflareError,
-  cloudflareVariables,
+  cloudflareLimits,
+  cloudflarePlan,
   type HogQuery,
   hogRows,
   type TrafficRequest,
@@ -21,7 +23,8 @@ import {
 type Source<T> =
   | ({ status: 'ready' } & T)
   | { status: 'not_configured'; missing: string[] }
-  | { status: 'failed'; detail: string };
+  | { status: 'failed'; detail: string }
+  | { status: 'unavailable'; detail: string };
 
 export type TrafficReport =
   | {
@@ -46,6 +49,7 @@ const OLD_RANGE_MAX_AGE_MS = 60 * 60 * 1000;
 const RECENT_MAX_AGE_MS = 5 * 60 * 1000;
 
 class SourceError extends Error {}
+class LimitError extends SourceError {}
 
 const runHog = async (
   config: TrafficConfig['posthog'],
@@ -116,25 +120,45 @@ const fetchWeb = async (
       ],
     };
   }
-  try {
+  const ask = async (query: string, variables: Record<string, string>) => {
     const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        query: window.interval === 'hour' ? CLOUDFLARE_HOURS_QUERY : CLOUDFLARE_DAYS_QUERY,
-        variables: cloudflareVariables(window, zone),
-      }),
+      body: JSON.stringify({ query, variables }),
     });
     const body = await response.json().catch(() => null);
     const detail = cloudflareError(body);
-    const views = response.ok && !detail ? toWebTraffic(window, body) : null;
-    if (!views) {
+    if (!response.ok || detail) {
       throw new SourceError(
         `Cloudflare answered ${response.status}${detail ? ` (${detail})` : ''}`,
       );
     }
+    return body;
+  };
+  try {
+    const limits = cloudflareLimits(await ask(CLOUDFLARE_LIMITS_QUERY, { zone }), window.interval);
+    if (!limits) {
+      throw new LimitError(
+        window.interval === 'hour'
+          ? 'Cloudflare has no hourly website views for this site. Pick Day or Week'
+          : 'Cloudflare has no daily website views for this site',
+      );
+    }
+    const now = Date.now();
+    const plan = cloudflarePlan(window, limits, zone, now);
+    if (plan.floor >= window.end || plan.chunks.length === 0) {
+      const days = Math.round(limits.notOlderThanMs / 86_400_000);
+      throw new LimitError(
+        `Cloudflare keeps ${window.interval === 'hour' ? 'hourly' : 'daily'} website views for ${days} days only. Pick a more recent range${window.interval === 'hour' ? ' or Day' : ''}`,
+      );
+    }
+    const query = window.interval === 'hour' ? CLOUDFLARE_HOURS_QUERY : CLOUDFLARE_DAYS_QUERY;
+    const bodies = await Promise.all(plan.chunks.map((variables) => ask(query, variables)));
+    const views = toWebTraffic(window, bodies, plan.floor);
+    if (!views) throw new SourceError('Cloudflare sent website views in an unexpected shape');
     return { status: 'ready', views };
   } catch (error) {
+    if (error instanceof LimitError) return { status: 'unavailable', detail: error.message };
     log.warn('Cloudflare traffic failed', error);
     return {
       status: 'failed',
