@@ -10,13 +10,13 @@ export const yearInFood: Post = {
   date: '2026-12-15',
   draft: true,
   cover: {
-    kind: 'bars',
+    kind: 'year',
     tone: 'accent',
-    items: [
-      { name: 'Halal Grilled Chicken', value: 311, unit: 'days of Halal Grilled Chicken' },
-      { name: 'Chicken dishes', value: 172, unit: 'chicken dishes' },
-      { name: 'One night only', value: 102, unit: 'one-night-only dishes' },
-      { name: 'Mardi Gras', value: 16, unit: 'Mardi Gras dishes' },
+    stats: [
+      { value: '175,612', label: 'dishes served' },
+      { value: '311', label: 'days of Halal Grilled Chicken' },
+      { value: '102', label: 'dishes served only once' },
+      { value: '16', label: 'dishes only on Mardi Gras' },
     ],
   },
   body: {

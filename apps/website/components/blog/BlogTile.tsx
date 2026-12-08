@@ -5,6 +5,7 @@ import { postHref } from '@/lib/blog/posts';
 import type { Post } from '@/lib/blog/types';
 import { DataCover } from './DataCover';
 import { mutedToneClass, toneClass } from './tone';
+import { YearTile } from './YearTile';
 
 export type TileSize = 'featured' | 'small' | 'half' | 'wide';
 
@@ -40,6 +41,18 @@ export function BlogTile({ post, size, halls, headingLevel = 'h2' }: BlogTilePro
       )}
     </>
   );
+
+  if (cover.kind === 'year') {
+    return (
+      <YearTile
+        post={post}
+        stats={cover.stats}
+        featured={featured}
+        heading={Heading}
+        className={spanClass[size]}
+      />
+    );
+  }
 
   if (cover.kind === 'phone') {
     const beside = size !== 'small';

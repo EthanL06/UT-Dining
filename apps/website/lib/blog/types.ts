@@ -10,13 +10,16 @@ export type RankedItem = { name: string; value: number; unit: string };
 
 export type Alert = { title: string; body: string };
 
+export type YearStat = { value: string; label: string };
+
 export type Cover =
   | ({ kind: 'phone'; tone: Tone } & Screenshot)
   | { kind: 'bars'; tone: Tone; items: RankedItem[] }
   | { kind: 'hours'; tone: Tone }
   | { kind: 'dates'; tone: Tone }
   | { kind: 'code'; tone: Tone; lines: string[] }
-  | ({ kind: 'notification'; tone: Tone } & Alert);
+  | ({ kind: 'notification'; tone: Tone } & Alert)
+  | { kind: 'year'; tone: Tone; stats: YearStat[] };
 
 export type Visual =
   | ({ kind: 'phone' } & Screenshot)
