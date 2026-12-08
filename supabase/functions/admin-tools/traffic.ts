@@ -2,23 +2,25 @@ import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2.120.0';
 import { log } from '../_shared/log.ts';
 import {
   type AppTraffic,
-  CLOUDFLARE_DAYS_QUERY,
-  CLOUDFLARE_HOURS_QUERY,
-  CLOUDFLARE_LIMITS_QUERY,
-  cloudflareError,
-  cloudflareLimits,
-  cloudflarePlan,
   type HogQuery,
   hogRows,
   type TrafficRequest,
   type TrafficSeries,
   type TrafficWindow,
   toAppTraffic,
-  toWebTraffic,
   trafficCacheKey,
   trafficQueries,
   trafficWindow,
 } from '../_shared/traffic.ts';
+import {
+  CLOUDFLARE_LIMITS_QUERY,
+  cloudflareError,
+  cloudflareLimits,
+  cloudflarePeopleQuery,
+  cloudflarePlan,
+  MAX_CHUNKS_PER_QUERY,
+  toWebTraffic,
+} from '../_shared/traffic-web.ts';
 
 type Source<T> =
   | ({ status: 'ready' } & T)
@@ -136,24 +138,25 @@ const fetchWeb = async (
     return body;
   };
   try {
-    const limits = cloudflareLimits(await ask(CLOUDFLARE_LIMITS_QUERY, { zone }), window.interval);
+    const limits = cloudflareLimits(await ask(CLOUDFLARE_LIMITS_QUERY, { zone }));
     if (!limits) {
-      throw new LimitError(
-        window.interval === 'hour'
-          ? 'Cloudflare has no hourly website views for this site. Pick Day or Week'
-          : 'Cloudflare has no daily website views for this site',
-      );
+      throw new LimitError('Cloudflare has no website visit data for this site');
     }
     const now = Date.now();
-    const plan = cloudflarePlan(window, limits, zone, now);
+    const plan = cloudflarePlan(window, limits, now);
     if (plan.floor >= window.end || plan.chunks.length === 0) {
       const days = Math.round(limits.notOlderThanMs / 86_400_000);
       throw new LimitError(
-        `Cloudflare keeps ${window.interval === 'hour' ? 'hourly' : 'daily'} website views for ${days} days only. Pick a more recent range${window.interval === 'hour' ? ' or Day' : ''}`,
+        `Cloudflare keeps website visits for ${days} days only. Pick a more recent range`,
       );
     }
-    const query = window.interval === 'hour' ? CLOUDFLARE_HOURS_QUERY : CLOUDFLARE_DAYS_QUERY;
-    const bodies = await Promise.all(plan.chunks.map((variables) => ask(query, variables)));
+    const batches: (typeof plan.chunks)[] = [];
+    for (let index = 0; index < plan.chunks.length; index += MAX_CHUNKS_PER_QUERY) {
+      batches.push(plan.chunks.slice(index, index + MAX_CHUNKS_PER_QUERY));
+    }
+    const bodies = await Promise.all(
+      batches.map((batch) => ask(cloudflarePeopleQuery(batch), { zone })),
+    );
     const views = toWebTraffic(window, bodies, plan.floor);
     if (!views) throw new SourceError('Cloudflare sent website views in an unexpected shape');
     return { status: 'ready', views };

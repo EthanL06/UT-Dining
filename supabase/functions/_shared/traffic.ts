@@ -12,13 +12,14 @@ export type TrafficRequest =
     };
 
 const TIME_ZONE = 'America/Chicago';
-const DAY_MS = 86_400_000;
-const HOUR_MS = 3_600_000;
+export const DAY_MS = 86_400_000;
+export const HOUR_MS = 3_600_000;
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 export const MAX_TRAFFIC_DAYS = 366;
 export const MAX_HOURLY_DAYS = 7;
 export const MIN_WEEKLY_DAYS = 14;
 const GAP_SHARE = 0.05;
+const REFERENCE_DAYS = 60;
 
 const isDateKey = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -118,10 +119,17 @@ export interface TrafficWindow {
   end: number;
   heatStart: number;
   today: string;
+  latest: string;
+  referenceStart: number;
+  referenceEnd: number;
 }
 
 export const trafficWindow = (request: TrafficRequest, now: number): TrafficWindow => {
   const today = centralDayKey(now);
+  const reference = {
+    referenceStart: centralMidnight(addDays(today, -REFERENCE_DAYS)),
+    referenceEnd: centralMidnight(addDays(today, 1)),
+  };
   if (request.range === 'last24h') {
     const end = Math.floor(now / HOUR_MS) * HOUR_MS + HOUR_MS;
     const split = end - 24 * HOUR_MS;
@@ -135,6 +143,8 @@ export const trafficWindow = (request: TrafficRequest, now: number): TrafficWind
       end,
       heatStart: centralMidnight(addDays(today, -27)),
       today,
+      latest: centralHourKey(now),
+      ...reference,
     };
   }
   const { from, to, interval } = request;
@@ -150,15 +160,20 @@ export const trafficWindow = (request: TrafficRequest, now: number): TrafficWind
       : interval === 'day'
         ? dayKeys(a, b)
         : weekKeys(a, b);
+  const latest =
+    interval === 'hour' ? centralHourKey(now) : interval === 'day' ? today : mondayOf(today);
+  const buckets = keys(from, to).filter((bucket) => bucket <= latest);
   return {
     interval,
-    buckets: keys(from, to),
-    previousBuckets: keys(previousFrom, previousTo),
+    buckets,
+    previousBuckets: keys(previousFrom, previousTo).slice(0, buckets.length),
     start,
     split,
     end,
     heatStart: span < 7 ? centralMidnight(addDays(to, -27)) : split,
     today,
+    latest,
+    ...reference,
   };
 };
 
@@ -197,7 +212,10 @@ export const trafficQueries = (window: TrafficWindow, place: string | null) => {
   return {
     days: hog(
       `select toString(toDate(${CENTRAL})) as day, count() from events where ${IN_WINDOW} group by day order by day limit 1000`,
-      { start: hogTime(Math.min(window.start, window.heatStart)), end: all.end },
+      {
+        start: hogTime(Math.min(window.start, window.heatStart, window.referenceStart)),
+        end: hogTime(Math.max(window.end, window.referenceEnd)),
+      },
     ),
     series: hog(
       `select ${BUCKET[window.interval]} as bucket, uniq(distinct_id), ${SESSIONS}, countIf(${PLACE_VIEW}) from events where ${IN_WINDOW} group by bucket order by bucket limit 10000`,
@@ -223,26 +241,24 @@ export const hogRows = (body: unknown): unknown[][] | null => {
   return Array.isArray(rows) && rows.every(Array.isArray) ? (rows as unknown[][]) : null;
 };
 
-const num = (value: unknown) => {
+export const num = (value: unknown) => {
   const parsed = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
 };
 const str = (value: unknown) => (typeof value === 'string' ? value : String(value ?? ''));
 
-const median = (values: number[]) => {
+const upperQuartile = (values: number[]) => {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  return sorted[Math.floor((sorted.length - 1) * 0.75)];
 };
-
 export const gapDays = (rows: unknown[][], dayKeysInWindow: string[], today: string) => {
   const events = new Map(rows.map((row) => [str(row[0]), num(row[1])]));
+  const known = [...events].filter(([key, count]) => key !== today && count > 0);
+  const typical = upperQuartile(known.map(([, count]) => count));
   const full = dayKeysInWindow.filter((key) => key !== today);
-  const typical = median(full.map((key) => events.get(key) ?? 0).filter((count) => count > 0));
   return new Set(full.filter((key) => (events.get(key) ?? 0) < typical * GAP_SHARE));
 };
-
 const bucketIsGap = (bucket: string, interval: TrafficInterval, gaps: Set<string>) => {
   if (interval !== 'week') return gaps.has(bucket.slice(0, 10));
   const missing = Array.from({ length: 7 }, (_, index) => addDays(bucket, index)).filter((key) =>
@@ -265,7 +281,9 @@ const toSeries = (
   totals: [number | null, number | null],
 ): TrafficSeries => {
   const pick = (bucket: string) =>
-    bucketIsGap(bucket, window.interval, gaps) ? null : (values.get(bucket) ?? 0);
+    bucket > window.latest || bucketIsGap(bucket, window.interval, gaps)
+      ? null
+      : (values.get(bucket) ?? 0);
   return {
     current: window.buckets.map(pick),
     previous: window.previousBuckets.map(pick),
@@ -356,137 +374,7 @@ export const toAppTraffic = (
   };
 };
 
-export const CLOUDFLARE_DAYS_QUERY =
-  'query($zone: String!, $from: Date!, $to: Date!) { viewer { zones(filter: { zoneTag: $zone }) { httpRequests1dGroups(limit: 1000, filter: { date_geq: $from, date_leq: $to }) { dimensions { date } sum { pageViews } } } } }';
-
-export const CLOUDFLARE_HOURS_QUERY =
-  'query($zone: String!, $from: Time!, $to: Time!) { viewer { zones(filter: { zoneTag: $zone }) { httpRequests1hGroups(limit: 1000, filter: { datetime_geq: $from, datetime_lt: $to }) { dimensions { datetime } sum { pageViews } } } } }';
-
-export const CLOUDFLARE_LIMITS_QUERY =
-  'query($zone: String!) { viewer { zones(filter: { zoneTag: $zone }) { settings { httpRequests1hGroups { enabled maxDuration notOlderThan } httpRequests1dGroups { enabled maxDuration notOlderThan } } } } }';
-
-export interface CloudflareLimits {
-  maxDurationMs: number;
-  notOlderThanMs: number;
-}
-
-export const cloudflareLimits = (
-  body: unknown,
-  interval: TrafficInterval,
-): CloudflareLimits | null => {
-  const settings = (
-    body as {
-      data?: { viewer?: { zones?: { settings?: Record<string, Record<string, unknown>> }[] } };
-    }
-  )?.data?.viewer?.zones?.[0]?.settings;
-  const node = settings?.[interval === 'hour' ? 'httpRequests1hGroups' : 'httpRequests1dGroups'];
-  if (node?.enabled !== true) return null;
-  const maxDuration = num(node.maxDuration);
-  const notOlderThan = num(node.notOlderThan);
-  if (maxDuration <= 0 || notOlderThan <= 0) return null;
-  return { maxDurationMs: maxDuration * 1000, notOlderThanMs: notOlderThan * 1000 };
-};
-
-const RETENTION_MARGIN_MS = HOUR_MS;
-
-export interface CloudflarePlan {
-  floor: number;
-  chunks: Record<string, string>[];
-}
-
-export const cloudflarePlan = (
-  window: TrafficWindow,
-  limits: CloudflareLimits,
-  zone: string,
-  now: number,
-): CloudflarePlan => {
-  const oldest = now - limits.notOlderThanMs + RETENTION_MARGIN_MS;
-  const chunks: Record<string, string>[] = [];
-  if (window.interval === 'hour') {
-    const floor = Math.max(window.start, Math.ceil(oldest / HOUR_MS) * HOUR_MS);
-    const step = Math.max(HOUR_MS, Math.floor(limits.maxDurationMs / HOUR_MS) * HOUR_MS);
-    for (let from = floor; from < window.end; from += step) {
-      const to = Math.min(window.end, from + step);
-      chunks.push({ zone, from: new Date(from).toISOString(), to: new Date(to).toISOString() });
-    }
-    return { floor, chunks };
-  }
-  const first = centralDayKey(window.start);
-  const oldestDay = addDays(utcToKey(oldest), 1);
-  const [, startDay] = [oldestDay, first].sort();
-  const lastDay = centralDayKey(window.end - 1);
-  const days = Math.max(1, Math.floor(limits.maxDurationMs / DAY_MS));
-  for (let from = startDay; from <= lastDay; from = addDays(from, days)) {
-    const to = addDays(from, days - 1);
-    const [end] = [to, lastDay].sort();
-    chunks.push({ zone, from, to: end });
-  }
-  return { floor: Math.max(window.start, centralMidnight(startDay)), chunks };
-};
-
-export const cloudflareError = (body: unknown): string | null => {
-  const errors = (body as { errors?: { message?: string }[] | null })?.errors;
-  return Array.isArray(errors) && errors.length ? (errors[0]?.message ?? 'Unknown error') : null;
-};
-
-type CloudflareGroup = {
-  dimensions?: { date?: string; datetime?: string };
-  sum?: { pageViews?: number };
-};
-
-const cloudflareGroups = (body: unknown): CloudflareGroup[] | null => {
-  const zone = (
-    body as {
-      data?: { viewer?: { zones?: Record<string, unknown>[] } };
-    }
-  )?.data?.viewer?.zones?.[0];
-  const groups = zone?.httpRequests1dGroups ?? zone?.httpRequests1hGroups;
-  return Array.isArray(groups) ? (groups as CloudflareGroup[]) : null;
-};
-
-const bucketKey = (window: TrafficWindow, stamp: number) =>
-  window.interval === 'hour'
-    ? centralHourKey(stamp)
-    : window.interval === 'day'
-      ? centralDayKey(stamp)
-      : mondayOf(centralDayKey(stamp));
-
-export const toWebTraffic = (
-  window: TrafficWindow,
-  bodies: unknown[],
-  floor = window.start,
-): TrafficSeries | null => {
-  const values = new Map<string, number>();
-  let current = 0;
-  let previous = 0;
-  for (const body of bodies) {
-    const groups = cloudflareGroups(body);
-    if (!groups) return null;
-    for (const group of groups) {
-      const views = num(group.sum?.pageViews);
-      const stamp = group.dimensions?.datetime
-        ? Date.parse(group.dimensions.datetime)
-        : group.dimensions?.date
-          ? centralMidnight(group.dimensions.date)
-          : Number.NaN;
-      if (!Number.isFinite(stamp) || stamp < window.start || stamp >= window.end) continue;
-      const key = bucketKey(window, stamp);
-      values.set(key, (values.get(key) ?? 0) + views);
-      if (stamp >= window.split) current += views;
-      else previous += views;
-    }
-  }
-  const firstKey = bucketKey(window, floor);
-  const value = (bucket: string) => (bucket < firstKey ? null : (values.get(bucket) ?? 0));
-  return {
-    current: window.buckets.map(value),
-    previous: window.previousBuckets.map(value),
-    total: current,
-    previousTotal: floor > window.start ? null : previous,
-  };
-};
-
 export const trafficCacheKey = (request: TrafficRequest, window: TrafficWindow) =>
   request.range === 'last24h'
-    ? `traffic:24h:${window.buckets.at(-1)}:${request.place ?? ''}`
-    : `traffic:${request.from}:${request.to}:${request.interval}:${request.place ?? ''}`;
+    ? `traffic:v3:24h:${window.buckets.at(-1)}:${request.place ?? ''}`
+    : `traffic:v3:${request.from}:${request.to}:${request.interval}:${request.place ?? ''}`;
