@@ -162,7 +162,8 @@ export const toWebTraffic = (
     }
   }
   const firstKey = bucketKey(window, floor);
-  const value = (bucket: string) => (bucket < firstKey ? null : (values.get(bucket) ?? 0));
+  const value = (bucket: string) =>
+    bucket < firstKey || bucket > window.latest ? null : (values.get(bucket) ?? 0);
   return {
     current: window.buckets.map(value),
     previous: window.previousBuckets.map(value),

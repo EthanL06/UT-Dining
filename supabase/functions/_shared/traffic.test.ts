@@ -112,7 +112,9 @@ Deno.test('trafficWindow builds current and previous buckets', () => {
     },
     NOW,
   );
-  assertEquals(hourly.buckets.length, 48);
+  assertEquals(hourly.buckets.length, 43);
+  assertEquals(hourly.buckets.at(-1), '2026-12-04 18');
+  assertEquals(hourly.previousBuckets.length, 43);
   assertEquals(hourly.buckets[0], '2026-12-03 00');
 
   const fallBack = trafficWindow(
@@ -192,6 +194,24 @@ Deno.test('gapDays marks days with almost no events, never today', () => {
     '2026-12-04',
   );
   assertEquals([...gaps].sort(), ['2026-11-30', '2026-12-03']);
+});
+
+Deno.test('gapDays judges days against normal days, even when most of the range is missing', () => {
+  const rows = [
+    ...Array.from({ length: 20 }, (_, index) => [
+      `2026-10-${String(index + 10).padStart(2, '0')}`,
+      50_000,
+    ]),
+    ['2026-12-01', 300],
+    ['2026-12-02', 500],
+    ['2026-12-03', 400],
+    ['2026-12-04', 900],
+  ];
+  const window = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'];
+  assertEquals(
+    [...gapDays(rows, window, '2026-12-04')],
+    ['2026-12-01', '2026-12-02', '2026-12-03'],
+  );
 });
 
 Deno.test('toAppTraffic fills empty buckets, hides gap days and averages the heatmap', () => {
@@ -385,6 +405,6 @@ Deno.test('trafficCacheKey changes with the hour for the last 24 hours', () => {
   const request = { action: 'traffic' as const, range: 'last24h' as const, place: null };
   assertEquals(
     trafficCacheKey(request, trafficWindow(request, NOW)),
-    'traffic:v2:24h:2026-12-04 18:',
+    'traffic:v3:24h:2026-12-04 18:',
   );
 });

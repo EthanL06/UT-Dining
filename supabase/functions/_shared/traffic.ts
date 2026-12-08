@@ -19,6 +19,7 @@ export const MAX_TRAFFIC_DAYS = 366;
 export const MAX_HOURLY_DAYS = 7;
 export const MIN_WEEKLY_DAYS = 14;
 const GAP_SHARE = 0.05;
+const REFERENCE_DAYS = 60;
 
 const isDateKey = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -118,10 +119,17 @@ export interface TrafficWindow {
   end: number;
   heatStart: number;
   today: string;
+  latest: string;
+  referenceStart: number;
+  referenceEnd: number;
 }
 
 export const trafficWindow = (request: TrafficRequest, now: number): TrafficWindow => {
   const today = centralDayKey(now);
+  const reference = {
+    referenceStart: centralMidnight(addDays(today, -REFERENCE_DAYS)),
+    referenceEnd: centralMidnight(addDays(today, 1)),
+  };
   if (request.range === 'last24h') {
     const end = Math.floor(now / HOUR_MS) * HOUR_MS + HOUR_MS;
     const split = end - 24 * HOUR_MS;
@@ -135,6 +143,8 @@ export const trafficWindow = (request: TrafficRequest, now: number): TrafficWind
       end,
       heatStart: centralMidnight(addDays(today, -27)),
       today,
+      latest: centralHourKey(now),
+      ...reference,
     };
   }
   const { from, to, interval } = request;
@@ -150,15 +160,20 @@ export const trafficWindow = (request: TrafficRequest, now: number): TrafficWind
       : interval === 'day'
         ? dayKeys(a, b)
         : weekKeys(a, b);
+  const latest =
+    interval === 'hour' ? centralHourKey(now) : interval === 'day' ? today : mondayOf(today);
+  const buckets = keys(from, to).filter((bucket) => bucket <= latest);
   return {
     interval,
-    buckets: keys(from, to),
-    previousBuckets: keys(previousFrom, previousTo),
+    buckets,
+    previousBuckets: keys(previousFrom, previousTo).slice(0, buckets.length),
     start,
     split,
     end,
     heatStart: span < 7 ? centralMidnight(addDays(to, -27)) : split,
     today,
+    latest,
+    ...reference,
   };
 };
 
@@ -197,7 +212,10 @@ export const trafficQueries = (window: TrafficWindow, place: string | null) => {
   return {
     days: hog(
       `select toString(toDate(${CENTRAL})) as day, count() from events where ${IN_WINDOW} group by day order by day limit 1000`,
-      { start: hogTime(Math.min(window.start, window.heatStart)), end: all.end },
+      {
+        start: hogTime(Math.min(window.start, window.heatStart, window.referenceStart)),
+        end: hogTime(Math.max(window.end, window.referenceEnd)),
+      },
     ),
     series: hog(
       `select ${BUCKET[window.interval]} as bucket, uniq(distinct_id), ${SESSIONS}, countIf(${PLACE_VIEW}) from events where ${IN_WINDOW} group by bucket order by bucket limit 10000`,
@@ -229,20 +247,18 @@ export const num = (value: unknown) => {
 };
 const str = (value: unknown) => (typeof value === 'string' ? value : String(value ?? ''));
 
-const median = (values: number[]) => {
+const upperQuartile = (values: number[]) => {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  return sorted[Math.floor((sorted.length - 1) * 0.75)];
 };
-
 export const gapDays = (rows: unknown[][], dayKeysInWindow: string[], today: string) => {
   const events = new Map(rows.map((row) => [str(row[0]), num(row[1])]));
+  const known = [...events].filter(([key, count]) => key !== today && count > 0);
+  const typical = upperQuartile(known.map(([, count]) => count));
   const full = dayKeysInWindow.filter((key) => key !== today);
-  const typical = median(full.map((key) => events.get(key) ?? 0).filter((count) => count > 0));
   return new Set(full.filter((key) => (events.get(key) ?? 0) < typical * GAP_SHARE));
 };
-
 const bucketIsGap = (bucket: string, interval: TrafficInterval, gaps: Set<string>) => {
   if (interval !== 'week') return gaps.has(bucket.slice(0, 10));
   const missing = Array.from({ length: 7 }, (_, index) => addDays(bucket, index)).filter((key) =>
@@ -265,7 +281,9 @@ const toSeries = (
   totals: [number | null, number | null],
 ): TrafficSeries => {
   const pick = (bucket: string) =>
-    bucketIsGap(bucket, window.interval, gaps) ? null : (values.get(bucket) ?? 0);
+    bucket > window.latest || bucketIsGap(bucket, window.interval, gaps)
+      ? null
+      : (values.get(bucket) ?? 0);
   return {
     current: window.buckets.map(pick),
     previous: window.previousBuckets.map(pick),
@@ -358,5 +376,5 @@ export const toAppTraffic = (
 
 export const trafficCacheKey = (request: TrafficRequest, window: TrafficWindow) =>
   request.range === 'last24h'
-    ? `traffic:v2:24h:${window.buckets.at(-1)}:${request.place ?? ''}`
-    : `traffic:v2:${request.from}:${request.to}:${request.interval}:${request.place ?? ''}`;
+    ? `traffic:v3:24h:${window.buckets.at(-1)}:${request.place ?? ''}`
+    : `traffic:v3:${request.from}:${request.to}:${request.interval}:${request.place ?? ''}`;
