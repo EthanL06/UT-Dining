@@ -40,7 +40,12 @@ export const toDishLinkResult = (value: unknown): DishLinkResult => {
   return result;
 };
 
-export const shortHallName = (name: string): string => name.replace(/\s+Dining$/i, '');
+const DINING_SUFFIX = ' dining';
+
+export const shortHallName = (name: string): string =>
+  name.toLowerCase().endsWith(DINING_SUFFIX)
+    ? name.slice(0, -DINING_SUFFIX.length).trimEnd()
+    : name;
 
 const hallList = (halls: readonly string[]): string => halls.map(shortHallName).join(', ');
 
