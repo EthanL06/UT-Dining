@@ -53,7 +53,7 @@ export const YearInFoodLink = () => {
           haptics.tap();
           router.push('/year-in-food');
         }}
-        className="justify-end overflow-hidden px-[18px] pb-[8px]"
+        className="justify-end overflow-hidden px-[18px] pb-[15.5px]"
         style={{
           height: HEIGHT,
           backgroundColor: YEAR_IN_FOOD_COLORS.background,
