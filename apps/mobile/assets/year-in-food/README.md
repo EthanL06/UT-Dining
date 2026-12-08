@@ -17,4 +17,4 @@ One progressive house track per card, 4 bars each, looped while the card is on s
 | `your-year.m4a` | 11 | [728356](https://freesound.org/people/SamuSounds79/sounds/728356/), a remix of [565061](https://freesound.org/people/ovvcuxs/sounds/565061/) | SamuSounds79 | 15 s |
 | `summary.m4a` | 12 | [705619](https://freesound.org/people/Vannipat/sounds/705619/) | Vannipat | 0 s |
 
-Each clip is 16 beats at the track's tempo (7.5 s at 128 BPM), AAC 128 kbps, with a 10 ms fade in and 20 ms fade out so the loop doesn't click. Made with ffmpeg from the Freesound downloads.
+Each clip is 16 beats at the track's tempo (7.5 s at 128 BPM), AAC 96 kbps, with a 10 ms fade in and 20 ms fade out so the loop doesn't click. Made with ffmpeg from the Freesound downloads.
