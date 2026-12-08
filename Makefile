@@ -136,6 +136,7 @@ help:
 	'PRs and ops (GitHub REST through gh: works in cloud sessions and on the Mac)' \
 	'  status          Live open PRs (CI, merge state, OTA preview, dev build), EAS builds, staging OTA. ARGS="--out <dir>"' \
 	'  alerts          Free plan usage and failed jobs, one ops-alert issue each (the Ops alerts workflow). ARGS=--dry-run' \
+	'  digest          Weekly health digest issue: users by version, usage trend, failed jobs, slow queries. ARGS=--dry-run' \
 	'  pr-ready        Merge staging in when behind, wait for the required checks, green or red with log tails.' \
 	'                  PR=<n> ARGS="--no-update --no-wait --timeout 40"' \
 	'  pr-setup        Attribution lines, assignee and review request, labels, inline images.' \
@@ -387,13 +388,16 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts pr-ready pr-setup update-prs ota-check ota-sourcemaps release-health cleanup data-change cutover
+.PHONY: status alerts digest pr-ready pr-setup update-prs ota-check ota-sourcemaps release-health cleanup data-change cutover
 
 status:
 	@$(OPS)/status.ts $(ARGS)
 
 alerts:
 	@$(OPS)/alerts.ts $(ARGS)
+
+digest:
+	@$(OPS)/digest.ts $(ARGS)
 
 pr-ready:
 	@$(OPS)/pr-ready.ts $(PR) $(ARGS)
