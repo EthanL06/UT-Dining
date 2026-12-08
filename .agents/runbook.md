@@ -213,6 +213,8 @@ Decide with one question: did the iOS fingerprint change? It changes with native
 
 ## Production cutover (2.0.0)
 
+- The 2.2.0 promotion has its own ordered checklist: `.agents/cutover-2.2.0.md`. Copy it for the next promotion and update the steps, rather than adding them to `cutover.ts`.
+
 - Before the `staging` to `main` merge: the checklist in PR #25 (prod migrations in order, prod Auth URLs, support links, the App Store release, the website move). Each prod step needs Ethan's OK.
 - After the merge: issue #64 (Email sign-in off, one `manual-push-notification` deploy to prod, suspend the Render cron before the next 07:00 UTC, check Vercel production builds, `status.utdining.app/api/status`, ruleset and Renovate steps).
 - `make cutover` lists the steps of both and runs the read-only checks (site pages, the App Store version, `/api/status`, the dashboard). `make cutover ARGS="--run <step>"` dry-runs one prod step (`supabase db push --dry-run`, admin `--dry-run`). Only with Ethan's OK for that step: `ARGS="--run <step> --confirm-prod yrmylgizphirqqkzgbth"`, which also asks for the step id to be typed in a terminal, so it can't run unattended. Run prod steps on the Mac.

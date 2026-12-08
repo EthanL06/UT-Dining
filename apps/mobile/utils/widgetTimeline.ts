@@ -7,6 +7,32 @@ import {
   toCentralTime,
   toMinutes,
 } from '@ut-dining/core';
+import {
+  createClockWindow,
+  DAY_MS,
+  placeLink,
+  readCentralTick,
+  WIDGET_CLOSING_SOON_MINUTES,
+  WIDGET_DISH_LIMIT,
+  WIDGET_FAVORITE_LIMIT,
+  WIDGET_HORIZON_MS,
+  WIDGET_PLACE_LIMIT,
+  WIDGET_REFRESH_MS,
+  WIDGET_STEP_MS,
+} from './widgetClock';
+import { evaluateSnapshot, sameWithoutProgress } from './widgetTimelineEngine';
+import { collectEventTicks, prepareTimeline } from './widgetTimelinePrepare';
+
+export {
+  placeLink,
+  WIDGET_CLOSING_SOON_MINUTES,
+  WIDGET_DISH_LIMIT,
+  WIDGET_FAVORITE_LIMIT,
+  WIDGET_HORIZON_MS,
+  WIDGET_PLACE_LIMIT,
+  WIDGET_REFRESH_MS,
+  WIDGET_STEP_MS,
+};
 
 export type WidgetTone = 'open' | 'soon' | 'closed';
 
@@ -85,23 +111,11 @@ export interface WidgetEntry {
   props: WidgetSnapshot;
 }
 
-export const WIDGET_PLACE_LIMIT = 8;
-export const WIDGET_DISH_LIMIT = 6;
-export const WIDGET_FAVORITE_LIMIT = 6;
-export const WIDGET_CLOSING_SOON_MINUTES = 30;
-export const WIDGET_STEP_MS = 5 * 60_000;
-export const WIDGET_REFRESH_MS = 30 * 60_000;
-export const WIDGET_HORIZON_MS = 12 * 60 * 60_000;
-const DAY_MS = 24 * 60 * 60_000;
-
 const clamp = (value: number) => Math.min(1, Math.max(0, Math.round(value * 100) / 100));
 
 const sameMeal = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export const hallKey = (name: string) => name.replace(/[^A-Za-z0-9_]/g, '_');
-
-export const placeLink = (scheme: string, place: Pick<WidgetPlaceInput, 'name' | 'hasMenus'>) =>
-  `${scheme}://${place.hasMenus ? 'location' : 'location_generic'}/${encodeURIComponent(place.name)}`;
 
 interface PlaceStatus {
   tone: WidgetTone;
@@ -260,64 +274,51 @@ export const favoritesAt = (input: WidgetInput, now: Date): WidgetFavorite[] => 
 };
 
 export const widgetSnapshot = (input: WidgetInput, now: Date): WidgetSnapshot => {
-  const statuses = input.places.map((place, index) => ({
-    place,
-    index,
-    status: placeStatus(place, now),
-  }));
-  const toPlace = ({ place, status }: (typeof statuses)[number]): WidgetPlace => ({
-    name: place.name,
-    label: place.label,
-    tone: status.tone,
-    time: status.time,
-    left: status.left,
-    link: placeLink(input.scheme, place),
-  });
-  const ordered = [...statuses].sort(
-    (a, b) =>
-      a.status.rank - b.status.rank || a.status.opensAt - b.status.opensAt || a.index - b.index,
-  );
-  const halls = statuses.filter(({ place }) => place.isDiningHall && place.hasMenus);
-
-  return {
-    places: ordered.slice(0, WIDGET_PLACE_LIMIT).map(toPlace),
-    halls: halls.map(toPlace),
-    openCount: statuses.filter(({ status }) => status.tone !== 'closed').length,
-    meals: halls.map(({ place }) => mealStatus(input, place, now)),
-    favorites: favoritesAt(input, now),
-    homeLink: `${input.scheme}://`,
-    favoritesLink: `${input.scheme}://favorites`,
-  };
+  const start = now.getTime();
+  const window = createClockWindow(start, start);
+  const prepared = prepareTimeline(input, window);
+  return evaluateSnapshot(prepared, readCentralTick(window, start));
 };
-
-const withoutProgress = (snapshot: WidgetSnapshot) =>
-  JSON.stringify({
-    ...snapshot,
-    places: snapshot.places.map(({ left: _left, ...rest }) => rest),
-    halls: snapshot.halls.map(({ left: _left, ...rest }) => rest),
-    meals: snapshot.meals.map(({ left: _left, ...rest }) => rest),
-  });
 
 export const buildWidgetTimeline = (input: WidgetInput, now: Date): WidgetEntry[] => {
   const start = now.getTime();
-  const first = widgetSnapshot(input, now);
+  const end = start + WIDGET_HORIZON_MS;
+  const firstGrid = Math.ceil((start + 1) / WIDGET_STEP_MS) * WIDGET_STEP_MS;
+  const window = createClockWindow(start, end);
+  const prepared = prepareTimeline(input, window);
+
+  const first = evaluateSnapshot(prepared, readCentralTick(window, start));
   const entries: WidgetEntry[] = [{ date: now, props: first }];
-  let lastKey = withoutProgress(first);
+  let lastSnapshot = first;
   let lastAt = start;
 
-  for (
-    let at = Math.ceil((start + 1) / WIDGET_STEP_MS) * WIDGET_STEP_MS;
-    at <= start + WIDGET_HORIZON_MS;
-    at += WIDGET_STEP_MS
-  ) {
-    const props = widgetSnapshot(input, new Date(at));
-    const key = withoutProgress(props);
-    if (key !== lastKey || at - lastAt >= WIDGET_REFRESH_MS) {
-      entries.push({ date: new Date(at), props });
-      lastKey = key;
-      lastAt = at;
+  const events = collectEventTicks(prepared, window, firstGrid, end);
+  let ei = 0;
+
+  while (true) {
+    const nextRefresh = Math.ceil((lastAt + WIDGET_REFRESH_MS) / WIDGET_STEP_MS) * WIDGET_STEP_MS;
+    while (ei < events.length && events[ei] <= lastAt) ei++;
+    const nextEvent = ei < events.length ? events[ei] : Number.POSITIVE_INFINITY;
+
+    if (nextEvent < nextRefresh && nextEvent <= end) {
+      const props = evaluateSnapshot(prepared, readCentralTick(window, nextEvent));
+      if (!sameWithoutProgress(lastSnapshot, props)) {
+        entries.push({ date: new Date(nextEvent), props });
+        lastSnapshot = props;
+        lastAt = nextEvent;
+      }
+      while (ei < events.length && events[ei] === nextEvent) ei++;
+    } else if (nextRefresh <= end) {
+      const props = evaluateSnapshot(prepared, readCentralTick(window, nextRefresh));
+      entries.push({ date: new Date(nextRefresh), props });
+      lastSnapshot = props;
+      lastAt = nextRefresh;
+      while (ei < events.length && events[ei] === nextRefresh) ei++;
+    } else {
+      break;
     }
   }
+
   return entries;
 };
 
