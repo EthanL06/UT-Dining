@@ -23,6 +23,7 @@ import {
 } from '../_shared/expo-insights.ts';
 import { log } from '../_shared/log.ts';
 import { json } from '../_shared/push.ts';
+import { fetchLive } from './live.ts';
 import { fetchTraffic } from './traffic.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
@@ -357,6 +358,8 @@ Deno.serve(async (req) => {
       return json(await fetchInsights());
     case 'refresh':
       return refresh(request.location);
+    case 'live':
+      return json(await fetchLive(service, posthog));
     case 'traffic': {
       const report = await fetchTraffic(service, { posthog, cloudflare }, request);
       return json(report, report.status === 'unknown_place' ? 400 : 200);

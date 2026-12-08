@@ -34,7 +34,9 @@ import {
 } from '@ut-dining/core';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { fetchLiveTraffic } from '@/app/(private)/dashboard/traffic/live-action';
 import { cn } from '@/lib/utils';
+import { LiveNow } from './live-now';
 import { TrafficChart } from './traffic-chart';
 import { TrafficHeatmap } from './traffic-heatmap';
 import { trafficSearch } from './traffic-utils';
@@ -118,7 +120,10 @@ export function TrafficShell({ selection, metric, report, today, places }: Traff
       aria-busy={pending}
     >
       <Group justify="space-between" wrap="wrap" gap="sm">
-        <Title order={1}>Traffic</Title>
+        <Group gap="md" wrap="wrap">
+          <Title order={1}>Traffic</Title>
+          <LiveNow load={fetchLiveTraffic} />
+        </Group>
         <Group gap="sm" wrap="wrap">
           <SegmentedControl
             size="sm"

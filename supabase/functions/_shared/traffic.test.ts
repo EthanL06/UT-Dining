@@ -4,6 +4,8 @@ import {
   centralHourKey,
   centralMidnight,
   gapDays,
+  LIVE_QUERY,
+  liveCount,
   mondayOf,
   parseTrafficRequest,
   toAppTraffic,
@@ -407,4 +409,11 @@ Deno.test('trafficCacheKey changes with the hour for the last 24 hours', () => {
     trafficCacheKey(request, trafficWindow(request, NOW)),
     'traffic:v3:24h:2026-12-04 18:',
   );
+});
+
+Deno.test('the live query counts people seen in the last few minutes', () => {
+  assertEquals(LIVE_QUERY.query.includes('uniq(distinct_id)'), true);
+  assertEquals(LIVE_QUERY.query.includes('interval 5 minute'), true);
+  assertEquals(liveCount([[42]]), 42);
+  assertEquals(liveCount([]), 0);
 });

@@ -374,6 +374,15 @@ export const toAppTraffic = (
   };
 };
 
+export const LIVE_MINUTES = 5;
+
+export const LIVE_QUERY: HogQuery = {
+  query: `select uniq(distinct_id) from events where timestamp > now() - interval ${LIVE_MINUTES} minute`,
+  values: {},
+};
+
+export const liveCount = (rows: unknown[][]) => num(rows[0]?.[0]);
+
 export const trafficCacheKey = (request: TrafficRequest, window: TrafficWindow) =>
   request.range === 'last24h'
     ? `traffic:v3:24h:${window.buckets.at(-1)}:${request.place ?? ''}`
