@@ -1,8 +1,8 @@
 import type { YearCardId } from '@ut-dining/core/year-in-food';
 import { requireOptionalNativeModule } from 'expo';
-import type { AudioPlayer } from 'expo-audio';
 import { useEffect, useRef } from 'react';
 import { log } from '~/utils/log';
+import { createYearMusic, type MusicAudio } from '~/utils/yearMusic';
 
 const TRACKS: Record<YearCardId, number> = {
   dishes: require('~/assets/year-in-food/dishes.m4a'),
@@ -21,66 +21,73 @@ const TRACKS: Record<YearCardId, number> = {
 
 export const yearMusicAvailable = () => requireOptionalNativeModule('ExpoAudio') !== null;
 
-const VOLUME = 0.6;
+const CARDS = Object.keys(TRACKS) as YearCardId[];
 
-type Players = Map<YearCardId, AudioPlayer>;
-
-const loadPlayers = async (want: { current: YearCardId | null }): Promise<Players> => {
-  const audio = await import('expo-audio');
-  await audio.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix' });
-  await audio.setIsAudioActiveAsync(true);
-  const players: Players = new Map();
-  for (const [id, source] of Object.entries(TRACKS) as [YearCardId, number][]) {
-    const player = audio.createAudioPlayer(source);
-    player.loop = true;
-    player.volume = VOLUME;
-    player.addListener('playbackStatusUpdate', (status) => {
-      if (status.isLoaded && !status.playing && want.current === id) player.play();
-    });
-    players.set(id, player);
-  }
-  return players;
+const expoAudio = (): MusicAudio<YearCardId> => {
+  let module: typeof import('expo-audio') | null = null;
+  return {
+    load: async () => {
+      module = await import('expo-audio');
+    },
+    activate: async () => {
+      const audio = module ?? (await import('expo-audio'));
+      await audio.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix' });
+      await audio.setIsAudioActiveAsync(true);
+    },
+    create: (id) => {
+      if (!module) throw new Error('expo-audio is not loaded');
+      const player = module.createAudioPlayer(TRACKS[id]);
+      return {
+        get loop() {
+          return player.loop;
+        },
+        set loop(value) {
+          player.loop = value;
+        },
+        get volume() {
+          return player.volume;
+        },
+        set volume(value) {
+          player.volume = value;
+        },
+        play: () => player.play(),
+        pause: () => player.pause(),
+        seekTo: (seconds) => player.seekTo(seconds),
+        remove: () => player.remove(),
+        onStatus: (listener) => {
+          player.addListener('playbackStatusUpdate', listener);
+        },
+      };
+    },
+    release: async () => {
+      await module?.setIsAudioActiveAsync(false);
+    },
+  };
 };
 
-export const useYearMusic = (card: YearCardId, playing: boolean) => {
-  const players = useRef<Promise<Players> | null>(null);
-  const want = useRef<YearCardId | null>(null);
-  const lastCard = useRef<YearCardId | null>(null);
+export const useYearMusic = (card: YearCardId, playing: boolean, available: boolean) => {
+  const music = useRef<ReturnType<typeof createYearMusic<YearCardId>> | null>(null);
 
   useEffect(() => {
-    want.current = playing ? card : null;
-    if (!playing) {
-      void players.current?.then((all) => {
-        for (const player of all.values()) player.pause();
-      });
-      return;
-    }
-    let cancelled = false;
-    const start = async () => {
-      players.current ??= loadPlayers(want);
-      const all = await players.current;
-      if (cancelled) return;
-      for (const [id, player] of all) if (id !== card) player.pause();
-      const player = all.get(card);
-      if (!player) return;
-      if (lastCard.current !== card) await player.seekTo(0);
-      lastCard.current = card;
-      if (!cancelled) player.play();
-    };
-    start().catch((error: unknown) => log.error('year music failed', error, { card }));
-    return () => {
-      cancelled = true;
-    };
-  }, [card, playing]);
+    if (!available) return;
+    music.current ??= createYearMusic(expoAudio(), CARDS);
+    music.current
+      .preload()
+      .catch((error: unknown) => log.error('year music preload failed', error));
+  }, [available]);
+
+  useEffect(() => {
+    if (!available) return;
+    music.current ??= createYearMusic(expoAudio(), CARDS);
+    music.current
+      .show(playing ? card : null)
+      .catch((error: unknown) => log.error('year music failed', error, { card }));
+  }, [card, playing, available]);
 
   useEffect(
     () => () => {
-      want.current = null;
-      void players.current?.then((all) => {
-        for (const player of all.values()) player.remove();
-      });
-      if (yearMusicAvailable())
-        void import('expo-audio').then((audio) => audio.setIsAudioActiveAsync(false));
+      void music.current?.dispose();
+      music.current = null;
     },
     [],
   );

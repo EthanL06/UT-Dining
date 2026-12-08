@@ -88,7 +88,7 @@ export const YearStory = ({ cards }: { cards: YearCard[] }) => {
   const paused = isPaused(state);
   const [canPlay] = useState(yearMusicAvailable);
   const [soundOn, setSoundOn] = useState(false);
-  useYearMusic(card.id, canPlay && soundOn && !paused);
+  useYearMusic(card.id, soundOn && !paused, canPlay);
 
   useEffect(() => {
     if (card.id !== 'your-year') analytics.capture('year_in_food_card', { card: card.id });
