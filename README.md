@@ -146,7 +146,7 @@ flowchart LR
     Upptime -. checks .-> Supabase
 ```
 
-At the core of the system is a scheduled **GitHub Actions** workflow that runs twice a day, at 1 AM and 9:17 AM Central. It scrapes the dining menus from UT Austin, sourced from [this page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx), and stores them in a **Supabase** database. The same run then syncs the hours and payment methods of the UT-run restaurants, cafés, markets and food trucks from UT's own sites; privately run places are kept up to date by hand. The scraper lives in [`apps/scraper`](apps/scraper), and a 5-day run finishes in under a minute ([performance](apps/scraper/README.md#performance)). After each scrape, every menu is published to the [open data](#open-data) repo, so the database only needs to keep recent menus.
+At the core of the system is a scheduled **GitHub Actions** workflow that runs twice a day, at 1 AM and 9:17 AM Central. It scrapes the dining menus from UT Austin, sourced from [this page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx), and stores them in a **Supabase** database. UT edits the day's menus during the day, so a second workflow rescrapes today's menus every hour from about 7 AM to 8 PM Central. The same run then syncs the hours and payment methods of the UT-run restaurants, cafés, markets and food trucks from UT's own sites; privately run places are kept up to date by hand. The scraper lives in [`apps/scraper`](apps/scraper), and a 5-day run finishes in under a minute ([performance](apps/scraper/README.md#performance)). After each scrape, every menu is published to the [open data](#open-data) repo, so the database only needs to keep recent menus.
 
 Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications, including Favorite Alerts each morning, are queued in the database and sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push, in batches with retries and a delivery record for each send. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
 
@@ -314,7 +314,7 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. |
 | Dashboard | [dashboard.utdining.app](https://dashboard.utdining.app) on Vercel | Production builds from `main`, previews for `staging` and branches with an open PR |
 | Public status page | [status.utdining.app](https://status.utdining.app) | Served by the dashboard app, so it ships with the dashboard |
-| Scraper (production) | GitHub Actions | `scraper.yml`, daily at 07:00 and 15:17 UTC (1 AM and 9 AM Central), with one retry 10 minutes after a failure, and on demand |
+| Scraper (production) | GitHub Actions | `scraper.yml`, daily at 07:00 and 15:17 UTC (1 AM and 9 AM Central), with one retry 10 minutes after a failure, and on demand. `menu-refresh.yml` rescrapes today's menus every hour from 13:40 to 02:40 UTC and republishes the menu files when one changed |
 | Scraper (dev) | GitHub Actions | `scraper-dev.yml`, daily at 07:30 UTC, on pushes to `staging` and on demand |
 | Open data | [EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data) | `open-data.yml`, after each production scrape |
 | Database backups | Cloudflare R2 (private) | `db-backup.yml`, once a day after the production scrape: an encrypted dump that is restored into a throwaway database and checked before upload. Kept 35 days, plus one a month for a year. Steps in `.agents/runbook.md` (Production backups) |
@@ -353,7 +353,7 @@ A: No, this is a student-created project that aims to improve the dining experie
 A: The menu data is scraped twice a day from [UT Austin's official dining page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx) using the scraper in [`apps/scraper`](apps/scraper).
 
 **Q: How often is the menu data updated?**  
-A: The scraper runs twice a day, at 1 AM and 9 AM Central, and retries once if a run fails. The app picks up new menus when you open it, and you can pull down on Home to refresh.
+A: The scraper runs twice a day, at 1 AM and 9 AM Central, and retries once if a run fails. Today's menus are checked again every hour during the day, because UT sometimes changes them after posting. The app picks up new menus when you open it, and you can pull down on Home to refresh.
 
 **Q: Does UT Dining track my location?**  
 A: No. Sorting by Nearest and Nearby Menus both work on your phone. For Nearby Menus, your phone tells the app when you walk into a dining hall, and the app shows the menu itself. Your location is never sent anywhere, and Nearby Menus stays off until you turn it on. The [privacy policy](https://utdining.app/privacy-policy/) has the details.
