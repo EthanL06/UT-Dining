@@ -21,30 +21,49 @@ const TRACKS: Record<YearCardId, number> = {
 
 export const yearMusicAvailable = () => requireOptionalNativeModule('ExpoAudio') !== null;
 
+const VOLUME = 0.6;
+
+type Players = Map<YearCardId, AudioPlayer>;
+
+const loadPlayers = async (want: { current: YearCardId | null }): Promise<Players> => {
+  const audio = await import('expo-audio');
+  await audio.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix' });
+  await audio.setIsAudioActiveAsync(true);
+  const players: Players = new Map();
+  for (const [id, source] of Object.entries(TRACKS) as [YearCardId, number][]) {
+    const player = audio.createAudioPlayer(source);
+    player.loop = true;
+    player.volume = VOLUME;
+    player.addListener('playbackStatusUpdate', (status) => {
+      if (status.isLoaded && !status.playing && want.current === id) player.play();
+    });
+    players.set(id, player);
+  }
+  return players;
+};
+
 export const useYearMusic = (card: YearCardId, playing: boolean) => {
-  const players = useRef(new Map<YearCardId, AudioPlayer>());
+  const players = useRef<Promise<Players> | null>(null);
+  const want = useRef<YearCardId | null>(null);
   const lastCard = useRef<YearCardId | null>(null);
 
   useEffect(() => {
+    want.current = playing ? card : null;
     if (!playing) {
-      for (const player of players.current.values()) player.pause();
+      void players.current?.then((all) => {
+        for (const player of all.values()) player.pause();
+      });
       return;
     }
     let cancelled = false;
     const start = async () => {
-      const audio = await import('expo-audio');
+      players.current ??= loadPlayers(want);
+      const all = await players.current;
       if (cancelled) return;
-      await audio.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix' });
-      await audio.setIsAudioActiveAsync(true);
-      if (cancelled) return;
-      for (const [id, player] of players.current) if (id !== card) player.pause();
-      const existing = players.current.get(card);
-      const player = existing ?? audio.createAudioPlayer(TRACKS[card]);
-      if (!existing) {
-        player.loop = true;
-        players.current.set(card, player);
-      }
-      if (existing && lastCard.current !== card) await player.seekTo(0);
+      for (const [id, player] of all) if (id !== card) player.pause();
+      const player = all.get(card);
+      if (!player) return;
+      if (lastCard.current !== card) await player.seekTo(0);
       lastCard.current = card;
       if (!cancelled) player.play();
     };
@@ -54,13 +73,15 @@ export const useYearMusic = (card: YearCardId, playing: boolean) => {
     };
   }, [card, playing]);
 
-  useEffect(() => {
-    const all = players.current;
-    return () => {
-      for (const player of all.values()) player.remove();
-      all.clear();
+  useEffect(
+    () => () => {
+      want.current = null;
+      void players.current?.then((all) => {
+        for (const player of all.values()) player.remove();
+      });
       if (yearMusicAvailable())
         void import('expo-audio').then((audio) => audio.setIsAudioActiveAsync(false));
-    };
-  }, []);
+    },
+    [],
+  );
 };
