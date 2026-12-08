@@ -19,17 +19,24 @@ export const FEATURE_SWITCHES = [
     label: 'Sharing',
     off: 'Hides the Share buttons on dishes, menus and places.',
   },
-] as const;
+  {
+    key: 'year_in_food',
+    label: 'Year in Food',
+    off: 'Hides the Year in Food story and its card on Home. Off until you turn it on.',
+    defaultOn: false,
+  },
+] as const satisfies readonly { key: string; label: string; off: string; defaultOn?: boolean }[];
 
 export type FeatureSwitch = (typeof FEATURE_SWITCHES)[number]['key'];
 
 export type FeatureSwitches = Record<FeatureSwitch, boolean>;
 
-export const ALL_FEATURES_ON: FeatureSwitches = {
+export const FEATURE_DEFAULTS: FeatureSwitches = {
   ratings: true,
   favorite_alerts: true,
   live_activities: true,
   sharing: true,
+  year_in_food: false,
 };
 
 export const isFeatureSwitch = (value: string): value is FeatureSwitch =>
@@ -51,10 +58,10 @@ const asObject = (value: unknown): Record<string, unknown> | null => {
 
 export const readFeatureSwitches = (value: unknown): FeatureSwitches => {
   const stored = asObject(value);
-  const result = { ...ALL_FEATURES_ON };
+  const result = { ...FEATURE_DEFAULTS };
   if (!stored) return result;
   for (const { key } of FEATURE_SWITCHES) {
-    if (stored[key] === false) result[key] = false;
+    if (typeof stored[key] === 'boolean') result[key] = stored[key];
   }
   return result;
 };
@@ -65,8 +72,10 @@ export const withFeatureSwitch = (
   enabled: boolean,
 ): Record<string, unknown> => {
   const others = Object.entries(asObject(value) ?? {}).filter(([name]) => name !== key);
-  if (enabled || !isFeatureSwitch(key)) return Object.fromEntries(others);
-  return Object.fromEntries([...others, [key, false]]);
+  if (!isFeatureSwitch(key) || enabled === FEATURE_DEFAULTS[key]) {
+    return Object.fromEntries(others);
+  }
+  return Object.fromEntries([...others, [key, enabled]]);
 };
 
 export const UPDATE_MESSAGE_MAX = 300;

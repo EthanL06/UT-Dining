@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Effective Date:** July 27, 2025  
-**Last Updated:** December 5, 2026
+**Last Updated:** December 8, 2026
 
 **UT Dining** (“we,” “our,” or “us”) is committed to respecting your privacy. This Privacy Policy explains how our app handles your information when you use UT Dining.
 
@@ -39,7 +39,7 @@ We do **not** share any user data with third parties for marketing or advertisin
 
 ## 3. Data Storage
 
-Your favorites, meal plan, allergy list and settings are stored **locally on your device**. They are never sent to our servers, except your favorites list if you turn on Favorite Alerts. Meal Reminders, widgets, Live Activities and Home Screen quick actions all work from the data on your phone.
+Your favorites, meal plan, allergy list and settings are stored **locally on your device**. They are never sent to our servers, except your favorites list if you turn on Favorite Alerts. Meal Reminders, widgets, Live Activities, Home Screen quick actions and the Your Year card in Year in Food all work from the data on your phone. A Year in Food card leaves your phone only if you share it.
 
 - Local data is retained only for as long as the app remains installed.
 - If you delete the app, all locally stored data is permanently removed.

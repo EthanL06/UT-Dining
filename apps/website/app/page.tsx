@@ -10,7 +10,8 @@ import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
 import { LinkPill } from '@/components/ui/LinkPill';
 import { getAppRating } from '@/lib/app-rating';
-import { getPost, postHref } from '@/lib/blog/posts';
+import { homeAnnouncement } from '@/lib/blog/announcement';
+import { posts } from '@/lib/blog/posts';
 import { getChangelog } from '@/lib/changelog';
 import {
   APP_STORE_URL,
@@ -26,12 +27,8 @@ export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({ description: SITE_DESCRIPTION, path: '/' });
 
-function whatsNewHref() {
-  const post = getPost('whats-new-in-2-1');
-  return post ? postHref(post) : '/changelog/';
-}
-
 export default async function Home() {
+  const announcement = homeAnnouncement(posts);
   const [[latest], rating] = await Promise.all([getChangelog(), getAppRating()]);
   const structuredData = {
     '@context': 'https://schema.org',
@@ -79,10 +76,8 @@ export default async function Home() {
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-14 md:pt-18">
           <div className="mb-6.5">
-            <LinkPill href={whatsNewHref()} label="New in 2.1">
-              <span className="truncate font-bold">
-                Dish ratings, allergy warnings and Live Activities
-              </span>
+            <LinkPill href={announcement.href} label={announcement.label}>
+              <span className="truncate font-bold">{announcement.text}</span>
             </LinkPill>
           </div>
           <h1 className="max-w-225 text-[clamp(44px,8vw,80px)] leading-[0.98] font-bold tracking-[-0.045em]">

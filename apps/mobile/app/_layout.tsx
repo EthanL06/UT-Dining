@@ -214,6 +214,17 @@ const AppContent = () => {
                     <Stack.Screen name="shared" options={{ animation: 'fade' }} />
 
                     <Stack.Screen
+                      name="year-in-food"
+                      options={{
+                        presentation: 'fullScreenModal',
+                        animation: 'fade',
+                        headerShown: false,
+                        statusBarStyle: 'light',
+                        gestureEnabled: false,
+                      }}
+                    />
+
+                    <Stack.Screen
                       name="favorites"
                       options={{
                         headerShown: false,

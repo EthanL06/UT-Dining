@@ -16,6 +16,7 @@ registerSheet('allergies', AllergiesSheet);
 registerSheet('allergies', AllergiesSheet, 'settings');
 registerSheet('share', ShareSheet);
 registerSheet('share', ShareSheet, 'food');
+registerSheet('share', ShareSheet, 'year');
 
 declare module 'react-native-actions-sheet' {
   interface Sheets {

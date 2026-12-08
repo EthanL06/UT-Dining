@@ -5,7 +5,7 @@ import type { Cover, RankedItem } from '@/lib/blog/types';
 import { Notification } from './Notification';
 
 type DataCoverProps = {
-  cover: Exclude<Cover, { kind: 'phone' }>;
+  cover: Exclude<Cover, { kind: 'phone' | 'year' }>;
   halls: DiningHall[];
 };
 

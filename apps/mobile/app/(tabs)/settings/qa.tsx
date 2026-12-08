@@ -12,6 +12,7 @@ import { PromptsSection } from '~/components/qa/PromptsSection';
 import { PushSection } from '~/components/qa/PushSection';
 import { StatusToastSection } from '~/components/qa/StatusToastSection';
 import { UpdatesSection } from '~/components/qa/UpdatesSection';
+import { YearInFoodSection } from '~/components/qa/YearInFoodSection';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
@@ -41,6 +42,7 @@ const QAScreen = () => {
         <PromptsSection />
         <DataSection />
         <LoadingSection />
+        <YearInFoodSection />
         <StatusToastSection />
         <MenuFreshnessSection />
         <BreakPartsSection />

@@ -92,7 +92,7 @@ pnpm -s admin menus categories --location j2 --menu Lunch
 | Configuration: About, Credits, Help & Support | `config show/set-about`, `credits ...`, `support-links ...` |
 | Ratings: votes a dish needs before its score shows | `config set-min-ratings <n>` |
 | Ratings: Possible Renames (Same Dish, Different Dish) and Linked Names (Unlink) | `dishes renames`, `dishes link <dish> --to <older dish>`, `dishes dismiss <dish> --from <older dish>`, `dishes linked`, `dishes unlink <dish>` |
-| Configuration: Feature Switches (ratings, favorite alerts, Live Activities, sharing) | `config switches`, `config set-switch <name> on\|off` |
+| Configuration: Feature Switches (ratings, favorite alerts, Live Activities, sharing, Year in Food) | `config switches`, `config set-switch <name> on\|off` |
 | Configuration: Update Message on the required update prompt | `config set-update-message <text>`, `--clear` |
 | Changelog | `changelog list/get/upsert/publish/unpublish/delete/icons` |
 | Notifications: send now, schedule, scheduled list | `notifications send/schedule/scheduled/cancel/history/types` |

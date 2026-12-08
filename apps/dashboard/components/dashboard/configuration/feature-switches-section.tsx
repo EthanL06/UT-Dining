@@ -42,7 +42,7 @@ export function FeatureSwitchesSection({ initialSwitches }: { initialSwitches: F
             Feature Switches
           </Title>
           <Text size="sm" c="dimmed">
-            Turn a feature off for everyone without an app update.
+            Turn a feature on or off for everyone without an app update.
           </Text>
         </div>
         <Stack gap="md">

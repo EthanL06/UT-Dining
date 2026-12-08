@@ -1,7 +1,10 @@
+import { yearCard } from '@ut-dining/core/year-in-food';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Phone } from '@/components/Phone';
+import { YearPoster } from '@/components/yearInFood/YearPoster';
 import type { Visual } from '@/lib/blog/types';
+import { yearFontClass } from '@/lib/year-fonts';
 import { Notification } from './Notification';
 
 const linkRowClass =
@@ -42,6 +45,14 @@ export function StepVisual({ visual }: { visual: Visual }) {
           )}
         </div>
       );
+    case 'yearCard': {
+      const card = yearCard(visual.id);
+      return card ? (
+        <div className={`w-60 shrink-0 overflow-hidden rounded-3xl md:w-65 ${yearFontClass}`}>
+          <YearPoster card={card} />
+        </div>
+      ) : null;
+    }
     case 'code':
       return (
         <pre className="bg-strong text-on-strong-muted w-full rounded-2xl p-5 font-mono text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap">

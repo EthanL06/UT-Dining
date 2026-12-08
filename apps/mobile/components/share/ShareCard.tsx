@@ -2,9 +2,12 @@ import { SHARE_LOOK_COLORS, type ShareLook, type ShareLookColors } from '@ut-din
 import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 import { Text } from '~/components/ui/Text';
+import { YearSharePreview } from '~/components/yearInFood/YearShareImage';
 import type { ShareContent } from '~/utils/shareContent';
 
 export type { ShareLook };
+
+const YEAR_PREVIEW_HEIGHT = 360;
 
 export const SHARE_LOOKS: Record<ShareLook, ShareLookColors & { label: string; swatch: string }> = {
   orange: {
@@ -74,6 +77,8 @@ const Body = ({ content, color, open }: { content: ShareContent; color: string; 
           </View>
         </>
       );
+    case 'year':
+      return null;
     case 'place':
       return (
         <>
@@ -103,6 +108,9 @@ export const ShareCard = ({
   ref?: Ref<ComponentRef<typeof View>>;
 }) => {
   const colors = SHARE_LOOKS[look];
+  if (content.kind === 'year') {
+    return <YearSharePreview card={content.card} height={YEAR_PREVIEW_HEIGHT} ref={ref} />;
+  }
   return (
     <View
       ref={ref}
