@@ -43,6 +43,17 @@ const loadFonts = () =>
     })),
   );
 
+const GRAIN_TILE = 128;
+
+const loadGrain = async () =>
+  `data:image/png;base64,${(await readFile(join(process.cwd(), 'public/year-in-food/grain.png'))).toString('base64')}`;
+
+const grain = (url: string, scale: number): CSSProperties => ({
+  backgroundImage: `url(${url})`,
+  backgroundSize: `${GRAIN_TILE * scale}px ${GRAIN_TILE * scale}px`,
+  backgroundRepeat: 'repeat',
+});
+
 const JUSTIFY = { start: 'flex-start', center: 'center', end: 'flex-end' } as const;
 
 const t = (family: Family, size: number, line: number, scale: number): CSSProperties => ({
@@ -242,7 +253,7 @@ const Footer = ({ scale }: { scale: number }) => (
   </div>
 );
 
-const storyImage = (card: YearCard) => {
+const storyImage = (card: YearCard, grainUrl: string) => {
   const scale = 1080 / DESIGN_WIDTH;
   return (
     <div
@@ -253,6 +264,7 @@ const storyImage = (card: YearCard) => {
         flexDirection: 'column',
         padding: `${SHARE_FRAME.top * scale}px ${SHARE_FRAME.side * scale}px`,
         background: YEAR_IN_FOOD_COLORS.background,
+        ...grain(grainUrl, scale),
         color: CREAM,
       }}
     >
@@ -277,7 +289,7 @@ const storyImage = (card: YearCard) => {
   );
 };
 
-const previewImage = (card: YearCard) => {
+const previewImage = (card: YearCard, grainUrl: string) => {
   const scale = 2;
   const blocks = card.blocks.filter(
     (block) => block.kind !== 'rows' && block.kind !== 'bars' && block.kind !== 'list',
@@ -291,6 +303,7 @@ const previewImage = (card: YearCard) => {
         flexDirection: 'column',
         padding: `${28 * scale}px ${32 * scale}px`,
         background: YEAR_IN_FOOD_COLORS.background,
+        ...grain(grainUrl, scale),
         color: CREAM,
       }}
     >
@@ -318,8 +331,13 @@ const previewImage = (card: YearCard) => {
   );
 };
 
-export const yearImage = async (card: YearCard, kind: 'og' | 'story') =>
-  new ImageResponse(kind === 'story' ? storyImage(card) : previewImage(card), {
-    ...(kind === 'story' ? { width: 1080, height: 1920 } : { width: 1200, height: 630 }),
-    fonts: await loadFonts(),
-  });
+export const yearImage = async (card: YearCard, kind: 'og' | 'story') => {
+  const grainUrl = await loadGrain();
+  return new ImageResponse(
+    kind === 'story' ? storyImage(card, grainUrl) : previewImage(card, grainUrl),
+    {
+      ...(kind === 'story' ? { width: 1080, height: 1920 } : { width: 1200, height: 630 }),
+      fonts: await loadFonts(),
+    },
+  );
+};

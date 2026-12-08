@@ -27,6 +27,7 @@ import { analytics } from '~/services/analytics/posthog';
 import { haptics } from '~/utils/haptics';
 import { yearShareContent } from '~/utils/shareContent';
 import { initialYearStory, isPaused, yearStoryReducer } from '~/utils/yearStory';
+import { Grain } from './Grain';
 import { useStoryFrame } from './storyFrame';
 import { YearCardView } from './YearCardView';
 
@@ -129,6 +130,7 @@ export const YearStory = ({ cards }: { cards: YearCard[] }) => {
       className="flex-1"
       style={{ backgroundColor: YEAR_IN_FOOD_COLORS.background }}
     >
+      <Grain />
       <View
         className="absolute inset-x-[24px] flex-row gap-x-[4px]"
         style={{ top: frame.progressTop }}

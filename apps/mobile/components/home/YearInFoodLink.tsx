@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
+import { Grain } from '~/components/yearInFood/Grain';
 import { useYearFonts } from '~/hooks/useYearFonts';
 import { haptics } from '~/utils/haptics';
 import { YEAR_FONTS } from '~/utils/yearFonts';
@@ -61,6 +62,7 @@ export const YearInFoodLink = () => {
           borderCurve: 'continuous',
         }}
       >
+        <Grain />
         <HourBars />
         <View style={{ opacity: fonts === 'ready' ? 1 : 0 }}>
           <Text style={TITLE}>Year in Food</Text>

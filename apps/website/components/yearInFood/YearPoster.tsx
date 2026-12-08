@@ -16,6 +16,7 @@ const WIDTH = 360;
 const SIDE = 24;
 const CHAR_WIDTH = 0.44 + YEAR_BIG_TRACKING;
 
+const GRAIN_TILE = 128;
 const u = (px: number) => `${((px / WIDTH) * 100).toFixed(3)}cqw`;
 
 const CREAM = YEAR_IN_FOOD_COLORS.text;
@@ -182,7 +183,9 @@ export function YearPoster({ card, className = '' }: { card: YearCard; className
       <div
         className="flex h-full flex-col"
         style={{
-          background: YEAR_IN_FOOD_COLORS.background,
+          backgroundColor: YEAR_IN_FOOD_COLORS.background,
+          backgroundImage: 'url(/year-in-food/grain.png)',
+          backgroundSize: `${u(GRAIN_TILE)} ${u(GRAIN_TILE)}`,
           color: CREAM,
           padding: `${u(SHARE_FRAME.top)} ${u(SIDE)}`,
         }}

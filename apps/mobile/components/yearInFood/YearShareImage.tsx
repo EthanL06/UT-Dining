@@ -8,6 +8,7 @@ import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 import { Text } from '~/components/ui/Text';
 import { YEAR_TEXT } from '~/utils/yearFonts';
+import { Grain } from './Grain';
 import { YearCardView } from './YearCardView';
 
 export const SHARE_IMAGE = {
@@ -34,6 +35,7 @@ export const YearShareImage = ({
       backgroundColor: YEAR_IN_FOOD_COLORS.background,
     }}
   >
+    <Grain />
     <YearCardView
       card={card}
       width={SHARE_FRAME.width - SHARE_FRAME.side * 2}
