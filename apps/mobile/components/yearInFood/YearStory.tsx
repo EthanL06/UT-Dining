@@ -6,8 +6,8 @@ import {
   yearScaleFor,
 } from '@ut-dining/core/year-in-food';
 import { useRouter } from 'expo-router';
-import { Share, X } from 'lucide-react-native';
-import { useCallback, useEffect, useReducer } from 'react';
+import { Share, Volume2, VolumeX, X } from 'lucide-react-native';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import { type GestureResponderEvent, Pressable, useWindowDimensions, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import Reanimated, {
@@ -22,10 +22,10 @@ import Reanimated, {
 import { Button } from '~/components/ui/Button';
 import { IconButton } from '~/components/ui/IconButton';
 import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
+import { useYearMusic, yearMusicAvailable } from '~/hooks/useYearMusic';
 import { analytics } from '~/services/analytics/posthog';
 import { haptics } from '~/utils/haptics';
 import { yearShareContent } from '~/utils/shareContent';
-import { SILENT, type YearSound } from '~/utils/yearSound';
 import { initialYearStory, isPaused, yearStoryReducer } from '~/utils/yearStory';
 import { useStoryFrame } from './storyFrame';
 import { YearCardView } from './YearCardView';
@@ -33,6 +33,8 @@ import { YearCardView } from './YearCardView';
 const CREAM = YEAR_IN_FOOD_COLORS.text;
 const SIDE = 24;
 const PREV_ZONE = 0.35;
+const BUTTON = 44;
+const BUTTON_GAP = 8;
 
 const Segment = ({
   state,
@@ -73,7 +75,7 @@ const Segment = ({
   );
 };
 
-export const YearStory = ({ cards, sound = SILENT }: { cards: YearCard[]; sound?: YearSound }) => {
+export const YearStory = ({ cards }: { cards: YearCard[] }) => {
   const router = useRouter();
   const frame = useStoryFrame();
   const { width, height } = useWindowDimensions();
@@ -84,18 +86,13 @@ export const YearStory = ({ cards, sound = SILENT }: { cards: YearCard[]; sound?
   const last = state.index === cards.length - 1;
   const waits = waitsForTap(card, state.index, cards.length, state.picked !== null);
   const paused = isPaused(state);
+  const [canPlay] = useState(yearMusicAvailable);
+  const [soundOn, setSoundOn] = useState(false);
+  useYearMusic(card.id, canPlay && soundOn && !paused);
 
   useEffect(() => {
-    sound.cardShown(card.id);
     if (card.id !== 'your-year') analytics.capture('year_in_food_card', { card: card.id });
-  }, [card.id, sound]);
-
-  useEffect(() => {
-    if (paused) sound.pause();
-    else sound.resume();
-  }, [paused, sound]);
-
-  useEffect(() => () => sound.stop(), [sound]);
+  }, [card.id]);
 
   const next = useCallback(() => dispatch({ type: 'next' }), []);
   const share = sharingOn
@@ -180,6 +177,23 @@ export const YearStory = ({ cards, sound = SILENT }: { cards: YearCard[]; sound?
         onPress={() => router.back()}
         style={{ position: 'absolute', top: frame.closeTop, right: SIDE }}
       />
+
+      {canPlay && (
+        <IconButton
+          icon={soundOn ? Volume2 : VolumeX}
+          accessibilityLabel={soundOn ? 'Turn Sound Off' : 'Turn Sound On'}
+          testID="year-sound"
+          size="lg"
+          surface="outline"
+          iconColor={CREAM}
+          strokeWidth={2.4}
+          onPress={() => {
+            haptics.tap();
+            setSoundOn((on) => !on);
+          }}
+          style={{ position: 'absolute', top: frame.closeTop, right: SIDE + BUTTON + BUTTON_GAP }}
+        />
+      )}
 
       {!last && share && (
         <View

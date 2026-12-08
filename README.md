@@ -76,7 +76,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Widgets and Live Activities**: Home and Lock Screen widgets for what's open, the current meal and your favorites, and a closing-time countdown on the Lock Screen and in the Dynamic Island.
 - **Quick actions**: Press and hold the app icon to jump to Favorites, the Map or the halls you favorite most.
 - **Share**: Send a dish, menu or place as a card or a link that opens in the app.
-- **Year in Food**: Each December, a story of the year at the dining halls in big numbers, from the busiest hour of the week to dishes served only once, with a card for your own favorites and meal plan worked out on your phone. Share any card to Instagram or TikTok as a story image.
+- **Year in Food**: Each December, a story of the year at the dining halls in big numbers, from the busiest hour of the week to dishes served only once, with a card for your own favorites and meal plan worked out on your phone. Share any card to Instagram or TikTok as a story image. Turn on sound for a different progressive house track on every card.
 - **Report wrong info**: Tell us when hours, a menu or a dish look wrong.
 - **Works offline**: Menus you've already loaded open instantly, even with no signal, and stay put if a refresh fails.
 - **Service status**: If menus are late or something is down, Home tells you, and you can check [status.utdining.app](https://status.utdining.app) anytime.
@@ -414,3 +414,5 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 This project is licensed under the MIT License.
 
 You are free to use, modify, and distribute this software under the terms of the MIT License. See the [LICENSE](LICENSE) file for more details.
+
+The Year in Food fonts are Roboto Flex under the SIL Open Font License ([packages/fonts](packages/fonts/README.md)). Its music is CC0 tracks from Freesound ([credits](apps/mobile/assets/year-in-food/README.md)).
