@@ -14,8 +14,11 @@ env:
 - extendedWaitUntil:
     visible: '(Breakfast|Lunch|Dinner) is served.*|Enjoying.*'
     timeout: 60000
-- extendedWaitUntil:
-    visible: Enjoying.*
-    timeout: 10000
-    optional: true
-- runFlow: dismiss-alerts.yaml
+- runFlow:
+    when:
+      notVisible: '(Breakfast|Lunch|Dinner) is served.*'
+    commands:
+      - runFlow: dismiss-alerts.yaml
+      - extendedWaitUntil:
+          visible: '(Breakfast|Lunch|Dinner) is served.*'
+          timeout: 30000

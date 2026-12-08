@@ -8,7 +8,30 @@ export default defineConfig({
     alias: { '~': fileURLToPath(new URL('.', import.meta.url)) },
   },
   test: {
-    include: ['**/*.test.ts'],
-    exclude: ['node_modules/**', 'e2e/**', 'ios/**', 'android/**'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          isolate: false,
+          include: ['**/*.test.ts'],
+          exclude: [
+            'node_modules/**',
+            'e2e/**',
+            'ios/**',
+            'android/**',
+            'services/database/sync.test.ts',
+          ],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'sync',
+          isolate: true,
+          include: ['services/database/sync.test.ts'],
+        },
+      },
+    ],
   },
 });
