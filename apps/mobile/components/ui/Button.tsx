@@ -1,21 +1,45 @@
+import { YEAR_IN_FOOD_COLORS } from '@ut-dining/core';
 import type { LucideIcon } from 'lucide-react-native';
 import { isValidElement, type ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { COLORS } from '~/utils/colors';
 import { type Theme, useTheme } from '~/utils/theme';
+import { YEAR_FONTS } from '~/utils/yearFonts';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
-export type ButtonVariant = 'primary' | 'secondary' | 'tinted' | 'sheet' | 'brand' | 'muted';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'tinted'
+  | 'sheet'
+  | 'brand'
+  | 'muted'
+  | 'poster'
+  | 'posterOutline';
+
+export type ButtonShape = 'pill' | 'square';
 
 const HEIGHT: Record<ButtonSize, number> = { sm: 36, md: 44, lg: 48, xl: 52 };
 const PADDING: Record<ButtonSize, string> = { sm: 'px-4', md: 'px-5', lg: 'px-4', xl: 'px-6' };
 const ICON_SIZE: Record<ButtonSize, number> = { sm: 15, md: 17, lg: 18, xl: 19 };
 
-const variantColors = (theme: Theme, variant: ButtonVariant, isDarkMode: boolean) => {
+const variantColors = (
+  theme: Theme,
+  variant: ButtonVariant,
+  isDarkMode: boolean,
+): { background: string; foreground: string; border?: string } => {
   switch (variant) {
+    case 'poster':
+      return { background: YEAR_IN_FOOD_COLORS.text, foreground: YEAR_IN_FOOD_COLORS.background };
+    case 'posterOutline':
+      return {
+        background: 'transparent',
+        foreground: YEAR_IN_FOOD_COLORS.text,
+        border: YEAR_IN_FOOD_COLORS.text,
+      };
     case 'primary':
       return { background: theme.tint, foreground: '#FFFFFF' };
     case 'secondary':
@@ -37,13 +61,26 @@ const ButtonLabel = ({
   size,
   color,
   emphasized,
+  poster,
   children,
 }: {
   size: ButtonSize;
   color: string;
   emphasized: boolean;
+  poster: boolean;
   children: string;
 }) => {
+  if (poster) {
+    return (
+      <Text
+        color={color}
+        className="text-center"
+        style={{ fontFamily: YEAR_FONTS.bold, fontSize: size === 'xl' ? 18 : 16 }}
+      >
+        {children}
+      </Text>
+    );
+  }
   switch (size) {
     case 'sm':
     case 'md':
@@ -78,6 +115,7 @@ export type ButtonProps = {
   busy?: boolean;
   emphasized?: boolean;
   labelColor?: string;
+  shape?: ButtonShape;
   testID?: string;
   accessibilityLabel?: string;
   containerStyle?: StyleProp<ViewStyle>;
@@ -95,6 +133,7 @@ export const Button = ({
   busy = false,
   emphasized = true,
   labelColor,
+  shape = 'pill',
   testID,
   accessibilityLabel,
   containerStyle,
@@ -115,20 +154,27 @@ export const Button = ({
       disabled={disabled}
       onPress={onPress}
       containerStyle={containerStyle}
-      className={`flex-row items-center justify-center gap-x-2 rounded-full py-2 ${PADDING[size]} ${
-        fullWidth ? '' : 'self-start'
-      }`}
+      className={`flex-row items-center justify-center gap-x-2 py-2 ${
+        shape === 'pill' ? 'rounded-full' : ''
+      } ${PADDING[size]} ${fullWidth ? '' : 'self-start'}`}
       style={[
         {
           minHeight: HEIGHT[size],
           backgroundColor: colors.background,
+          borderWidth: colors.border ? 2 : 0,
+          borderColor: colors.border,
           opacity: disabled && !busy ? 0.5 : 1,
         },
         style,
       ]}
     >
       {Icon ? <Icon size={ICON_SIZE[size]} color={color} /> : isValidElement(icon) ? icon : null}
-      <ButtonLabel size={size} color={color} emphasized={emphasized}>
+      <ButtonLabel
+        size={size}
+        color={color}
+        emphasized={emphasized}
+        poster={variant === 'poster' || variant === 'posterOutline'}
+      >
         {label}
       </ButtonLabel>
     </PressableScale>

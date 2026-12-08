@@ -23,6 +23,7 @@
     "@supabase/supabase-js": "catalog:",
     "@tanstack/react-query": "^5.81.2",
     "@ut-dining/core": "workspace:*",
+    "@ut-dining/fonts": "workspace:*",
     "@ut-dining/food-icons": "workspace:*",
     "babel-plugin-inline-import": "^3.0.0",
     "clsx": "^2.1.1",

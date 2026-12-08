@@ -49,11 +49,13 @@ export const SkeletonBar = ({
   width,
   height,
   radius,
+  color,
   style,
 }: {
   width: DimensionValue;
   height: number;
   radius?: number;
+  color?: string;
   style?: ViewStyle;
 }) => {
   const theme = useTheme();
@@ -65,7 +67,7 @@ export const SkeletonBar = ({
           height,
           borderRadius: radius ?? height / 2,
           borderCurve: 'continuous',
-          backgroundColor: theme.fill,
+          backgroundColor: color ?? theme.fill,
         },
         style,
       ]}

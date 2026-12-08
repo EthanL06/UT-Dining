@@ -5,7 +5,7 @@ import { GlassButton, useLiquidGlass } from './Glass';
 import { PressableScale } from './PressableScale';
 
 export type IconButtonSize = 'sm' | 'md' | 'lg' | 'xl';
-export type IconButtonSurface = 'glass' | 'fill' | 'sheet' | 'plain';
+export type IconButtonSurface = 'glass' | 'fill' | 'sheet' | 'plain' | 'outline';
 
 const DIAMETER: Record<IconButtonSize, number> = { sm: 30, md: 36, lg: 44, xl: 48 };
 const ICON_SIZE: Record<IconButtonSize, number> = { sm: 14, md: 16, lg: 20, xl: 22 };
@@ -118,7 +118,12 @@ export const IconButton = ({
         borderRadius: diameter / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: tintColor ?? (surface === 'sheet' ? theme.sheetCard : theme.fill),
+        backgroundColor:
+          surface === 'outline'
+            ? 'transparent'
+            : (tintColor ?? (surface === 'sheet' ? theme.sheetCard : theme.fill)),
+        borderWidth: surface === 'outline' ? 2 : 0,
+        borderColor: color,
         opacity: disabled ? 0.5 : 1,
       }}
     >

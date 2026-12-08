@@ -14,9 +14,12 @@ export const shareAbilities = (): ShareAbilities => {
   };
 };
 
-export const captureCard = async (view: ComponentRef<typeof View>) => {
+export const captureCard = async (
+  view: ComponentRef<typeof View>,
+  size?: { width: number; height: number },
+) => {
   const { captureRef } = await import('react-native-view-shot');
-  return captureRef(view, { format: 'png', quality: 1, result: 'tmpfile' });
+  return captureRef(view, { format: 'png', quality: 1, result: 'tmpfile', ...size });
 };
 
 export const copyLink = async (url: string) => {

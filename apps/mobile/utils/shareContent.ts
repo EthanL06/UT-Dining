@@ -9,6 +9,8 @@ import {
   roundShareNumber,
   type ShareTarget,
   shareUrl,
+  type YearCard,
+  yearCardUrl,
 } from '@ut-dining/core';
 import type * as schema from '~/services/database/schema';
 import { formatTimeFromNumber, getTodaySchedule, isLocationOpen } from '~/utils/time';
@@ -36,12 +38,19 @@ export type ShareContent =
       location: string;
       hours: string;
       openNow: boolean;
-    });
+    })
+  | { kind: 'year'; url: string; message: string; card: YearCard };
 
 export const SHARE_KIND_TITLE: Record<ShareContent['kind'], string> = {
   dish: 'Share Dish',
   menu: 'Share Menu',
   place: 'Share Place',
+  year: 'Share Card',
+};
+
+export const yearShareContent = (card: YearCard): ShareContent => {
+  const url = yearCardUrl(card.id);
+  return { kind: 'year', card, url, message: `${card.shareTitle} ${url}` };
 };
 
 const shortDay = (date: string) =>

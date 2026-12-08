@@ -224,6 +224,9 @@ importers:
       '@ut-dining/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@ut-dining/fonts':
+        specifier: workspace:*
+        version: link:../../packages/fonts
       '@ut-dining/food-icons':
         specifier: workspace:*
         version: link:../../packages/food-icons
@@ -463,6 +466,9 @@ importers:
       '@ut-dining/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@ut-dining/fonts':
+        specifier: workspace:*
+        version: link:../../packages/fonts
       '@ut-dining/food-icons':
         specifier: workspace:*
         version: link:../../packages/food-icons
@@ -524,6 +530,8 @@ importers:
       vitest:
         specifier: ^5.0.5
         version: 5.1.2(@types/node@26.6.11)(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/fonts: {}
 
   packages/food-icons: {}
 
