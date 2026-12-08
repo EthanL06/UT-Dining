@@ -1,13 +1,20 @@
-import { YEAR_IN_FOOD_COLORS, type YearCard } from '@ut-dining/core';
+import {
+  SHARE_FRAME,
+  YEAR_IN_FOOD_COLORS,
+  YEAR_SCALE_COMPACT,
+  type YearCard,
+} from '@ut-dining/core';
 import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 import { Text } from '~/components/ui/Text';
 import { YEAR_TEXT } from '~/utils/yearFonts';
 import { YearCardView } from './YearCardView';
 
-export const SHARE_IMAGE = { width: 360, height: 640, pixels: { width: 1080, height: 1920 } };
-
-const SIDE = 24;
+export const SHARE_IMAGE = {
+  width: SHARE_FRAME.width,
+  height: SHARE_FRAME.height,
+  pixels: { width: 1080, height: 1920 },
+};
 
 export const YearShareImage = ({
   card,
@@ -20,16 +27,22 @@ export const YearShareImage = ({
     ref={ref}
     collapsable={false}
     testID="year-share-image"
-    className="px-[24px] py-[84px]"
+    className="px-[24px] py-[72px]"
     style={{
       width: SHARE_IMAGE.width,
       height: SHARE_IMAGE.height,
       backgroundColor: YEAR_IN_FOOD_COLORS.background,
     }}
   >
-    <YearCardView card={card} width={SHARE_IMAGE.width - SIDE * 2} still actions={null} />
+    <YearCardView
+      card={card}
+      width={SHARE_FRAME.width - SHARE_FRAME.side * 2}
+      scale={YEAR_SCALE_COMPACT}
+      still
+      actions={null}
+    />
     <View
-      className="mt-[24px] flex-row items-center justify-between pt-[8px]"
+      className="mt-[16px] flex-row items-center justify-between pt-[8px]"
       style={{ borderTopWidth: 2, borderTopColor: YEAR_IN_FOOD_COLORS.text }}
     >
       <Text style={YEAR_TEXT.mark}>UT Dining</Text>

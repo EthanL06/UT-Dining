@@ -7,6 +7,7 @@ import {
   type YearBlock,
   type YearReveal,
   type YearRow,
+  type YearScale,
   type YearTile,
 } from '@ut-dining/core';
 import { Share } from 'lucide-react-native';
@@ -21,7 +22,6 @@ import { FadeIn, GrowBar, MaskUp, RevealText, Squeeze } from './Reveal';
 const CREAM = YEAR_IN_FOOD_COLORS.text;
 const ORANGE = YEAR_IN_FOOD_COLORS.background;
 const FAINT = YEAR_IN_FOOD_COLORS.faint;
-const BAR_HEIGHT = 150;
 
 export type CardActions = {
   picked: string | null;
@@ -35,17 +35,20 @@ const Big = ({
   text,
   size,
   width,
+  scale,
   delay,
   still,
 }: {
   text: string;
   size: 'xl' | 'l' | 'q';
   width: number;
+  scale: YearScale;
   delay: number;
   still: boolean;
 }) => {
   const countable = isCountable(text);
-  const fontSize = size === 'xl' ? fitBigSize(text, 210, width) : size === 'l' ? 88 : 44;
+  const fontSize =
+    size === 'xl' ? fitBigSize(text, scale.bigBase, width) : size === 'l' ? scale.bigLarge : 44;
   const style = bigStyle(fontSize);
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={text}>
@@ -84,6 +87,7 @@ const Bars = ({
   highlight,
   axis,
   label,
+  height,
   delay,
   still,
 }: {
@@ -91,20 +95,21 @@ const Bars = ({
   highlight: number;
   axis: string[];
   label: string;
+  height: number;
   delay: number;
   still: boolean;
 }) => {
   const max = Math.max(...values);
   return (
     <View accessible accessibilityLabel={label}>
-      <View className="flex-row items-end gap-x-[3px]" style={{ height: BAR_HEIGHT }}>
+      <View className="flex-row items-end gap-x-[3px]" style={{ height }}>
         {values.map((value, index) => (
           <GrowBar
             // biome-ignore lint/suspicious/noArrayIndexKey: bars are a fixed series in order
             key={index}
             delay={delay + index * 45}
             still={still}
-            height={Math.max(3, Math.round((BAR_HEIGHT * value) / max))}
+            height={Math.max(3, Math.round((height * value) / max))}
             color={index === highlight ? CREAM : YEAR_IN_FOOD_COLORS.bar}
           />
         ))}
@@ -159,12 +164,14 @@ const Summary = ({ tiles, delay, still }: { tiles: YearTile[]; delay: number; st
 const Quiz = ({
   question,
   width,
+  scale,
   delay,
   still,
   actions,
 }: {
   question: string;
   width: number;
+  scale: YearScale;
   delay: number;
   still: boolean;
   actions: CardActions | null;
@@ -172,7 +179,7 @@ const Quiz = ({
   const picked = actions?.picked ?? null;
   return (
     <View className="gap-y-[24px]">
-      <Big text={question} size="q" width={width} delay={delay} still={still} />
+      <Big text={question} size="q" width={width} scale={scale} delay={delay} still={still} />
       <FadeIn delay={delay + 1100} still={still}>
         <View className="gap-y-[12px]">
           {QUIZ_OPTIONS.map((option) => {
@@ -228,6 +235,7 @@ export const Block = ({
   reveal,
   delay,
   width,
+  scale,
   still,
   actions,
 }: {
@@ -235,6 +243,7 @@ export const Block = ({
   reveal: YearReveal;
   delay: number;
   width: number;
+  scale: YearScale;
   still: boolean;
   actions: CardActions | null;
 }) => {
@@ -251,7 +260,16 @@ export const Block = ({
         />
       );
     case 'big':
-      return <Big text={block.text} size={block.size} width={width} delay={delay} still={still} />;
+      return (
+        <Big
+          text={block.text}
+          size={block.size}
+          width={width}
+          scale={scale}
+          delay={delay}
+          still={still}
+        />
+      );
     case 'line':
       return (
         <RevealText
@@ -272,6 +290,7 @@ export const Block = ({
           highlight={block.highlight}
           axis={block.axis}
           label={block.label}
+          height={scale.barHeight}
           delay={delay}
           still={still}
         />
@@ -283,6 +302,7 @@ export const Block = ({
         <Quiz
           question={block.question}
           width={width}
+          scale={scale}
           delay={1400}
           still={still}
           actions={actions}

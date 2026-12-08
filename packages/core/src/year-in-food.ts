@@ -20,7 +20,7 @@ export type YearTile = { value: string; label: string };
 
 export type YearBlock =
   | { kind: 'head'; text: string }
-  | { kind: 'big'; text: string; size: 'xl' | 'l' }
+  | { kind: 'big'; text: string; size: 'xl' | 'l' | 'q' }
   | { kind: 'line'; text: string }
   | { kind: 'rows'; rows: YearRow[] }
   | { kind: 'bars'; values: number[]; highlight: number; axis: string[]; label: string }
@@ -355,6 +355,19 @@ export const storyCards = (you: YourYear | null): YearCard[] =>
     if (card.id !== 'your-year') return [card];
     return you ? [withYourYear(card, you)] : [];
   });
+
+export type YearScale = { bigBase: number; bigLarge: number; barHeight: number };
+
+export const YEAR_SCALE_FULL: YearScale = { bigBase: 210, bigLarge: 88, barHeight: 150 };
+
+export const YEAR_SCALE_COMPACT: YearScale = { bigBase: 150, bigLarge: 76, barHeight: 100 };
+
+export const COMPACT_BELOW = 560;
+
+export const SHARE_FRAME = { width: 360, height: 640, side: 24, top: 72, footerGap: 16 };
+
+export const yearScaleFor = (frameHeight: number) =>
+  frameHeight < COMPACT_BELOW ? YEAR_SCALE_COMPACT : YEAR_SCALE_FULL;
 
 export const COUNT_MS = 1800;
 

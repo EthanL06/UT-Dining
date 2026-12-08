@@ -9,9 +9,11 @@ import { protein } from './posts/protein';
 import { search } from './posts/search';
 import { twoWeeks } from './posts/two-weeks';
 import { whatsNew21 } from './posts/whats-new-2-1';
+import { yearInFood } from './posts/year-in-food';
 import type { Post } from './types';
 
 export const allPosts: Post[] = [
+  yearInFood,
   whatsNew21,
   protein,
   diningHalls,

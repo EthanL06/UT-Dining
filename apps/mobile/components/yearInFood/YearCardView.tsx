@@ -1,4 +1,4 @@
-import { blockDelays, type YearAlign, type YearCard } from '@ut-dining/core';
+import { blockDelays, type YearAlign, type YearCard, type YearScale } from '@ut-dining/core';
 import { View } from 'react-native';
 import { Block, type CardActions } from './YearBlocks';
 
@@ -11,11 +11,13 @@ const JUSTIFY: Record<YearAlign, 'justify-start' | 'justify-center' | 'justify-e
 export const YearCardView = ({
   card,
   width,
+  scale,
   still,
   actions,
 }: {
   card: YearCard;
   width: number;
+  scale: YearScale;
   still: boolean;
   actions: CardActions | null;
 }) => {
@@ -34,6 +36,7 @@ export const YearCardView = ({
           reveal={card.reveal}
           delay={delays[index] ?? 0}
           width={width}
+          scale={scale}
           still={still}
           actions={actions}
         />

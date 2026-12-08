@@ -4,6 +4,7 @@ import { getChangelog } from '@/lib/changelog';
 import { placePath } from '@/lib/place-page';
 import { getPlacePages } from '@/lib/place-pages';
 import { absoluteUrl } from '@/lib/site';
+import { YEAR_STORY_PATH, yearInFoodLive } from '@/lib/year-in-food';
 
 export const dynamic = 'force-static';
 
@@ -32,6 +33,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
+    ...(yearInFoodLive()
+      ? [{ url: absoluteUrl(YEAR_STORY_PATH), changeFrequency: 'yearly' as const, priority: 0.6 }]
+      : []),
     {
       url: absoluteUrl('/privacy-policy/'),
       lastModified: new Date('2025-07-27'),

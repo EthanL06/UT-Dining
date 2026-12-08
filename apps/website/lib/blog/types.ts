@@ -1,3 +1,5 @@
+import type { YearCardId } from '@ut-dining/core';
+
 export type Tone = 'accent' | 'plain' | 'strong' | 'soft';
 
 export type Category = 'Update' | 'Guide' | 'How to' | 'Data';
@@ -21,7 +23,8 @@ export type Visual =
   | { kind: 'places'; items: { name: string; note: string }[] }
   | { kind: 'code'; code: string }
   | { kind: 'links'; links: PostLink[] }
-  | ({ kind: 'notification' } & Alert);
+  | ({ kind: 'notification' } & Alert)
+  | { kind: 'yearCard'; id: YearCardId };
 
 export type Step = { title: string; body?: string; visual?: Visual };
 

@@ -1,4 +1,10 @@
-import { AUTO_ADVANCE_MS, waitsForTap, YEAR_IN_FOOD_COLORS, type YearCard } from '@ut-dining/core';
+import {
+  AUTO_ADVANCE_MS,
+  waitsForTap,
+  YEAR_IN_FOOD_COLORS,
+  type YearCard,
+  yearScaleFor,
+} from '@ut-dining/core';
 import { useRouter } from 'expo-router';
 import { Info, Share, X } from 'lucide-react-native';
 import { useCallback, useEffect, useReducer } from 'react';
@@ -72,7 +78,7 @@ const Segment = ({
 export const YearStory = ({ cards, sound = SILENT }: { cards: YearCard[]; sound?: YearSound }) => {
   const router = useRouter();
   const frame = useStoryFrame();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const sharingOn = useFeatureEnabled('sharing');
   const [state, dispatch] = useReducer(yearStoryReducer(cards.length), initialYearStory);
@@ -83,7 +89,7 @@ export const YearStory = ({ cards, sound = SILENT }: { cards: YearCard[]; sound?
 
   useEffect(() => {
     sound.cardShown(card.id);
-    analytics.capture('year_in_food_card', { card: card.id });
+    if (card.id !== 'your-year') analytics.capture('year_in_food_card', { card: card.id });
   }, [card.id, sound]);
 
   useEffect(() => {
@@ -153,6 +159,7 @@ export const YearStory = ({ cards, sound = SILENT }: { cards: YearCard[]; sound?
           key={`${card.id}-${state.run}`}
           card={card}
           width={width - SIDE * 2}
+          scale={yearScaleFor(height - frame.top - frame.bottom)}
           still={reduceMotion}
           actions={{
             picked: state.picked,

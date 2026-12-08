@@ -35,7 +35,8 @@
         "tailwindcss",
         "@tailwindcss/typography",
         "postcss-load-config",
-        "@cloudflare/workers-types"
+        "@cloudflare/workers-types",
+        "@ut-dining/fonts"
       ]
     },
     "packages/core": {

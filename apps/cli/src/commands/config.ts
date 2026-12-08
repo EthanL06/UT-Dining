@@ -363,7 +363,7 @@ export const configCommands: Command[] = [
     summary: 'Turn a feature on or off for every install, without an app update',
     usage: `config set-switch <${FEATURE_SWITCHES.map(({ key }) => key).join('|')}> <on|off>`,
     details:
-      'app_information.feature_switches. A missing switch means on. The app reads it on its next menu refresh; the server stops ratings votes and scores, and favorite alerts, right away. Apps older than the version that added switches only get the server part.',
+      'app_information.feature_switches. A missing switch means its default: on, except year_in_food, which stays off until turned on. The app reads it on its next menu refresh; the server stops ratings votes and scores, and favorite alerts, right away. Apps older than the version that added switches only get the server part.',
     write: true,
     run: async (ctx, args) => {
       const name = arg(args, 0, 'switch');
