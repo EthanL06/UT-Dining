@@ -1,6 +1,7 @@
 import {
   type AppUsers,
   assertServiceHours,
+  type LiveReport,
   type ServiceHours,
   type TrafficReport,
   type TrafficRequestBody,
@@ -199,6 +200,12 @@ export const saveAdminPlace = async (id: string, changes: PlaceChanges): Promise
   if (error) throw new Error(error.message);
   if (!data) throw new Error('The place was not saved');
   return toPlace(data);
+};
+
+export const fetchLive = async (): Promise<LiveReport> => {
+  const result = await invokeTools<LiveReport | { error?: string }>({ action: 'live' });
+  if ('status' in result) return result;
+  throw new Error(result.error ?? 'Live count did not load');
 };
 
 export const fetchTraffic = async (body: TrafficRequestBody): Promise<TrafficReport> => {

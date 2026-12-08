@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReportStatus, TrafficRequestBody } from '@ut-dining/core';
+import { LIVE_REFRESH_MS, type ReportStatus, type TrafficRequestBody } from '@ut-dining/core';
 import {
   type DishLinkAction,
   fetchDishScores,
@@ -14,6 +14,7 @@ import {
   fetchAdminPlace,
   fetchAdminPlaces,
   fetchAppUsers,
+  fetchLive,
   fetchTraffic,
   type PlaceChanges,
   refreshHall,
@@ -25,6 +26,7 @@ const HEALTH_KEY = ['admin', 'health'];
 const PLACES_KEY = ['admin', 'places'];
 const USERS_KEY = ['admin', 'users'];
 const TRAFFIC_KEY = ['admin', 'traffic'];
+const LIVE_KEY = ['admin', 'live'];
 const REPORTS_KEY = ['admin', 'reports'];
 const FAVORITE_ALERTS_KEY = ['admin', 'favoriteAlerts'];
 const DISH_SCORES_KEY = ['admin', 'dishScores'];
@@ -133,6 +135,16 @@ export const useDishLinkAction = () => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: DISH_SCORES_KEY }),
   });
 };
+
+export const useAdminLive = () =>
+  useQuery({
+    queryKey: LIVE_KEY,
+    queryFn: fetchLive,
+    retry: false,
+    staleTime: LIVE_REFRESH_MS,
+    refetchInterval: LIVE_REFRESH_MS,
+    refetchIntervalInBackground: false,
+  });
 
 export const useAdminTraffic = (body: TrafficRequestBody) =>
   useQuery({
