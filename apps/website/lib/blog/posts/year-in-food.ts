@@ -34,7 +34,7 @@ export const yearInFood: Post = {
         visual: { kind: 'yearCard', id: 'rush-hour' },
       },
       {
-        title: '1 in 14 J2 menu checks happen after 10:00 PM.',
+        title: '1 in 14 people looking at J2 do it after 10:00 PM.',
         body: 'The quietest time all year is 5:00 AM.',
         visual: { kind: 'yearCard', id: 'late-night' },
       },

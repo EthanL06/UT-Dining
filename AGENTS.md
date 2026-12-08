@@ -52,7 +52,7 @@ These need judgment, so no check covers them fully.
 
 Every word a user reads: titles, rows, footers, empty and error states, alerts, permission prompts, notifications, onboarding, the website. Read the copy around it and match it.
 
-- Write from the user's side, never the code's: what they see, do and get, in a student's words. No geofences, regions, sync, cache, OTA, servers, database, IDs or error codes.
+- No tech talk. Write from the user's side, never the code's: what they see, do and get, in a student's words. No geofences, regions, sync, cache, OTA, servers, database, IDs, error codes, or how and where something is worked out.
 - Lead with what the user gets. Say it once. Name the thing ("Nearby Menus", "your meal plan"), never "this" or "these features".
 - Short: a title fits on one line, a body or footer is one or two short sentences, a row subtitle is a fragment with no period. Minimal helper copy; no explanatory subtitles.
 - "You" and "we", contractions, calm. An exclamation mark only for a warm moment, never in an error.
