@@ -28,7 +28,7 @@ However, we may collect certain non-personal, technical information automaticall
 We use the following third-party services in our app:
 
 - **Supabase** – For backend functionality like content and data delivery
-- **Cloudflare** – To deliver menus to the app from utdining.app. Like any web host, it keeps standard request logs, such as IP addresses
+- **Cloudflare** – To deliver menus to the app from utdining.app and to store our encrypted backups. Like any web host, it keeps standard request logs, such as IP addresses
 - **PostHog** – For anonymous usage analytics, crash reports, and performance tracking
 - **Expo Push Notifications** (with Apple Push Notification service) – To deliver push notifications
 - **Expo Insights** – To count app launches by app version and phone system
@@ -43,7 +43,7 @@ Your favorites, meal plan, allergy list and settings are stored **locally on you
 
 - Local data is retained only for as long as the app remains installed.
 - If you delete the app, all locally stored data is permanently removed.
-- The only data we store on our servers is the push notification token, the random device ID, your favorites list if you turn on Favorite Alerts, your dish ratings with their anonymous ID, and any reports of wrong info you send, all described above. You can stop push notifications at any time in your device settings. To have your token deleted, contact us at the address below.
+- The only data we store on our servers is the push notification token, the random device ID, your favorites list if you turn on Favorite Alerts, your dish ratings with their anonymous ID, and any reports of wrong info you send, all described above. We keep encrypted backups of this data, stored with Cloudflare, so we can restore the app if something breaks. Daily backups are deleted after 35 days and monthly backups after a year. You can stop push notifications at any time in your device settings. To have your token deleted, contact us at the address below.
 - There are no accounts, so there is no other cloud-based data to delete or manage.
 
 ---
