@@ -161,6 +161,19 @@ Deno.test('trafficQueries pass the place as a value, never inside the query', ()
   );
 });
 
+Deno.test('trafficQueries count place screens, not app routes like index or location/[location]', () => {
+  const window = trafficWindow({ action: 'traffic', range: 'last24h', place: null }, NOW);
+  const query = trafficQueries(window, null).ranked.query;
+  const route = query.match(/match\(ifNull\(properties\.\$screen_name, '\/'\), '(.+?)'\)/)?.[1];
+  const pattern = new RegExp((route ?? '').replaceAll('\\\\', '\\'));
+  for (const name of ['index', 'location/[location]', 'food/[food]', 'meal-plan', 'map']) {
+    assertEquals(pattern.test(name), true);
+  }
+  for (const name of ['J2 Dining', "Jesta' Pizza", 'Chick-fil-A – WCP']) {
+    assertEquals(pattern.test(name), false);
+  }
+});
+
 Deno.test('gapDays marks days with almost no events, never today', () => {
   const rows = [
     ['2026-12-01', 50_000],
