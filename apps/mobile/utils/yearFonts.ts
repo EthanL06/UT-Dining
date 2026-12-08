@@ -1,4 +1,8 @@
-import { YEAR_IN_FOOD_COLORS, YEAR_TEXT_TRACKING } from '@ut-dining/core/year-in-food';
+import {
+  YEAR_BIG_TRACKING,
+  YEAR_IN_FOOD_COLORS,
+  YEAR_TEXT_TRACKING,
+} from '@ut-dining/core/year-in-food';
 import type { TextStyle } from 'react-native';
 
 export const YEAR_FONTS = {
@@ -7,9 +11,10 @@ export const YEAR_FONTS = {
   body: 'RobotoFlex-YearBody',
   bold: 'RobotoFlex-YearBold',
   row: 'RobotoFlex-YearRow',
+  card: 'RobotoFlex-YearCard',
 } as const;
 
-const CHAR_WIDTH = 0.44;
+const CHAR_WIDTH = 0.44 + YEAR_BIG_TRACKING;
 
 export const fitBigSize = (text: string, base: number, width: number) =>
   Math.min(base, Math.floor(width / (Math.max(1, text.length) * CHAR_WIDTH)));
@@ -19,7 +24,8 @@ const cream = YEAR_IN_FOOD_COLORS.text;
 export const bigStyle = (size: number): TextStyle => ({
   fontFamily: YEAR_FONTS.big,
   fontSize: size,
-  lineHeight: Math.round(size * 0.92),
+  lineHeight: Math.round(size * 1.04),
+  letterSpacing: size * YEAR_BIG_TRACKING,
   color: cream,
 });
 
@@ -56,7 +62,13 @@ export const YEAR_TEXT = {
     letterSpacing: tight(13),
     color: cream,
   },
-  tileValue: { fontFamily: YEAR_FONTS.big, fontSize: 44, lineHeight: 44, color: cream },
+  tileValue: {
+    fontFamily: YEAR_FONTS.big,
+    fontSize: 44,
+    lineHeight: 44,
+    letterSpacing: 44 * YEAR_BIG_TRACKING,
+    color: cream,
+  },
   tileLabel: {
     fontFamily: YEAR_FONTS.body,
     fontSize: 14,

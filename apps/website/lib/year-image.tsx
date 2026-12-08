@@ -5,6 +5,7 @@ import {
   isCountable,
   QUIZ_OPTIONS,
   SHARE_FRAME,
+  YEAR_BIG_TRACKING,
   YEAR_IN_FOOD_COLORS,
   YEAR_SCALE_COMPACT,
   YEAR_TEXT_TRACKING,
@@ -17,7 +18,7 @@ import type { CSSProperties } from 'react';
 const CREAM = YEAR_IN_FOOD_COLORS.text;
 const FAINT = YEAR_IN_FOOD_COLORS.faint;
 const DESIGN_WIDTH = 360;
-const CHAR_WIDTH = 0.44;
+const CHAR_WIDTH = 0.44 + YEAR_BIG_TRACKING;
 const NATURAL_LINE = 1.172;
 const BIG_TRIM = 0.156;
 
@@ -50,6 +51,7 @@ const t = (family: Family, size: number, line: number, scale: number): CSSProper
   ...(family === 'YearBody' || family === 'YearHead'
     ? { letterSpacing: size * scale * YEAR_TEXT_TRACKING }
     : {}),
+  ...(family === 'YearBig' ? { letterSpacing: size * scale * YEAR_BIG_TRACKING } : {}),
   display: 'flex',
 });
 

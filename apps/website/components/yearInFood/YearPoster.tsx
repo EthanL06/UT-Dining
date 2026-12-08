@@ -2,6 +2,7 @@ import {
   isCountable,
   QUIZ_OPTIONS,
   SHARE_FRAME,
+  YEAR_BIG_TRACKING,
   YEAR_IN_FOOD_COLORS,
   YEAR_SCALE_COMPACT,
   YEAR_TEXT_TRACKING,
@@ -13,7 +14,7 @@ import type { CSSProperties } from 'react';
 
 const WIDTH = 360;
 const SIDE = 24;
-const CHAR_WIDTH = 0.44;
+const CHAR_WIDTH = 0.44 + YEAR_BIG_TRACKING;
 
 const u = (px: number) => `${((px / WIDTH) * 100).toFixed(3)}cqw`;
 
@@ -39,7 +40,11 @@ const text = (family: string, size: number, line: number): CSSProperties => ({
   fontSize: u(size),
   lineHeight: u(line),
   letterSpacing:
-    family === font.body || family === font.head ? `${YEAR_TEXT_TRACKING}em` : undefined,
+    family === font.big
+      ? `${YEAR_BIG_TRACKING}em`
+      : family === font.body || family === font.head
+        ? `${YEAR_TEXT_TRACKING}em`
+        : undefined,
 });
 
 const bigSize = (value: string, size: 'xl' | 'l' | 'q') => {

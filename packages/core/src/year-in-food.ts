@@ -3,6 +3,8 @@ import { SHARE_ORIGIN } from './share-links.ts';
 
 export const YEAR_TEXT_TRACKING = -0.025;
 
+export const YEAR_BIG_TRACKING = 0.03;
+
 export const YEAR_IN_FOOD_YEAR = 2026;
 
 export const YEAR_IN_FOOD_COLORS = {
