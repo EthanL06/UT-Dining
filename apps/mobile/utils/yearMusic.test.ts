@@ -77,9 +77,19 @@ describe('createYearMusic', () => {
     const { audio, log, listeners } = fakeAudio();
     const music = createYearMusic(audio, CARDS);
     await music.show('rush-hour');
-    listeners.get('rush-hour')?.({ isLoaded: true, playing: false });
-    listeners.get('dishes')?.({ isLoaded: true, playing: false });
+    listeners.get('rush-hour')?.({ isLoaded: true, playing: false, didJustFinish: false });
+    listeners.get('dishes')?.({ isLoaded: true, playing: false, didJustFinish: false });
     expect(played(log)).toEqual(['play rush-hour', 'play rush-hour']);
+  });
+
+  it('starts the song over if it ever reaches the end instead of looping', async () => {
+    const { audio, log, listeners } = fakeAudio();
+    const music = createYearMusic(audio, CARDS);
+    await music.show('guess');
+    listeners.get('guess')?.({ isLoaded: true, playing: false, didJustFinish: true });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(log.slice(-2)).toEqual(['seek guess', 'play guess']);
   });
 
   it('stays quiet after sound is turned off', async () => {
@@ -87,7 +97,7 @@ describe('createYearMusic', () => {
     const music = createYearMusic(audio, CARDS);
     await music.show('guess');
     await music.show(null);
-    listeners.get('guess')?.({ isLoaded: true, playing: false });
+    listeners.get('guess')?.({ isLoaded: true, playing: false, didJustFinish: false });
     expect(played(log)).toEqual(['play guess']);
   });
 

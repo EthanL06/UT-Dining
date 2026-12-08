@@ -1,4 +1,4 @@
-export type MusicStatus = { isLoaded: boolean; playing: boolean };
+export type MusicStatus = { isLoaded: boolean; playing: boolean; didJustFinish: boolean };
 
 export type MusicPlayer = {
   loop: boolean;
@@ -17,7 +17,7 @@ export type MusicAudio<Id extends string> = {
   release: () => Promise<void>;
 };
 
-export const MUSIC_VOLUME = 0.6;
+export const MUSIC_VOLUME = 0.45;
 
 export const createYearMusic = <Id extends string>(audio: MusicAudio<Id>, ids: readonly Id[]) => {
   let players: Promise<Map<Id, MusicPlayer>> | null = null;
@@ -34,7 +34,14 @@ export const createYearMusic = <Id extends string>(audio: MusicAudio<Id>, ids: r
       player.loop = true;
       player.volume = MUSIC_VOLUME;
       player.onStatus((status) => {
-        if (status.isLoaded && !status.playing && want === id) player.play();
+        if (want !== id || !status.isLoaded) return;
+        if (status.didJustFinish) {
+          void player.seekTo(0).then(() => {
+            if (want === id) player.play();
+          });
+          return;
+        }
+        if (!status.playing) player.play();
       });
       all.set(id, player);
     }
