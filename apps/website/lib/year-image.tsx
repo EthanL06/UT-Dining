@@ -7,6 +7,7 @@ import {
   SHARE_FRAME,
   YEAR_IN_FOOD_COLORS,
   YEAR_SCALE_COMPACT,
+  YEAR_TEXT_TRACKING,
   type YearBlock,
   type YearCard,
 } from '@ut-dining/core/year-in-food';
@@ -46,6 +47,9 @@ const t = (family: Family, size: number, line: number, scale: number): CSSProper
   fontFamily: family,
   fontSize: size * scale,
   lineHeight: `${line * scale}px`,
+  ...(family === 'YearBody' || family === 'YearHead'
+    ? { letterSpacing: size * scale * YEAR_TEXT_TRACKING }
+    : {}),
   display: 'flex',
 });
 

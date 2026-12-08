@@ -6,7 +6,7 @@ import {
   yearScaleFor,
 } from '@ut-dining/core/year-in-food';
 import { useRouter } from 'expo-router';
-import { Info, Share, X } from 'lucide-react-native';
+import { Share, X } from 'lucide-react-native';
 import { useCallback, useEffect, useReducer } from 'react';
 import { type GestureResponderEvent, Pressable, useWindowDimensions, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
@@ -21,12 +21,10 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { Button } from '~/components/ui/Button';
 import { IconButton } from '~/components/ui/IconButton';
-import { Text } from '~/components/ui/Text';
 import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import { analytics } from '~/services/analytics/posthog';
 import { haptics } from '~/utils/haptics';
 import { yearShareContent } from '~/utils/shareContent';
-import { YEAR_TEXT } from '~/utils/yearFonts';
 import { SILENT, type YearSound } from '~/utils/yearSound';
 import { initialYearStory, isPaused, yearStoryReducer } from '~/utils/yearStory';
 import { useStoryFrame } from './storyFrame';
@@ -104,17 +102,14 @@ export const YearStory = ({ cards, sound = SILENT }: { cards: YearCard[]; sound?
     ? () => {
         haptics.tap();
         dispatch({ type: 'hold' });
-        void SheetManager.show('share', { payload: { content: yearShareContent(card) } }).then(() =>
-          dispatch({ type: 'release' }),
-        );
+        void SheetManager.show('share', {
+          context: 'year',
+          payload: { content: yearShareContent(card) },
+        }).then(() => dispatch({ type: 'release' }));
       }
     : null;
 
   const onTap = (event: GestureResponderEvent) => {
-    if (state.overlay === 'info') {
-      dispatch({ type: 'closeInfo' });
-      return;
-    }
     haptics.selection();
     dispatch({ type: event.nativeEvent.pageX < width * PREV_ZONE ? 'prev' : 'next' });
   };
@@ -186,48 +181,21 @@ export const YearStory = ({ cards, sound = SILENT }: { cards: YearCard[]; sound?
         style={{ position: 'absolute', top: frame.closeTop, right: SIDE }}
       />
 
-      {!last && (
+      {!last && share && (
         <View
-          className="absolute inset-x-[24px] flex-row items-center justify-between"
+          className="absolute inset-x-[24px] flex-row items-center justify-end"
           style={{ bottom: frame.chromeBottom }}
         >
-          <IconButton
-            icon={Info}
-            accessibilityLabel="About this card"
-            testID="year-info"
-            size="xl"
-            surface="outline"
-            iconColor={CREAM}
-            onPress={() => dispatch({ type: state.overlay === 'info' ? 'closeInfo' : 'info' })}
+          <Button
+            label="Share"
+            icon={Share}
+            variant="posterOutline"
+            size="lg"
+            testID="year-share"
+            onPress={share}
           />
-          {share && (
-            <Button
-              label="Share"
-              icon={Share}
-              variant="posterOutline"
-              size="lg"
-              testID="year-share"
-              onPress={share}
-            />
-          )}
         </View>
       )}
-
-      <View
-        pointerEvents="none"
-        className="absolute inset-x-[24px] p-[16px]"
-        style={{
-          bottom: frame.chromeBottom + 64,
-          backgroundColor: CREAM,
-          opacity: state.overlay === 'info' ? 1 : 0,
-        }}
-        accessibilityElementsHidden={state.overlay !== 'info'}
-        accessibilityLiveRegion="polite"
-      >
-        <Text style={[YEAR_TEXT.footnote, { color: YEAR_IN_FOOD_COLORS.background }]}>
-          {card.source}
-        </Text>
-      </View>
     </Pressable>
   );
 };

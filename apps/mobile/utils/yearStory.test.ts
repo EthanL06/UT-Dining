@@ -22,10 +22,9 @@ describe('yearStoryReducer', () => {
     expect(reduce(moved, { type: 'restart' })).toEqual({ ...initialYearStory, run: 1 });
   });
 
-  it('pauses while held or while the card info is open, and moving on closes the info', () => {
-    expect(isPaused(reduce(initialYearStory, { type: 'hold' }))).toBe(true);
-    const info = reduce(initialYearStory, { type: 'info' });
-    expect(isPaused(info)).toBe(true);
-    expect(reduce(info, { type: 'next' }).overlay).toBe('none');
+  it('pauses only while held', () => {
+    const held = reduce(initialYearStory, { type: 'hold' });
+    expect(isPaused(held)).toBe(true);
+    expect(isPaused(reduce(held, { type: 'release' }))).toBe(false);
   });
 });

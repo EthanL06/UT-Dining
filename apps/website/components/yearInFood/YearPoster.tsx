@@ -4,6 +4,7 @@ import {
   SHARE_FRAME,
   YEAR_IN_FOOD_COLORS,
   YEAR_SCALE_COMPACT,
+  YEAR_TEXT_TRACKING,
   type YearAlign,
   type YearBlock,
   type YearCard,
@@ -37,6 +38,8 @@ const text = (family: string, size: number, line: number): CSSProperties => ({
   fontFamily: family,
   fontSize: u(size),
   lineHeight: u(line),
+  letterSpacing:
+    family === font.body || family === font.head ? `${YEAR_TEXT_TRACKING}em` : undefined,
 });
 
 const bigSize = (value: string, size: 'xl' | 'l' | 'q') => {
