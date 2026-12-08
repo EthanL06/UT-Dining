@@ -15,7 +15,7 @@ import { View } from 'react-native';
 import { Button } from '~/components/ui/Button';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Text } from '~/components/ui/Text';
-import { bigStyle, fitBigSize, YEAR_TEXT } from '~/utils/yearFonts';
+import { bigStyle, fitBigSize, YEAR_FONTS, YEAR_TEXT } from '~/utils/yearFonts';
 import { Counter } from './Counter';
 import { FadeIn, GrowBar, MaskUp, RevealText, Squeeze } from './Reveal';
 
@@ -49,7 +49,7 @@ const Big = ({
   const countable = isCountable(text);
   const fontSize =
     size === 'xl' ? fitBigSize(text, scale.bigBase, width) : size === 'l' ? scale.bigLarge : 44;
-  const style = bigStyle(fontSize);
+  const style = bigStyle(fontSize, size === 'q' ? YEAR_FONTS.question : YEAR_FONTS.big);
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={text}>
       <Text style={[style, { opacity: 0 }]} numberOfLines={countable ? 1 : undefined}>

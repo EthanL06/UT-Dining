@@ -10,5 +10,6 @@ Static cuts of [Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex) (SIL
 | `RobotoFlex-YearBold.ttf` | 100 | 800 | 18 | Buttons and quiz answers |
 | `RobotoFlex-YearRow.ttf` | 40 | 800 | 24 | Row values and lists |
 | `RobotoFlex-YearCard.ttf` | 44 | 1000 | 40 | The Year in Food card on Home |
+| `RobotoFlex-YearQuestion.ttf` | 25 | 900 | 44 | Quiz questions |
 
 Made from the Google Fonts Latin subset with `fontTools.varLib.instancer`. The app imports them by name (`@ut-dining/fonts/RobotoFlex-YearBig.ttf`) and the website's share images read them from this folder.

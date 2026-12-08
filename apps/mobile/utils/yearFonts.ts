@@ -12,6 +12,7 @@ export const YEAR_FONTS = {
   bold: 'RobotoFlex-YearBold',
   row: 'RobotoFlex-YearRow',
   card: 'RobotoFlex-YearCard',
+  question: 'RobotoFlex-YearQuestion',
 } as const;
 
 const CHAR_WIDTH = 0.44 + YEAR_BIG_TRACKING;
@@ -21,8 +22,8 @@ export const fitBigSize = (text: string, base: number, width: number) =>
 
 const cream = YEAR_IN_FOOD_COLORS.text;
 
-export const bigStyle = (size: number): TextStyle => ({
-  fontFamily: YEAR_FONTS.big,
+export const bigStyle = (size: number, family: string = YEAR_FONTS.big): TextStyle => ({
+  fontFamily: family,
   fontSize: size,
   lineHeight: Math.round(size * 1.04),
   letterSpacing: size * YEAR_BIG_TRACKING,

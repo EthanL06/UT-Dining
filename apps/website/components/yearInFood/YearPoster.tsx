@@ -33,6 +33,7 @@ const font = {
   body: 'var(--font-year-body)',
   bold: 'var(--font-year-bold)',
   row: 'var(--font-year-row)',
+  question: 'var(--font-year-question)',
 };
 
 const text = (family: string, size: number, line: number): CSSProperties => ({
@@ -139,7 +140,7 @@ function Block({ block }: { block: YearBlock }) {
     case 'quiz':
       return (
         <div className="flex flex-col" style={{ gap: u(24) }}>
-          <p style={text(font.big, 44, 40)}>{block.question}</p>
+          <p style={text(font.question, 44, 40)}>{block.question}</p>
           <div className="flex flex-col" style={{ gap: u(12) }}>
             {QUIZ_OPTIONS.map((option) => (
               <div

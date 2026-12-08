@@ -11,6 +11,7 @@ export const useYearFonts = (): YearFontsState => {
     [YEAR_FONTS.bold]: require('@ut-dining/fonts/RobotoFlex-YearBold.ttf'),
     [YEAR_FONTS.row]: require('@ut-dining/fonts/RobotoFlex-YearRow.ttf'),
     [YEAR_FONTS.card]: require('@ut-dining/fonts/RobotoFlex-YearCard.ttf'),
+    [YEAR_FONTS.question]: require('@ut-dining/fonts/RobotoFlex-YearQuestion.ttf'),
   });
   return loaded || error ? 'ready' : 'loading';
 };

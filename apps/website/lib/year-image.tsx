@@ -28,6 +28,7 @@ const FONT_FILES = {
   YearBody: 'RobotoFlex-YearBody.ttf',
   YearBold: 'RobotoFlex-YearBold.ttf',
   YearRow: 'RobotoFlex-YearRow.ttf',
+  YearQuestion: 'RobotoFlex-YearQuestion.ttf',
 } as const;
 
 type Family = keyof typeof FONT_FILES;
@@ -94,7 +95,7 @@ const Block = ({
                   ...t('YearBig', size, size * NATURAL_LINE, scale),
                   margin: `${-size * BIG_TRIM * scale}px 0`,
                 }
-              : t('YearBig', size, size * 0.92, scale)),
+              : t(block.size === 'q' ? 'YearQuestion' : 'YearBig', size, size * 0.92, scale)),
             flexWrap: isCountable(block.text) ? 'nowrap' : 'wrap',
           }}
         >
@@ -180,7 +181,7 @@ const Block = ({
     case 'quiz':
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 * scale }}>
-          <div style={t('YearBig', 44, 40, scale)}>{block.question}</div>
+          <div style={t('YearQuestion', 44, 40, scale)}>{block.question}</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 * scale }}>
             {QUIZ_OPTIONS.map((option) => (
               <div

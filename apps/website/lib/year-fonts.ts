@@ -26,4 +26,12 @@ const row = localFont({
   display: 'block',
 });
 
-export const yearFontClass = [big, head, body, bold, row].map((font) => font.variable).join(' ');
+const question = localFont({
+  src: '../node_modules/@ut-dining/fonts/fonts/RobotoFlex-YearQuestion.ttf',
+  variable: '--font-year-question',
+  display: 'block',
+});
+
+export const yearFontClass = [big, head, body, bold, row, question]
+  .map((font) => font.variable)
+  .join(' ');
