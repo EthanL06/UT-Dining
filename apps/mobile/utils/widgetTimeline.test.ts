@@ -205,6 +205,59 @@ describe('buildWidgetTimeline', () => {
       .map((entry, i) => entry.date.getTime() - entries[i].date.getTime());
     expect(Math.max(...gaps)).toBeLessThanOrEqual(30 * 60_000);
   });
+
+  it('matches a brute-force 5-minute sweep across midnight and both DST transitions', () => {
+    const bruteForce = (source: WidgetInput, start: Date) => {
+      const strip = (s: ReturnType<typeof widgetSnapshot>) =>
+        JSON.stringify({
+          ...s,
+          places: s.places.map(({ left: _left, ...rest }) => rest),
+          halls: s.halls.map(({ left: _left, ...rest }) => rest),
+          meals: s.meals.map(({ left: _left, ...rest }) => rest),
+        });
+      const startMs = start.getTime();
+      const first = widgetSnapshot(source, start);
+      const out = [{ date: start, props: first }];
+      let lastKey = strip(first);
+      let lastAt = startMs;
+      for (
+        let tick = Math.ceil((startMs + 1) / (5 * 60_000)) * (5 * 60_000);
+        tick <= startMs + WIDGET_HORIZON_MS;
+        tick += 5 * 60_000
+      ) {
+        const props = widgetSnapshot(source, new Date(tick));
+        const key = strip(props);
+        if (key !== lastKey || tick - lastAt >= 30 * 60_000) {
+          out.push({ date: new Date(tick), props });
+          lastKey = key;
+          lastAt = tick;
+        }
+      }
+      return out;
+    };
+
+    const trickyInput: WidgetInput = {
+      ...input,
+      places: [
+        { ...pizza, hours: everyDay(1601, 2359) },
+        {
+          ...j2,
+          menuDates: ['2026-03-07', '2026-03-08', '2026-10-31', '2026-11-01', '2026-12-02'],
+        },
+        { ...littlefield, hours: everyDay(701, 703) },
+        { ...littlefield, name: 'Closed Cafe', label: 'Closed Cafe', forceClose: true },
+      ],
+    };
+
+    for (const iso of [
+      '2026-12-02T22:17:00-06:00',
+      '2026-03-08T05:30:00Z',
+      '2026-11-01T04:30:00Z',
+    ]) {
+      const start = new Date(iso);
+      expect(buildWidgetTimeline(trickyInput, start)).toEqual(bruteForce(trickyInput, start));
+    }
+  });
 });
 
 describe('hallKey', () => {
