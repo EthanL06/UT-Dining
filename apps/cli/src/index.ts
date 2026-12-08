@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import { type ParseArgsOptionsConfig, parseArgs } from 'node:util';
 import { changelogCommands } from './commands/changelog.ts';
 import { configCommands } from './commands/config.ts';
+import { dishCommands } from './commands/dishes.ts';
 import { locationCommands } from './commands/locations.ts';
 import { menuCommands } from './commands/menus.ts';
 import { notificationCommands } from './commands/notifications.ts';
@@ -27,6 +28,7 @@ export const commands: Command[] = [
   ...changelogCommands,
   ...notificationCommands,
   ...menuCommands,
+  ...dishCommands,
 ];
 
 const GLOBAL_OPTIONS: ParseArgsOptionsConfig = {
@@ -49,6 +51,7 @@ const GROUPS: Record<string, string> = {
   changelog: "What's New entries shown in the app",
   notifications: 'Push notifications: send, schedule, cancel, history',
   menus: 'Scraped menus and categories (read only)',
+  dishes: 'Dish renames: possible renames, link, unlink, dismiss',
 };
 
 const GLOBAL_HELP = `Target (pick one, default --dev):

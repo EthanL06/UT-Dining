@@ -354,6 +354,122 @@ export type Database = {
           },
         ];
       };
+      dish_recipes: {
+        Row: {
+          dish_id: number;
+          first_served: string;
+          last_served: string;
+          location_id: string;
+          recipe: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          dish_id: number;
+          first_served: string;
+          last_served: string;
+          location_id: string;
+          recipe: string;
+        };
+        Update: {
+          dish_id?: number;
+          first_served?: string;
+          last_served?: string;
+          location_id?: string;
+          recipe?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dish_recipes_dish_id_fkey';
+            columns: ['dish_id'];
+            isOneToOne: false;
+            referencedRelation: 'dishes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dish_recipes_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'location';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      dish_rename_dismissals: {
+        Row: {
+          dish_id: number;
+          dismissed_at: string;
+          dismissed_by: string | null;
+          other_dish_id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          dish_id: number;
+          dismissed_at?: string;
+          dismissed_by?: string | null;
+          other_dish_id: number;
+        };
+        Update: {
+          dish_id?: number;
+          dismissed_at?: string;
+          dismissed_by?: string | null;
+          other_dish_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dish_rename_dismissals_dish_id_fkey';
+            columns: ['dish_id'];
+            isOneToOne: false;
+            referencedRelation: 'dishes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dish_rename_dismissals_other_dish_id_fkey';
+            columns: ['other_dish_id'];
+            isOneToOne: false;
+            referencedRelation: 'dishes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      dishes: {
+        Row: {
+          created_at: string;
+          id: number;
+          key: string;
+          linked_at: string | null;
+          linked_by: string | null;
+          linked_to: number | null;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          key: string;
+          linked_at?: string | null;
+          linked_by?: string | null;
+          linked_to?: number | null;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          key?: string;
+          linked_at?: string | null;
+          linked_by?: string | null;
+          linked_to?: number | null;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dishes_linked_to_fkey';
+            columns: ['linked_to'];
+            isOneToOne: false;
+            referencedRelation: 'dishes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       favorite_alert_runs: {
         Row: {
           accepted: number;
@@ -936,6 +1052,22 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_dish_rename_candidates: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          dish_id: number;
+          dish_name: string;
+          first_served: string;
+          halls: string[];
+          liked: number;
+          other_dish_id: number;
+          other_halls: string[];
+          other_last_served: string;
+          other_name: string;
+          recipe: string;
+          total: number;
+        }[];
+      };
       admin_dish_scores: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -949,6 +1081,22 @@ export type Database = {
           total_last_day: number;
         }[];
       };
+      admin_dismiss_dish_rename: {
+        Args: { p_dish_id: number; p_other_dish_id: number };
+        Returns: string;
+      };
+      admin_link_dish: { Args: { p_dish_id: number; p_to_dish_id: number }; Returns: string };
+      admin_linked_dishes: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          dish_id: number;
+          dish_name: string;
+          linked_at: string;
+          linked_by: string;
+          linked_to: number;
+          linked_to_name: string;
+        }[];
+      };
       admin_menu_freshness: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -958,6 +1106,7 @@ export type Database = {
           location_name: string;
         }[];
       };
+      admin_unlink_dish: { Args: { p_dish_id: number }; Returns: string };
       claim_push_messages: {
         Args: { p_lease_seconds?: number; p_limit: number; p_max_attempts?: number };
         Returns: {
@@ -1046,6 +1195,7 @@ export type Database = {
         };
         Returns: string;
       };
+      sync_dishes: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {
       payment_method: 'Bevo Pay' | 'Cash' | 'Credit/Debit' | 'Dine In Dollars';

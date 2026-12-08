@@ -12,6 +12,7 @@ export const AdminScreen = ({
   refreshing,
   onRefresh,
   headerRight,
+  overlay,
   children,
 }: {
   title: string;
@@ -19,6 +20,7 @@ export const AdminScreen = ({
   refreshing?: boolean;
   onRefresh?: () => void;
   headerRight?: () => ReactNode;
+  overlay?: ReactNode;
   children: (email: string) => ReactNode;
 }) => {
   const theme = useTheme();
@@ -47,6 +49,7 @@ export const AdminScreen = ({
       >
         <AdminGate>{children}</AdminGate>
       </OverflowScrollView>
+      {overlay}
     </>
   );
 };

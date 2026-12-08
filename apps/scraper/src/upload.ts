@@ -63,3 +63,10 @@ export const upload = async (days: LocationDay[]): Promise<UploadResult[]> => {
       ),
   );
 };
+
+export const syncDishes = async (): Promise<{ added: number } | { error: string }> => {
+  const supabase = createSupabase();
+  const { data, error } = await withRetry(() => supabase.rpc('sync_dishes'));
+  if (error) return { error: error.message };
+  return { added: data ?? 0 };
+};
