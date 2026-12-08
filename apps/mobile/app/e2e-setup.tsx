@@ -15,6 +15,7 @@ import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useQaBreakStore } from '~/store/useQaBreakStore';
 import { useQaMenuFreshnessStore } from '~/store/useQaMenuFreshnessStore';
+import { useQaYearInFoodStore } from '~/store/useQaYearInFoodStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { isDevVariant } from '~/utils/appVariant';
 import { describeBackend } from '~/utils/backend';
@@ -37,6 +38,7 @@ export default function E2ESetup() {
   const setAllergyProfile = useAllergyProfileStore((state) => state.setProfile);
   const setFreshnessOverride = useQaMenuFreshnessStore((state) => state.setOverride);
   const setBrokenParts = useQaBreakStore((state) => state.setBroken);
+  const setYearPreview = useQaYearInFoodStore((state) => state.setPreview);
   const queryClient = useQueryClient();
   const {
     sort,
@@ -53,6 +55,7 @@ export default function E2ESetup() {
     onboarding,
     adminAccessToken,
     adminRefreshToken,
+    yearInFood,
   } = useLocalSearchParams<{
     theme?: string;
     serviceStatus?: string;
@@ -68,6 +71,7 @@ export default function E2ESetup() {
     sort?: string;
     sheet?: string;
     allergies?: string;
+    yearInFood?: string;
   }>();
 
   useEffect(() => {
@@ -91,6 +95,7 @@ export default function E2ESetup() {
       if (status) queryClient.setQueryData(SERVICE_STATUS_QUERY_KEY, status);
       setFreshnessOverride(isFreshnessOverride(freshness) ? freshness : 'live');
       setBrokenParts(parseQaBreakParts(broken));
+      setYearPreview(yearInFood === 'on');
       const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
       if (isLocal && adminAccessToken && adminRefreshToken) {
         setLocalAdminSession(adminAccessToken, adminRefreshToken).catch((error: unknown) =>
@@ -124,6 +129,8 @@ export default function E2ESetup() {
     setFreshnessOverride,
     broken,
     setBrokenParts,
+    yearInFood,
+    setYearPreview,
     clock,
     days,
     rating,
