@@ -3,17 +3,20 @@ import {
   centralDayKey,
   centralHourKey,
   centralMidnight,
-  cloudflareLimits,
-  cloudflarePlan,
   gapDays,
   mondayOf,
   parseTrafficRequest,
   toAppTraffic,
-  toWebTraffic,
   trafficCacheKey,
   trafficQueries,
   trafficWindow,
 } from './traffic.ts';
+import {
+  cloudflareLimits,
+  cloudflarePeopleQuery,
+  cloudflarePlan,
+  toWebTraffic,
+} from './traffic-web.ts';
 
 const NOW = Date.parse('2026-12-04T18:30:00-06:00');
 
@@ -109,7 +112,9 @@ Deno.test('trafficWindow builds current and previous buckets', () => {
     },
     NOW,
   );
-  assertEquals(hourly.buckets.length, 48);
+  assertEquals(hourly.buckets.length, 43);
+  assertEquals(hourly.buckets.at(-1), '2026-12-04 18');
+  assertEquals(hourly.previousBuckets.length, 43);
   assertEquals(hourly.buckets[0], '2026-12-03 00');
 
   const fallBack = trafficWindow(
@@ -191,6 +196,24 @@ Deno.test('gapDays marks days with almost no events, never today', () => {
   assertEquals([...gaps].sort(), ['2026-11-30', '2026-12-03']);
 });
 
+Deno.test('gapDays judges days against normal days, even when most of the range is missing', () => {
+  const rows = [
+    ...Array.from({ length: 20 }, (_, index) => [
+      `2026-10-${String(index + 10).padStart(2, '0')}`,
+      50_000,
+    ]),
+    ['2026-12-01', 300],
+    ['2026-12-02', 500],
+    ['2026-12-03', 400],
+    ['2026-12-04', 900],
+  ];
+  const window = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'];
+  assertEquals(
+    [...gapDays(rows, window, '2026-12-04')],
+    ['2026-12-01', '2026-12-02', '2026-12-03'],
+  );
+});
+
 Deno.test('toAppTraffic fills empty buckets, hides gap days and averages the heatmap', () => {
   const window = trafficWindow(
     {
@@ -252,7 +275,7 @@ Deno.test('toAppTraffic fills empty buckets, hides gap days and averages the hea
   assertEquals(traffic.gaps.includes('2026-12-01'), false);
 });
 
-Deno.test('toWebTraffic sums Cloudflare page views into buckets', () => {
+Deno.test('toWebTraffic sums page loads from every batch into Central buckets', () => {
   const window = trafficWindow(
     {
       action: 'traffic',
@@ -264,55 +287,76 @@ Deno.test('toWebTraffic sums Cloudflare page views into buckets', () => {
     },
     NOW,
   );
-  const body = {
+  const batch = (rows: [string, number][]) => ({
     data: {
       viewer: {
         zones: [
-          {
-            httpRequests1dGroups: [
-              { dimensions: { date: '2026-12-01' }, sum: { pageViews: 10 } },
-              { dimensions: { date: '2026-12-03' }, sum: { pageViews: 30 } },
-              { dimensions: { date: '2026-12-04' }, sum: { pageViews: 40 } },
-            ],
-          },
+          Object.fromEntries(
+            rows.map(([hour, count], index) => [
+              `c${index}`,
+              [{ count, dimensions: { datetimeHour: hour } }],
+            ]),
+          ),
         ],
       },
     },
-  };
-  assertEquals(toWebTraffic(window, [body]), {
-    current: [30, 40],
-    previous: [10, 0],
-    total: 70,
-    previousTotal: 10,
   });
-  assertEquals(toWebTraffic(window, [body, { errors: [{ message: 'no' }] }]), null);
+  const views = toWebTraffic(window, [
+    batch([['2026-12-01T18:00:00Z', 10]]),
+    batch([
+      ['2026-12-03T18:00:00Z', 30],
+      ['2026-12-05T03:00:00Z', 40],
+    ]),
+  ]);
+  assertEquals(views, { current: [30, 40], previous: [10, 0], total: 70, previousTotal: 10 });
+  assertEquals(toWebTraffic(window, [{ errors: [{ message: 'no' }] }]), null);
 });
 
-Deno.test('cloudflareLimits reads the plan limits for the right dataset', () => {
+Deno.test('cloudflarePeopleQuery counts only page loads from people', () => {
+  const query = cloudflarePeopleQuery([
+    { from: '2026-12-01T00:00:00.000Z', to: '2026-12-02T00:00:00.000Z' },
+    { from: '2026-12-02T00:00:00.000Z', to: '2026-12-03T00:00:00.000Z' },
+  ]);
+  assertEquals(query.includes('c1: httpRequestsAdaptiveGroups'), true);
+  for (const part of [
+    'requestSource: "eyeball"',
+    'edgeResponseStatus: 200',
+    'edgeResponseContentTypeName: "html"',
+    'userAgent_notlike: "%ut-dining-status%"',
+    'userAgent_notlike: "%sitewatch%"',
+    'userAgent_notlike: "%bot%"',
+  ]) {
+    assertEquals(query.includes(part), true);
+  }
+});
+
+Deno.test('cloudflareLimits reads the plan limits of the visits dataset', () => {
   const body = {
     data: {
       viewer: {
         zones: [
           {
             settings: {
-              httpRequests1hGroups: { enabled: true, maxDuration: 259200, notOlderThan: 604800 },
-              httpRequests1dGroups: { enabled: true, maxDuration: 2678400, notOlderThan: 31536000 },
+              httpRequestsAdaptiveGroups: {
+                enabled: true,
+                maxDuration: 86400,
+                notOlderThan: 2678400,
+              },
             },
           },
         ],
       },
     },
   };
-  assertEquals(cloudflareLimits(body, 'hour'), {
-    maxDurationMs: 259_200_000,
-    notOlderThanMs: 604_800_000,
+  assertEquals(cloudflareLimits(body), {
+    maxDurationMs: 86_400_000,
+    notOlderThanMs: 2_678_400_000,
   });
-  assertEquals(cloudflareLimits(body, 'week')?.maxDurationMs, 2_678_400_000);
-  assertEquals(cloudflareLimits({ data: null }, 'day'), null);
+  assertEquals(cloudflareLimits({ data: null }), null);
 });
 
-Deno.test('cloudflarePlan splits hourly ranges into 3 day queries and stops at retention', () => {
-  const window = trafficWindow(
+Deno.test('cloudflarePlan splits ranges to the plan limit and stops at retention', () => {
+  const hourly = trafficWindow(
     {
       action: 'traffic',
       range: 'days',
@@ -323,27 +367,21 @@ Deno.test('cloudflarePlan splits hourly ranges into 3 day queries and stops at r
     },
     NOW,
   );
-  const limits = { maxDurationMs: 3 * 86_400_000, notOlderThanMs: 7 * 86_400_000 };
-  const plan = cloudflarePlan(window, limits, 'zone', NOW);
-  assertEquals(plan.floor > window.start, true);
-  assertEquals(plan.floor >= NOW - limits.notOlderThanMs, true);
+  const limits = { maxDurationMs: 86_400_000, notOlderThanMs: 10 * 86_400_000 };
+  const plan = cloudflarePlan(hourly, limits, NOW);
+  assertEquals(plan.floor > hourly.start, true);
   for (const chunk of plan.chunks) {
     assertEquals(Date.parse(chunk.to) - Date.parse(chunk.from) <= limits.maxDurationMs, true);
   }
   assertEquals(plan.chunks[0].from, new Date(plan.floor).toISOString());
-  assertEquals(plan.chunks.at(-1)?.to, new Date(window.end).toISOString());
-  const views = toWebTraffic(
-    window,
-    [{ data: { viewer: { zones: [{ httpRequests1hGroups: [] }] } } }],
-    plan.floor,
-  );
+  assertEquals(plan.chunks.at(-1)?.to, new Date(hourly.end).toISOString());
+  const empty = { data: { viewer: { zones: [{ c0: [] }] } } };
+  const views = toWebTraffic(hourly, [empty], plan.floor);
   assertEquals(views?.previous[0], null);
   assertEquals(views?.previousTotal, null);
   assertEquals(views?.current.at(-1), 0);
-});
 
-Deno.test('cloudflarePlan covers long daily ranges in month sized queries', () => {
-  const window = trafficWindow(
+  const weekly = trafficWindow(
     {
       action: 'traffic',
       range: 'days',
@@ -354,14 +392,19 @@ Deno.test('cloudflarePlan covers long daily ranges in month sized queries', () =
     },
     NOW,
   );
-  const limits = { maxDurationMs: 31 * 86_400_000, notOlderThanMs: 365 * 86_400_000 };
-  const plan = cloudflarePlan(window, limits, 'zone', NOW);
-  assertEquals(plan.floor, window.start);
-  assertEquals(plan.chunks.length, 6);
-  assertEquals(plan.chunks.at(-1)?.to, '2026-12-04');
+  const long = cloudflarePlan(
+    weekly,
+    { maxDurationMs: 86_400_000, notOlderThanMs: 31 * 86_400_000 },
+    NOW,
+  );
+  assertEquals(long.floor > weekly.split, true);
+  assertEquals(long.chunks.length <= 32, true);
 });
 
 Deno.test('trafficCacheKey changes with the hour for the last 24 hours', () => {
   const request = { action: 'traffic' as const, range: 'last24h' as const, place: null };
-  assertEquals(trafficCacheKey(request, trafficWindow(request, NOW)), 'traffic:24h:2026-12-04 18:');
+  assertEquals(
+    trafficCacheKey(request, trafficWindow(request, NOW)),
+    'traffic:v3:24h:2026-12-04 18:',
+  );
 });
