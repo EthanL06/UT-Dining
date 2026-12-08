@@ -56,7 +56,7 @@ export type YearCard = {
   shareText: string;
 };
 
-const HOURS = [
+export const YEAR_HOURS = [
   2891, 2062, 1332, 820, 428, 413, 813, 2320, 4216, 6712, 11199, 14836, 16953, 13997, 10106, 10285,
   12308, 13681, 14594, 14037, 12323, 5932, 2558, 2664,
 ];
@@ -118,7 +118,7 @@ export const YEAR_CARDS: YearCard[] = [
       },
       {
         kind: 'bars',
-        values: HOURS,
+        values: YEAR_HOURS,
         highlight: 12,
         axis: ['12 AM', '6 AM', '12 PM', '6 PM', '11 PM'],
         label: 'Menu views by hour of the day. The tallest bar is 12:00 PM.',
