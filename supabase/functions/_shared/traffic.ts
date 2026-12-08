@@ -12,8 +12,8 @@ export type TrafficRequest =
     };
 
 const TIME_ZONE = 'America/Chicago';
-const DAY_MS = 86_400_000;
-const HOUR_MS = 3_600_000;
+export const DAY_MS = 86_400_000;
+export const HOUR_MS = 3_600_000;
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 export const MAX_TRAFFIC_DAYS = 366;
 export const MAX_HOURLY_DAYS = 7;
@@ -223,7 +223,7 @@ export const hogRows = (body: unknown): unknown[][] | null => {
   return Array.isArray(rows) && rows.every(Array.isArray) ? (rows as unknown[][]) : null;
 };
 
-const num = (value: unknown) => {
+export const num = (value: unknown) => {
   const parsed = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
 };
@@ -356,137 +356,7 @@ export const toAppTraffic = (
   };
 };
 
-export const CLOUDFLARE_DAYS_QUERY =
-  'query($zone: String!, $from: Date!, $to: Date!) { viewer { zones(filter: { zoneTag: $zone }) { httpRequests1dGroups(limit: 1000, filter: { date_geq: $from, date_leq: $to }) { dimensions { date } sum { pageViews } } } } }';
-
-export const CLOUDFLARE_HOURS_QUERY =
-  'query($zone: String!, $from: Time!, $to: Time!) { viewer { zones(filter: { zoneTag: $zone }) { httpRequests1hGroups(limit: 1000, filter: { datetime_geq: $from, datetime_lt: $to }) { dimensions { datetime } sum { pageViews } } } } }';
-
-export const CLOUDFLARE_LIMITS_QUERY =
-  'query($zone: String!) { viewer { zones(filter: { zoneTag: $zone }) { settings { httpRequests1hGroups { enabled maxDuration notOlderThan } httpRequests1dGroups { enabled maxDuration notOlderThan } } } } }';
-
-export interface CloudflareLimits {
-  maxDurationMs: number;
-  notOlderThanMs: number;
-}
-
-export const cloudflareLimits = (
-  body: unknown,
-  interval: TrafficInterval,
-): CloudflareLimits | null => {
-  const settings = (
-    body as {
-      data?: { viewer?: { zones?: { settings?: Record<string, Record<string, unknown>> }[] } };
-    }
-  )?.data?.viewer?.zones?.[0]?.settings;
-  const node = settings?.[interval === 'hour' ? 'httpRequests1hGroups' : 'httpRequests1dGroups'];
-  if (node?.enabled !== true) return null;
-  const maxDuration = num(node.maxDuration);
-  const notOlderThan = num(node.notOlderThan);
-  if (maxDuration <= 0 || notOlderThan <= 0) return null;
-  return { maxDurationMs: maxDuration * 1000, notOlderThanMs: notOlderThan * 1000 };
-};
-
-const RETENTION_MARGIN_MS = HOUR_MS;
-
-export interface CloudflarePlan {
-  floor: number;
-  chunks: Record<string, string>[];
-}
-
-export const cloudflarePlan = (
-  window: TrafficWindow,
-  limits: CloudflareLimits,
-  zone: string,
-  now: number,
-): CloudflarePlan => {
-  const oldest = now - limits.notOlderThanMs + RETENTION_MARGIN_MS;
-  const chunks: Record<string, string>[] = [];
-  if (window.interval === 'hour') {
-    const floor = Math.max(window.start, Math.ceil(oldest / HOUR_MS) * HOUR_MS);
-    const step = Math.max(HOUR_MS, Math.floor(limits.maxDurationMs / HOUR_MS) * HOUR_MS);
-    for (let from = floor; from < window.end; from += step) {
-      const to = Math.min(window.end, from + step);
-      chunks.push({ zone, from: new Date(from).toISOString(), to: new Date(to).toISOString() });
-    }
-    return { floor, chunks };
-  }
-  const first = centralDayKey(window.start);
-  const oldestDay = addDays(utcToKey(oldest), 1);
-  const [, startDay] = [oldestDay, first].sort();
-  const lastDay = centralDayKey(window.end - 1);
-  const days = Math.max(1, Math.floor(limits.maxDurationMs / DAY_MS));
-  for (let from = startDay; from <= lastDay; from = addDays(from, days)) {
-    const to = addDays(from, days - 1);
-    const [end] = [to, lastDay].sort();
-    chunks.push({ zone, from, to: end });
-  }
-  return { floor: Math.max(window.start, centralMidnight(startDay)), chunks };
-};
-
-export const cloudflareError = (body: unknown): string | null => {
-  const errors = (body as { errors?: { message?: string }[] | null })?.errors;
-  return Array.isArray(errors) && errors.length ? (errors[0]?.message ?? 'Unknown error') : null;
-};
-
-type CloudflareGroup = {
-  dimensions?: { date?: string; datetime?: string };
-  sum?: { pageViews?: number };
-};
-
-const cloudflareGroups = (body: unknown): CloudflareGroup[] | null => {
-  const zone = (
-    body as {
-      data?: { viewer?: { zones?: Record<string, unknown>[] } };
-    }
-  )?.data?.viewer?.zones?.[0];
-  const groups = zone?.httpRequests1dGroups ?? zone?.httpRequests1hGroups;
-  return Array.isArray(groups) ? (groups as CloudflareGroup[]) : null;
-};
-
-const bucketKey = (window: TrafficWindow, stamp: number) =>
-  window.interval === 'hour'
-    ? centralHourKey(stamp)
-    : window.interval === 'day'
-      ? centralDayKey(stamp)
-      : mondayOf(centralDayKey(stamp));
-
-export const toWebTraffic = (
-  window: TrafficWindow,
-  bodies: unknown[],
-  floor = window.start,
-): TrafficSeries | null => {
-  const values = new Map<string, number>();
-  let current = 0;
-  let previous = 0;
-  for (const body of bodies) {
-    const groups = cloudflareGroups(body);
-    if (!groups) return null;
-    for (const group of groups) {
-      const views = num(group.sum?.pageViews);
-      const stamp = group.dimensions?.datetime
-        ? Date.parse(group.dimensions.datetime)
-        : group.dimensions?.date
-          ? centralMidnight(group.dimensions.date)
-          : Number.NaN;
-      if (!Number.isFinite(stamp) || stamp < window.start || stamp >= window.end) continue;
-      const key = bucketKey(window, stamp);
-      values.set(key, (values.get(key) ?? 0) + views);
-      if (stamp >= window.split) current += views;
-      else previous += views;
-    }
-  }
-  const firstKey = bucketKey(window, floor);
-  const value = (bucket: string) => (bucket < firstKey ? null : (values.get(bucket) ?? 0));
-  return {
-    current: window.buckets.map(value),
-    previous: window.previousBuckets.map(value),
-    total: current,
-    previousTotal: floor > window.start ? null : previous,
-  };
-};
-
 export const trafficCacheKey = (request: TrafficRequest, window: TrafficWindow) =>
   request.range === 'last24h'
-    ? `traffic:24h:${window.buckets.at(-1)}:${request.place ?? ''}`
-    : `traffic:${request.from}:${request.to}:${request.interval}:${request.place ?? ''}`;
+    ? `traffic:v2:24h:${window.buckets.at(-1)}:${request.place ?? ''}`
+    : `traffic:v2:${request.from}:${request.to}:${request.interval}:${request.place ?? ''}`;
