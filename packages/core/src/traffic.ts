@@ -19,7 +19,8 @@ export interface RankedName {
 export type TrafficSource<T> =
   | ({ status: 'ready' } & T)
   | { status: 'not_configured'; missing: string[] }
-  | { status: 'failed'; detail: string };
+  | { status: 'failed'; detail: string }
+  | { status: 'unavailable'; detail: string };
 
 export interface AppTraffic {
   people: TrafficSeries;
@@ -124,7 +125,8 @@ export const isValidCustomSpan = (from: string, to: string, today: string) =>
 export type MetricSeries =
   | { status: 'ready'; series: TrafficSeries }
   | { status: 'not_configured'; missing: string[] }
-  | { status: 'failed'; detail: string };
+  | { status: 'failed'; detail: string }
+  | { status: 'unavailable'; detail: string };
 
 const toMetricSeries = <T>(
   source: TrafficSource<T>,
@@ -137,6 +139,8 @@ const toMetricSeries = <T>(
       return { status: 'not_configured', missing: source.missing };
     case 'failed':
       return { status: 'failed', detail: source.detail };
+    case 'unavailable':
+      return { status: 'unavailable', detail: source.detail };
   }
 };
 
@@ -321,6 +325,8 @@ export const sourceNotice = (source: MetricSeries) => {
       return `Add ${source.missing.join(' and ')} to the admin-tools function to see this.`;
     case 'failed':
       return `${source.detail}. Try again in a few minutes.`;
+    case 'unavailable':
+      return `${source.detail}.`;
   }
 };
 

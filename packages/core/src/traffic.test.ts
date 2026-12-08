@@ -114,6 +114,15 @@ describe('traffic numbers', () => {
     expect(sourceNotice({ status: 'failed', detail: 'PostHog answered 500' })).toBe(
       'PostHog answered 500. Try again in a few minutes.',
     );
+    expect(
+      sourceNotice({
+        status: 'unavailable',
+        detail:
+          'Cloudflare keeps hourly website views for 7 days only. Pick a more recent range or Day',
+      }),
+    ).toBe(
+      'Cloudflare keeps hourly website views for 7 days only. Pick a more recent range or Day.',
+    );
   });
 
   it('compares with the previous period only when both are known', () => {
