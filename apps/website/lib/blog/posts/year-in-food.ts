@@ -70,7 +70,7 @@ export const yearInFood: Post = {
       },
       {
         title: 'Watch it in the app.',
-        body: 'Open UT Dining and tap 2026 in Food on Home. If you use favorites or the meal plan, there is a card for your year too. It is worked out on your phone.',
+        body: 'Open UT Dining and tap Year in Food on Home. If you use favorites or the meal plan, there is a card for your year too. It is worked out on your phone.',
         visual: {
           kind: 'links',
           links: [{ label: 'See every card', href: '/year-in-food/2026/' }],

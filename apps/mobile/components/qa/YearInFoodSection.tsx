@@ -12,7 +12,7 @@ export const YearInFoodSection = () => {
   return (
     <GroupedSection
       header="Year in Food"
-      footer="Shows the 2026 in Food card on Home on this phone, even while the Year in Food switch is off."
+      footer="Shows the Year in Food card on Home on this phone, even while the Year in Food switch is off."
     >
       <GroupedRow
         isFirst
