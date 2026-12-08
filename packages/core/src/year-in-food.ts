@@ -12,6 +12,7 @@ export const YEAR_IN_FOOD_COLORS = {
   text: '#FFF4E8',
   faint: 'rgba(255, 244, 232, 0.4)',
   bar: 'rgba(255, 244, 232, 0.4)',
+  cardBar: 'rgba(255, 244, 232, 0.55)',
 } as const;
 
 export type YearReveal = 'mask' | 'words' | 'wipe' | 'drop';

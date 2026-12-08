@@ -14,9 +14,9 @@ const NOON = 12;
 const BARS = YEAR_HOURS.map((value, hour) => ({ hour: `h${hour}`, value, peak: hour === NOON }));
 const TITLE = {
   fontFamily: YEAR_FONTS.card,
-  fontSize: 42,
-  lineHeight: 46,
-  letterSpacing: -0.42,
+  fontSize: 40,
+  lineHeight: 44,
+  letterSpacing: -0.4,
   color: YEAR_IN_FOOD_COLORS.text,
 };
 
@@ -31,7 +31,7 @@ const HourBars = () => (
         className="w-[3.5px] rounded-t-[1px]"
         style={{
           height: Math.max(4, Math.round((value / PEAK) * (CHART_HEIGHT + 6))),
-          backgroundColor: peak ? YEAR_IN_FOOD_COLORS.text : YEAR_IN_FOOD_COLORS.bar,
+          backgroundColor: peak ? YEAR_IN_FOOD_COLORS.text : YEAR_IN_FOOD_COLORS.cardBar,
         }}
       />
     ))}
@@ -53,7 +53,7 @@ export const YearInFoodLink = () => {
           haptics.tap();
           router.push('/year-in-food');
         }}
-        className="justify-end overflow-hidden px-[18px] pb-[15px]"
+        className="justify-end overflow-hidden px-[18px] pb-[8px]"
         style={{
           height: HEIGHT,
           backgroundColor: YEAR_IN_FOOD_COLORS.background,
@@ -64,7 +64,7 @@ export const YearInFoodLink = () => {
         <HourBars />
         <View style={{ opacity: fonts === 'ready' ? 1 : 0 }}>
           <Text style={TITLE}>Year in Food</Text>
-          <Text style={[TITLE, { marginTop: -12 }]}>{YEAR_IN_FOOD_YEAR}</Text>
+          <Text style={[TITLE, { marginTop: -8 }]}>{YEAR_IN_FOOD_YEAR}</Text>
         </View>
       </PressableScale>
     </View>
