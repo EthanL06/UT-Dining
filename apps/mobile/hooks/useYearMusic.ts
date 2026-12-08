@@ -36,7 +36,7 @@ const expoAudio = (): MusicAudio<YearCardId> => {
     },
     create: (id) => {
       if (!module) throw new Error('expo-audio is not loaded');
-      const player = module.createAudioPlayer(TRACKS[id]);
+      const player = module.createAudioPlayer(TRACKS[id], { keepAudioSessionActive: true });
       return {
         get loop() {
           return player.loop;

@@ -17,7 +17,7 @@ export type MusicAudio<Id extends string> = {
   release: () => Promise<void>;
 };
 
-export const MUSIC_VOLUME = 0.45;
+export const MUSIC_VOLUME = 0.2;
 
 export const createYearMusic = <Id extends string>(audio: MusicAudio<Id>, ids: readonly Id[]) => {
   let players: Promise<Map<Id, MusicPlayer>> | null = null;
@@ -62,7 +62,6 @@ export const createYearMusic = <Id extends string>(audio: MusicAudio<Id>, ids: r
     active ??= audio.activate();
     const [all] = await Promise.all([players, active]);
     if (mine !== turn) return;
-    for (const [id, player] of all) if (id !== card) player.pause();
     const player = all.get(card);
     if (!player) return;
     if (last !== card) {
@@ -71,6 +70,7 @@ export const createYearMusic = <Id extends string>(audio: MusicAudio<Id>, ids: r
       if (mine !== turn) return;
     }
     player.play();
+    for (const [id, other] of all) if (id !== card) other.pause();
   };
 
   const preload = async () => {

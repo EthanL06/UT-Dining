@@ -1,12 +1,10 @@
 import { useState } from 'react';
-// biome-ignore lint/style/noRestrictedImports: the grain tile needs mixBlendMode on a plain native image; expo-image does not take it
+// biome-ignore lint/style/noRestrictedImports: a plain native image draws the bundled tile on the first frame, so share captures always include the grain
 import { Image, StyleSheet, View } from 'react-native';
 
 const TILE_IMAGE = require('~/assets/year-in-food/grain.png');
 
 const TILE = 128;
-
-export const GRAIN_OPACITY = 0.22;
 
 const tilesFor = (size: { width: number; height: number }) => {
   const columns = Math.ceil(size.width / TILE);
@@ -24,6 +22,7 @@ export const Grain = () => {
     <View
       pointerEvents="none"
       accessible={false}
+      shouldRasterizeIOS
       style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
@@ -40,8 +39,6 @@ export const Grain = () => {
             top: tile.top,
             width: TILE,
             height: TILE,
-            opacity: GRAIN_OPACITY,
-            mixBlendMode: 'overlay',
           }}
         />
       ))}

@@ -47,6 +47,15 @@ describe('createYearMusic', () => {
     expect(log.filter((line) => line === 'activate')).toHaveLength(1);
   });
 
+  it('starts the next song before pausing the last one, so the sound never drops out', async () => {
+    const { audio, log } = fakeAudio();
+    const music = createYearMusic(audio, CARDS);
+    await music.show('dishes');
+    log.length = 0;
+    await music.show('guess');
+    expect(log.indexOf('play guess')).toBeLessThan(log.indexOf('pause dishes'));
+  });
+
   it('only plays the last card when cards change quickly', async () => {
     const { audio, log } = fakeAudio();
     const music = createYearMusic(audio, CARDS);
