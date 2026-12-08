@@ -6,7 +6,7 @@ const TILE_IMAGE = require('~/assets/year-in-food/grain.png');
 
 const TILE = 128;
 
-export const GRAIN_OPACITY = 0.36;
+export const GRAIN_OPACITY = 0.22;
 
 const tilesFor = (size: { width: number; height: number }) => {
   const columns = Math.ceil(size.width / TILE);
