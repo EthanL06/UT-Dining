@@ -50,10 +50,10 @@ export interface TrafficConfig {
 const OLD_RANGE_MAX_AGE_MS = 60 * 60 * 1000;
 const RECENT_MAX_AGE_MS = 5 * 60 * 1000;
 
-class SourceError extends Error {}
+export class SourceError extends Error {}
 class LimitError extends SourceError {}
 
-const runHog = async (
+export const runHog = async (
   config: TrafficConfig['posthog'],
   key: string,
   project: string,

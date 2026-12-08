@@ -4,6 +4,7 @@ import {
   busiestSlot,
   formatDelta,
   formatTrafficCount,
+  liveView,
   metricSeries,
   type ReadyTrafficReport,
   settleInterval,
@@ -29,11 +30,11 @@ import { AdminError, AdminLoading } from '~/components/admin/AdminStates';
 import { TrafficScrubChart } from '~/components/admin/TrafficScrubChart';
 import { ActionRow, COLORS, InfoRow } from '~/components/qa/shared';
 import { Chip } from '~/components/ui/Chip';
-import { GroupedSection } from '~/components/ui/Grouped';
+import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
 import { SegmentedControl } from '~/components/ui/SegmentedControl';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import { Text } from '~/components/ui/Text';
-import { useAdminTraffic } from '~/hooks/useAdmin';
+import { useAdminLive, useAdminTraffic } from '~/hooks/useAdmin';
 import { formatAgo } from '~/utils/adminView';
 import { useTheme } from '~/utils/theme';
 
@@ -173,6 +174,42 @@ const Highlights = ({ report }: { report: ReadyTrafficReport }) => {
   );
 };
 
+const LiveDot = ({ on }: { on: boolean }) => (
+  <View
+    className="size-2.5 rounded-full"
+    style={{ backgroundColor: on ? COLORS.green : COLORS.gray }}
+  />
+);
+
+const LiveNow = () => {
+  const live = useAdminLive();
+  const view = liveView(
+    live.data
+      ? { status: 'success', data: live.data }
+      : live.isError
+        ? { status: 'error' }
+        : { status: 'pending' },
+  );
+  return (
+    <GroupedSection header="Right Now">
+      <GroupedRow
+        testID="admin-traffic-live"
+        isFirst
+        leading={<LiveDot on={view.kind === 'ready'} />}
+        title={
+          view.kind === 'loading' ? (
+            <SkeletonPulse label="Loading">
+              <SkeletonBar width={170} height={16} />
+            </SkeletonPulse>
+          ) : (
+            `${view.value} ${view.label}`
+          )
+        }
+      />
+    </GroupedSection>
+  );
+};
+
 const TrafficScreen = () => {
   const today = toCentralTime().date;
   const [range, setRange] = useState<TrafficRange>('7d');
@@ -200,6 +237,7 @@ const TrafficScreen = () => {
     >
       {() => (
         <>
+          <LiveNow />
           <View className="mx-4 mb-3 flex-row">
             <SegmentedControl
               testID="admin-traffic-range"

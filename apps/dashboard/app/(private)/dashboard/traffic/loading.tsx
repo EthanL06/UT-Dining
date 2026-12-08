@@ -1,9 +1,12 @@
-import { Card, SimpleGrid, Skeleton, Stack } from '@mantine/core';
+import { Card, Group, SimpleGrid, Skeleton, Stack } from '@mantine/core';
 
 export default function TrafficLoading() {
   return (
     <Stack component="main" py="md" px="lg" gap="lg" maw={1280} aria-label="Loading traffic">
-      <Skeleton height={36} width={160} />
+      <Group gap="md">
+        <Skeleton height={36} width={160} />
+        <Skeleton height={36} width={224} radius="xl" />
+      </Group>
       <Card withBorder radius="md" padding={0}>
         <SimpleGrid cols={{ base: 2, md: 4 }} spacing={0}>
           {['people', 'opens', 'views', 'web'].map((metric) => (
