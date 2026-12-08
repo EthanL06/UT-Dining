@@ -1,6 +1,5 @@
 import { PUBLIC_YEAR_CARDS } from '@ut-dining/core/year-in-food';
 import { Redirect, Stack } from 'expo-router';
-import { StatusBar } from 'react-native';
 import { SheetProvider } from 'react-native-actions-sheet';
 import { useStoryFrame } from '~/components/yearInFood/storyFrame';
 import { YearSkeleton } from '~/components/yearInFood/YearSkeleton';
@@ -31,7 +30,6 @@ export default function YearInFoodScreen() {
   return (
     <SheetProvider context="year">
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar barStyle="light-content" />
       {body()}
     </SheetProvider>
   );

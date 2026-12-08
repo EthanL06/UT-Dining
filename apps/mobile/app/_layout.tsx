@@ -219,6 +219,7 @@ const AppContent = () => {
                         presentation: 'fullScreenModal',
                         animation: 'fade',
                         headerShown: false,
+                        statusBarStyle: 'light',
                         gestureEnabled: false,
                       }}
                     />
