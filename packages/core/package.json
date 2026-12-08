@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "node ../../node_modules/tsgo/bin/tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --no-isolate"
   },
   "devDependencies": {
     "@ut-dining/tsconfig": "workspace:*",

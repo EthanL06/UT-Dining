@@ -16,9 +16,10 @@ SELF_RE='sim-lease\.sh|sim-sweep\.sh|merge-pr\.sh|CoreSimulator/Devices/|Simulat
 info() { printf '%s\n' "$*" >&2; }
 
 lock() {
-  local i holder
+  local i=0 holder
   mkdir -p "$STATE"
-  for i in $(seq 1 120); do
+  while ((i < 120)); do
+    i=$((i + 1))
     if mkdir "$LOCK" 2>/dev/null; then
       echo $$ >"$LOCK/pid"
       return 0
@@ -37,11 +38,31 @@ unlock() { rm -rf "$LOCK"; }
 
 mtime() { stat -f %m "$1"; }
 
-lease_files() { ls "$STATE" 2>/dev/null | grep -E "^$UDID_RE$" || true; }
+lease_files() {
+  local f name
+  for f in "$STATE"/*; do
+    [[ -f "$f" ]] || continue
+    name="${f##*/}"
+    [[ "$name" =~ ^$UDID_RE$ ]] && printf '%s\n' "$name"
+  done
+  return 0
+}
 
-field() { sed -n "s/^$2=//p" "$STATE/$1" 2>/dev/null || true; }
+field() {
+  local line
+  [[ -f "$STATE/$1" ]] || return 0
+  while IFS= read -r line; do
+    case "$line" in
+      "$2="*) printf '%s\n' "${line#*=}"; return 0 ;;
+    esac
+  done <"$STATE/$1"
+  return 0
+}
 
-age() { echo $(($(date +%s) - $(mtime "$STATE/$1"))); }
+age() {
+  local now="${2:-$(date +%s)}"
+  echo $((now - $(mtime "$STATE/$1")))
+}
 
 lease_pr() {
   local pr owner
@@ -68,11 +89,13 @@ slot_pids() {
 }
 
 stop_pids() {
-  local pids
+  local pids wait="${SIM_KILL_WAIT:-2}"
   pids="$(tr ' ' '\n' <<<"$*" | grep -E '^[0-9]+$' | sort -u | tr '\n' ' ' || true)"
   [[ -n "${pids// /}" ]] || return 0
   kill $pids 2>/dev/null || true
-  sleep "${SIM_KILL_WAIT:-2}"
+  if [[ "$wait" != "0" ]]; then
+    sleep "$wait"
+  fi
   kill -9 $pids 2>/dev/null || true
   info "  ok    stopped processes $pids"
 }
@@ -87,13 +110,14 @@ drop() {
 }
 
 reap() {
-  local udid devices
-  devices="$(xcrun simctl list devices)"
+  local udid devices now
+  devices="${1:-$(xcrun simctl list devices)}"
+  now="$(date +%s)"
   for udid in $(lease_files); do
     if ! grep -qF "$udid" <<<"$devices"; then
       stop_pids "$(udid_pids "$udid") $(slot_pids "$(field "$udid" slot)")"
       rm -f "$STATE/$udid"
-    elif (($(age "$udid") > TTL)); then
+    elif (($(age "$udid" "$now") > TTL)); then
       info "  reclaiming expired lease $udid ($(field "$udid" owner))"
       drop "$udid"
     fi

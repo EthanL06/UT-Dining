@@ -59,16 +59,27 @@ describe('createClient', () => {
   it('never runs more requests at once than its concurrency', async () => {
     let active = 0;
     let peak = 0;
+    const pending: (() => void)[] = [];
     vi.stubGlobal('fetch', async () => {
       active++;
       peak = Math.max(peak, active);
-      await new Promise((resolve) => setTimeout(resolve, 1));
+      await new Promise<void>((resolve) => {
+        pending.push(resolve);
+      });
       active--;
       return new Response('page', { status: 200 });
     });
     const http = createClient({ concurrency: 3 });
 
-    await Promise.all(Array.from({ length: 10 }, (_, i) => http.get(`https://example.test/${i}`)));
+    const all = Promise.all(
+      Array.from({ length: 10 }, (_, i) => http.get(`https://example.test/${i}`)),
+    );
+    for (let completed = 0; completed < 10; completed++) {
+      while (pending.length === 0) await Promise.resolve();
+      expect(active).toBeLessThanOrEqual(3);
+      pending.shift()?.();
+    }
+    await all;
 
     expect(peak).toBe(3);
   });
