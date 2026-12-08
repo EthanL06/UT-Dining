@@ -17,7 +17,7 @@ export type MusicAudio<Id extends string> = {
   release: () => Promise<void>;
 };
 
-export const MUSIC_VOLUME = 0.2;
+export const MUSIC_VOLUME = 0.1;
 
 export const createYearMusic = <Id extends string>(audio: MusicAudio<Id>, ids: readonly Id[]) => {
   let players: Promise<Map<Id, MusicPlayer>> | null = null;
