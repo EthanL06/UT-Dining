@@ -60,7 +60,7 @@ export function RenameQueue({ candidates }: { candidates: DishRenameCandidate[] 
       notifications.show({
         message: (
           <Group justify="space-between" wrap="nowrap" gap="md">
-            <Text fz="sm">
+            <Text fz="sm" flex={1}>
               {dishLinkMessage(result.result, {
                 dish: candidate.dish_name,
                 other: candidate.other_name,
@@ -69,6 +69,7 @@ export function RenameQueue({ candidates }: { candidates: DishRenameCandidate[] 
             {result.result === 'linked' && (
               <Button
                 size="compact-sm"
+                flex="none"
                 variant="subtle"
                 color="UTColors"
                 onClick={() => undo(candidate)}
