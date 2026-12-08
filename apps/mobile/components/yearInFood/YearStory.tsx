@@ -22,6 +22,7 @@ import Reanimated, {
 import { Button } from '~/components/ui/Button';
 import { IconButton } from '~/components/ui/IconButton';
 import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
+import { useVolumeButtons } from '~/hooks/useVolumeButtons';
 import { useYearMusic, yearMusicAvailable } from '~/hooks/useYearMusic';
 import { analytics } from '~/services/analytics/posthog';
 import { haptics } from '~/utils/haptics';
@@ -90,6 +91,7 @@ export const YearStory = ({ cards }: { cards: YearCard[] }) => {
   const [canPlay] = useState(yearMusicAvailable);
   const [soundOn, setSoundOn] = useState(false);
   useYearMusic(card.id, soundOn && !paused, canPlay);
+  useVolumeButtons(() => setSoundOn(true), canPlay && !soundOn);
 
   useEffect(() => {
     if (card.id !== 'your-year') analytics.capture('year_in_food_card', { card: card.id });
