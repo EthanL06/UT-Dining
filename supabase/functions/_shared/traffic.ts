@@ -173,7 +173,8 @@ const BUCKET: Record<TrafficInterval, string> = {
 const IN_WINDOW = `timestamp >= toDateTime({start}, 'UTC') and timestamp < toDateTime({end}, 'UTC')`;
 const SESSIONS = `uniqIf(properties.$session_id, properties.$session_id != '')`;
 const SCREEN_NAME = 'properties.$screen_name';
-const PLACE_VIEW = `event = '$screen' and properties.location is null and not startsWith(ifNull(${SCREEN_NAME}, '/'), '/')`;
+const ROUTE_NAME = "'^[a-z0-9_/\\\\[\\\\]()-]*$'";
+const PLACE_VIEW = `event = '$screen' and properties.location is null and not startsWith(ifNull(${SCREEN_NAME}, '/'), '/') and not match(ifNull(${SCREEN_NAME}, '/'), ${ROUTE_NAME})`;
 const DISH_VIEW = `event = '$screen' and properties.location is not null`;
 
 export interface HogQuery {
