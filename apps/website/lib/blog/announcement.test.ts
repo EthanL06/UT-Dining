@@ -3,8 +3,10 @@ import { homeAnnouncement } from './announcement';
 import { allPosts, publishedPosts } from './posts';
 
 describe('homeAnnouncement', () => {
-  it('points to Year in Food once its post is live', () => {
-    expect(homeAnnouncement(publishedPosts(allPosts, 'preview')).href).toBe('/year-in-food/2026/');
+  it('points to the Year in Food post once its post is live', () => {
+    expect(homeAnnouncement(publishedPosts(allPosts, 'preview')).href).toBe(
+      '/blog/year-in-food-2026/',
+    );
   });
 
   it('keeps the 2.1 link while Year in Food is a draft', () => {
