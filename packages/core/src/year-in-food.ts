@@ -380,10 +380,11 @@ export const AUTO_ADVANCE_MS = 9000;
 
 export const blockDelays = (blocks: YearBlock[]): number[] => {
   let rest = 0;
+  const quick = blocks.some((block) => block.kind === 'summary');
   return blocks.map((block) => {
     if (block.kind === 'head') return 200;
     if (block.kind === 'big') return 1400;
-    const delay = 2500 + rest * 500;
+    const delay = quick ? 500 + rest * 700 : 2500 + rest * 500;
     rest += 1;
     return delay;
   });

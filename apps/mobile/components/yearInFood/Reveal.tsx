@@ -36,13 +36,15 @@ export const useEntrance = (
 export const MaskUp = ({
   delay,
   still,
+  duration = 900,
   children,
 }: {
   delay: number;
   still: boolean;
+  duration?: number;
   children: ReactNode;
 }) => {
-  const progress = useEntrance(delay, still, 900);
+  const progress = useEntrance(delay, still, duration);
   const height = useSharedValue(0);
   const style = useAnimatedStyle(() => ({
     opacity: still || (height.value > 0 && progress.value > 0) ? 1 : 0,

@@ -146,7 +146,7 @@ const Summary = ({ tiles, delay, still }: { tiles: YearTile[]; delay: number; st
     {tiles.map((tile, index) => (
       <View key={tile.label} className="w-[48%] pt-[6px] pb-[10px]">
         <View style={{ borderTopWidth: 2, borderTopColor: CREAM }} />
-        <MaskUp delay={delay + index * 150} still={still}>
+        <MaskUp delay={delay + index * 70} still={still} duration={500}>
           <View className="pt-[6px]">
             <Text style={YEAR_TEXT.tileValue} numberOfLines={1}>
               {tile.value}

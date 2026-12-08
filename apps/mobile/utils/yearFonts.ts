@@ -65,7 +65,7 @@ export const YEAR_TEXT = {
   tileValue: {
     fontFamily: YEAR_FONTS.big,
     fontSize: 44,
-    lineHeight: 44,
+    lineHeight: 46,
     letterSpacing: 44 * YEAR_BIG_TRACKING,
     color: cream,
   },
