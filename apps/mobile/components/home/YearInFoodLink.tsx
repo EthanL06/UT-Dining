@@ -1,4 +1,4 @@
-import { YEAR_IN_FOOD_COLORS, YEAR_IN_FOOD_YEAR } from '@ut-dining/core';
+import { YEAR_IN_FOOD_COLORS, YEAR_IN_FOOD_YEAR } from '@ut-dining/core/year-in-food';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { PressableScale } from '~/components/ui/PressableScale';

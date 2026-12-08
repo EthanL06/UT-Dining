@@ -1,4 +1,4 @@
-import { yearCard } from '@ut-dining/core';
+import { yearCard } from '@ut-dining/core/year-in-food';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Phone } from '@/components/Phone';

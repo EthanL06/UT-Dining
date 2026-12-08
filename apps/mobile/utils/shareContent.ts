@@ -9,9 +9,8 @@ import {
   roundShareNumber,
   type ShareTarget,
   shareUrl,
-  type YearCard,
-  yearCardUrl,
 } from '@ut-dining/core';
+import { type YearCard, yearCardUrl } from '@ut-dining/core/year-in-food';
 import type * as schema from '~/services/database/schema';
 import { formatTimeFromNumber, getTodaySchedule, isLocationOpen } from '~/utils/time';
 

@@ -1,4 +1,4 @@
-import { COUNT_MS, countedText, countProgress } from '@ut-dining/core';
+import { COUNT_MS, countedText, countProgress } from '@ut-dining/core/year-in-food';
 import { useEffect, useState } from 'react';
 import type { TextStyle } from 'react-native';
 import { Text } from '~/components/ui/Text';

@@ -9,7 +9,7 @@ import {
   type YearRow,
   type YearScale,
   type YearTile,
-} from '@ut-dining/core';
+} from '@ut-dining/core/year-in-food';
 import { Share } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Button } from '~/components/ui/Button';

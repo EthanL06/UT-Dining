@@ -1,4 +1,9 @@
-import { blockDelays, type YearAlign, type YearCard, type YearScale } from '@ut-dining/core';
+import {
+  blockDelays,
+  type YearAlign,
+  type YearCard,
+  type YearScale,
+} from '@ut-dining/core/year-in-food';
 import { View } from 'react-native';
 import { Block, type CardActions } from './YearBlocks';
 

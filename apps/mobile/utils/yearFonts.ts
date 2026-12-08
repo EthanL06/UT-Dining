@@ -1,4 +1,4 @@
-import { YEAR_IN_FOOD_COLORS } from '@ut-dining/core';
+import { YEAR_IN_FOOD_COLORS } from '@ut-dining/core/year-in-food';
 import type { TextStyle } from 'react-native';
 
 export const YEAR_FONTS = {

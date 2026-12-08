@@ -1,4 +1,4 @@
-import { YEAR_IN_FOOD_COLORS } from '@ut-dining/core';
+import { YEAR_IN_FOOD_COLORS } from '@ut-dining/core/year-in-food';
 import { View } from 'react-native';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import type { StoryFrame } from './storyFrame';

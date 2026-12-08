@@ -9,7 +9,7 @@ import {
   YEAR_SCALE_COMPACT,
   type YearBlock,
   type YearCard,
-} from '@ut-dining/core';
+} from '@ut-dining/core/year-in-food';
 import { ImageResponse } from 'next/og';
 import type { CSSProperties } from 'react';
 

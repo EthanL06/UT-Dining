@@ -1,4 +1,4 @@
-import { PUBLIC_YEAR_CARDS } from '@ut-dining/core';
+import { PUBLIC_YEAR_CARDS } from '@ut-dining/core/year-in-food';
 import { yearImage } from '@/lib/year-image';
 import { publicYearCard } from '@/lib/year-in-food';
 

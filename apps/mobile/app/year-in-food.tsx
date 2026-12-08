@@ -1,4 +1,4 @@
-import { PUBLIC_YEAR_CARDS } from '@ut-dining/core';
+import { PUBLIC_YEAR_CARDS } from '@ut-dining/core/year-in-food';
 import { Redirect, Stack } from 'expo-router';
 import { StatusBar } from 'react-native';
 import { useStoryFrame } from '~/components/yearInFood/storyFrame';

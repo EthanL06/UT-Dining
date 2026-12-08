@@ -27,4 +27,3 @@ export * from './share-looks.ts';
 export * from './sync.ts';
 export * from './traffic.ts';
 export * from './traffic-live.ts';
-export * from './year-in-food.ts';

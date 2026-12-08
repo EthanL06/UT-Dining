@@ -7,7 +7,7 @@ import {
   type YearAlign,
   type YearBlock,
   type YearCard,
-} from '@ut-dining/core';
+} from '@ut-dining/core/year-in-food';
 import type { CSSProperties } from 'react';
 
 const WIDTH = 360;

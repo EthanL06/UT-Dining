@@ -5,7 +5,8 @@
   "description": "Pure UT Dining domain logic shared by the app, the dashboard and the website: service hours, open/closed status, Central-time dates, payment methods",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./year-in-food": "./src/year-in-food.ts"
   },
   "scripts": {
     "typecheck": "node ../../node_modules/tsgo/bin/tsc --noEmit",

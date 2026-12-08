@@ -4,7 +4,7 @@ import {
   YEAR_IN_FOOD_COLORS,
   type YearCard,
   yearScaleFor,
-} from '@ut-dining/core';
+} from '@ut-dining/core/year-in-food';
 import { useRouter } from 'expo-router';
 import { Info, Share, X } from 'lucide-react-native';
 import { useCallback, useEffect, useReducer } from 'react';

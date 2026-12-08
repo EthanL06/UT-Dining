@@ -1,4 +1,4 @@
-import { YEAR_IN_FOOD_COLORS } from '@ut-dining/core';
+import { YEAR_IN_FOOD_COLORS } from '@ut-dining/core/year-in-food';
 import type { LucideIcon } from 'lucide-react-native';
 import { isValidElement, type ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';

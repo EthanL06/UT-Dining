@@ -1,4 +1,4 @@
-import type { YearReveal } from '@ut-dining/core';
+import type { YearReveal } from '@ut-dining/core/year-in-food';
 import { type ReactNode, useEffect } from 'react';
 import { type TextStyle, View } from 'react-native';
 import Reanimated, {

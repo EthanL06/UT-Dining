@@ -1,4 +1,5 @@
-import { readFeatureSwitches, YEAR_IN_FOOD_YEAR, yourYear } from '@ut-dining/core';
+import { readFeatureSwitches } from '@ut-dining/core';
+import { YEAR_IN_FOOD_YEAR, yourYear } from '@ut-dining/core/year-in-food';
 import { useMemo } from 'react';
 import { useMealPlanStore } from '~/store/useMealPlanStore';
 import { useForcedSkeletons } from '~/store/useQaSkeletonStore';

@@ -3,7 +3,7 @@ import {
   YEAR_IN_FOOD_COLORS,
   YEAR_SCALE_COMPACT,
   type YearCard,
-} from '@ut-dining/core';
+} from '@ut-dining/core/year-in-food';
 import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 import { Text } from '~/components/ui/Text';

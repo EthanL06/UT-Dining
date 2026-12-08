@@ -1,4 +1,4 @@
-import { storyCards, type YearCard, type YourYear } from '@ut-dining/core';
+import { storyCards, type YearCard, type YourYear } from '@ut-dining/core/year-in-food';
 
 export type SwitchState = 'loading' | 'on' | 'off';
 

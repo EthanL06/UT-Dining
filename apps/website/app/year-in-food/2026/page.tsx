@@ -1,4 +1,4 @@
-import { PUBLIC_YEAR_CARDS, YEAR_IN_FOOD_YEAR } from '@ut-dining/core';
+import { PUBLIC_YEAR_CARDS, YEAR_IN_FOOD_YEAR } from '@ut-dining/core/year-in-food';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppStoreButton } from '@/components/AppStoreButton';

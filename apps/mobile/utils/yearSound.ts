@@ -1,4 +1,4 @@
-import type { YearCardId } from '@ut-dining/core';
+import type { YearCardId } from '@ut-dining/core/year-in-food';
 
 export type YearSound = {
   cardShown: (card: YearCardId) => void;

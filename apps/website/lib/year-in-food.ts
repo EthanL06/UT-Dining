@@ -4,7 +4,7 @@ import {
   type YearCard,
   type YearCardId,
   yearCard,
-} from '@ut-dining/core';
+} from '@ut-dining/core/year-in-food';
 import { getPost } from '@/lib/blog/posts';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 
