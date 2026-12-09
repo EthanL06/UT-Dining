@@ -1,0 +1,42 @@
+name: iOS build tools
+description: Node, pnpm dependencies, eas-cli, fastlane and CocoaPods for scripts/ci/ios-build.sh on a GitHub macOS runner.
+
+inputs:
+  eas-cli-version:
+    description: eas-cli version to install
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+
+    - shell: bash
+      run: pnpm install --frozen-lockfile --filter @ut-dining/mobile...
+
+    - name: Restore eas-cli
+      id: eas-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.eas-cli
+        key: eas-cli-${{ runner.os }}-${{ inputs.eas-cli-version }}-${{ hashFiles('.node-version') }}
+
+    - name: Install eas-cli
+      if: steps.eas-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.eas-cli-version }}
+      run: npm install --prefix ~/.eas-cli --no-audit --no-fund "eas-cli@$VERSION"
+
+    - name: Put eas, fastlane and CocoaPods on the path
+      shell: bash
+      run: |
+        echo "$HOME/.eas-cli/node_modules/.bin" >> "$GITHUB_PATH"
+        command -v fastlane >/dev/null || brew install fastlane
+        command -v pod >/dev/null || brew install cocoapods
+        xcodebuild -version

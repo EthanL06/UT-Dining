@@ -12,3 +12,20 @@ export const isNewerVersion = (currentVersion: string, candidateVersion: string)
 
   return false;
 };
+
+const minorRelease = (version: string) => {
+  const [major = '0', minor = '0'] = version.split('.');
+  return `${major}.${minor}.0`;
+};
+
+export const whatsNewVersion = (
+  currentVersion: string,
+  lastSeenVersion: string | null,
+  entryVersions: readonly string[],
+): string | null => {
+  if (entryVersions.includes(currentVersion)) return currentVersion;
+  const release = minorRelease(currentVersion);
+  if (release === currentVersion || !entryVersions.includes(release)) return null;
+  if (lastSeenVersion && !isNewerVersion(lastSeenVersion, release)) return null;
+  return release;
+};

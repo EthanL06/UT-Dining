@@ -5,7 +5,6 @@ import { analytics as posthog } from '~/services/analytics/posthog';
 import { APP_STORE_URL, fetchAppStoreRelease } from '~/services/appStore/appStore';
 import { getAppInformation } from '~/services/database/database';
 import {
-  getChangelogEntry,
   refreshChangelog,
   useChangelogPromptStore,
   useChangelogStore,
@@ -13,7 +12,7 @@ import {
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { isDevVariant } from '~/utils/appVariant';
 import { log } from '~/utils/log';
-import { isNewerVersion } from '~/utils/version';
+import { isNewerVersion, whatsNewVersion } from '~/utils/version';
 import { useDatabase } from './useDatabase';
 
 const PRODUCTION_BUNDLE_ID = 'com.ethanl06.ut-dining';
@@ -93,14 +92,16 @@ export const useVersionCheck = () => {
       return;
     }
 
-    if (!getChangelogEntry(currentVersion)) {
+    const versions = useChangelogStore.getState().entries.map((entry) => entry.version);
+    const version = whatsNewVersion(currentVersion, lastSeenVersion, versions);
+    if (!version) {
       if (changelogLoaded) markVersionSeen(currentVersion);
       return;
     }
 
     if (useChangelogPromptStore.getState().prompt) return;
 
-    useChangelogPromptStore.getState().showPrompt({ kind: 'whats-new', version: currentVersion });
+    useChangelogPromptStore.getState().showPrompt({ kind: 'whats-new', version });
   }, []);
 
   useEffect(() => {
