@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { VoteButton } from '~/components/ratings/VoteButton';
 import { CloseButton } from '~/components/ui/IconButton';
 import { withSectionBoundary } from '~/components/ui/SectionBoundary';
+import { RowSeparator } from '~/components/ui/Separator';
 import { Text } from '~/components/ui/Text';
 import { rateDish } from '~/services/ratings/ratings';
 import { useDishVote } from '~/store/useDishVotesStore';
@@ -11,7 +12,6 @@ import type { CheckinFood, MealCheckin } from '~/utils/mealCheckin';
 import { useTheme } from '~/utils/theme';
 
 const CheckinRow = ({ food, isFirst }: { food: CheckinFood; isFirst: boolean }) => {
-  const theme = useTheme();
   const vote = useDishVote(food.locationName, food.name);
   const onVote = (value: DishVote) => {
     haptics.selection();
@@ -19,18 +19,7 @@ const CheckinRow = ({ food, isFirst }: { food: CheckinFood; isFirst: boolean }) 
   };
   return (
     <View className="min-h-14 flex-row items-center gap-x-2 py-2 pr-3 pl-4">
-      {!isFirst && (
-        <View
-          style={{
-            position: 'absolute',
-            top: 0,
-            right: 0,
-            left: 16,
-            height: 0.5,
-            backgroundColor: theme.separator,
-          }}
-        />
-      )}
+      {!isFirst && <RowSeparator />}
       <View className="flex-1">
         <Text variant="callout" numberOfLines={2}>
           {food.name}

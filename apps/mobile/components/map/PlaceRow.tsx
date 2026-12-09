@@ -1,5 +1,6 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
+import { RowSeparator } from '~/components/ui/Separator';
 import { Text } from '~/components/ui/Text';
 import { type Place, walkLabel } from '~/utils/mapPlaces';
 import { useTheme } from '~/utils/theme';
@@ -45,18 +46,7 @@ export const SheetRow = ({
           className="min-h-[58px] flex-row items-center gap-x-3 px-4 py-2.5"
           style={{ backgroundColor: pressed ? theme.fill : 'transparent' }}
         >
-          {!isFirst && (
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                left: 64,
-                height: 0.5,
-                backgroundColor: theme.separator,
-              }}
-            />
-          )}
+          {!isFirst && <RowSeparator inset={64} />}
           <PlaceIcon type={type} Icon={Icon} color={iconColor} />
           <View className="flex-1">
             <Text variant="callout" numberOfLines={1}>

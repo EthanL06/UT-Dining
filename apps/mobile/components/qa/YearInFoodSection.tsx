@@ -1,9 +1,9 @@
 import { Sparkles } from 'lucide-react-native';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { Switch } from '~/components/ui/Switch';
 import { useQaYearInFoodStore } from '~/store/useQaYearInFoodStore';
 import { haptics } from '~/utils/haptics';
-import { COLORS, ROW_INSET } from './shared';
+import { COLORS } from './shared';
 
 export const YearInFoodSection = () => {
   const preview = useQaYearInFoodStore((state) => state.preview);
@@ -14,10 +14,10 @@ export const YearInFoodSection = () => {
       header="Year in Food"
       footer="Shows the Year in Food card on Home on this phone, even while the Year in Food switch is off."
     >
-      <GroupedRow
+      <IconRow
         isFirst
-        separatorInset={ROW_INSET}
-        leading={<IconSquare Icon={Sparkles} color={COLORS.orange} />}
+        Icon={Sparkles}
+        color={COLORS.orange}
         title="Preview Year in Food"
         trailing={
           <Switch
