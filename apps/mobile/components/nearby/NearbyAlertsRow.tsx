@@ -1,5 +1,5 @@
 import { MapPinned } from 'lucide-react-native';
-import { GroupedRow, IconSquare } from '~/components/ui/Grouped';
+import { IconRow } from '~/components/ui/Grouped';
 import { Switch } from '~/components/ui/Switch';
 import { showNearbyPermissionAlert, useNearbyAlerts } from '~/hooks/useNearbyAlerts';
 import type { NearbyAlertsView } from '~/utils/nearbyAlerts';
@@ -34,11 +34,12 @@ export const NearbyAlertsRow = ({
   const needsPermission = view.kind === 'needs_location' || view.kind === 'needs_notifications';
 
   return (
-    <GroupedRow
+    <IconRow
       testID="nearby-alerts-row"
       isFirst={isFirst}
       separatorInset={separatorInset}
-      leading={<IconSquare Icon={MapPinned} color={NEARBY_COLOR} />}
+      Icon={MapPinned}
+      color={NEARBY_COLOR}
       title="Nearby Menus"
       subtitle={subtitleFor(view, muted)}
       multilineSubtitle

@@ -2,6 +2,7 @@ import { type DishRatingView, ratingCount } from '@ut-dining/core';
 import { Flame, ThumbsUp } from 'lucide-react-native';
 import { View } from 'react-native';
 import { withSectionBoundary } from '~/components/ui/SectionBoundary';
+import { Divider } from '~/components/ui/Separator';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
@@ -29,10 +30,7 @@ const CaloriesCardContent = ({
         </View>
         {rating.kind === 'scored' ? (
           <>
-            <View
-              className="mx-4 my-0.5 self-stretch"
-              style={{ width: 0.5, backgroundColor: theme.separator }}
-            />
+            <Divider vertical className="mx-4 my-0.5 self-stretch" />
             <View
               className="flex-1"
               testID="food-rating-score"

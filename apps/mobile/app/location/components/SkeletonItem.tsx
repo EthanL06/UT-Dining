@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import type { RowPosition } from '~/components/FoodComponent';
+import { RowSeparator } from '~/components/ui/Separator';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import { useTheme } from '~/utils/theme';
 
@@ -36,18 +37,7 @@ const SkeletonItem = React.memo(
           borderBottomRightRadius: bottom ? RADIUS : 0,
         }}
       >
-        {!top && (
-          <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              right: 0,
-              left: 16,
-              height: 0.5,
-              backgroundColor: theme.separator,
-            }}
-          />
-        )}
+        {!top && <RowSeparator />}
         <SkeletonPulse announce={false}>
           <View className="gap-y-2">
             {bar('62%', 14)}

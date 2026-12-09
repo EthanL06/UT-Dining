@@ -11,6 +11,7 @@ type Rule =
   | 'weekday-array'
   | 'hand-rolled-loading'
   | 'hand-built-search-field'
+  | 'hand-built-separator'
   | 'dashboard-empty-state';
 
 interface Finding {
@@ -39,6 +40,8 @@ const MESSAGES: Record<Rule, string> = {
     'spinner or hand-rolled pulse. Loading is a skeleton: SkeletonPulse and SkeletonBar from ~/components/ui/Skeleton, or a Button with loading',
   'hand-built-search-field':
     'search icon next to a TextInput. Use SearchField from ~/components/ui/SearchField',
+  'hand-built-separator':
+    "hand-built separator line. Use RowSeparator (a row's top hairline) or Divider from ~/components/ui/Separator",
   'dashboard-empty-state':
     'hand-written empty message. Use EmptyState from components/dashboard/empty-state',
 };
@@ -196,6 +199,14 @@ const checkFile = (file: string): Finding[] => {
             ['withRepeat', 'Animated.loop'].includes(node.expression.getText(source))))
       ) {
         add(node, 'hand-rolled-loading');
+      }
+      if (
+        RN_STYLE_FILE.test(file) &&
+        ts.isPropertyAssignment(node) &&
+        propertyName(node.name) === 'backgroundColor' &&
+        node.initializer.getText(source) === 'theme.separator'
+      ) {
+        add(node, 'hand-built-separator');
       }
       if (
         file.startsWith('apps/dashboard/') &&

@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { RowSeparator } from '~/components/ui/Separator';
 import { SkeletonPulse } from '~/components/ui/Skeleton';
 import { useTheme } from '~/utils/theme';
 
@@ -15,18 +16,7 @@ export const SkeletonRows = ({ count = 5, testID }: { count?: number; testID?: s
       <SkeletonPulse label="Loading places">
         {TITLE_WIDTHS.slice(0, count).map((width, index) => (
           <View key={width} className="min-h-[58px] flex-row items-center gap-x-3 px-4 py-2.5">
-            {index > 0 && (
-              <View
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                  left: 64,
-                  height: 0.5,
-                  backgroundColor: theme.separator,
-                }}
-              />
-            )}
+            {index > 0 && <RowSeparator inset={64} />}
             <View className="size-9 rounded-[10px]" style={{ backgroundColor: theme.fill }} />
             <View className="flex-1 gap-y-2">
               <View className="h-3.5 rounded-full" style={{ width, backgroundColor: theme.fill }} />
