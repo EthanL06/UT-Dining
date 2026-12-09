@@ -1,8 +1,9 @@
 import { formatCentralDateKey } from '@ut-dining/core';
-import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { AdminError, AdminLoading } from '~/components/admin/AdminStates';
 import { RunsSection } from '~/components/admin/RunsSection';
+import { Button } from '~/components/ui/Button';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
 import { Text } from '~/components/ui/Text';
 import { useAdminHealth, useRefreshHall } from '~/hooks/useAdmin';
@@ -33,7 +34,7 @@ const HallRow = ({
   busy: boolean;
   onRefresh: () => void;
 }) => {
-  const theme = useTheme();
+  const _theme = useTheme();
   const through = hall.latestMenuDate
     ? `Menus through ${formatCentralDateKey(hall.latestMenuDate, { month: 'short', day: 'numeric' })}`
     : 'No menus yet';
@@ -44,18 +45,14 @@ const HallRow = ({
       title={hall.name}
       subtitle={`Updated ${formatAgo(hall.lastMenuWrite).toLowerCase()} · ${through}`}
       trailing={
-        <Pressable
-          accessibilityRole="button"
+        <Button
           testID={`admin-refresh-${hall.name}`}
+          label="Refresh"
+          size="sm"
+          variant="tinted"
           disabled={busy}
           onPress={onRefresh}
-          className="min-w-[84px] items-center rounded-full px-3 py-1.5"
-          style={{ backgroundColor: theme.tintSoft, opacity: busy ? 0.5 : 1 }}
-        >
-          <Text variant="subheadline" emphasized tone="tint">
-            Refresh
-          </Text>
-        </Pressable>
+        />
       }
     />
   );
@@ -123,8 +120,7 @@ const MenusScreen = () => {
                   ))}
                 </GroupedSection>
                 {active && (
-                  <View className="mb-5 flex-row items-center justify-center gap-x-2">
-                    <ActivityIndicator />
+                  <View className="mb-5 items-center">
                     <Text variant="footnote" tone="secondary">
                       Getting menus from UT…
                     </Text>
