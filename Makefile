@@ -141,6 +141,7 @@ help:
 	'                  PR=<n> ARGS="--no-update --no-wait --timeout 40"' \
 	'  pr-setup        Attribution lines, assignee and review request, labels, inline images.' \
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
+	'  vault           Vault secrets the scheduled jobs read: which the dev project lacks. ARGS="--apply" fills them, "--prod" reads prod names' \
 	'  update-prs      Merge staging into open PRs that share files with the latest staging change. ARGS="--all --dry-run"' \
 	'  ota-check       Follow the staging OTA update for a merge until it is live. PR=<merged n> or ARGS="--sha <sha>"' \
 	'  ota-sourcemaps  Upload an OTA update'"'"'s source maps to PostHog error tracking. DIST=<dir> (default apps/mobile/dist)' \
@@ -394,7 +395,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts digest pr-ready pr-setup update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover
+.PHONY: status alerts digest pr-ready pr-setup vault update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -407,6 +408,9 @@ digest:
 
 pr-ready:
 	@$(OPS)/pr-ready.ts $(PR) $(ARGS)
+
+vault:
+	@$(OPS)/vault.ts $(ARGS)
 
 pr-setup:
 	@$(OPS)/pr-setup.ts $(PR) $(if $(THREAD),--thread "$(THREAD)") $(foreach label,$(LABELS),--label "$(label)") $(if $(IMAGES),--images "$(IMAGES)") $(ARGS)
