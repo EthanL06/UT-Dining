@@ -1,5 +1,6 @@
+import { type CrowdSettings, DEFAULT_CROWD_SETTINGS } from './crowd-settings.ts';
+
 export type CrowdLevel = 1 | 2 | 3;
-export type CrowdComparison = 'quieter' | 'usual' | 'busier';
 export type LineMinutes = 0 | 5 | 10 | 15;
 
 export interface CrowdReport {
@@ -24,9 +25,8 @@ export type CrowdNow =
       count: number;
       newestMinutes: number;
       lineMinutes: LineMinutes | null;
-      compared: CrowdComparison | null;
     }
-  | { kind: 'activity'; level: CrowdLevel; compared: CrowdComparison | null };
+  | { kind: 'activity'; level: CrowdLevel };
 
 export interface CurveRow {
   weekday: number;
@@ -41,9 +41,6 @@ export interface PopularHour {
 
 export type PopularTimes = { kind: 'empty' } | { kind: 'ready'; days: PopularHour[][] };
 
-export const REPORT_WINDOW_SECONDS = 20 * 60;
-export const MIN_PEAK_SESSIONS = 8;
-export const MIN_USUAL_SESSIONS = 4;
 export const FIRST_HOUR = 6;
 export const LAST_HOUR = 23;
 export const LINE_CHOICES: readonly LineMinutes[] = [0, 5, 10, 15];
@@ -53,13 +50,17 @@ const isLevel = (value: unknown): value is CrowdLevel => value === 1 || value ==
 const isLine = (value: unknown): value is LineMinutes =>
   value === 0 || value === 5 || value === 10 || value === 15;
 
-export const parseCrowdReports = (value: unknown): CrowdReport[] => {
+export const parseCrowdReports = (
+  value: unknown,
+  settings: CrowdSettings = DEFAULT_CROWD_SETTINGS,
+): CrowdReport[] => {
+  const windowSeconds = settings.report_window_minutes * 60;
   if (!Array.isArray(value)) return [];
   const reports: CrowdReport[] = [];
   for (const item of value) {
     if (!item || typeof item !== 'object') continue;
     const { level, line, age } = item as { level?: unknown; line?: unknown; age?: unknown };
-    if (!isLevel(level) || typeof age !== 'number' || age < 0 || age >= REPORT_WINDOW_SECONDS) {
+    if (!isLevel(level) || typeof age !== 'number' || age < 0 || age >= windowSeconds) {
       continue;
     }
     reports.push({ level, line: isLine(line) ? line : null, ageSeconds: age });
@@ -67,54 +68,53 @@ export const parseCrowdReports = (value: unknown): CrowdReport[] => {
   return reports;
 };
 
-const clampLevel = (value: number): CrowdLevel => (value < 1.5 ? 1 : value < 2.5 ? 2 : 3);
+const reportLevel = (value: number, settings: CrowdSettings): CrowdLevel =>
+  value < settings.report_busy_from ? 1 : value < settings.report_packed_from ? 2 : 3;
 
 const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor((sorted.length - 1) / 2)];
 };
 
-export const compareToUsual = (recent: number, usual: number | null): CrowdComparison | null => {
-  if (usual === null || usual < MIN_USUAL_SESSIONS) return null;
-  const ratio = recent / usual;
-  if (ratio > 1.4) return 'busier';
-  if (ratio < 0.6) return 'quieter';
-  return 'usual';
-};
-
-export const activityLevel = (recent: number, peak: number): CrowdLevel | null => {
-  if (peak < MIN_PEAK_SESSIONS) return null;
+export const activityLevel = (
+  recent: number,
+  peak: number,
+  settings: CrowdSettings = DEFAULT_CROWD_SETTINGS,
+): CrowdLevel | null => {
+  if (peak < settings.min_peak_sessions) return null;
   const ratio = recent / peak;
-  if (ratio < 0.3) return 1;
-  if (ratio < 0.65) return 2;
+  if (ratio < settings.busy_from) return 1;
+  if (ratio < settings.packed_from) return 2;
   return 3;
 };
 
-export const crowdNow = (row: CrowdNowRow | null | undefined): CrowdNow => {
+export const crowdNow = (
+  row: CrowdNowRow | null | undefined,
+  settings: CrowdSettings = DEFAULT_CROWD_SETTINGS,
+): CrowdNow => {
   if (!row) return { kind: 'unknown' };
-  const compared = compareToUsual(row.recent, row.usual);
-  const reports = parseCrowdReports(row.reports);
+  const reports = parseCrowdReports(row.reports, settings);
+  const windowSeconds = settings.report_window_minutes * 60;
   if (reports.length > 0) {
     let weighted = 0;
     let weights = 0;
     for (const report of reports) {
-      const weight = Math.max(0.2, 1 - report.ageSeconds / REPORT_WINDOW_SECONDS);
+      const weight = Math.max(0.2, 1 - report.ageSeconds / windowSeconds);
       weighted += report.level * weight;
       weights += weight;
     }
     const lines = reports.flatMap((report) => (report.line === null ? [] : [report.line]));
     return {
       kind: 'reports',
-      level: clampLevel(weighted / weights),
+      level: reportLevel(weighted / weights, settings),
       count: reports.length,
       newestMinutes: Math.floor(Math.min(...reports.map((report) => report.ageSeconds)) / 60),
       lineMinutes: lines.length > 0 ? (median(lines) as LineMinutes) : null,
-      compared,
     };
   }
-  const level = activityLevel(row.recent, row.peak);
+  const level = activityLevel(row.recent, row.peak, settings);
   if (level === null) return { kind: 'unknown' };
-  return { kind: 'activity', level, compared };
+  return { kind: 'activity', level };
 };
 
 export const crowdLevelLabel = (level: CrowdLevel): string => {
@@ -154,7 +154,10 @@ export const lineChoiceLabel = (minutes: LineMinutes): string => {
   }
 };
 
-export const popularTimes = (rows: readonly CurveRow[]): PopularTimes => {
+export const popularTimes = (
+  rows: readonly CurveRow[],
+  settings: CrowdSettings = DEFAULT_CROWD_SETTINGS,
+): PopularTimes => {
   const days = Array.from({ length: 7 }, () => new Array<number>(24).fill(0));
   for (const row of rows) {
     if (row.weekday < 0 || row.weekday > 6 || row.slot < 0 || row.slot > 95) continue;
@@ -164,7 +167,7 @@ export const popularTimes = (rows: readonly CurveRow[]): PopularTimes => {
   for (const day of days) {
     for (let hour = FIRST_HOUR; hour <= LAST_HOUR; hour++) max = Math.max(max, day[hour]);
   }
-  if (max < MIN_PEAK_SESSIONS) return { kind: 'empty' };
+  if (max < settings.min_peak_sessions) return { kind: 'empty' };
   return {
     kind: 'ready',
     days: days.map((day) =>
