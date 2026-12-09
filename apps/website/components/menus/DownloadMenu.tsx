@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Segmented } from '@/components/ui/Segmented';
 import type { Place } from '@/lib/menus';
+import { Button } from '../ui/Button';
+import { IconButton } from '../ui/IconButton';
 import { type DownloadFormat, downloadText, FORMAT_OPTIONS } from './format';
 import { usePopover } from './usePopover';
 
@@ -81,12 +83,13 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
 
   return (
     <div ref={box} className="relative">
-      <button
-        type="button"
-        aria-label="Download this menu"
+      <IconButton
+        label="Download this menu"
+        tone="tile"
+        size="lg"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="press bg-tile aria-expanded:bg-ink aria-expanded:text-bg flex size-11 items-center justify-center rounded-full"
+        className="aria-expanded:bg-ink aria-expanded:text-bg"
       >
         {saved ? (
           <Check
@@ -99,7 +102,7 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
         ) : (
           <Download key="download" size={18} aria-hidden />
         )}
-      </button>
+      </IconButton>
       <span role="status" className="sr-only">
         {saved ? 'Downloaded' : ''}
       </span>
@@ -140,14 +143,14 @@ export function DownloadMenu({ day, place, meal, places, dayText }: Props) {
               value={format}
               onChange={setFormat}
             />
-            <button
-              type="button"
+            <Button
               disabled={!chosen}
               onClick={save}
-              className="press bg-accent flex h-10.5 flex-1 items-center justify-center rounded-full font-semibold text-white disabled:opacity-40"
+              size="pill"
+              className="h-10.5 flex-1 justify-center disabled:opacity-40"
             >
               Download
-            </button>
+            </Button>
           </div>
           <Link
             href="/data/"

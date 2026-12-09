@@ -12,7 +12,7 @@ import { FoodSkeleton } from '~/components/food/FoodSkeleton';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
 import { EmptyState } from '~/components/ui/EmptyState';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedRow, GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { CloseButton, IconButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
@@ -292,11 +292,12 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
               </GroupedSection>
 
               <GroupedSection>
-                <GroupedRow
+                <IconRow
                   isFirst
                   testID="report-dish-row"
                   separatorInset={58}
-                  leading={<IconSquare Icon={Flag} color={theme.tint} />}
+                  Icon={Flag}
+                  color={theme.tint}
                   title="Report Wrong Info"
                   showChevron
                   onPress={() => {

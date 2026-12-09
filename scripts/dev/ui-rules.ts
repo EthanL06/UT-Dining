@@ -1,14 +1,18 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import ts from 'typescript';
+import { COPY_MESSAGES, type CopyRule, copyFindings } from './ui-copy-rules.ts';
 
 type Rule =
+  | CopyRule
   | 'color-literal'
   | 'spacing-literal'
   | 'static-inline-style'
   | 'icon-button-label'
   | 'locale-time'
-  | 'weekday-array';
+  | 'weekday-array'
+  | 'hand-built-separator'
+  | 'dashboard-empty-state';
 
 interface Finding {
   file: string;
@@ -21,6 +25,7 @@ type Baseline = Record<string, Partial<Record<Rule, number>>>;
 const BASELINE_PATH = 'scripts/dev/ui-rules-baseline.json';
 
 const MESSAGES: Record<Rule, string> = {
+  ...COPY_MESSAGES,
   'color-literal':
     'raw color. Use a theme token (useTheme in the app, a CSS variable or Tailwind token on the web) or BRAND_COLORS from @ut-dining/core',
   'spacing-literal':
@@ -32,6 +37,10 @@ const MESSAGES: Record<Rule, string> = {
   'locale-time': 'toLocaleTimeString. Use formatCentral or formatHhmm from @ut-dining/core',
   'weekday-array':
     'hardcoded weekday names. Use the weekday helpers in @ut-dining/core (toCentralTime, formatCentral)',
+  'hand-built-separator':
+    "hand-built separator line. Use RowSeparator (a row's top hairline) or Divider from ~/components/ui/Separator",
+  'dashboard-empty-state':
+    'hand-written empty message. Use EmptyState from components/dashboard/empty-state',
 };
 
 const UI_FILE =
@@ -163,6 +172,7 @@ const checkFile = (file: string): Finding[] => {
 
   const visit = (node: ts.Node) => {
     if (ui) {
+      copyFindings(file, node, add);
       if (
         (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
         COLOR.test(node.text.trim()) &&
@@ -178,6 +188,22 @@ const checkFile = (file: string): Finding[] => {
         node.initializer.text !== '0'
       ) {
         add(node, 'spacing-literal');
+      }
+      if (
+        RN_STYLE_FILE.test(file) &&
+        ts.isPropertyAssignment(node) &&
+        propertyName(node.name) === 'backgroundColor' &&
+        node.initializer.getText(source) === 'theme.separator'
+      ) {
+        add(node, 'hand-built-separator');
+      }
+      if (
+        file.startsWith('apps/dashboard/') &&
+        !file.endsWith('components/dashboard/empty-state.tsx') &&
+        ts.isJsxText(node) &&
+        /^No\b[^.]*\byet\b/.test(node.text.trim())
+      ) {
+        add(node, 'dashboard-empty-state');
       }
       if (
         ts.isJsxAttribute(node) &&

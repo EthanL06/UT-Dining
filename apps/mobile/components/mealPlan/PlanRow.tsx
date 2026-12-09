@@ -9,6 +9,7 @@ import { CountUpText } from '~/components/motion/CountUpText';
 import { RollingNumber } from '~/components/motion/RollingNumber';
 import { Image } from '~/components/ui/Image';
 import { PressableScale } from '~/components/ui/PressableScale';
+import { Divider, RowSeparator } from '~/components/ui/Separator';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useAllergenConflict } from '~/hooks/useAllergenConflict';
@@ -113,18 +114,7 @@ export const PlanRow = ({
                   className="min-h-[64px] flex-row items-center gap-x-3 px-4 py-2.5"
                   style={{ backgroundColor: pressed ? theme.fill : theme.card }}
                 >
-                  {!isFirst && (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        right: 0,
-                        left: 16,
-                        height: 0.5,
-                        backgroundColor: theme.separator,
-                      }}
-                    />
-                  )}
+                  {!isFirst && <RowSeparator />}
                   <View className="flex-1">
                     <Text variant="callout" numberOfLines={2}>
                       {item.name}
@@ -213,7 +203,7 @@ export const PlanRow = ({
           >
             <Minus size={16} color={theme.label} />
           </PressableScale>
-          <View style={{ width: 1, height: 18, backgroundColor: theme.separator }} />
+          <Divider vertical thickness={1} length={18} />
           <RollingNumber
             value={quantity}
             variant="subheadline"
@@ -221,7 +211,7 @@ export const PlanRow = ({
             testID="meal-plan-quantity"
             style={{ minWidth: 30, textAlign: 'center' }}
           />
-          <View style={{ width: 1, height: 18, backgroundColor: theme.separator }} />
+          <Divider vertical thickness={1} length={18} />
           <PressableScale
             testID="meal-plan-increment"
             accessibilityRole="button"

@@ -17,8 +17,8 @@ export const CrowdChip = ({
   isOpen: boolean;
 }) => {
   const theme = useTheme();
-  const { enabled, rows } = useCrowdNow();
-  const view = crowdChipView({ enabled, isOpen, locationId, rows });
+  const { enabled, crowd } = useCrowdNow();
+  const view = crowdChipView({ enabled, isOpen, locationId, crowd });
 
   switch (view.kind) {
     case 'hidden':

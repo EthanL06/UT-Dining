@@ -6,6 +6,7 @@ import { dishLinkMessage, type LinkedDish, linkedLine } from '@ut-dining/core';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { unlinkDish } from '@/app/(private)/dashboard/ratings/action';
+import { EmptyState } from '@/components/dashboard/empty-state';
 
 export function LinkedDishes({ dishes }: { dishes: LinkedDish[] }) {
   const router = useRouter();
@@ -29,11 +30,7 @@ export function LinkedDishes({ dishes }: { dishes: LinkedDish[] }) {
   };
 
   if (dishes.length === 0) {
-    return (
-      <Text fz="sm" c="dimmed">
-        No linked names yet.
-      </Text>
-    );
+    return <EmptyState title="No linked names yet." />;
   }
 
   return (

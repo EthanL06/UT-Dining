@@ -23,6 +23,7 @@ import {
   VERSIONS_FOOTER,
   versionShares,
 } from '@ut-dining/core';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import {
   CountCard,
   DailyChart,
@@ -58,12 +59,10 @@ function ReadyUsers({ data }: { data: ReadyAppUsers }) {
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
         <UsersCard
           title="People each day"
-          footer="Expo's days end at 6:00 PM Central. Today shows once it ends."
+          footer="Expo's days end at 06:00 PM Central. Today shows once it ends."
         >
           {data.daily.length === 0 ? (
-            <Text fz="sm" c="dimmed">
-              No days to show yet.
-            </Text>
+            <EmptyState title="No days to show yet." />
           ) : (
             <DailyChart days={data.daily} />
           )}
