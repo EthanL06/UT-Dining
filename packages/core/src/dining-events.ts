@@ -101,6 +101,8 @@ export const upcomingEventOccurrences = (
     );
 };
 
+export const eventAnchor = (key: string): string => key.replace(':', '-');
+
 export const isEventLive = (item: EventOccurrence, now: Date = new Date()): boolean =>
   item.startsAt <= now.getTime() && now.getTime() < item.endsAt;
 
@@ -164,18 +166,28 @@ export const eventsOnDate = (
       item.date === date && (locationId == null || item.event.location_ids.includes(locationId)),
   );
 
+const stripParentheses = (value: string) => {
+  let depth = 0;
+  let result = '';
+  for (const char of value) {
+    if (char === '(') depth += 1;
+    else if (char === ')' && depth > 0) {
+      depth -= 1;
+      result += ' ';
+    } else if (depth === 0) result += char;
+  }
+  return result;
+};
+
 const normalizePlace = (value: string) =>
-  value
+  stripParentheses(value)
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[‘’]/g, "'")
-    .replace(/\([^)]*\)/g, ' ')
     .toLowerCase()
     .replace(/[^a-z0-9', ]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const matchEventLocations = (
   text: string | null,
@@ -189,8 +201,8 @@ export const matchEventLocations = (
       const short = name.endsWith(' dining') ? name.slice(0, -' dining'.length) : null;
       const found = [name, short]
         .filter((candidate): candidate is string => !!candidate)
-        .map((candidate) => new RegExp(`[ ]${escapeRegExp(candidate)}[ ]`).exec(haystack)?.index)
-        .filter((index): index is number => index !== undefined);
+        .map((candidate) => haystack.indexOf(` ${candidate} `))
+        .filter((index) => index >= 0);
       return { id: location.id, at: found.length > 0 ? Math.min(...found) : -1 };
     })
     .filter((match) => match.at >= 0)

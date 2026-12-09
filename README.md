@@ -77,7 +77,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Liquid Glass**: The tab bar, map controls and buttons use the iOS 26 Liquid Glass look, with native large titles and smooth zoom transitions into places and dishes.
 - **Widgets and Live Activities**: Home and Lock Screen widgets for what's open, the current meal and your favorites, and a closing-time countdown on the Lock Screen and in the Dynamic Island.
 - **Quick actions**: Press and hold the app icon to jump to Favorites, the Map or the halls you favorite most.
-- **Share**: Send a dish, menu or place as a card or a link that opens in the app.
+- **Share**: Send a dish, menu, place or event as a card or a link that opens in the app or on the website.
 - **Year in Food**: Each December, a story of the year at the dining halls in big numbers, from the busiest hour of the week to dishes served only once, with a card for your own favorites and meal plan. Share any card to Instagram or TikTok as a story image. Turn on sound, or press a volume button, for a different progressive house track on every card.
 - **Report wrong info**: Tell us when hours, a menu or a dish look wrong.
 - **Works offline**: Menus you've already loaded open instantly, even with no signal, and stay put if a refresh fails.

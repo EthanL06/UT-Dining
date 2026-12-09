@@ -3,25 +3,28 @@ import {
   type EventOccurrence,
   eventDayLabel,
   formatEventStatus,
+  formatEventTimes,
   toCentralTime,
 } from '@ut-dining/core';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { CalendarDays, CalendarPlus } from 'lucide-react-native';
+import { CalendarDays, CalendarPlus, Share } from 'lucide-react-native';
 import { Linking, View } from 'react-native';
+import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
 import { CrowdBars } from '~/components/crowd/CrowdBars';
 import { SheetHeader, SheetTextButton } from '~/components/sheets/SheetParts';
 import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
-import { CloseButton } from '~/components/ui/IconButton';
+import { CloseButton, IconButton } from '~/components/ui/IconButton';
 import { Image } from '~/components/ui/Image';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import { Text } from '~/components/ui/Text';
 import { useCrowdNow } from '~/hooks/useCrowd';
 import { useDiningEvents } from '~/hooks/useDiningEvents';
 import { type EventPlace, useEventPlaces } from '~/hooks/useEventPlaces';
+import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import { useNow } from '~/hooks/useNow';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { findCrowdRow, homeCrowdLevel } from '~/utils/crowdView';
@@ -29,6 +32,7 @@ import { eventSheetView } from '~/utils/eventsView';
 import { haptics } from '~/utils/haptics';
 import { useLocationName } from '~/utils/locations';
 import { log } from '~/utils/log';
+import { eventShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 
 const PHOTO_HEIGHT = 200;
@@ -110,6 +114,7 @@ const moreDetails = (url: string) => {
 
 const Ready = ({ item, now }: { item: EventOccurrence; now: Date }) => {
   const theme = useTheme();
+  const sharingOn = useFeatureEnabled('sharing');
   const places = useEventPlaces();
   const matched = item.event.location_ids.flatMap((id) =>
     places.filter((place) => place.id === id),
@@ -120,7 +125,33 @@ const Ready = ({ item, now }: { item: EventOccurrence; now: Date }) => {
   return (
     <View style={{ backgroundColor: theme.sheet }}>
       <Photo item={item} />
-      <View className="absolute top-4 right-4">
+      <View className="absolute top-4 right-4 flex-row gap-x-2">
+        {sharingOn && (
+          <IconButton
+            icon={Share}
+            testID="event-share-button"
+            accessibilityLabel="Share"
+            size="lg"
+            surface="glass"
+            overImage={hasPhoto}
+            iconSize={19}
+            onPress={() => {
+              void SheetManager.show('share', {
+                context: 'event',
+                payload: {
+                  content: eventShareContent({
+                    key: item.key,
+                    title: item.event.title,
+                    day: eventDayLabel(item.date, today),
+                    times: formatEventTimes(item.times),
+                    place:
+                      matched.map((place) => place.name).join(', ') || item.event.location_text,
+                  }),
+                },
+              });
+            }}
+          />
+        )}
         <CloseButton
           testID="event-close"
           size="lg"
@@ -129,7 +160,7 @@ const Ready = ({ item, now }: { item: EventOccurrence; now: Date }) => {
           onPress={close}
         />
       </View>
-      <View className="gap-y-1 px-5 pt-4 pb-4" style={{ paddingRight: hasPhoto ? 20 : 72 }}>
+      <View className="gap-y-1 px-5 pt-4 pb-4" style={{ paddingRight: hasPhoto ? 20 : 124 }}>
         <Text variant="title2" accessibilityRole="header" testID="event-title">
           {item.event.title}
         </Text>
@@ -196,7 +227,13 @@ const Loading = () => {
   );
 };
 
-export const EventSheet = ({ eventKey }: { eventKey: string }) => {
+export const EventSheet = ({ eventKey }: { eventKey: string }) => (
+  <SheetProvider context="event">
+    <EventSheetContent eventKey={eventKey} />
+  </SheetProvider>
+);
+
+const EventSheetContent = ({ eventKey }: { eventKey: string }) => {
   const theme = useTheme();
   const now = useNow(60_000);
   const { events } = useDiningEvents();

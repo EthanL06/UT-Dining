@@ -26,7 +26,7 @@ const EventPlaces = ({ card }: { card: EventCard }) => {
 const EventItem = ({ card }: { card: EventCard }) => {
   const where = card.places.length > 0 || card.locationText;
   return (
-    <article className="flex flex-col gap-4 p-4 sm:flex-row sm:gap-5">
+    <article id={card.anchor} className="flex scroll-mt-24 flex-col gap-4 p-4 sm:flex-row sm:gap-5">
       {card.image ? (
         <Image
           unoptimized

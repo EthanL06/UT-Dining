@@ -1,6 +1,7 @@
 import {
   type DiningEventRow,
   type EventOccurrence,
+  eventAnchor,
   formatEventTimes,
   groupEventsByDay,
   slugify,
@@ -13,6 +14,7 @@ export type EventPlace = { name: string; href: string | null };
 
 export type EventCard = {
   key: string;
+  anchor: string;
   title: string;
   times: string;
   places: EventPlace[];
@@ -45,6 +47,7 @@ const toCard = (item: EventOccurrence, places: Map<string, PlaceLink>): EventCar
   });
   return {
     key: item.key,
+    anchor: eventAnchor(item.key),
     title: item.event.title,
     times: formatEventTimes(item.times),
     places: matched,

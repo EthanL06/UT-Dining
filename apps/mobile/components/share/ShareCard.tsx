@@ -8,6 +8,7 @@ import type { ShareContent } from '~/utils/shareContent';
 export type { ShareLook };
 
 const YEAR_PREVIEW_HEIGHT = 360;
+const EYEBROW_STYLE = { opacity: 0.85 };
 
 export const SHARE_LOOKS: Record<ShareLook, ShareLookColors & { label: string; swatch: string }> = {
   orange: {
@@ -79,6 +80,22 @@ const Body = ({ content, color, open }: { content: ShareContent; color: string; 
       );
     case 'year':
       return null;
+    case 'event':
+      return (
+        <>
+          <Text variant="subheadline" color={color} style={EYEBROW_STYLE}>
+            {content.eyebrow}
+          </Text>
+          <Text variant="largeTitle" color={color} numberOfLines={3}>
+            {content.title}
+          </Text>
+          {content.place && (
+            <Text variant="headline" color={color} numberOfLines={2}>
+              {content.place}
+            </Text>
+          )}
+        </>
+      );
     case 'place':
       return (
         <>
