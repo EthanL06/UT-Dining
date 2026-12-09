@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest';
+import {
+  activityLevel,
+  compareToUsual,
+  crowdNow,
+  crowdSubtitle,
+  hourLabel,
+  parseCrowdReports,
+  popularTimes,
+  reportsLabel,
+  usualLabel,
+} from './crowd.ts';
+
+const row = (overrides: Partial<Parameters<typeof crowdNow>[0] & object> = {}) => ({
+  location_id: 'j2',
+  recent: 30,
+  usual: 30,
+  peak: 60,
+  reports: [],
+  ...overrides,
+});
+
+describe('parseCrowdReports', () => {
+  it('keeps valid reports from the last 20 minutes', () => {
+    expect(
+      parseCrowdReports([
+        { level: 2, line: 10, age: 60 },
+        { level: 3, line: 7, age: 120 },
+        { level: 4, line: 5, age: 30 },
+        { level: 1, line: null, age: 1200 },
+        'nope',
+      ]),
+    ).toEqual([
+      { level: 2, line: 10, ageSeconds: 60 },
+      { level: 3, line: null, ageSeconds: 120 },
+    ]);
+    expect(parseCrowdReports(null)).toEqual([]);
+  });
+});
+
+describe('crowdNow', () => {
+  it('is unknown without a row or with too little activity', () => {
+    expect(crowdNow(null)).toEqual({ kind: 'unknown' });
+    expect(crowdNow(row({ recent: 2, peak: 4, usual: 2 }))).toEqual({ kind: 'unknown' });
+  });
+
+  it('uses activity against the day’s peak when nobody reported', () => {
+    expect(crowdNow(row({ recent: 10, peak: 60 }))).toEqual({
+      kind: 'activity',
+      level: 1,
+      compared: 'quieter',
+    });
+    expect(crowdNow(row({ recent: 30, peak: 60 }))).toEqual({
+      kind: 'activity',
+      level: 2,
+      compared: 'usual',
+    });
+    expect(crowdNow(row({ recent: 50, usual: 30, peak: 60 }))).toEqual({
+      kind: 'activity',
+      level: 3,
+      compared: 'busier',
+    });
+  });
+
+  it('lets recent reports decide, newest counting most', () => {
+    const now = crowdNow(
+      row({
+        recent: 5,
+        reports: [
+          { level: 3, line: 10, age: 30 },
+          { level: 3, line: 15, age: 200 },
+          { level: 1, line: 0, age: 1100 },
+        ],
+      }),
+    );
+    expect(now).toEqual({
+      kind: 'reports',
+      level: 3,
+      count: 3,
+      newestMinutes: 0,
+      lineMinutes: 10,
+      compared: 'quieter',
+    });
+  });
+
+  it('has no line when nobody said how long it was', () => {
+    const now = crowdNow(row({ reports: [{ level: 2, line: null, age: 400 }] }));
+    expect(now).toMatchObject({ kind: 'reports', level: 2, lineMinutes: null, newestMinutes: 6 });
+  });
+
+  it('works even when the place has no usual numbers yet', () => {
+    expect(
+      crowdNow(row({ usual: null, peak: 0, reports: [{ level: 1, line: 0, age: 10 }] })),
+    ).toMatchObject({ kind: 'reports', level: 1, compared: null });
+  });
+});
+
+describe('compareToUsual and activityLevel', () => {
+  it('needs enough usual sessions to compare', () => {
+    expect(compareToUsual(10, null)).toBeNull();
+    expect(compareToUsual(10, 3)).toBeNull();
+    expect(compareToUsual(10, 4)).toBe('busier');
+  });
+
+  it('needs a real peak to rate activity', () => {
+    expect(activityLevel(5, 7)).toBeNull();
+    expect(activityLevel(0, 8)).toBe(1);
+    expect(activityLevel(8, 8)).toBe(3);
+  });
+});
+
+describe('labels', () => {
+  it('describes reports and comparisons', () => {
+    expect(reportsLabel(1, 0)).toBe('1 report · just now');
+    expect(reportsLabel(3, 4)).toBe('3 reports · 4 min ago');
+    expect(crowdSubtitle({ kind: 'activity', level: 2, compared: 'busier' })).toBe(
+      'Busier than usual',
+    );
+    expect(crowdSubtitle({ kind: 'activity', level: 2, compared: null })).toBeNull();
+    expect(crowdSubtitle({ kind: 'unknown' })).toBeNull();
+  });
+
+  it('writes hours with leading zeros', () => {
+    expect(hourLabel(6)).toBe('06:00 AM');
+    expect(hourLabel(12)).toBe('12:00 PM');
+    expect(hourLabel(23)).toBe('11:00 PM');
+    expect(hourLabel(24)).toBe('12:00 AM');
+  });
+
+  it('names how busy an hour usually is', () => {
+    expect(usualLabel(0)).toBe('Usually quiet');
+    expect(usualLabel(0.2)).toBe('Usually not busy');
+    expect(usualLabel(0.5)).toBe('Usually a little busy');
+    expect(usualLabel(0.7)).toBe('Usually busy');
+    expect(usualLabel(1)).toBe('Usually as busy as it gets');
+  });
+});
+
+describe('popularTimes', () => {
+  it('is empty with too little data', () => {
+    expect(popularTimes([])).toEqual({ kind: 'empty' });
+    expect(popularTimes([{ weekday: 1, slot: 48, sessions: 3 }])).toEqual({ kind: 'empty' });
+  });
+
+  it('adds slots into hours and scales every day by the busiest hour of the week', () => {
+    const times = popularTimes([
+      { weekday: 1, slot: 48, sessions: 10 },
+      { weekday: 1, slot: 49, sessions: 10 },
+      { weekday: 2, slot: 48, sessions: 10 },
+      { weekday: 2, slot: 4, sessions: 99 },
+      { weekday: 9, slot: 48, sessions: 99 },
+    ]);
+    if (times.kind !== 'ready') throw new Error('expected ready');
+    expect(times.days).toHaveLength(7);
+    expect(times.days[1][0]).toEqual({ hour: 6, value: 0 });
+    expect(times.days[1].find((item) => item.hour === 12)?.value).toBe(1);
+    expect(times.days[2].find((item) => item.hour === 12)?.value).toBe(0.5);
+    expect(times.days[1].at(-1)?.hour).toBe(23);
+  });
+});

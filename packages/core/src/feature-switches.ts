@@ -20,6 +20,11 @@ export const FEATURE_SWITCHES = [
     off: 'Hides the Share buttons on dishes, menus and places.',
   },
   {
+    key: 'crowd_levels',
+    label: 'Crowd Levels',
+    off: 'Hides How Busy on menus and Home, and the server stops taking crowd reports.',
+  },
+  {
     key: 'year_in_food',
     label: 'Year in Food',
     off: 'Hides the Year in Food story and its card on Home. Off until you turn it on.',
@@ -36,6 +41,7 @@ export const FEATURE_DEFAULTS: FeatureSwitches = {
   favorite_alerts: true,
   live_activities: true,
   sharing: true,
+  crowd_levels: true,
   year_in_food: false,
 };
 

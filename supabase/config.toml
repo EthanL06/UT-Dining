@@ -346,3 +346,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/push-worker/deno.json"
 entrypoint = "./functions/push-worker/index.ts"
+
+[functions.crowd-sync]
+enabled = true
+verify_jwt = false
+import_map = "./functions/crowd-sync/deno.json"
+entrypoint = "./functions/crowd-sync/index.ts"

@@ -185,6 +185,99 @@ export type Database = {
         };
         Relationships: [];
       };
+      crowd_activity: {
+        Row: {
+          bucket: string;
+          location_id: string;
+          sessions: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          bucket: string;
+          location_id: string;
+          sessions: number;
+        };
+        Update: {
+          bucket?: string;
+          location_id?: string;
+          sessions?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crowd_activity_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'location';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      crowd_reports: {
+        Row: {
+          created_at: string;
+          id: number;
+          level: number;
+          line_minutes: number | null;
+          location_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          level: number;
+          line_minutes?: number | null;
+          location_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          level?: number;
+          line_minutes?: number | null;
+          location_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crowd_reports_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'location';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      crowd_usual: {
+        Row: {
+          location_id: string;
+          sessions: number;
+          slot: number;
+          weekday: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          location_id: string;
+          sessions: number;
+          slot: number;
+          weekday: number;
+        };
+        Update: {
+          location_id?: string;
+          sessions?: number;
+          slot?: number;
+          weekday?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crowd_usual_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'location';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       dashboard_admins: {
         Row: {
           created_at: string;
@@ -1119,6 +1212,25 @@ export type Database = {
           title: string;
         }[];
       };
+      crowd_curve: {
+        Args: { p_location_id: string };
+        Returns: {
+          sessions: number;
+          slot: number;
+          weekday: number;
+        }[];
+      };
+      crowd_now: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          location_id: string;
+          peak: number;
+          recent: number;
+          reports: Json;
+          usual: number;
+        }[];
+      };
+      crowd_sync_since: { Args: Record<PropertyKey, never>; Returns: string };
       dashboard_status: { Args: Record<PropertyKey, never>; Returns: Json };
       dish_scores: {
         Args: Record<PropertyKey, never>;
@@ -1175,10 +1287,15 @@ export type Database = {
         Args: { p_dish: string; p_location_id: string; p_value: number };
         Returns: string;
       };
+      record_crowd_activity: { Args: { p_rows: Json }; Returns: number };
       record_push_receipts: { Args: { p_checked: number[]; p_receipts: Json }; Returns: undefined };
       record_push_results: {
         Args: { p_max_attempts?: number; p_results: Json };
         Returns: undefined;
+      };
+      report_crowd: {
+        Args: { p_level: number; p_line_minutes?: number; p_location_id: string };
+        Returns: string;
       };
       set_device_favorites: { Args: { p_device_id: string; p_favorites: Json }; Returns: number };
       submit_data_report: {

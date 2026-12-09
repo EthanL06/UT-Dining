@@ -3,6 +3,7 @@ export * from './app-users.ts';
 export * from './brand.ts';
 export * from './central-time.ts';
 export * from './changelog.ts';
+export * from './crowd.ts';
 export * from './data-report-inbox.ts';
 export * from './data-reports.ts';
 export * from './dish-ratings.ts';

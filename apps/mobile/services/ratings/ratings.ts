@@ -1,7 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import { type DishVote, singleFlight } from '@ut-dining/core';
-import type { Database } from '@ut-dining/supabase';
-import { createMMKV } from 'react-native-mmkv';
+import { anonymousClient, ensureAnonymousSession } from '~/services/account/anonymousSession';
 import { writerDb } from '~/services/database/connection';
 import { getLocationIdByName } from '~/services/database/dishScores';
 import { refreshDishScores } from '~/services/database/sync';
@@ -12,46 +10,13 @@ import {
 } from '~/store/useDishVotesStore';
 import { log } from '~/utils/log';
 
-const storage = createMMKV({ id: 'ratings-auth' });
-
-const ratingsClient = createClient<Database>(
-  process.env.EXPO_PUBLIC_SUPABASE_URL as string,
-  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY as string,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-      storageKey: 'ratings-session',
-      storage: {
-        getItem: (key) => storage.getString(key) ?? null,
-        setItem: (key, value) => storage.set(key, value),
-        removeItem: (key) => {
-          storage.remove(key);
-        },
-      },
-    },
-  },
-);
-
 const RESULTS: readonly DishVoteResult[] = ['saved', 'cleared', 'limited', 'not_served'];
-
-const signIn = async () => {
-  const { data, error } = await ratingsClient.auth.signInAnonymously();
-  if (error || !data.session) throw new Error(error?.message ?? 'No session after sign-in');
-  return data.session;
-};
-
-const ensureSession = async () => {
-  const { data } = await ratingsClient.auth.getSession();
-  if (!data.session) await signIn();
-};
 
 const sendVote = async (vote: PendingDishVote): Promise<DishVoteResult> => {
   const locationId = await getLocationIdByName(writerDb, vote.locationName);
   if (!locationId) return 'not_served';
-  await ensureSession();
-  const { data, error } = await ratingsClient.rpc('rate_dish', {
+  await ensureAnonymousSession();
+  const { data, error } = await anonymousClient.rpc('rate_dish', {
     p_location_id: locationId,
     p_dish: vote.dish,
     p_value: vote.value,

@@ -2,6 +2,7 @@ import { Info, Share, Timer } from 'lucide-react-native';
 import React, { type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
+import { CrowdChip } from '~/components/crowd/CrowdChip';
 import FilterBar from '~/components/FilterBar';
 import { HEADER_EDGE_NUDGE, HeaderGlassButton, headerGlassItem } from '~/components/ui/HeaderGlass';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
@@ -159,17 +160,24 @@ const LocationHeader = React.memo(
           {(status !== '' || locationData?.force_close) && (
             <View className="mx-1 gap-y-3">
               {status !== '' && (
-                <Text variant="subheadline" tone="secondary">
-                  <Text
-                    variant="subheadline"
-                    emphasized
-                    color={isOpen ? theme.tint : theme.secondaryLabel}
-                  >
-                    {isOpen ? 'Open' : status}
+                <View className="min-h-[32px] flex-row items-center gap-x-2">
+                  <Text variant="subheadline" tone="secondary" className="flex-1">
+                    <Text
+                      variant="subheadline"
+                      emphasized
+                      color={isOpen ? theme.tint : theme.secondaryLabel}
+                    >
+                      {isOpen ? 'Open' : status}
+                    </Text>
+                    {isOpen ? status.replace(/^Open/, '') : ''}
+                    {locationData?.type ? ` · ${locationData.type}` : ''}
                   </Text>
-                  {isOpen ? status.replace(/^Open/, '') : ''}
-                  {locationData?.type ? ` · ${locationData.type}` : ''}
-                </Text>
+                  <CrowdChip
+                    location={location}
+                    locationId={locationData?.id ?? null}
+                    isOpen={isOpen}
+                  />
+                </View>
               )}
               {locationData?.force_close && (
                 <View className="rounded-2xl bg-red-600 px-4 py-2.5">
