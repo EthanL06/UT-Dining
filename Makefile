@@ -142,6 +142,9 @@ help:
 	'  pr-setup        Attribution lines, assignee and review request, labels, inline images.' \
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
 	'  app-logs        Warnings and errors from the Dev app on real phones, from PostHog. HOURS=24 ARGS="--errors --grep push"' \
+	'  pr-open         The one way to open a PR: checks title and body, then one REST call, then pr-setup.' \
+	'                  TITLE="feat(x): ..." BODY=<file> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
+	'  pr-check        The "PR body" CI check, before CI: a body file before you open the PR, or a PR. BODY=<file> or PR=<n>' \
 	'  update-prs      Merge staging into open PRs that share files with the latest staging change. ARGS="--all --dry-run"' \
 	'  ota-check       Follow the staging OTA update for a merge until it is live. PR=<merged n> or ARGS="--sha <sha>"' \
 	'  ota-sourcemaps  Upload an OTA update'"'"'s source maps to PostHog error tracking. DIST=<dir> (default apps/mobile/dist)' \
@@ -395,7 +398,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts digest pr-ready pr-setup app-logs update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover
+.PHONY: status alerts digest pr-ready pr-setup app-logs update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover pr-check pr-open
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -411,6 +414,12 @@ pr-ready:
 
 app-logs:
 	@$(OPS)/app-logs.ts $(if $(HOURS),--hours $(HOURS)) $(ARGS)
+
+pr-open:
+	@$(OPS)/pr-open.ts --title "$(TITLE)" --body "$(BODY)" $(if $(THREAD),--thread "$(THREAD)") $(foreach label,$(LABELS),--label "$(label)") $(if $(IMAGES),--images "$(IMAGES)") $(ARGS)
+
+pr-check:
+	@$(OPS)/pr-check.ts $(if $(PR),--pr $(PR)) $(if $(BODY),--body "$(BODY)") $(foreach label,$(LABELS),--label "$(label)") $(ARGS)
 
 pr-setup:
 	@$(OPS)/pr-setup.ts $(PR) $(if $(THREAD),--thread "$(THREAD)") $(foreach label,$(LABELS),--label "$(label)") $(if $(IMAGES),--images "$(IMAGES)") $(ARGS)

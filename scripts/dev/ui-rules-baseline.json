@@ -15,9 +15,6 @@
   "apps/dashboard/components/dashboard/configuration/help-support-section.tsx": {
     "static-inline-style": 2
   },
-  "apps/dashboard/components/dashboard/locations/empty-state.tsx": {
-    "static-inline-style": 1
-  },
   "apps/dashboard/components/dashboard/locations/location-image-field.tsx": {
     "static-inline-style": 4
   },
