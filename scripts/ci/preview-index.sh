@@ -49,6 +49,13 @@ url="${SUPABASE_DEV_URL:-}"
 key="${SUPABASE_DEV_SERVICE_KEY:-}"
 [[ -n "$url" && -n "$key" ]] || die "SUPABASE_DEV_URL and SUPABASE_DEV_SERVICE_KEY are required"
 [[ "$url" != *"$PROD_REF"* ]] || die "refusing to write to the production Supabase project"
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ "${PREVIEW_INDEX_FAST:-1}" != 0 ]] && command -v node >/dev/null && [[ -f "$script_dir/preview-index-fast.mjs" ]]; then
+  if [[ "$mode" == remove ]] || [[ -d "$script_dir/../../apps/mobile/node_modules" ]]; then
+    MOBILE_DIR="$script_dir/../../apps/mobile" exec node "$script_dir/preview-index-fast.mjs" "$mode" "$pr"
+  fi
+fi
 url="${url%/}"
 
 auth=(-H "apikey: $key")

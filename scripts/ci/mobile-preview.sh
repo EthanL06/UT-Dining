@@ -51,6 +51,29 @@ esac
 [[ -n "${EXPO_TOKEN:-}" ]] || die "EXPO_TOKEN is not set"
 [[ -n "${OTA_PUBLISH_TOKEN_DEV:-}" ]] || die "OTA_PUBLISH_TOKEN_DEV is not set (make ota-setup ENV=dev)"
 [[ -n "${OTA_PRIVATE_KEY_DEV:-}${OTA_PRIVATE_KEY_DEV_PATH:-}" ]] || die "OTA_PRIVATE_KEY_DEV is not set (make ota-setup ENV=dev)"
+
+if [[ "${MOBILE_PREVIEW_FAST:-1}" != 0 ]] && command -v node >/dev/null && [[ -f "$ROOT/scripts/ci/mobile-preview-fast.mjs" ]]; then
+  set +e
+  node "$ROOT/scripts/ci/mobile-preview-fast.mjs" "$@"
+  fast_rc=$?
+  set -e
+  if [[ "$fast_rc" -eq 0 ]]; then
+    exit 0
+  fi
+  if [[ "$fast_rc" -ne 42 ]]; then
+    exit "$fast_rc"
+  fi
+fi
+
+if ! command -v eas >/dev/null; then
+  eas_dir="${HOME}/.eas-cli"
+  if [[ -x "$eas_dir/node_modules/.bin/eas" ]]; then
+    export PATH="$eas_dir/node_modules/.bin:$PATH"
+  else
+    npm install --prefix "$eas_dir" --no-audit --no-fund "eas-cli@${EAS_CLI_VERSION:-27.11.0}" >&2
+    export PATH="$eas_dir/node_modules/.bin:$PATH"
+  fi
+fi
 command -v eas >/dev/null || die "eas-cli is not installed"
 command -v jq >/dev/null || die "jq is not installed"
 
