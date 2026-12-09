@@ -134,6 +134,10 @@ const save = async (runId: number) => {
       }
       writeFileSync(indexPath, `${JSON.stringify(runs, null, 2)}\n`);
       git('add', '-A');
+      if (spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: work }).status === 0) {
+        say.ok(`run ${run.id} is already saved in ${CI_LOGS_BRANCH}`);
+        return;
+      }
       git(
         '-c',
         'user.name=github-actions[bot]',

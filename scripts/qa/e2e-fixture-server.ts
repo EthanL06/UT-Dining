@@ -285,6 +285,7 @@ const server = createServer((req, res) => {
   if (!match) return send(res, 404, { message: `No route for ${url.pathname}` });
 
   const table = match[1];
+  if (table === 'dining_events') return send(res, 200, []);
   if (table === 'user_devices') {
     return req.method === 'GET' ? send(res, 200, []) : send(res, 201, null);
   }

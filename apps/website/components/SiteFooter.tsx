@@ -44,6 +44,9 @@ export async function SiteFooter() {
             <Link href="/menus/" className={linkClass}>
               Menus
             </Link>
+            <Link href="/events/" className={linkClass}>
+              Events
+            </Link>
             <Link href="/#features" className={linkClass}>
               Features
             </Link>

@@ -81,6 +81,28 @@ const checkWorkflows = () => {
     checkUses(file, lines(file));
 };
 
+const checkVaultSecrets = () => {
+  const specFile = 'supabase/vault-secrets.json';
+  const known = existsSync(specFile)
+    ? new Set(Object.keys(JSON.parse(readFileSync(specFile, 'utf8')) as Record<string, unknown>))
+    : new Set<string>();
+  const pattern = /from\s+vault\.decrypted_secrets\s+where\s+name\s*=\s*'([a-z0-9_]+)'/gi;
+  for (const file of listFiles('supabase/migrations', (p) => p.endsWith('.sql'))) {
+    const text = readFileSync(file, 'utf8');
+    for (const match of text.matchAll(pattern)) {
+      const name = match[1] ?? '';
+      if (known.has(name)) continue;
+      const line = text.slice(0, match.index).split('\n').length;
+      report(
+        file,
+        line,
+        `Vault secret ${name} needs an entry in ${specFile} (what uses it, how dev gets it)`,
+      );
+      known.add(name);
+    }
+  }
+};
+
 const checkCiLogsCoverage = () => {
   const file = '.github/workflows/ci-logs.yml';
   if (!existsSync(file)) return;
@@ -218,6 +240,7 @@ const checkViewFunctions = () => {
 };
 
 checkWorkflows();
+checkVaultSecrets();
 checkCiLogsCoverage();
 checkViewFunctions();
 checkEdgeFunctionPins();

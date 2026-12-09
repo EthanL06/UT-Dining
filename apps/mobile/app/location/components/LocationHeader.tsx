@@ -3,8 +3,11 @@ import React, { type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { CrowdChip } from '~/components/crowd/CrowdChip';
+import { HallEvents } from '~/components/events/HallEvents';
 import FilterBar from '~/components/FilterBar';
 import { HEADER_EDGE_NUDGE, HeaderGlassButton, headerGlassItem } from '~/components/ui/HeaderGlass';
+import { SearchField } from '~/components/ui/SearchField';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
 import { useClosingActivity } from '~/hooks/useClosingActivity';
 import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
@@ -17,7 +20,6 @@ import { useMealTimes } from '~/utils/locations';
 import { placeShareContent, type ShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 import { getLocationStatusText } from '~/utils/time';
-import MenuSearchField from './MenuSearchField';
 import WeekStrip from './WeekStrip';
 
 interface LocationHeaderProps {
@@ -141,11 +143,14 @@ const LocationHeader = React.memo(
     const status = locationData ? getLocationStatusText(locationData, isOpen, now) : '';
 
     const searchField = (
-      <MenuSearchField
+      <SearchField
+        testID="menu-search-input"
+        cancelTestID="menu-search-cancel"
         inputRef={searchInputRef}
         query={query}
         onQueryChange={onQueryChange}
-        searching={searching}
+        placeholder="Search this menu"
+        showCancel={searching}
         onFocus={onSearchFocus}
         onCancel={onSearchCancel}
       />
@@ -188,6 +193,10 @@ const LocationHeader = React.memo(
               )}
             </View>
           )}
+
+          <SectionBoundary name="hall-events">
+            <HallEvents locationId={locationData?.id ?? null} date={selectedDate} />
+          </SectionBoundary>
 
           <WeekStrip
             locationId={locationData?.id ?? null}

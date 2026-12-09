@@ -14,6 +14,7 @@ import { useNotificationsStore } from '~/store/useNotificationsStore';
 import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useQaBreakStore } from '~/store/useQaBreakStore';
+import { useQaEventsStore } from '~/store/useQaEventsStore';
 import { useQaMenuFreshnessStore } from '~/store/useQaMenuFreshnessStore';
 import { useQaYearInFoodStore } from '~/store/useQaYearInFoodStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
@@ -39,6 +40,7 @@ export default function E2ESetup() {
   const setFreshnessOverride = useQaMenuFreshnessStore((state) => state.setOverride);
   const setBrokenParts = useQaBreakStore((state) => state.setBroken);
   const setYearPreview = useQaYearInFoodStore((state) => state.setPreview);
+  const setSampleEvents = useQaEventsStore((state) => state.setSample);
   const queryClient = useQueryClient();
   const {
     sort,
@@ -56,6 +58,7 @@ export default function E2ESetup() {
     adminAccessToken,
     adminRefreshToken,
     yearInFood,
+    events,
   } = useLocalSearchParams<{
     theme?: string;
     serviceStatus?: string;
@@ -72,6 +75,7 @@ export default function E2ESetup() {
     sheet?: string;
     allergies?: string;
     yearInFood?: string;
+    events?: string;
   }>();
 
   useEffect(() => {
@@ -96,6 +100,7 @@ export default function E2ESetup() {
       setFreshnessOverride(isFreshnessOverride(freshness) ? freshness : 'live');
       setBrokenParts(parseQaBreakParts(broken));
       setYearPreview(yearInFood === 'on');
+      setSampleEvents(events === 'sample');
     }
     const target = isDevVariant && open ? (`/${open}` as Href) : '/';
     const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
@@ -134,6 +139,8 @@ export default function E2ESetup() {
     setBrokenParts,
     yearInFood,
     setYearPreview,
+    events,
+    setSampleEvents,
     clock,
     days,
     rating,
