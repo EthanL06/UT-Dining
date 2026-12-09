@@ -16,6 +16,9 @@ outputs:
   cached:
     description: true when the app was found in the cache, so .context/app is still empty and has to be restored
     value: ${{ steps.app-cache.outputs.cache-hit }}
+  native-key:
+    description: Cache key of the native simulator shell in .context/ios-shell
+    value: ${{ steps.native.outputs.key }}
 
 runs:
   using: composite
@@ -112,6 +115,34 @@ runs:
         path: .context/ios-shell
         key: ${{ steps.native.outputs.key }}
 
+    - name: Look for this native build on another branch
+      id: shell-artifact
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true' && inputs.reuse-from != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        NAME: ${{ steps.native.outputs.key }}
+        BRANCH: ${{ inputs.reuse-from }}
+      run: |
+        FOUND="$(scripts/ci/find-artifact.sh "$NAME" "$BRANCH" .github/workflows/mobile-e2e.yml || true)"
+        if [[ -z "$FOUND" ]]; then
+          echo "No $NAME uploaded from $BRANCH, so Xcode builds the native shell here."
+          exit 0
+        fi
+        read -r ID RUN <<<"$FOUND"
+        echo "Reusing the native shell built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/shell.zip"
+        rm -rf "$RUNNER_TEMP/shell-artifact" .context/ios-shell
+        unzip -q "$RUNNER_TEMP/shell.zip" -d "$RUNNER_TEMP/shell-artifact"
+        mkdir -p .context
+        tar -xzf "$RUNNER_TEMP/shell-artifact/shell.tar.gz" -C .context
+        if ls -d .context/ios-shell/*/*.app >/dev/null 2>&1; then
+          echo "found=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "Downloaded shell archive was incomplete; falling back to a full build."
+          rm -rf .context/ios-shell
+        fi
+
     - name: Restore the Metro cache
       id: metro
       if: steps.plan.outputs.build == 'true'
@@ -124,7 +155,7 @@ runs:
           ios-metro-
 
     - name: Install ccache
-      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true' && steps.shell-artifact.outputs.found != 'true'
       shell: bash
       run: |
         command -v ccache >/dev/null || brew install ccache
@@ -134,7 +165,7 @@ runs:
 
     - name: Restore ccache
       id: ccache
-      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true' && steps.shell-artifact.outputs.found != 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.ccache
@@ -144,7 +175,7 @@ runs:
           ios-ccache-
 
     - name: Restore CocoaPods
-      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true' && steps.shell-artifact.outputs.found != 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/Library/Caches/CocoaPods
@@ -157,7 +188,7 @@ runs:
       run: scripts/qa/ios-sim-app.sh --out .context/app
 
     - name: Save the native build
-      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true' && steps.shell-artifact.outputs.found != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/ios-shell
