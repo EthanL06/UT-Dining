@@ -1,6 +1,6 @@
 import { Flag, MapPin } from 'lucide-react-native';
 import { Linking, Platform, View } from 'react-native';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedRow, GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { Image } from '~/components/ui/Image';
 import { Text } from '~/components/ui/Text';
 import { PAYMENT_INFO_ICONS } from '~/data/PaymentInfo';
@@ -102,11 +102,12 @@ const PlaceDetails = ({ place, onReport }: { place: PlaceData; onReport?: () => 
 
       {onReport && (
         <GroupedSection>
-          <GroupedRow
+          <IconRow
             isFirst
             testID="report-wrong-info-row"
             separatorInset={58}
-            leading={<IconSquare Icon={Flag} color={theme.tint} />}
+            Icon={Flag}
+            color={theme.tint}
             title="Report Wrong Info"
             showChevron
             onPress={onReport}

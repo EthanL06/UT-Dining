@@ -59,10 +59,7 @@
     "static-inline-style": 2
   },
   "apps/mobile/app/(tabs)/(home)/index.tsx": {
-    "copy-punctuation": 1,
-    "spacing-literal": 2,
-    "static-inline-style": 2,
-    "title-case": 1
+    "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/_layout.tsx": {
     "static-inline-style": 1

@@ -1,10 +1,10 @@
 import { Unplug } from 'lucide-react-native';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { Switch } from '~/components/ui/Switch';
 import { useQaBreakStore } from '~/store/useQaBreakStore';
 import { haptics } from '~/utils/haptics';
 import { QA_BREAK_PART_IDS, QA_BREAK_PARTS } from '~/utils/qaBreak';
-import { COLORS, ROW_INSET } from './shared';
+import { COLORS } from './shared';
 
 export const BreakPartsSection = () => {
   const broken = useQaBreakStore((state) => state.broken);
@@ -18,11 +18,11 @@ export const BreakPartsSection = () => {
       {QA_BREAK_PART_IDS.map((part, index) => {
         const title = QA_BREAK_PARTS[part].title;
         return (
-          <GroupedRow
+          <IconRow
             key={part}
             isFirst={index === 0}
-            separatorInset={ROW_INSET}
-            leading={<IconSquare Icon={Unplug} color={COLORS.red} />}
+            Icon={Unplug}
+            color={COLORS.red}
             title={title}
             trailing={
               <Switch

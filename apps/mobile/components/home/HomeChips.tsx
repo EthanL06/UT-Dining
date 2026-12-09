@@ -1,8 +1,9 @@
 import { Navigation } from 'lucide-react-native';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { type Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { FilterType } from '~/components/FilterBar';
 import { Chip } from '~/components/ui/Chip';
+import { Divider } from '~/components/ui/Separator';
 import type { HomeSort } from '~/utils/homeList';
 import { useTheme } from '~/utils/theme';
 
@@ -45,7 +46,7 @@ export const HomeChips = ({
             />
           }
         />
-        <View className="h-5 w-px" style={{ backgroundColor: theme.separator }} />
+        <Divider vertical thickness={1} className="h-5" />
         {filters.map((filter) => (
           <Chip
             key={filter.id}
