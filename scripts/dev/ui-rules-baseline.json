@@ -59,8 +59,7 @@
     "static-inline-style": 2
   },
   "apps/mobile/app/(tabs)/(home)/index.tsx": {
-    "spacing-literal": 2,
-    "static-inline-style": 2
+    "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/_layout.tsx": {
     "static-inline-style": 1

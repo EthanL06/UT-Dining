@@ -4,7 +4,8 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/**/*.{ts,mjs,js}"],
-      "project": ["scripts/**/*.{ts,mjs,js}"]
+      "project": ["scripts/**/*.{ts,mjs,js}"],
+      "ignoreDependencies": ["jscpd"]
     },
     "apps/cli": {
       "entry": ["src/index.ts", "src/release/main.ts", "src/release/health-main.ts"],
@@ -58,6 +59,7 @@
     "scripts/dev/check-file-size.sh",
     "scripts/dev/check-state-machines.sh",
     "scripts/dev/check-ui-rules.sh",
+    "scripts/dev/check-duplicates.sh",
     "scripts/dev/check-repo-rules.sh"
   ]
 }

@@ -15,15 +15,15 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { ActionIcon, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { ActionIcon, Button, Group, Stack, Text } from '@mantine/core';
 import { useMounted } from '@mantine/hooks';
-import { notifications } from '@mantine/notifications';
 import { IconDeviceFloppy, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { updateCreditsConfig } from '@/app/(private)/dashboard/configuration/action';
 import { EmptyState } from '@/components/dashboard/empty-state';
 import { log } from '@/lib/log';
 import type { Contributor, CreditsConfig } from '@/types/config';
+import { ConfigSection, showNotSaved, showSaved } from './config-section';
 import { DraggableContributorItem } from './draggable-contributor-item';
 
 interface CreditsSectionProps {
@@ -136,89 +136,71 @@ export function CreditsSection({ initialConfig }: CreditsSectionProps) {
       const updatedConfig = await updateCreditsConfig(config);
       setConfig(updatedConfig);
 
-      notifications.show({
-        title: 'Success!',
-        message: 'Credits section updated successfully.',
-        color: 'green',
-        autoClose: 3000,
-      });
+      showSaved('Credits section updated successfully.', 'Success!');
     } catch (error) {
       log.error('Failed to update credits section:', error);
 
-      notifications.show({
-        title: 'Error',
-        message: 'Failed to update credits section. Please try again.',
-        color: 'red',
-        autoClose: 5000,
-      });
+      showNotSaved('Failed to update credits section. Please try again.', 'Error');
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <Paper p="xl" withBorder>
-      <Stack gap="lg">
+    <ConfigSection
+      title="Credits"
+      description="Configure the open source contributors with drag-and-drop ordering."
+    >
+      <Stack gap="md">
         <div>
-          <Title order={2} mb="xs">
-            Credits
-          </Title>
-          <Text size="sm" c="dimmed">
-            Configure the open source contributors with drag-and-drop ordering.
-          </Text>
+          <Group justify="space-between" align="center" mb="sm">
+            <Text size="sm" fw={500}>
+              Contributors
+            </Text>
+            <ActionIcon
+              aria-label="Add contributor"
+              variant="white"
+              c={'var(--color-UTColors)'}
+              onClick={handleAddContributor}
+              size="sm"
+            >
+              <IconPlus size={16} />
+            </ActionIcon>
+          </Group>
+
+          {config.contributors.length === 0 ? (
+            <EmptyState title="No contributors yet. Click the + button to add one." />
+          ) : isClient ? (
+            <SortableContributorsList
+              contributors={config.contributors}
+              onUpdate={handleUpdateContributor}
+              onDelete={handleDeleteContributor}
+              onDragEnd={handleDragEnd}
+            />
+          ) : (
+            <Stack gap="sm">
+              {config.contributors.map((contributor) => (
+                <DraggableContributorItem
+                  key={contributor.id}
+                  contributor={contributor}
+                  onUpdate={handleUpdateContributor}
+                  onDelete={handleDeleteContributor}
+                />
+              ))}
+            </Stack>
+          )}
         </div>
-
-        <Stack gap="md">
-          <div>
-            <Group justify="space-between" align="center" mb="sm">
-              <Text size="sm" fw={500}>
-                Contributors
-              </Text>
-              <ActionIcon
-                aria-label="Add contributor"
-                variant="white"
-                c={'var(--color-UTColors)'}
-                onClick={handleAddContributor}
-                size="sm"
-              >
-                <IconPlus size={16} />
-              </ActionIcon>
-            </Group>
-
-            {config.contributors.length === 0 ? (
-              <EmptyState title="No contributors yet. Click the + button to add one." />
-            ) : isClient ? (
-              <SortableContributorsList
-                contributors={config.contributors}
-                onUpdate={handleUpdateContributor}
-                onDelete={handleDeleteContributor}
-                onDragEnd={handleDragEnd}
-              />
-            ) : (
-              <Stack gap="sm">
-                {config.contributors.map((contributor) => (
-                  <DraggableContributorItem
-                    key={contributor.id}
-                    contributor={contributor}
-                    onUpdate={handleUpdateContributor}
-                    onDelete={handleDeleteContributor}
-                  />
-                ))}
-              </Stack>
-            )}
-          </div>
-        </Stack>
-
-        <Group justify="flex-end">
-          <Button
-            leftSection={<IconDeviceFloppy size={16} />}
-            onClick={handleSave}
-            loading={isSaving}
-          >
-            Save
-          </Button>
-        </Group>
       </Stack>
-    </Paper>
+
+      <Group justify="flex-end">
+        <Button
+          leftSection={<IconDeviceFloppy size={16} />}
+          onClick={handleSave}
+          loading={isSaving}
+        >
+          Save
+        </Button>
+      </Group>
+    </ConfigSection>
   );
 }

@@ -6,6 +6,7 @@ import { HeartPop } from '~/components/motion/HeartPop';
 import { VoteButton } from '~/components/ratings/VoteButton';
 import { Button } from '~/components/ui/Button';
 import { IconButton } from '~/components/ui/IconButton';
+import { Divider } from '~/components/ui/Separator';
 import { useTheme } from '~/utils/theme';
 
 export const FoodActionBar = ({
@@ -47,7 +48,7 @@ export const FoodActionBar = ({
         <>
           <VoteButton testID="food-liked-button" value={1} vote={vote} onVote={onVote} />
           <VoteButton testID="food-not-for-me-button" value={-1} vote={vote} onVote={onVote} />
-          <View className="mx-0.5 h-7" style={{ width: 0.5, backgroundColor: theme.separator }} />
+          <Divider vertical className="mx-0.5 h-7" />
         </>
       )}
       {compactFavorite ? (
