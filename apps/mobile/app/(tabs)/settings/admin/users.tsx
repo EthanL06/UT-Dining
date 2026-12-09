@@ -92,7 +92,7 @@ const ReadySections = ({ data }: { data: ReadyAppUsers }) => {
       {data.daily.length > 0 && (
         <GroupedSection
           header="Each Day"
-          footer="Expo's days end at 6:00 PM Central. Today shows once it ends."
+          footer="Expo's days end at 06:00 PM Central. Today shows once it ends."
         >
           <DailyBars days={data.daily} />
         </GroupedSection>
