@@ -11,6 +11,8 @@ type Rule =
   | 'icon-button-label'
   | 'locale-time'
   | 'weekday-array'
+  | 'hand-rolled-loading'
+  | 'hand-built-search-field'
   | 'hand-built-separator'
   | 'dashboard-empty-state';
 
@@ -37,6 +39,10 @@ const MESSAGES: Record<Rule, string> = {
   'locale-time': 'toLocaleTimeString. Use formatCentral or formatHhmm from @ut-dining/core',
   'weekday-array':
     'hardcoded weekday names. Use the weekday helpers in @ut-dining/core (toCentralTime, formatCentral)',
+  'hand-rolled-loading':
+    'spinner or hand-rolled pulse. Loading is a skeleton: SkeletonPulse and SkeletonBar from ~/components/ui/Skeleton, or a Button with loading',
+  'hand-built-search-field':
+    'search icon next to a TextInput. Use SearchField from ~/components/ui/SearchField',
   'hand-built-separator':
     "hand-built separator line. Use RowSeparator (a row's top hairline) or Divider from ~/components/ui/Separator",
   'dashboard-empty-state':
@@ -191,6 +197,15 @@ const checkFile = (file: string): Finding[] => {
       }
       if (
         RN_STYLE_FILE.test(file) &&
+        (((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+          tagName(node) === 'ActivityIndicator') ||
+          (ts.isCallExpression(node) &&
+            ['withRepeat', 'Animated.loop'].includes(node.expression.getText(source))))
+      ) {
+        add(node, 'hand-rolled-loading');
+      }
+      if (
+        RN_STYLE_FILE.test(file) &&
         ts.isPropertyAssignment(node) &&
         propertyName(node.name) === 'backgroundColor' &&
         node.initializer.getText(source) === 'theme.separator'
@@ -254,6 +269,14 @@ const checkFile = (file: string): Finding[] => {
     ts.forEachChild(node, visit);
   };
   visit(source);
+  if (ui && RN_STYLE_FILE.test(file) && /<Search\b/.test(text) && /<TextInput\b/.test(text)) {
+    const at = text.search(/<Search\b/);
+    findings.push({
+      file,
+      line: source.getLineAndCharacterOfPosition(at).line + 1,
+      rule: 'hand-built-search-field',
+    });
+  }
   return findings;
 };
 
