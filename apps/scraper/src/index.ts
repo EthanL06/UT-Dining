@@ -4,6 +4,7 @@ import { config, dateRange } from './config.ts';
 import { buildReport, formatReport } from './health.ts';
 import { createClient } from './http.ts';
 import { log } from './log.ts';
+import { buildManifest, loadRawPages, recordPages, writeRawPages } from './raw-pages.ts';
 import { pruneOldMenus } from './retention.ts';
 import { scrape } from './scrape.ts';
 import { createSupabase } from './supabase.ts';
@@ -13,15 +14,46 @@ const DATA_DIR = join(import.meta.dirname, '..', 'data');
 
 const seconds = (since: number) => `${((performance.now() - since) / 1000).toFixed(2)}s`;
 
+const replayArg = () => {
+  const index = process.argv.indexOf('--replay');
+  return index === -1 ? undefined : process.argv[index + 1];
+};
+
+const openSource = async () => {
+  const replayDir = replayArg();
+  if (replayDir) {
+    const saved = await loadRawPages(replayDir);
+    log.info(
+      `Replaying the FoodPro pages saved at ${saved.manifest.scrapedAt}; nothing is uploaded`,
+    );
+    return {
+      kind: 'replay' as const,
+      http: saved.http,
+      dates: saved.manifest.dates,
+      locations: saved.locations,
+    };
+  }
+  const recorder = recordPages(createClient({ concurrency: config.concurrency }));
+  return {
+    kind: 'live' as const,
+    http: recorder.http,
+    pages: recorder.pages,
+    dates: dateRange(config.days, config.startDate),
+    locations: config.locations,
+  };
+};
+
 const main = async () => {
   const started = performance.now();
-  const dates = dateRange(config.days, config.startDate);
+  const scrapedAt = new Date();
+  const source = await openSource();
+  const { http, dates, locations } = source;
+  const uploading = source.kind === 'live' && config.upload;
   log.info(
-    `Scraping ${config.locations.length === 1 ? `${config.locations[0].name} ` : ''}${dates[0]}${dates.length > 1 ? ` to ${dates.at(-1)}` : ''} with ${config.concurrency} connections`,
+    `Scraping ${locations.length === 1 ? `${locations[0].name} ` : ''}${dates[0]}${dates.length > 1 ? ` to ${dates.at(-1)}` : ''} with ${config.concurrency} connections`,
   );
 
-  const http = createClient({ concurrency: config.concurrency });
-  const result = await scrape(http, dates, config.locations);
+  const result = await scrape(http, dates, locations);
 
   const menus = result.days.flatMap((day) => day.menus);
   const items = menus.reduce(
@@ -50,7 +82,7 @@ const main = async () => {
 
   const report = buildReport({
     dates,
-    locationDays: dates.length * config.locations.length,
+    locationDays: dates.length * locations.length,
     served: result.days.filter((day) => day.menus.length > 0).length,
     notPosted: result.notPosted,
     labels: result.labels,
@@ -76,9 +108,15 @@ const main = async () => {
   await writeFile(join(DATA_DIR, 'health.md'), formatReport(report, process.env.RUN_URL));
   log.info(`Saved ${file}`);
 
+  if (source.kind === 'live' && config.saveRawPages) {
+    const manifest = buildManifest({ pages: source.pages, dates, locations, scrapedAt });
+    const files = await writeRawPages(join(DATA_DIR, 'raw'), source.pages, manifest);
+    log.info(`Saved ${manifest.pages.length} FoodPro pages (${files} distinct) to data/raw`);
+  }
+
   if (report.problems.some((problem) => problem.kind === 'layout')) process.exitCode = 1;
 
-  if (config.upload && config.retentionDays) {
+  if (uploading && config.retentionDays) {
     const supabase = createSupabase();
     const keepDays = config.retentionDays;
     const retention = await pruneOldMenus(
@@ -106,7 +144,7 @@ const main = async () => {
     return;
   }
 
-  if (config.upload) {
+  if (uploading) {
     const uploadStarted = performance.now();
     const uploads = await upload(result.days);
     for (const { locationName, date, error, pruned } of uploads) {

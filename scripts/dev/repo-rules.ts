@@ -180,7 +180,24 @@ const checkWebsitePaths = () => {
   }
 };
 
+const checkViewFunctions = () => {
+  for (const file of listFiles('apps/mobile/utils', (path) => /View\.ts$/.test(path))) {
+    const test = file.replace(/\.ts$/, '.test.ts');
+    if (!existsSync(test)) {
+      report(file, 1, `view function needs a test next to it (${test})`);
+      continue;
+    }
+    if (
+      /'loading'/.test(readFileSync(file, 'utf8')) &&
+      !/loading/.test(readFileSync(test, 'utf8'))
+    ) {
+      report(test, 1, "test the view function's loading case, so loading never looks empty");
+    }
+  }
+};
+
 checkWorkflows();
+checkViewFunctions();
 checkEdgeFunctionPins();
 checkAgentDocs();
 checkWebsitePaths();

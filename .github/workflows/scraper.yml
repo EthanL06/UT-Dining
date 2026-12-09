@@ -87,6 +87,7 @@ jobs:
           DAYS_TO_SCRAPE: ${{ inputs.days_to_scrape || vars.DAYS_TO_SCRAPE }}
           ONLY_LOCATION: ${{ inputs.location }}
           MENU_RETENTION_DAYS: ${{ vars.MENU_RETENTION_DAYS }}
+          SAVE_RAW_PAGES: ${{ github.ref == 'refs/heads/main' }}
           TZ: America/Chicago
         run: pnpm --filter @ut-dining/scraper start
 
@@ -100,6 +101,7 @@ jobs:
           DAYS_TO_SCRAPE: ${{ inputs.days_to_scrape || vars.DAYS_TO_SCRAPE }}
           ONLY_LOCATION: ${{ inputs.location }}
           MENU_RETENTION_DAYS: ${{ vars.MENU_RETENTION_DAYS }}
+          SAVE_RAW_PAGES: ${{ github.ref == 'refs/heads/main' }}
           TZ: America/Chicago
         run: |
           sleep 600
@@ -124,6 +126,20 @@ jobs:
           ENABLE_SUPABASE: 'true'
           TZ: America/Chicago
         run: pnpm --filter @ut-dining/scraper events
+
+      - name: Save the FoodPro pages to R2
+        if: always() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::FoodPro pages were not saved. Add the R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY and CLOUDFLARE_ACCOUNT_ID secrets."
+          elif [ -f apps/scraper/data/raw/manifest.json ]; then
+            scripts/dev/raw-pages.sh upload apps/scraper/data/raw scrape
+          fi
 
       - name: Upload scraped JSON
         if: always()
