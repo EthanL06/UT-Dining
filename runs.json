@@ -1,0 +1,22 @@
+[
+  {
+    "id": 48260045571,
+    "workflow": "CI",
+    "branch": "claude/project-thread-a5plhd-gh-builds",
+    "sha": "d6d9297d4f6e20fd35fadac6a2d59f7c0b3a6016",
+    "prs": [
+      471
+    ],
+    "conclusion": "failure",
+    "url": "https://github.com/EthanL06/UT-Dining/actions/runs/48260045571",
+    "createdAt": "2026-12-09T08:21:14Z",
+    "jobs": [
+      {
+        "id": 148151326767,
+        "name": "Lint, typecheck, test",
+        "conclusion": "failure",
+        "failedStep": "Repo rules (workflows, edge function pins, agent docs)"
+      }
+    ]
+  }
+]

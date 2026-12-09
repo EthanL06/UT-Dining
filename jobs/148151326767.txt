@@ -1,0 +1,5 @@
+CI / Lint, typecheck, test: failure
+Step: Repo rules (workflows, edge function pins, agent docs)
+Run: https://github.com/EthanL06/UT-Dining/actions/runs/48260045571/job/148151326767
+Branch claude/project-thread-a5plhd-gh-builds at d6d9297, PR #471
+(could not read the job log: the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway)
