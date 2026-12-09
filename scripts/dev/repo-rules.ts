@@ -81,6 +81,49 @@ const checkWorkflows = () => {
     checkUses(file, lines(file));
 };
 
+const checkVaultSecrets = () => {
+  const specFile = 'supabase/vault-secrets.json';
+  const known = existsSync(specFile)
+    ? new Set(Object.keys(JSON.parse(readFileSync(specFile, 'utf8')) as Record<string, unknown>))
+    : new Set<string>();
+  const pattern = /from\s+vault\.decrypted_secrets\s+where\s+name\s*=\s*'([a-z0-9_]+)'/gi;
+  for (const file of listFiles('supabase/migrations', (p) => p.endsWith('.sql'))) {
+    const text = readFileSync(file, 'utf8');
+    for (const match of text.matchAll(pattern)) {
+      const name = match[1] ?? '';
+      if (known.has(name)) continue;
+      const line = text.slice(0, match.index).split('\n').length;
+      report(
+        file,
+        line,
+        `Vault secret ${name} needs an entry in ${specFile} (what uses it, how dev gets it)`,
+      );
+      known.add(name);
+    }
+  }
+};
+
+const checkCiLogsCoverage = () => {
+  const file = '.github/workflows/ci-logs.yml';
+  if (!existsSync(file)) return;
+  const text = readFileSync(file, 'utf8');
+  const block = /workflows:\n((?:\s+- .+\n)+)/.exec(text)?.[1] ?? '';
+  const listed = new Set(
+    [...block.matchAll(/- ['"]?(.+?)['"]?\s*$/gm)].map((match) => match[1] ?? ''),
+  );
+  for (const workflow of listFiles('.github/workflows', (p) => /\.ya?ml$/.test(p))) {
+    if (workflow === file) continue;
+    const name = /^name:\s*['"]?(.+?)['"]?\s*$/m.exec(readFileSync(workflow, 'utf8'))?.[1];
+    if (name && !listed.has(name)) {
+      report(
+        file,
+        1,
+        `add '${name}' (${workflow}) to workflow_run.workflows so its failed logs are saved`,
+      );
+    }
+  }
+};
+
 const checkEdgeFunctionPins = () => {
   for (const file of listFiles('supabase/functions', (p) => /\.tsx?$/.test(p))) {
     lines(file).forEach((line, index) => {
@@ -180,7 +223,26 @@ const checkWebsitePaths = () => {
   }
 };
 
+const checkViewFunctions = () => {
+  for (const file of listFiles('apps/mobile/utils', (path) => /View\.ts$/.test(path))) {
+    const test = file.replace(/\.ts$/, '.test.ts');
+    if (!existsSync(test)) {
+      report(file, 1, `view function needs a test next to it (${test})`);
+      continue;
+    }
+    if (
+      /'loading'/.test(readFileSync(file, 'utf8')) &&
+      !/loading/.test(readFileSync(test, 'utf8'))
+    ) {
+      report(test, 1, "test the view function's loading case, so loading never looks empty");
+    }
+  }
+};
+
 checkWorkflows();
+checkVaultSecrets();
+checkCiLogsCoverage();
+checkViewFunctions();
 checkEdgeFunctionPins();
 checkAgentDocs();
 checkWebsitePaths();

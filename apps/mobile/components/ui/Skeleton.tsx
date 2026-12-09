@@ -13,11 +13,13 @@ import { useTheme } from '~/utils/theme';
 export const SkeletonPulse = ({
   children,
   label = 'Loading',
+  announce = true,
   testID,
   style,
 }: {
   children: ReactNode;
   label?: string;
+  announce?: boolean;
   testID?: string;
   style?: ViewStyle;
 }) => {
@@ -35,9 +37,9 @@ export const SkeletonPulse = ({
   return (
     <Reanimated.View
       testID={testID}
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={label}
+      accessible={announce}
+      accessibilityRole={announce ? 'progressbar' : undefined}
+      accessibilityLabel={announce ? label : undefined}
       style={[style, pulse]}
     >
       {children}

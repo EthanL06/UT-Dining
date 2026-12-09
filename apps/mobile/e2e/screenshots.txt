@@ -26,3 +26,11 @@ broken-meal-strip e2e-setup?clock=12:30&broken=meal-strip .*Favorites.*
 broken-home-extras e2e-setup?clock=off&broken=home-extras Good .*
 home-year-in-food e2e-setup?yearInFood=on .*Year in Food.*
 year-in-food e2e-setup?yearInFood=on&open=year-in-food Year in Food
+home-events e2e-setup?events=sample .*All Events.*
+events e2e-setup?events=sample&open=events .*Conchas.*
+event e2e-setup?events=sample&open=event%3Fkey%3Dsample-conchas .*Add to Calendar.*
+events-empty e2e-setup?open=events .*No Events Coming Up.*
+settings-events e2e-setup?events=sample&open=settings .*Quick Links.*
+j2-dining-events e2e-setup?events=sample&open=location/J2%20Dining .*Search this menu.*
+admin e2e-setup?adminAccessToken=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMGFkMDEiLCJlbWFpbCI6ImFkbWluQGZpeHR1cmUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.fixture&adminRefreshToken=fixture&open=settings/admin .*Server Settings.*
+admin-server e2e-setup?adminAccessToken=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMGFkMDEiLCJlbWFpbCI6ImFkbWluQGZpeHR1cmUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.fixture&adminRefreshToken=fixture&open=settings/admin/server .*Votes to Show a Score.*
