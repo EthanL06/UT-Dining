@@ -6,6 +6,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - pnpm-lock.yaml
       - scripts/qa/**
@@ -16,6 +17,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - pnpm-lock.yaml
       - scripts/qa/**
@@ -47,6 +49,8 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    outputs:
+      app: ${{ steps.affected.outputs.app }}
     permissions:
       actions: read
       contents: read
@@ -54,7 +58,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           sparse-checkout: scripts/ci
+      - name: Check whether the app changed
+        id: affected
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$EVENT" == workflow_dispatch || "$ACTION" == labeled ]]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DIFF_BASE="$BASE"
+          if [[ "$EVENT" == push ]]; then
+            DIFF_BASE="$BEFORE"
+          fi
+          AFFECTED="$(node scripts/ci/mobile-affected.mjs --mode screenshots --base "$DIFF_BASE" --head "$HEAD" --repo "$GITHUB_REPOSITORY")"
+          if [[ "$AFFECTED" == false ]]; then
+            echo "No iOS app or screenshot files changed, so screenshots are skipped."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "app=true" >> "$GITHUB_OUTPUT"
       - name: Leave Macs free for iOS builds
+        if: steps.affected.outputs.app == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -65,6 +95,7 @@ jobs:
   screenshots:
     name: Take screenshots
     needs: mac-slot
+    if: needs.mac-slot.outputs.app == 'true'
     runs-on: macos-26
     timeout-minutes: 120
     permissions:
