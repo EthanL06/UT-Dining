@@ -24,6 +24,7 @@ export const POSTHOG_CONFIG = {
     host: 'https://us.i.posthog.com',
     enableSessionReplay: false,
     disabled: IS_DEV,
+    captureAppLifecycleEvents: false,
     capturePushNotificationSubscriptions: false,
     capturePushNotificationOpened: false,
     rageClickConfig: { enabled: false },
