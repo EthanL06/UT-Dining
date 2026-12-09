@@ -41,7 +41,7 @@ help:
 	'Run' \
 	'  dev             Local Supabase (if the apps use it), then dashboard, website and Metro together' \
 	'  mobile          Metro for the development build. ARGS=--tunnel for a phone on another network' \
-	'  ios             Build and install the development build on a simulator. SIM=<name or UDID>' \
+	'  ios             Build and install the development build on a simulator (skips Xcode when native code is unchanged). SIM=<name or UDID> FORCE=1' \
 	'  android         Build and install the development build on Android' \
 	'  dashboard       Dashboard on http://localhost:3000' \
 	'  website         Website on http://localhost:3001' \
@@ -143,6 +143,7 @@ help:
 	'                  PR=<n> ARGS="--no-update --no-wait --timeout 40"' \
 	'  pr-setup        Attribution lines, assignee and review request, labels, inline images.' \
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
+	'  app-logs        Warnings and errors from the Dev app on real phones, from PostHog. HOURS=24 ARGS="--errors --grep push"' \
 	'  vault           Vault secrets the scheduled jobs read: which the dev project lacks. ARGS="--apply" fills them, "--prod" reads prod names' \
 	'  ci-logs         Failed CI job logs, readable from cloud sessions (saved to assets/ci-logs). RUN=<id|url> PR=<n> BRANCH=' \
 	'  pr-open         The one way to open a PR: checks title and body, then one REST call, then pr-setup.' \
@@ -181,7 +182,7 @@ mobile:
 	@pnpm --filter @ut-dining/mobile start $(ARGS)
 
 ios:
-	@LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pnpm --filter @ut-dining/mobile ios $(if $(SIM),--device "$(SIM)") $(ARGS)
+	@$(DEV)/ios.sh $(if $(SIM),--device "$(SIM)") $(ARGS)
 
 android:
 	@pnpm --filter @ut-dining/mobile android $(ARGS)
@@ -407,7 +408,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts digest pr-ready pr-setup vault update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover pr-check pr-open ci-logs
+.PHONY: status alerts digest pr-ready pr-setup app-logs update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover pr-check pr-open vault ci-logs
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -420,6 +421,9 @@ digest:
 
 pr-ready:
 	@$(OPS)/pr-ready.ts $(PR) $(ARGS)
+
+app-logs:
+	@$(OPS)/app-logs.ts $(if $(HOURS),--hours $(HOURS)) $(ARGS)
 
 vault:
 	@$(OPS)/vault.ts $(ARGS)

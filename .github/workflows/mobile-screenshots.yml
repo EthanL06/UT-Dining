@@ -6,6 +6,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - pnpm-lock.yaml
       - scripts/qa/**
@@ -16,6 +17,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - pnpm-lock.yaml
       - scripts/qa/**
@@ -39,12 +41,52 @@ concurrency:
 permissions: {}
 
 jobs:
-  mac-slot:
-    name: Wait for a Mac slot
+  changes:
+    name: Check for app changes
     if: >-
       github.event_name != 'pull_request' ||
       (contains(github.event.pull_request.labels.*.name, 'screenshots') &&
       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$EVENT" == workflow_dispatch || "$ACTION" == labeled ]]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DIFF_BASE="$BASE"
+          if [[ "$EVENT" == push ]]; then
+            DIFF_BASE="$BEFORE"
+          fi
+          if [[ -n "$DIFF_BASE" && ! "$DIFF_BASE" =~ ^0+$ ]]; then
+            AFFECTED="$(node scripts/qa/ios-cache-keys.mjs affected "$DIFF_BASE" --mode screenshots)"
+            if [[ "$AFFECTED" == false ]]; then
+              echo "No iOS app or screenshot files changed, so screenshots are skipped."
+              echo "app=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "app=true" >> "$GITHUB_OUTPUT"
+
+  mac-slot:
+    name: Wait for a Mac slot
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 100
     permissions:
@@ -71,6 +113,7 @@ jobs:
       actions: read
       contents: write
       pull-requests: write
+      actions: read
     env:
       APP_VARIANT: development
       EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54331
@@ -134,6 +177,8 @@ jobs:
           xcrun simctl install "$SIM" .context/app/*.app
 
       - name: Take screenshots
+        id: shots
+        timeout-minutes: 45
         env:
           SCREENS: ${{ inputs.screens }}
         run: |
@@ -155,12 +200,17 @@ jobs:
           if-no-files-found: ignore
 
       - name: Push the screenshots to assets/${{ env.TOPIC }}
+        if: always() && steps.app.outcome == 'success'
         env:
           REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           TOKEN: ${{ github.token }}
         run: |
           SHOTS="$RUNNER_TEMP/screenshots"
+          if ! compgen -G "$SHOTS/*.png" >/dev/null; then
+            echo "::warning::No screenshots were taken, so nothing was pushed."
+            exit 0
+          fi
           WORK="$RUNNER_TEMP/assets"
           mkdir -p "$WORK/apps/dashboard" "$WORK/apps/website"
           cp "$SHOTS"/*.png "$WORK/"
@@ -199,13 +249,18 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Embed the screenshots in the PR body
-        if: github.event_name == 'pull_request' || inputs.pr != ''
+        if: always() && env.ASSETS_SHA != '' && (github.event_name == 'pull_request' || inputs.pr != '')
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
-        run: >-
-          node scripts/qa/pr-screenshots-body.ts --repo "$GITHUB_REPOSITORY"
-          --pr "$PR" --sha "$ASSETS_SHA"
-          --dir "$RUNNER_TEMP/screenshots"
-          --caption "iOS screenshots of ${HEAD_SHA:0:7} from CI (fixture data), light and dark."
+        run: |
+          caption="iOS screenshots of ${HEAD_SHA:0:7} from CI (fixture data), light and dark."
+          missing="$RUNNER_TEMP/screenshots/missing.txt"
+          if [[ -s "$missing" ]]; then
+            caption="$caption Not taken this run: $(tr '\n' ' ' <"$missing")"
+          fi
+          node scripts/qa/pr-screenshots-body.ts --repo "$GITHUB_REPOSITORY" \
+            --pr "$PR" --sha "$ASSETS_SHA" \
+            --dir "$RUNNER_TEMP/screenshots" \
+            --caption "$caption"

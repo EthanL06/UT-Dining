@@ -8,6 +8,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - patches/**
       - package.json
@@ -56,11 +57,11 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
           REUSE_FROM: ${{ github.event_name == 'pull_request' && 'staging' || inputs.reuse_from }}
         run: |
           APP_PATHS=(
-            apps/mobile packages/core packages/food-icons patches package.json pnpm-lock.yaml
+            apps/mobile packages/core packages/fonts packages/food-icons patches package.json pnpm-lock.yaml
             pnpm-workspace.yaml .node-version scripts/qa scripts/dev/sample scripts/ci/find-artifact.sh
             .github/workflows/mobile-e2e.yml .github/actions/ios-sim-app
           )
@@ -68,18 +69,23 @@ jobs:
           echo "Key of the app and test files: $KEY"
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
           echo "reuse-from=$REUSE_FROM" >> "$GITHUB_OUTPUT"
-          if [[ "$EVENT" != pull_request ]]; then
+          if [[ "$EVENT" == workflow_dispatch ]]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          CHANGED="$(git diff --name-only "$BASE...$HEAD" -- "${APP_PATHS[@]}")"
-          if [[ -n "$CHANGED" ]]; then
-            printf 'App files changed:\n%s\n' "$CHANGED"
-            echo "app=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No app files changed, so the iOS build and Maestro flows are skipped."
-            echo "app=false" >> "$GITHUB_OUTPUT"
+          DIFF_BASE="$BASE"
+          if [[ "$EVENT" == push ]]; then
+            DIFF_BASE="$BEFORE"
           fi
+          if [[ -n "$DIFF_BASE" && ! "$DIFF_BASE" =~ ^0+$ ]]; then
+            AFFECTED="$(node scripts/qa/ios-cache-keys.mjs affected "$DIFF_BASE" --mode e2e)"
+            if [[ "$AFFECTED" == false ]]; then
+              echo "No iOS app or E2E files changed, so the iOS build and Maestro flows are skipped."
+              echo "app=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "app=true" >> "$GITHUB_OUTPUT"
 
       - name: Look for a green run of the same files
         id: reuse
