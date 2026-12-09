@@ -3,8 +3,10 @@ import React, { type Ref } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { CrowdChip } from '~/components/crowd/CrowdChip';
+import { HallEvents } from '~/components/events/HallEvents';
 import FilterBar from '~/components/FilterBar';
 import { HEADER_EDGE_NUDGE, HeaderGlassButton, headerGlassItem } from '~/components/ui/HeaderGlass';
+import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { Text, type TextInputHandle } from '~/components/ui/Text';
 import { useClosingActivity } from '~/hooks/useClosingActivity';
 import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
@@ -188,6 +190,10 @@ const LocationHeader = React.memo(
               )}
             </View>
           )}
+
+          <SectionBoundary name="hall-events">
+            <HallEvents locationId={locationData?.id ?? null} date={selectedDate} />
+          </SectionBoundary>
 
           <WeekStrip
             locationId={locationData?.id ?? null}

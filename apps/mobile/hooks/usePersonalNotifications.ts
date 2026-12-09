@@ -3,12 +3,14 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useEffect } from 'react';
 import * as schema from '~/services/database/schema';
 import { shareFavoritesForAlerts } from '~/services/notifications/favoriteAlerts';
-import { syncMealReminders } from '~/services/notifications/mealReminders';
+import { syncEventAlerts, syncMealReminders } from '~/services/notifications/localNotifications';
 import { useMealPlanStore } from '~/store/useMealPlanStore';
 import { usePushNotificationsStore } from '~/store/usePushNotificationsStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
+import { planEventAlerts } from '~/utils/eventAlerts';
 import { planMealReminders } from '~/utils/mealReminders';
 import { useDatabase } from './useDatabase';
+import { useDiningEvents } from './useDiningEvents';
 import { useMealTimes } from './useMealTimes';
 import { useNow } from './useNow';
 
@@ -29,6 +31,21 @@ export const useMealReminderSync = () => {
     }, SETTLE_MS);
     return () => clearTimeout(timer);
   }, [plans, mealTimes, isEnabled, today]);
+};
+
+export const useEventAlertSync = () => {
+  const isEnabled = useSettingsStore((state) => state.isEventAlertsEnabled);
+  const { enabled, events } = useDiningEvents();
+  const rows = events.status === 'success' ? events.data : null;
+  const now = useNow(15 * 60_000);
+
+  useEffect(() => {
+    if (isEnabled && enabled && rows === null) return;
+    const timer = setTimeout(() => {
+      void syncEventAlerts(isEnabled && enabled && rows ? planEventAlerts(rows, now) : []);
+    }, SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [isEnabled, enabled, rows, now]);
 };
 
 export const useFavoriteAlertSync = () => {
@@ -53,5 +70,6 @@ export const useFavoriteAlertSync = () => {
 
 export const usePersonalNotifications = () => {
   useMealReminderSync();
+  useEventAlertSync();
   useFavoriteAlertSync();
 };

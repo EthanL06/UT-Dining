@@ -1,10 +1,12 @@
 export const FAVORITE_ALERT_KIND = 'favorite';
 export const MEAL_REMINDER_KIND = 'meal-reminder';
+export const EVENT_ALERT_KIND = 'event-alert';
 const NEARBY_KIND = 'nearby';
 
 const PERSONAL_TYPE_NAMES: Record<string, string> = {
   [FAVORITE_ALERT_KIND]: 'Favorite Alert',
   [MEAL_REMINDER_KIND]: 'Meal Reminder',
+  [EVENT_ALERT_KIND]: 'Event Alert',
 };
 
 export type InboxDestination =
