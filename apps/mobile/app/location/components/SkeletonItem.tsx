@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Animated, View } from 'react-native';
 
 import type { RowPosition } from '~/components/FoodComponent';
+import { RowSeparator } from '~/components/ui/Separator';
 import { useTheme } from '~/utils/theme';
 
 const RADIUS = 26;
@@ -52,18 +53,7 @@ const SkeletonItem = React.memo(
           borderBottomRightRadius: bottom ? RADIUS : 0,
         }}
       >
-        {!top && (
-          <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              right: 0,
-              left: 16,
-              height: 0.5,
-              backgroundColor: theme.separator,
-            }}
-          />
-        )}
+        {!top && <RowSeparator />}
         {bar('62%', 14)}
         {bar('40%', 11)}
       </View>

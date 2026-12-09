@@ -10,7 +10,7 @@ import {
   TriangleAlert,
 } from 'lucide-react-native';
 
-import { GroupedSection } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { useAppInformation } from '~/hooks/useAppInformation';
 import { useAppLaunchStore } from '~/store/useAppLaunchStore';
 import {
@@ -19,7 +19,7 @@ import {
   useChangelogStore,
 } from '~/store/useChangelogStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
-import { ActionRow, COLORS, latestVersion, useActionStatus } from './shared';
+import { COLORS, latestVersion, useActionStatus } from './shared';
 
 export const PromptsSection = () => {
   const showPrompt = useChangelogPromptStore((state) => state.showPrompt);
@@ -51,7 +51,7 @@ export const PromptsSection = () => {
       header="Prompts"
       footer="Required update is dismissible only in this dev build. The App Store build keeps it blocking. It shows the update message from the dashboard when one is set."
     >
-      <ActionRow
+      <IconRow
         isFirst
         testID="qa-replay-onboarding"
         title="Replay Onboarding"
@@ -62,28 +62,28 @@ export const PromptsSection = () => {
           router.navigate('/');
         }}
       />
-      <ActionRow
+      <IconRow
         testID="qa-show-whats-new"
         title="Show What's New"
         Icon={Sparkles}
         color={COLORS.purple}
         onPress={showWhatsNew}
       />
-      <ActionRow
+      <IconRow
         testID="qa-show-update-available"
         title="Show Update Available"
         Icon={Download}
         color={COLORS.blue}
         onPress={() => showUpdate(false)}
       />
-      <ActionRow
+      <IconRow
         testID="qa-show-update-required"
         title="Show Update Required"
         Icon={TriangleAlert}
         color={COLORS.red}
         onPress={() => showUpdate(true)}
       />
-      <ActionRow
+      <IconRow
         testID="qa-reset-changelog"
         title="Reset Changelog State"
         subtitle="What's New and updates show again"
@@ -92,7 +92,7 @@ export const PromptsSection = () => {
         detail={detail('changelog')}
         onPress={() => run('changelog', resetChangelog)}
       />
-      <ActionRow
+      <IconRow
         testID="qa-show-rating"
         title="Show Rating Prompt"
         subtitle="iOS may skip it if shown recently"
@@ -101,7 +101,7 @@ export const PromptsSection = () => {
         detail={detail('rating')}
         onPress={() => run('rating', () => StoreReview.requestReview())}
       />
-      <ActionRow
+      <IconRow
         testID="qa-reset-rating"
         title="Reset Rating Prompt"
         subtitle="Shows again on the second launch"

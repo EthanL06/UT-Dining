@@ -1,10 +1,10 @@
 import { Check, CircleAlert, Clock, Wifi, WifiOff } from 'lucide-react-native';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { useQaMenuFreshnessStore } from '~/store/useQaMenuFreshnessStore';
 import { haptics } from '~/utils/haptics';
 import type { MenuFreshnessOverride } from '~/utils/menuFreshness';
 import { useTheme } from '~/utils/theme';
-import { COLORS, ROW_INSET } from './shared';
+import { COLORS } from './shared';
 
 const OPTIONS: {
   override: MenuFreshnessOverride;
@@ -34,12 +34,12 @@ export const MenuFreshnessSection = () => {
       footer="Shows the offline or out-of-date toast on menus and Search, and the note on Home. Retry clears Last Update Was Yesterday when it works."
     >
       {OPTIONS.map((option, index) => (
-        <GroupedRow
+        <IconRow
           key={option.override}
           isFirst={index === 0}
-          separatorInset={ROW_INSET}
           testID={`qa-menu-freshness-${option.override}`}
-          leading={<IconSquare Icon={option.Icon} color={option.color} />}
+          Icon={option.Icon}
+          color={option.color}
           title={option.title}
           selected={override === option.override}
           trailing={override === option.override ? <Check size={18} color={theme.tint} /> : null}
