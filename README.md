@@ -416,4 +416,4 @@ This project is licensed under the MIT License.
 
 You are free to use, modify, and distribute this software under the terms of the MIT License. See the [LICENSE](LICENSE) file for more details.
 
-The Year in Food fonts are Roboto Flex under the SIL Open Font License ([packages/fonts](packages/fonts/README.md)). Its music is CC0 tracks from Freesound ([credits](apps/mobile/assets/year-in-food/README.md)).
+The app and Year in Food fonts are Roboto Flex under the SIL Open Font License ([packages/fonts](packages/fonts/README.md)). Its music is CC0 tracks from Freesound ([credits](apps/mobile/assets/year-in-food/README.md)).
