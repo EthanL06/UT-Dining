@@ -81,10 +81,6 @@ newest_iphone_type() {
   '
 }
 
-booted_others() {
-  xcrun simctl list devices booted | grep -E "$UDID_RE" | grep -vcE "($GOLDEN|$PREFIX)" || true
-}
-
 overloaded() {
   local load cpus
   load="$(sysctl -n vm.loadavg | awk '{print int($2)}')"
@@ -141,8 +137,8 @@ build_golden() {
 }
 
 free_slot() {
-  local max="$1" slot used udid
-  for slot in $(seq 1 "$max"); do
+  local max="$1" slot=1 used udid
+  while ((slot <= max)); do
     used=false
     for udid in $(lease_files); do
       [[ "$(field "$udid" slot)" == "$slot" ]] && used=true
@@ -151,6 +147,7 @@ free_slot() {
       echo "$slot"
       return 0
     fi
+    slot=$((slot + 1))
   done
   return 1
 }
@@ -166,21 +163,26 @@ acquire() {
     esac
   done
   [[ -z "$pr" || "$pr" =~ ^[0-9]+$ ]] || die "--pr needs a PR number"
-  branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-  worktree="$(git rev-parse --show-toplevel 2>/dev/null || true)"
-  local max deadline slot golden udid others room
+  branch=""
+  worktree=""
+  {
+    IFS= read -r branch || true
+    IFS= read -r worktree || true
+  } < <(git rev-parse --abbrev-ref HEAD --show-toplevel 2>/dev/null || true)
+  local max deadline slot golden udid others room devices
   max="$(max_slots)"
   deadline=$(($(date +%s) + wait))
   while true; do
     lock
-    reap
-    others="$(booted_others)"
+    devices="$(xcrun simctl list devices)"
+    reap "$devices"
+    others="$(grep -E '\(Booted\)' <<<"$devices" | grep -E "$UDID_RE" | grep -vcE "($GOLDEN|$PREFIX)" || true)"
     room=$((max - others))
     ((room < 0)) && room=0
     if overloaded; then
       info "  busy  load average is over ${SIM_LOAD_FACTOR:-2}x the $(sysctl -n hw.ncpu) cores"
     elif ((room > 0)) && slot="$(free_slot "$room")"; then
-      golden="$(udid_of "$GOLDEN")"
+      golden="$(grep -F "$GOLDEN (" <<<"$devices" | head -1 | grep -oE "$UDID_RE" || true)"
       if [[ -z "$golden" ]]; then
         build_golden || { unlock; exit 1; }
         golden="$(udid_of "$GOLDEN")"

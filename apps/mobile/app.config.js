@@ -7,6 +7,7 @@ const VARIANT = process.env.APP_VARIANT ?? 'production';
 const IS_DEV = VARIANT !== 'production';
 const STAGING_CHANNEL = 'staging';
 const DEV_UPDATES_ENABLED = process.env.DEV_UPDATES === '1';
+const POSTHOG_UPLOADS = !IS_DEV && Boolean(process.env.HOG_PERSONAL_API_KEY);
 const BUNDLE_ID = IS_DEV ? 'com.ethanl06.ut-dining.dev' : 'com.ethanl06.ut-dining';
 
 const HALL_PARAMETER = {
@@ -125,7 +126,7 @@ export default {
   expo: {
     name: IS_DEV ? 'UT Dining (Dev)' : 'UT Dining',
     slug: 'ut-dining',
-    version: '2.1.0',
+    version: '2.2.0',
     scheme: IS_DEV ? ['ut-dining', 'ut-dining-dev'] : 'ut-dining',
     web: {
       bundler: 'metro',
@@ -190,6 +191,9 @@ export default {
         },
       ],
       ...(IS_DEV ? [withoutInsights] : []),
+      ...(POSTHOG_UPLOADS
+        ? [['posthog-react-native/expo', { uploadNativeSymbols: true, skipOnConflict: true }]]
+        : []),
     ],
     experiments: {
       typedRoutes: true,
@@ -211,6 +215,7 @@ export default {
       associatedDomains: ['applinks:utdining.app'],
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
+        'com.posthog.posthog.CAPTURE_PUSH_NOTIFICATION_OPENED': false,
         NSLocationWhenInUseUsageDescription:
           'UT Dining uses your location to show where you are on the campus map.',
         NSLocationAlwaysAndWhenInUseUsageDescription:

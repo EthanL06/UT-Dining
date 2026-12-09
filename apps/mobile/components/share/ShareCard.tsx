@@ -1,38 +1,29 @@
-import { BRAND_COLORS } from '@ut-dining/core';
+import { SHARE_LOOK_COLORS, type ShareLook, type ShareLookColors } from '@ut-dining/core';
 import type { ComponentRef, Ref } from 'react';
 import { View } from 'react-native';
 import { Text } from '~/components/ui/Text';
+import { YearSharePreview } from '~/components/yearInFood/YearShareImage';
 import type { ShareContent } from '~/utils/shareContent';
 
-export type ShareLook = 'orange' | 'light' | 'dark';
+export type { ShareLook };
 
-export const SHARE_LOOKS: Record<
-  ShareLook,
-  { label: string; background: string; text: string; rule: string; swatch: string; open: string }
-> = {
+const YEAR_PREVIEW_HEIGHT = 360;
+
+export const SHARE_LOOKS: Record<ShareLook, ShareLookColors & { label: string; swatch: string }> = {
   orange: {
+    ...SHARE_LOOK_COLORS.orange,
     label: 'Orange card',
-    background: BRAND_COLORS.burntOrange,
-    text: '#FFFFFF',
-    rule: 'rgba(255, 255, 255, 0.3)',
-    swatch: BRAND_COLORS.burntOrange,
-    open: '#FFFFFF',
+    swatch: SHARE_LOOK_COLORS.orange.background,
   },
   light: {
+    ...SHARE_LOOK_COLORS.light,
     label: 'Light card',
-    background: '#FFFFFF',
-    text: '#000000',
-    rule: 'rgba(60, 60, 67, 0.18)',
-    swatch: '#FFFFFF',
-    open: '#248A3D',
+    swatch: SHARE_LOOK_COLORS.light.background,
   },
   dark: {
+    ...SHARE_LOOK_COLORS.dark,
     label: 'Dark card',
-    background: '#1C1C1E',
-    text: '#FFFFFF',
-    rule: 'rgba(255, 255, 255, 0.2)',
-    swatch: '#1C1C1E',
-    open: '#30D158',
+    swatch: SHARE_LOOK_COLORS.dark.background,
   },
 };
 
@@ -86,6 +77,8 @@ const Body = ({ content, color, open }: { content: ShareContent; color: string; 
           </View>
         </>
       );
+    case 'year':
+      return null;
     case 'place':
       return (
         <>
@@ -115,6 +108,9 @@ export const ShareCard = ({
   ref?: Ref<ComponentRef<typeof View>>;
 }) => {
   const colors = SHARE_LOOKS[look];
+  if (content.kind === 'year') {
+    return <YearSharePreview card={content.card} height={YEAR_PREVIEW_HEIGHT} ref={ref} />;
+  }
   return (
     <View
       ref={ref}

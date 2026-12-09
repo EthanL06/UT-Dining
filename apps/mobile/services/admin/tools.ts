@@ -1,4 +1,11 @@
-import { type AppUsers, assertServiceHours, type ServiceHours } from '@ut-dining/core';
+import {
+  type AppUsers,
+  assertServiceHours,
+  type LiveReport,
+  type ServiceHours,
+  type TrafficReport,
+  type TrafficRequestBody,
+} from '@ut-dining/core';
 import type { Json } from '@ut-dining/supabase';
 import { adminClient } from './client';
 
@@ -47,7 +54,7 @@ export interface AdminHealth {
   database: DatabaseHealth;
 }
 
-const invokeTools = async <T>(body: Record<string, string>): Promise<T> => {
+const invokeTools = async <T>(body: Record<string, string | undefined>): Promise<T> => {
   const { data, error } = await adminClient.functions.invoke<T>('admin-tools', { body });
   if (!error && data) return data;
   const context = (error as { context?: Response } | null)?.context;
@@ -193,4 +200,16 @@ export const saveAdminPlace = async (id: string, changes: PlaceChanges): Promise
   if (error) throw new Error(error.message);
   if (!data) throw new Error('The place was not saved');
   return toPlace(data);
+};
+
+export const fetchLive = async (): Promise<LiveReport> => {
+  const result = await invokeTools<LiveReport | { error?: string }>({ action: 'live' });
+  if ('status' in result) return result;
+  throw new Error(result.error ?? 'Live count did not load');
+};
+
+export const fetchTraffic = async (body: TrafficRequestBody): Promise<TrafficReport> => {
+  const result = await invokeTools<TrafficReport | { error?: string }>({ ...body });
+  if ('status' in result) return result;
+  throw new Error(result.error ?? 'Traffic did not load');
 };

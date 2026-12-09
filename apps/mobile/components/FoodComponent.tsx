@@ -11,6 +11,7 @@ import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { useFavorite } from '~/hooks/useFavorite';
+import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import type { FoodItem } from '~/services/database/database';
 import { rateDish } from '~/services/ratings/ratings';
 import { useDishVote } from '~/store/useDishVotesStore';
@@ -84,7 +85,9 @@ const FoodComponent = ({
   );
   const isFavorite = useFavorite(food.name as string, location, savedFavorite);
   const vote = useDishVote(location, food.name ?? '');
-  const canRate = Boolean(food.name) && canRateDish(planDate, todayKey());
+  const ratingsOn = useFeatureEnabled('ratings');
+  const sharingOn = useFeatureEnabled('sharing');
+  const canRate = ratingsOn && Boolean(food.name) && canRateDish(planDate, todayKey());
   const rate = (value: 1 | -1) => {
     if (!food.name) return;
     haptics.selection();
@@ -259,11 +262,13 @@ const FoodComponent = ({
             </Link.MenuAction>
           </Link.Menu>
         )}
-        <Link.Menu inline>
-          <Link.MenuAction icon="square.and.arrow.up" onPress={share}>
-            Share
-          </Link.MenuAction>
-        </Link.Menu>
+        {sharingOn && (
+          <Link.Menu inline>
+            <Link.MenuAction icon="square.and.arrow.up" onPress={share}>
+              Share
+            </Link.MenuAction>
+          </Link.Menu>
+        )}
       </Link.Menu>
     </Link>
   );
@@ -297,7 +302,7 @@ const FoodComponent = ({
                   { name: 'notForMe', label: 'Not for Me' },
                 ]
               : []),
-            { name: 'share', label: 'Share' },
+            ...(sharingOn ? [{ name: 'share', label: 'Share' }] : []),
           ]}
           onAccessibilityAction={({ nativeEvent }) => {
             if (nativeEvent.actionName === 'activate') router.push(href);

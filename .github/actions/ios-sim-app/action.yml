@@ -1,5 +1,13 @@
 name: iOS simulator app
-description: Builds the release simulator app of the development bundle id into .context/app. A cache hit on the app sources skips everything; otherwise the native build is reused by a hash of its inputs and only the JavaScript is rebuilt with a cached Metro transform cache, and a full Xcode build runs only when native code changed.
+description: Builds the release simulator app of the development bundle id into .context/app. A cache hit on the app sources skips everything, and so does the same app uploaded by a run on the reuse-from branch; otherwise the native build is reused by a hash of its inputs and only the JavaScript is rebuilt with a cached Metro transform cache, and a full Xcode build runs only when native code changed.
+
+inputs:
+  reuse-from:
+    description: Branch whose push or workflow_dispatch runs of mobile-e2e.yml may have uploaded this app as an artifact. Empty to always build.
+    default: ''
+  github-token:
+    description: Token that can read the repository's Actions artifacts, needed with reuse-from.
+    default: ''
 
 outputs:
   key:
@@ -17,31 +25,68 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/app
-        key: ios-release-app-${{ hashFiles('apps/mobile/**', '!apps/mobile/e2e/**', 'packages/core/**', 'pnpm-lock.yaml', 'scripts/qa/ios-sim-app.sh') }}
+        key: ios-release-app-${{ hashFiles('apps/mobile/**', '!apps/mobile/e2e/**', 'packages/core/**', 'packages/food-icons/**', 'patches/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'scripts/qa/ios-sim-app.sh') }}
         lookup-only: true
 
-    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      if: steps.app-cache.outputs.cache-hit != 'true'
+    - name: Look for this app built on another branch
+      id: artifact
+      if: steps.app-cache.outputs.cache-hit != 'true' && inputs.reuse-from != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        NAME: ${{ steps.app-cache.outputs.cache-primary-key }}
+        BRANCH: ${{ inputs.reuse-from }}
+      run: |
+        FOUND="$(scripts/ci/find-artifact.sh "$NAME" "$BRANCH" .github/workflows/mobile-e2e.yml || true)"
+        if [[ -z "$FOUND" ]]; then
+          echo "No $NAME uploaded from $BRANCH, so the app is built here."
+          exit 0
+        fi
+        read -r ID RUN <<<"$FOUND"
+        echo "Reusing the app built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/app.zip"
+        rm -rf "$RUNNER_TEMP/app-artifact" .context/app
+        unzip -q "$RUNNER_TEMP/app.zip" -d "$RUNNER_TEMP/app-artifact"
+        mkdir -p .context
+        tar -xzf "$RUNNER_TEMP/app-artifact/app.tar.gz" -C .context
+        ls -d .context/app/*.app
+        echo "found=true" >> "$GITHUB_OUTPUT"
 
-    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-      if: steps.app-cache.outputs.cache-hit != 'true'
+    - name: Decide whether to build
+      id: plan
+      shell: bash
+      env:
+        HIT: ${{ steps.app-cache.outputs.cache-hit }}
+        FOUND: ${{ steps.artifact.outputs.found }}
+      run: |
+        if [[ "$HIT" == true || "$FOUND" == true ]]; then
+          echo "build=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "build=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      if: steps.plan.outputs.build == 'true'
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      if: steps.plan.outputs.build == 'true'
       with:
         node-version-file: .node-version
         cache: pnpm
 
-    - if: steps.app-cache.outputs.cache-hit != 'true'
+    - if: steps.plan.outputs.build == 'true'
       shell: bash
       run: pnpm install --frozen-lockfile
 
     - name: Compute the native key
       id: native
-      if: steps.app-cache.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true'
       shell: bash
       run: echo "key=ios-sim-shell-$(scripts/qa/ios-sim-app.sh --key)" >> "$GITHUB_OUTPUT"
 
     - name: Restore the native build
       id: shell
-      if: steps.app-cache.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/ios-shell
@@ -49,7 +94,7 @@ runs:
 
     - name: Restore the Metro cache
       id: metro
-      if: steps.app-cache.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/metro-cache
@@ -58,7 +103,7 @@ runs:
           ios-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
 
     - name: Install ccache
-      if: steps.app-cache.outputs.cache-hit != 'true' && steps.shell.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
       shell: bash
       run: |
         command -v ccache >/dev/null || brew install ccache
@@ -68,7 +113,7 @@ runs:
 
     - name: Restore ccache
       id: ccache
-      if: steps.app-cache.outputs.cache-hit != 'true' && steps.shell.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.ccache
@@ -78,7 +123,7 @@ runs:
           ios-ccache-
 
     - name: Restore CocoaPods
-      if: steps.app-cache.outputs.cache-hit != 'true' && steps.shell.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/Library/Caches/CocoaPods
@@ -86,19 +131,19 @@ runs:
         restore-keys: ios-pods-
 
     - name: Build the app
-      if: steps.app-cache.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true'
       shell: bash
       run: scripts/qa/ios-sim-app.sh --out .context/app
 
     - name: Save the native build
-      if: steps.app-cache.outputs.cache-hit != 'true' && steps.shell.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/ios-shell
         key: ${{ steps.native.outputs.key }}
 
     - name: Save the Metro cache
-      if: steps.app-cache.outputs.cache-hit != 'true' && steps.metro.outputs.cache-hit != 'true'
+      if: steps.plan.outputs.build == 'true' && steps.metro.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/metro-cache

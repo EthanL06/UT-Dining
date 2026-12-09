@@ -1,6 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReportStatus } from '@ut-dining/core';
-import { fetchDishScores, fetchFavoriteAlertStatus } from '~/services/admin/insights';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { LIVE_REFRESH_MS, type ReportStatus, type TrafficRequestBody } from '@ut-dining/core';
+import {
+  type DishLinkAction,
+  fetchDishScores,
+  fetchFavoriteAlertStatus,
+  runDishLinkAction,
+} from '~/services/admin/insights';
 import { fetchAdminReports, setAdminReportStatus } from '~/services/admin/reports';
 import { checkAdminAccess, signInAsAdmin, signOutAdmin } from '~/services/admin/session';
 import {
@@ -9,6 +14,8 @@ import {
   fetchAdminPlace,
   fetchAdminPlaces,
   fetchAppUsers,
+  fetchLive,
+  fetchTraffic,
   type PlaceChanges,
   refreshHall,
   saveAdminPlace,
@@ -18,6 +25,8 @@ const ACCESS_KEY = ['admin', 'access'];
 const HEALTH_KEY = ['admin', 'health'];
 const PLACES_KEY = ['admin', 'places'];
 const USERS_KEY = ['admin', 'users'];
+const TRAFFIC_KEY = ['admin', 'traffic'];
+const LIVE_KEY = ['admin', 'live'];
 const REPORTS_KEY = ['admin', 'reports'];
 const FAVORITE_ALERTS_KEY = ['admin', 'favoriteAlerts'];
 const DISH_SCORES_KEY = ['admin', 'dishScores'];
@@ -117,4 +126,31 @@ export const useAdminDishScores = () =>
     queryFn: fetchDishScores,
     retry: false,
     staleTime: 60_000,
+  });
+
+export const useDishLinkAction = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (action: DishLinkAction) => runDishLinkAction(action),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: DISH_SCORES_KEY }),
+  });
+};
+
+export const useAdminLive = () =>
+  useQuery({
+    queryKey: LIVE_KEY,
+    queryFn: fetchLive,
+    retry: false,
+    staleTime: LIVE_REFRESH_MS,
+    refetchInterval: LIVE_REFRESH_MS,
+    refetchIntervalInBackground: false,
+  });
+
+export const useAdminTraffic = (body: TrafficRequestBody) =>
+  useQuery({
+    queryKey: [...TRAFFIC_KEY, body],
+    queryFn: () => fetchTraffic(body),
+    retry: false,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
   });

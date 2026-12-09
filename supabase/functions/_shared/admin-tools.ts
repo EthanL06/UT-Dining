@@ -1,12 +1,17 @@
+import { parseTrafficRequest, type TrafficRequest } from './traffic.ts';
+
 export type AdminRequest =
   | { action: 'health' }
   | { action: 'insights' }
-  | { action: 'refresh'; location: string };
+  | { action: 'live' }
+  | { action: 'refresh'; location: string }
+  | TrafficRequest;
 
 export const parseAdminRequest = (body: unknown): AdminRequest | null => {
   if (!body || typeof body !== 'object') return null;
   const { action, location } = body as Record<string, unknown>;
-  if (action === 'health' || action === 'insights') return { action };
+  if (action === 'health' || action === 'insights' || action === 'live') return { action };
+  if (action === 'traffic') return parseTrafficRequest(body as Record<string, unknown>);
   if (action === 'refresh' && typeof location === 'string' && location.trim()) {
     return { action, location: location.trim() };
   }

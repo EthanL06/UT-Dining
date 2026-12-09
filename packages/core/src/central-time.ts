@@ -20,13 +20,38 @@ const formatter = new Intl.DateTimeFormat('en-US', {
 });
 
 export const toCentralTime = (instant: Date = new Date()): ZonedNow => {
-  const parts = Object.fromEntries(
-    formatter.formatToParts(instant).map((part) => [part.type, part.value]),
-  );
+  let year = '';
+  let month = '';
+  let day = '';
+  let hour = 0;
+  let minute = 0;
+  let weekday = '';
+  for (const part of formatter.formatToParts(instant)) {
+    switch (part.type) {
+      case 'year':
+        year = part.value;
+        break;
+      case 'month':
+        month = part.value;
+        break;
+      case 'day':
+        day = part.value;
+        break;
+      case 'hour':
+        hour = Number(part.value);
+        break;
+      case 'minute':
+        minute = Number(part.value);
+        break;
+      case 'weekday':
+        weekday = part.value.toLowerCase();
+        break;
+    }
+  }
   return {
-    date: `${parts.year}-${parts.month}-${parts.day}`,
-    day: parts.weekday.toLowerCase() as Weekday,
-    time: Number(parts.hour) * 100 + Number(parts.minute),
+    date: `${year}-${month}-${day}`,
+    day: weekday as Weekday,
+    time: hour * 100 + minute,
   };
 };
 

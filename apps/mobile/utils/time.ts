@@ -1,14 +1,18 @@
 import {
   COUNTDOWN_MINUTES,
+  closingTime,
   formatHhmm,
   getNextOpening,
   getOpenRanges,
   isWithinRanges,
   type MealTime,
+  minutesUntilClose,
+  runsPastMidnight,
   type ServiceHours,
   type TimeRange,
   toCentralTime,
   toMinutes,
+  WEEKDAYS,
   WEEKDAYS_FROM_MONDAY,
   type Weekday,
 } from '@ut-dining/core';
@@ -119,14 +123,14 @@ export function getMinutesUntilClose(
   locationData: schema.Location | null,
   currentTime: Date = new Date(),
 ): number | null {
-  const schedule = getTodaySchedule(locationData, currentTime);
-  if (!schedule) return null;
-  const currentMinutes = toMinutes(toCentralTime(currentTime).time);
-  const interval = schedule.intervals.find(
-    ({ openTime, closeTime }) =>
-      currentMinutes >= toMinutes(openTime) && currentMinutes < toMinutes(closeTime),
+  if (!locationData) return null;
+  return minutesUntilClose(
+    {
+      regular_service_hours: locationData.regular_service_hours as Partial<ServiceHours> | null,
+      force_close: false,
+    },
+    toCentralTime(currentTime),
   );
-  return interval ? toMinutes(interval.closeTime) - currentMinutes : null;
 }
 
 export type DotTone = 'open' | 'closingSoon' | 'closed';
@@ -166,8 +170,21 @@ export function generateSchedule(
     (day) => `${day.charAt(0).toUpperCase()}${day.slice(1)}` as WeekDay,
   );
 
-  const rangesFor = (weekDay: WeekDay) =>
-    getOpenRanges(serviceHours, weekDay.toLowerCase() as Weekday);
+  const rangesFor = (weekDay: WeekDay) => {
+    const day = weekDay.toLowerCase() as Weekday;
+    const ranges = getOpenRanges(serviceHours, day);
+    if (!ranges) return null;
+    const previousDay = WEEKDAYS[(WEEKDAYS.indexOf(day) + 6) % WEEKDAYS.length];
+    const carriedIn = getOpenRanges(serviceHours, previousDay)?.some(runsPastMidnight) ?? false;
+    const shown = ranges
+      .filter((range) => !(carriedIn && range.open === 0 && range.close < 2359))
+      .map((range) =>
+        runsPastMidnight(range)
+          ? { ...range, close: closingTime(serviceHours, day, range) }
+          : range,
+      );
+    return shown.length > 0 ? shown : null;
+  };
 
   const getDayKey = (weekDay: WeekDay) => {
     const ranges = rangesFor(weekDay);
@@ -246,7 +263,7 @@ export function getLocationStatusText(
 
   if (isOpen) {
     const range = getOpenRanges(hours, day)?.find((r) => isWithinRanges([r], time));
-    return range ? `Open until ${formatHhmm(range.close)}` : 'Open';
+    return range ? `Open until ${formatHhmm(closingTime(hours, day, range))}` : 'Open';
   }
   if (locationData.force_close) return 'Temporarily closed';
   if (isWithinRanges(getOpenRanges(hours, day), time)) return 'Closed today';

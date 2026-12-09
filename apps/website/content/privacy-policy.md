@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Effective Date:** July 27, 2025  
-**Last Updated:** December 3, 2026
+**Last Updated:** December 8, 2026
 
 **UT Dining** (“we,” “our,” or “us”) is committed to respecting your privacy. This Privacy Policy explains how our app handles your information when you use UT Dining.
 
@@ -14,9 +14,9 @@ We do **not** collect any personally identifiable information (such as name, ema
 However, we may collect certain non-personal, technical information automatically to improve the app’s performance and user experience:
 
 - **Location Data** (with your permission): Used to show your location on the campus map, to sort places by how close they are, and, if you turn on Nearby Menus, to notify you when you arrive at an open dining hall. For Nearby Menus, iOS watches a small area around each dining hall on your phone and tells the app when you enter or leave one. The app keeps a short history of those times on your phone, so it can skip a hall you just left or live next to, and decides on your phone whether to show a notification. Your location is never sent to our servers or to anyone else.
-- **Device & Usage Data**: We use PostHog to anonymously track general app usage patterns, crashes, and performance issues. This includes which screens you open and a few actions, like sharing a menu or turning on Nearby Menus. It does not include your location, favorites, meal plan or allergy list. This helps us improve the app but does not personally identify you.
+- **Device & Usage Data**: We use PostHog to anonymously track general app usage patterns, crashes, and performance issues. This includes which screens you open and a few actions, like sharing a menu or turning on Nearby Menus. When the app hits an error or crashes, it sends the error message, where in the app's code it happened, the screen you were on and which app version and update you have, so we can fix it. It does not include your location, favorites, meal plan or allergy list. This helps us improve the app but does not personally identify you.
 - **App Launches**: Each time the app opens, it sends Expo a random app ID, the app version, your phone's system (iOS or Android) and its version. We use this to count how many people use each version of the app. It does not identify you.
-- **Push Notification Token** (only if you allow notifications): If you turn on notifications, the app sends a push token and a random device ID to our servers so we can send you notifications. The device ID is random and isn't linked to your name, email or Apple ID. If a token stops working, we delete it.
+- **Push Notification Token** (only if you allow notifications): If you turn on notifications, the app sends a push token and a random device ID to our servers so we can send you notifications. The device ID is random and isn't linked to your name, email or Apple ID. If a token stops working, we delete it. For each notification we send, we keep a record of whether it reached your phone for 14 days, then delete it.
 - **Favorites for Favorite Alerts** (only if you turn on Favorite Alerts): The app sends the names of your favorite dishes and their dining halls, with the same random device ID, so we can check each morning's menus and notify you when a favorite is served. Nothing else about you is sent. Turning Favorite Alerts off deletes this list from our servers.
 - **Dish Ratings** (only if you rate a dish): The first time you rate a dish, the app creates a random anonymous ID with Supabase and sends your thumbs up or down with the dish name and dining hall. The ID is not tied to your name, email, or Apple or Google account. It only makes sure each phone gets one vote per dish and limits how many votes one phone can send. We show only totals, never who voted.
 - **Reports of Wrong Info** (only if you send one): When you report wrong hours, a wrong menu or other wrong info about a place or dish, the app sends what you picked, your note if you wrote one, the place and dish, the app version and the same random device ID. The device ID only lets us limit how many reports one phone can send. Reports are read only by the developer and are never shown publicly.
@@ -28,6 +28,7 @@ However, we may collect certain non-personal, technical information automaticall
 We use the following third-party services in our app:
 
 - **Supabase** – For backend functionality like content and data delivery
+- **Cloudflare** – To deliver menus to the app from utdining.app and to store our encrypted backups. Like any web host, it keeps standard request logs, such as IP addresses
 - **PostHog** – For anonymous usage analytics, crash reports, and performance tracking
 - **Expo Push Notifications** (with Apple Push Notification service) – To deliver push notifications
 - **Expo Insights** – To count app launches by app version and phone system
@@ -38,11 +39,11 @@ We do **not** share any user data with third parties for marketing or advertisin
 
 ## 3. Data Storage
 
-Your favorites, meal plan, allergy list and settings are stored **locally on your device**. They are never sent to our servers, except your favorites list if you turn on Favorite Alerts. Meal Reminders, widgets, Live Activities and Home Screen quick actions all work from the data on your phone.
+Your favorites, meal plan, allergy list and settings are stored **locally on your device**. They are never sent to our servers, except your favorites list if you turn on Favorite Alerts. Meal Reminders, widgets, Live Activities, Home Screen quick actions and the Your Year card in Year in Food all work from the data on your phone. A Year in Food card leaves your phone only if you share it.
 
 - Local data is retained only for as long as the app remains installed.
 - If you delete the app, all locally stored data is permanently removed.
-- The only data we store on our servers is the push notification token, the random device ID, your favorites list if you turn on Favorite Alerts, your dish ratings with their anonymous ID, and any reports of wrong info you send, all described above. You can stop push notifications at any time in your device settings. To have your token deleted, contact us at the address below.
+- The only data we store on our servers is the push notification token, the random device ID, your favorites list if you turn on Favorite Alerts, your dish ratings with their anonymous ID, and any reports of wrong info you send, all described above. We keep encrypted backups of this data, stored with Cloudflare, so we can restore the app if something breaks. Daily backups are deleted after 35 days and monthly backups after a year. You can stop push notifications at any time in your device settings. To have your token deleted, contact us at the address below.
 - There are no accounts, so there is no other cloud-based data to delete or manage.
 
 ---

@@ -1,4 +1,4 @@
-import type { DishRatingView } from '@ut-dining/core';
+import { type DishRatingView, ratingCount } from '@ut-dining/core';
 import { Flame, ThumbsUp } from 'lucide-react-native';
 import { View } from 'react-native';
 import { withSectionBoundary } from '~/components/ui/SectionBoundary';
@@ -37,10 +37,10 @@ const CaloriesCardContent = ({
               className="flex-1"
               testID="food-rating-score"
               accessible
-              accessibilityLabel={`${rating.percent}% liked, ${rating.total} ratings`}
+              accessibilityLabel={`${rating.percent}% liked, ${ratingCount(rating.total)}`}
             >
               <Text variant="caption" tone="secondary">
-                {rating.total} ratings
+                {ratingCount(rating.total)}
               </Text>
               <View className="flex-row items-center gap-x-1.5">
                 <ThumbsUp size={24} color={theme.tint} fill={theme.tint} strokeWidth={1.5} />

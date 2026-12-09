@@ -15,8 +15,10 @@ on:
     - cron: '23 */3 * * *'
   workflow_dispatch:
 
+permissions: {}
+
 env:
-  WRANGLER_VERSION: 4.168.0
+  WRANGLER_VERSION: 4.171.0
 
 jobs:
   deploy:
@@ -74,7 +76,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         if: steps.ready.outputs.go == 'true'
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: steps.ready.outputs.go == 'true'
         with:
           node-version-file: .node-version
@@ -108,11 +110,18 @@ jobs:
           WEBSITE_SITE_URL: ${{ steps.target.outputs.url }}
         run: pnpm --filter @ut-dining/website build
 
+      - name: Write the menu files
+        if: steps.ready.outputs.go == 'true'
+        env:
+          WEBSITE_SITE_URL: ${{ steps.target.outputs.url }}
+        run: pnpm --filter @ut-dining/website menu-files
+
       - name: Add response headers
         if: steps.ready.outputs.go == 'true'
         working-directory: apps/website/out
         run: |
           printf '/.well-known/apple-app-site-association\n  Content-Type: application/json\n' > _headers
+          printf '/api/*\n  Access-Control-Allow-Origin: *\n  X-Robots-Tag: noindex\n' >> _headers
           if [ "$PRODUCTION" != "true" ]; then
             printf '/*\n  X-Robots-Tag: noindex\n' >> _headers
           fi

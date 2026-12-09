@@ -18,6 +18,7 @@ import { EmptyState } from '~/components/ui/EmptyState';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { Text } from '~/components/ui/Text';
+import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import { useMealTimes } from '~/hooks/useMealTimes';
 import { useNow } from '~/hooks/useNow';
 import { useDishVotesStore } from '~/store/useDishVotesStore';
@@ -126,8 +127,10 @@ const MealPlan = () => {
   const mealTimes = useMealTimes();
   const dismissedCheckins = useDishVotesStore((state) => state.dismissedCheckins);
   const dismissCheckin = useDishVotesStore((state) => state.dismissCheckin);
+  const ratingsOn = useFeatureEnabled('ratings');
   const checkin = useMemo(
     () =>
+      ratingsOn &&
       pickMealCheckin({
         date: selectedDate,
         today,
@@ -136,7 +139,7 @@ const MealPlan = () => {
         mealTimes,
         dismissed: new Set(dismissedCheckins),
       }),
-    [selectedDate, today, now, items, mealTimes, dismissedCheckins],
+    [ratingsOn, selectedDate, today, now, items, mealTimes, dismissedCheckins],
   );
   const dayLabel = formatPlanDay(selectedDate);
 

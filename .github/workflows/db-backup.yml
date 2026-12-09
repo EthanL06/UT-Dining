@@ -1,0 +1,154 @@
+name: Back up production
+
+on:
+  workflow_run:
+    workflows: [Scrape menus]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '40 8 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Back up even when today's backup already exists (for example before a risky migration)
+        type: boolean
+        default: true
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  backup:
+    name: Dump, verify and upload
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    env:
+      DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
+      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: ${{ vars.BACKUP_BUCKET || 'ut-dining-backups' }}
+      FORCE: ${{ inputs.force && '1' || '' }}
+      TZ: America/Chicago
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check the secrets
+        run: |
+          missing=""
+          [ -n "$DB_URL" ] || missing="$missing SUPABASE_PROD_DB_URL"
+          [ -n "$AWS_ACCESS_KEY_ID" ] || missing="$missing R2_BACKUP_ACCESS_KEY_ID"
+          [ -n "$AWS_SECRET_ACCESS_KEY" ] || missing="$missing R2_BACKUP_SECRET_ACCESS_KEY"
+          [ "$R2_ENDPOINT" != "https://.r2.cloudflarestorage.com" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -n "$AGE_RECIPIENT" ] || missing="$missing BACKUP_AGE_RECIPIENT(variable)"
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repository secrets and variables first:$missing"
+            exit 1
+          fi
+
+      - name: Skip when today's backup exists
+        id: today
+        run: |
+          day=$(date +%F)
+          month=$(date +%Y-%m)
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          if [ "$FORCE" != "1" ] && aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket "$BUCKET" --key "daily/$day.tar.gz.age" > /dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Today's backup (daily/$day.tar.gz.age) already exists." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket "$BUCKET" --key "monthly/$month.tar.gz.age" > /dev/null 2>&1; then
+            echo "monthly=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "monthly=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        if: steps.today.outputs.skip != 'true'
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.today.outputs.skip != 'true'
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --filter ut-dining-monorepo
+        if: steps.today.outputs.skip != 'true'
+
+      - name: Install age
+        if: steps.today.outputs.skip != 'true'
+        run: sudo apt-get install -y --no-install-recommends age > /dev/null
+
+      - name: Dump production
+        id: dump
+        if: steps.today.outputs.skip != 'true'
+        run: |
+          scripts/dev/db-backup.sh dump "$RUNNER_TEMP/dump"
+          scripts/dev/db-backup.sh pack "$RUNNER_TEMP/dump" "$RUNNER_TEMP/backup.tar.gz.age"
+
+      - name: Restore into a throwaway database
+        id: verify
+        if: steps.today.outputs.skip != 'true'
+        run: scripts/dev/db-backup.sh verify "$RUNNER_TEMP/dump" | tee "$RUNNER_TEMP/verify.log"
+
+      - name: Upload to R2
+        if: steps.today.outputs.skip != 'true'
+        env:
+          DAY: ${{ steps.today.outputs.day }}
+          MONTH: ${{ steps.today.outputs.month }}
+          MONTHLY: ${{ steps.today.outputs.monthly }}
+        run: |
+          upload() {
+            aws s3 cp --only-show-errors --endpoint-url "$R2_ENDPOINT" "$RUNNER_TEMP/backup.tar.gz.age" "s3://$BUCKET/$1"
+            echo "- \`$1\`" >> "$GITHUB_STEP_SUMMARY"
+          }
+          {
+            echo "## Production backup"
+            echo
+            echo "$(du -h "$RUNNER_TEMP/backup.tar.gz.age" | cut -f1) encrypted, restored and checked in a throwaway database:"
+            echo
+            echo '```'
+            sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/verify.log"
+            echo '```'
+            echo
+            echo "Uploaded to \`$BUCKET\`:"
+          } >> "$GITHUB_STEP_SUMMARY"
+          upload "daily/$DAY.tar.gz.age"
+          if [ "$MONTHLY" = "true" ]; then upload "monthly/$MONTH.tar.gz.age"; fi
+
+      - name: Write the health report
+        if: always() && steps.today.outputs.skip != 'true'
+        env:
+          HEALTHY: ${{ job.status == 'success' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/health"
+          printf '{"healthy":%s}\n' "$HEALTHY" > "$RUNNER_TEMP/health/report.json"
+          printf 'Last night'"'"'s production backup did not finish, so the newest good backup is older than a day. Open the run to see which step failed.\n\n- Run: %s\n' "$RUN_URL" > "$RUNNER_TEMP/health/body.md"
+
+      - name: Report backup health
+        if: always() && steps.today.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ASSIGNEE: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LABEL: db-backup
+          LABEL_COLOR: B60205
+          LABEL_DESCRIPTION: The nightly production database backup failed
+          TITLE: Production backup failed
+          REPORT: ${{ runner.temp }}/health/report.json
+          BODY: ${{ runner.temp }}/health/body.md
+          FAIL_ON_PROBLEMS: '0'
+        run: scripts/ci/health-issue.sh

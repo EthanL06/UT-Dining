@@ -36,14 +36,18 @@ $BODY"; then
   die "the message has AI attribution. Write it without Co-authored-by, session or Generated with lines."
 fi
 
-pr_field() { node -e "const p=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(String($1))"; }
 JSON="$(gh api "repos/$REPO/pulls/$PR")"
-BASE="$(pr_field 'p.base.ref' <<<"$JSON")"
-STATE="$(pr_field 'p.state' <<<"$JSON")"
-DRAFT="$(pr_field 'p.draft' <<<"$JSON")"
-MERGEABLE="$(pr_field 'p.mergeable_state' <<<"$JSON")"
-HEAD="$(pr_field 'p.head.sha' <<<"$JSON")"
-HEAD_REF="$(pr_field 'p.head.ref' <<<"$JSON")"
+{
+  IFS= read -r BASE
+  IFS= read -r STATE
+  IFS= read -r DRAFT
+  IFS= read -r MERGEABLE
+  IFS= read -r HEAD
+  IFS= read -r HEAD_REF
+} < <(node -e '
+  const p = JSON.parse(require("fs").readFileSync(0, "utf8"));
+  console.log([p.base.ref, p.state, p.draft, p.mergeable_state, p.head.sha, p.head.ref].join("\n"));
+' <<<"$JSON")
 
 [[ "$BASE" == "staging" ]] || die "#$PR targets $BASE. Only PRs into staging merge this way; main is Ethan's promotion."
 [[ "$STATE" == "open" ]] || die "#$PR is $STATE."

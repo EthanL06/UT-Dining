@@ -19,7 +19,8 @@ with scores (dish, liked, total) as (
     ('beef lasagna', 15, 20),
     ('chicken tikka masala', 11, 14),
     ('black bean burger', 4, 12),
-    ('seasoned fries', 7, 9)
+    ('seasoned fries', 7, 9),
+    ('pork pozole', 8, 10)
 ),
 voters as (
   select id, (raw_app_meta_data ->> 'n')::integer as n

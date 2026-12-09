@@ -1,17 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  type DishRatingView,
-  type DishScore,
-  dishRatingView,
-  dishScoreKey,
-  ownVoteCounted,
-  withOwnVote,
-} from '@ut-dining/core';
+import { type DishRatingView, type DishScore, dishRatingView, dishScoreKey } from '@ut-dining/core';
 import { useCallback } from 'react';
 import { getDishScores } from '~/services/database/database';
 import { useDishVotesStore } from '~/store/useDishVotesStore';
 import { getTodayInCentralTime } from '~/utils/date';
 import { useDatabase } from './useDatabase';
+import { useFeatureEnabled } from './useFeatureSwitches';
 
 export const DISH_SCORES_QUERY_KEY = 'dishScores';
 
@@ -19,9 +13,8 @@ const EMPTY_SCORES = new Map<string, DishScore>();
 
 export const useDishScores = () => {
   const db = useDatabase();
+  const ratingsOn = useFeatureEnabled('ratings');
   const revision = useDishVotesStore((state) => state.scoresRevision);
-  const votes = useDishVotesStore((state) => state.votes);
-  const counted = useDishVotesStore((state) => ownVoteCounted(state.accountCreatedAt, Date.now()));
   const query = useQuery({
     queryKey: [DISH_SCORES_QUERY_KEY, revision],
     queryFn: () => getDishScores(db),
@@ -29,13 +22,11 @@ export const useDishScores = () => {
   });
   const scores = query.data ?? EMPTY_SCORES;
   const scoreFor = useCallback(
-    (locationName: string, dish: string) => {
-      const key = dishScoreKey(locationName, dish);
-      return withOwnVote(scores.get(key), votes[key] ?? null, counted);
-    },
-    [scores, votes, counted],
+    (locationName: string, dish: string) =>
+      ratingsOn ? scores.get(dishScoreKey(locationName, dish)) : undefined,
+    [scores, ratingsOn],
   );
-  return { loaded: query.data !== undefined, scoreFor };
+  return { loaded: query.data !== undefined, ratingsOn, scoreFor };
 };
 
 export const useDishRating = (
@@ -43,8 +34,9 @@ export const useDishRating = (
   dish: string,
   menuDate: string,
 ): DishRatingView => {
-  const { loaded, scoreFor } = useDishScores();
+  const { loaded, ratingsOn, scoreFor } = useDishScores();
   const vote = useDishVotesStore((state) => state.votes[dishScoreKey(locationName, dish)] ?? null);
+  if (!ratingsOn) return { kind: 'unavailable' };
   return dishRatingView({
     scoresLoaded: loaded,
     menuDate,

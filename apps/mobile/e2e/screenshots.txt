@@ -22,3 +22,5 @@ broken-toasts e2e-setup?serviceStatus=degraded&broken=toasts .*Favorites.*
 home-lunch e2e-setup?clock=12:30 .*Favorites.*
 broken-meal-strip e2e-setup?clock=12:30&broken=meal-strip .*Favorites.*
 broken-home-extras e2e-setup?clock=off&broken=home-extras Good .*
+home-year-in-food e2e-setup?yearInFood=on .*Year in Food.*
+year-in-food e2e-setup?yearInFood=on&open=year-in-food Year in Food

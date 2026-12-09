@@ -27,6 +27,7 @@ import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { useDishRating } from '~/hooks/useDishScores';
 import { useFavorite } from '~/hooks/useFavorite';
 import { useFavoriteActions, useIsFavoriteSaved } from '~/hooks/useFavorites';
+import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
 import { useFoodData } from '~/hooks/useFoodData';
 import { analytics } from '~/services/analytics/posthog';
 import { rateDish } from '~/services/ratings/ratings';
@@ -76,6 +77,7 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
   const { food, menu, category, location, favorite, date } = params;
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const sharingOn = useFeatureEnabled('sharing');
   const favoriteActions = useFavoriteActions();
   const isFavoriteSaved = useIsFavoriteSaved(food ?? '', location ?? '');
   const isFavorite = useFavorite(food ?? '', location ?? '', isFavoriteSaved);
@@ -138,7 +140,7 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
               onPress={() => router.back()}
             />
             <View className="flex-row gap-x-2">
-              {foodItem?.name && location && menu && (
+              {sharingOn && foodItem?.name && location && menu && (
                 <IconButton
                   icon={Share}
                   testID="food-share-button"

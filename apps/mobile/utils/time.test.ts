@@ -32,6 +32,22 @@ const location = (overrides: Partial<schema.Location> = {}): schema.Location =>
     ...overrides,
   }) as unknown as schema.Location;
 
+const lateNight = {
+  isClosed: false,
+  timeRanges: [
+    { open: 0, close: 400 },
+    { open: 1000, close: 2359 },
+  ],
+};
+const overnight = location({
+  regular_service_hours: Object.fromEntries(
+    ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) => [
+      day,
+      lateNight,
+    ]),
+  ),
+} as Partial<schema.Location>);
+
 const at = (central: string) => new Date(`${central}-06:00`);
 
 describe('timeOfDay', () => {
@@ -101,6 +117,12 @@ describe('generateSchedule', () => {
     ]);
   });
 
+  it('shows hours that run past midnight as one range', () => {
+    expect(generateSchedule(overnight)).toEqual([
+      { dayRange: 'M-Sun', time: '10:00 AM - 04:00 AM' },
+    ]);
+  });
+
   it('is empty with no hours', () => {
     expect(generateSchedule(null)).toEqual([]);
   });
@@ -122,6 +144,11 @@ describe('getMinutesUntilClose', () => {
   it('counts the minutes left in the current opening', () => {
     expect(getMinutesUntilClose(location(), at('2026-11-23T20:40:00'))).toBe(20);
     expect(getMinutesUntilClose(location(), at('2026-11-23T12:00:00'))).toBe(540);
+  });
+
+  it('counts through midnight when the hours carry over', () => {
+    expect(getMinutesUntilClose(overnight, at('2026-12-05T23:30:00'))).toBe(270);
+    expect(getMinutesUntilClose(overnight, at('2026-12-06T03:30:00'))).toBe(30);
   });
 
   it('is null while closed', () => {
@@ -149,6 +176,12 @@ describe('getLocationStatusText', () => {
   it('says closed today when a hall has no menu during its hours', () => {
     expect(getLocationStatusText(location(), false, at('2026-11-23T12:00:00'))).toBe(
       'Closed today',
+    );
+  });
+
+  it('gives the closing time after midnight for late-night places', () => {
+    expect(getLocationStatusText(overnight, true, at('2026-12-05T20:51:00'))).toBe(
+      'Open until 4:00 AM',
     );
   });
 });

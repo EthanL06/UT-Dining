@@ -40,6 +40,7 @@ import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
 import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitializer';
 import { useAutoApplyUpdates } from '~/hooks/useAutoApplyUpdates';
+import { useCloseShareSheetOnLink } from '~/hooks/useCloseShareSheetOnLink';
 import { usePostHogScreens } from '~/hooks/usePostHogScreens';
 import { POSTHOG_CONFIG, posthogClient } from '~/services/analytics/posthog';
 import { configureConnection, DATABASE_NAME, writerDb } from '~/services/database/connection';
@@ -100,6 +101,7 @@ const AppContent = () => {
   useSyncQueries({ queryClient });
   usePostHogScreens();
   useAutoApplyUpdates();
+  useCloseShareSheetOnLink();
   const isDarkMode = useSettingsStore((state) => state.isDarkMode);
 
   useEffect(() => {
@@ -210,6 +212,17 @@ const AppContent = () => {
                     />
 
                     <Stack.Screen name="shared" options={{ animation: 'fade' }} />
+
+                    <Stack.Screen
+                      name="year-in-food"
+                      options={{
+                        presentation: 'fullScreenModal',
+                        animation: 'fade',
+                        headerShown: false,
+                        statusBarStyle: 'light',
+                        gestureEnabled: false,
+                      }}
+                    />
 
                     <Stack.Screen
                       name="favorites"

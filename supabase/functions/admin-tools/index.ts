@@ -23,6 +23,8 @@ import {
 } from '../_shared/expo-insights.ts';
 import { log } from '../_shared/log.ts';
 import { json } from '../_shared/push.ts';
+import { fetchLive } from './live.ts';
+import { fetchTraffic } from './traffic.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -47,6 +49,11 @@ const posthog = {
   key: Deno.env.get('ADMIN_POSTHOG_API_KEY'),
   project: Deno.env.get('ADMIN_POSTHOG_PROJECT_ID'),
   host: Deno.env.get('ADMIN_POSTHOG_HOST') ?? 'https://us.posthog.com',
+};
+
+const cloudflare = {
+  token: Deno.env.get('ADMIN_CLOUDFLARE_API_TOKEN'),
+  zone: Deno.env.get('ADMIN_CLOUDFLARE_ZONE_ID'),
 };
 
 const appStore = {
@@ -351,5 +358,11 @@ Deno.serve(async (req) => {
       return json(await fetchInsights());
     case 'refresh':
       return refresh(request.location);
+    case 'live':
+      return json(await fetchLive(service, posthog));
+    case 'traffic': {
+      const report = await fetchTraffic(service, { posthog, cloudflare }, request);
+      return json(report, report.status === 'unknown_place' ? 400 : 200);
+    }
   }
 });

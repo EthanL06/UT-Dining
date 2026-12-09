@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AppRatingLine } from '@/components/AppRatingLine';
 import { AppStoreButton } from '@/components/AppStoreButton';
 import { HomeTips } from '@/components/HomeTips';
 import { FeatureGrid } from '@/components/home/FeatureGrid';
@@ -8,7 +9,9 @@ import { tileScreenshots } from '@/components/home/tiles';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter } from '@/components/SiteFooter';
 import { LinkPill } from '@/components/ui/LinkPill';
-import { getPost, postHref } from '@/lib/blog/posts';
+import { getAppRating } from '@/lib/app-rating';
+import { homeAnnouncement } from '@/lib/blog/announcement';
+import { posts } from '@/lib/blog/posts';
 import { getChangelog } from '@/lib/changelog';
 import {
   APP_STORE_URL,
@@ -24,13 +27,9 @@ export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({ description: SITE_DESCRIPTION, path: '/' });
 
-function whatsNewHref() {
-  const post = getPost('whats-new-in-2-1');
-  return post ? postHref(post) : '/changelog/';
-}
-
 export default async function Home() {
-  const [latest] = await getChangelog();
+  const announcement = homeAnnouncement(posts);
+  const [[latest], rating] = await Promise.all([getChangelog(), getAppRating()]);
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -77,10 +76,8 @@ export default async function Home() {
       <main>
         <section className="mx-auto max-w-290 px-6 pt-16 pb-14 md:pt-18">
           <div className="mb-6.5">
-            <LinkPill href={whatsNewHref()} label="New in 2.1">
-              <span className="truncate font-bold">
-                Dish ratings, allergy warnings and Live Activities
-              </span>
+            <LinkPill href={announcement.href} label={announcement.label}>
+              <span className="truncate font-bold">{announcement.text}</span>
             </LinkPill>
           </div>
           <h1 className="max-w-225 text-[clamp(44px,8vw,80px)] leading-[0.98] font-bold tracking-[-0.045em]">
@@ -91,7 +88,10 @@ export default async function Home() {
               Your companion for dining at UT Austin. Browse menus, check hours, and find your next
               meal.
             </p>
-            <AppStoreButton />
+            <div className="flex flex-col items-start gap-2.5 md:items-end">
+              <AppStoreButton />
+              {rating && <AppRatingLine rating={rating} />}
+            </div>
           </div>
         </section>
 

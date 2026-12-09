@@ -19,6 +19,7 @@ import { NearestPrompt } from '~/components/home/NearestPrompt';
 import { PlaceRows } from '~/components/home/PlaceRows';
 import { QuickLink } from '~/components/home/QuickLink';
 import { RefreshDrop } from '~/components/home/RefreshDrop';
+import { YearInFoodLink } from '~/components/home/YearInFoodLink';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import OnboardingScreen from '~/components/onboarding/OnboardingScreen';
 import { TabSwipe } from '~/components/TabSwipe';
@@ -35,6 +36,7 @@ import { useMenuSync } from '~/hooks/useMenuSync';
 import { useNow } from '~/hooks/useNow';
 import { usePermission } from '~/hooks/usePermission';
 import { useUserPosition } from '~/hooks/useUserPosition';
+import { useYearInFoodSwitch } from '~/hooks/useYearInFood';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useForcedSkeletons } from '~/store/useQaSkeletonStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
@@ -47,6 +49,7 @@ import { homeFreshnessNote, menuFreshness } from '~/utils/menuFreshness';
 import { PULL_TRIGGER, type RefreshStatus } from '~/utils/pullRefresh';
 import { useTheme } from '~/utils/theme';
 import { getLocationStatusText, timeOfDay } from '~/utils/time';
+import { showYearEntry } from '~/utils/yearInFoodView';
 
 const SPLASH_SCREEN_DURATION = 200;
 
@@ -102,6 +105,7 @@ export default function Home() {
     homeSort === 'nearest' && locationPermission.state === 'granted',
   );
   const nearest = nearestView(homeSort, locationPermission.state, position);
+  const yearInFood = useYearInFoodSwitch();
 
   useDatabaseStudio();
 
@@ -282,6 +286,12 @@ export default function Home() {
                 />
               </View>
             </SectionBoundary>
+
+            {showYearEntry(yearInFood) && (
+              <SectionBoundary name="home-year-in-food">
+                <YearInFoodLink />
+              </SectionBoundary>
+            )}
 
             {view.kind === 'first-sync' ? (
               <HomeSkeleton />

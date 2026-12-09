@@ -1,0 +1,90 @@
+name: Refresh today's menus
+
+on:
+  schedule:
+    - cron: '40 13-23 * * *'
+    - cron: '40 0-2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-today-menus
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    name: Rescrape today
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.scrape.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --filter @ut-dining/scraper...
+
+      - name: Rescrape today's menus
+        id: scrape
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ENABLE_SUPABASE: 'true'
+          DAYS_TO_SCRAPE: '1'
+          TZ: America/Chicago
+        run: |
+          set -o pipefail
+          started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          pnpm --filter @ut-dining/scraper start 2>&1 | tee "$RUNNER_TEMP/scrape.log"
+          rewritten="$(curl -fsS "$SUPABASE_URL/rest/v1/menu?select=id&updated_at=gte.$started&limit=1" \
+            -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")"
+          if [ "$rewritten" != "[]" ] || grep -q "stale menus for" "$RUNNER_TEMP/scrape.log"; then
+            echo "UT changed a menu since the last scrape."
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "Today's menus are unchanged."
+          fi
+
+      - name: Upload scraped JSON
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: menus-today-${{ github.run_id }}
+          path: apps/scraper/data/*.json
+          retention-days: 3
+          if-no-files-found: ignore
+
+  menu-files:
+    name: Publish the menu files
+    needs: refresh
+    if: ${{ needs.refresh.outputs.changed == 'true' && github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Deploy the website with the new menus
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/website-deploy.yml/dispatches" -f ref=main
+
+  keepalive:
+    name: Keep schedule enabled
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/menu-refresh.yml/enable"

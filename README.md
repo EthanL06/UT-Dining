@@ -76,6 +76,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Widgets and Live Activities**: Home and Lock Screen widgets for what's open, the current meal and your favorites, and a closing-time countdown on the Lock Screen and in the Dynamic Island.
 - **Quick actions**: Press and hold the app icon to jump to Favorites, the Map or the halls you favorite most.
 - **Share**: Send a dish, menu or place as a card or a link that opens in the app.
+- **Year in Food**: Each December, a story of the year at the dining halls in big numbers, from the busiest hour of the week to dishes served only once, with a card for your own favorites and meal plan. Share any card to Instagram or TikTok as a story image. Turn on sound, or press a volume button, for a different progressive house track on every card.
 - **Report wrong info**: Tell us when hours, a menu or a dish look wrong.
 - **Works offline**: Menus you've already loaded open instantly, even with no signal, and stay put if a refresh fails.
 - **Service status**: If menus are late or something is down, Home tells you, and you can check [status.utdining.app](https://status.utdining.app) anytime.
@@ -92,7 +93,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Widgets and Live Activities**: [expo-widgets](https://docs.expo.dev/versions/latest/sdk/widgets/) with SwiftUI views from Expo UI
 - **Nearby Menus**: [expo-location](https://docs.expo.dev/versions/latest/sdk/location/) geofencing and [expo-task-manager](https://docs.expo.dev/versions/latest/sdk/task-manager/), all on the device
 - **Dashboard**: [Next.js](https://nextjs.org/) 16 + [Mantine](https://mantine.dev/), Supabase SSR auth with Google sign-in
-- **Website**: [Next.js](https://nextjs.org/) 16 + [Tailwind CSS](https://tailwindcss.com/) 4, server-rendered with ISR on [Cloudflare Workers](https://workers.cloudflare.com/) through [OpenNext](https://opennext.js.org/cloudflare)
+- **Website**: [Next.js](https://nextjs.org/) 16 + [Tailwind CSS](https://tailwindcss.com/) 4, a static export on [Cloudflare Workers](https://workers.cloudflare.com/) with a small Worker for share links
 - **Global State Management**: [Zustand](https://github.com/pmndrs/zustand)
 - **Database**:
   - Remote: [Supabase](https://supabase.com/) (Postgres and Deno edge functions)
@@ -132,8 +133,10 @@ flowchart LR
     Dashboard -- hours, closures, changelog, notifications --> Supabase
     Supabase -- menus and status --> Status
     Supabase -- changelog --> Website
+    Supabase -- menu files after each scrape --> Website
     Status -- /api/status --> Website
-    App -- syncs menus --> Supabase
+    App -- menu files --> Website
+    App -- places, ratings, fallback menus --> Supabase
     App <--> SQLite
     Supabase -- push notifications --> ExpoPush
     ExpoPush --> App
@@ -144,9 +147,9 @@ flowchart LR
     Upptime -. checks .-> Supabase
 ```
 
-At the core of the system is a scheduled **GitHub Actions** workflow that runs twice a day, at 1 AM and 9:17 AM Central. It scrapes the dining menus from UT Austin, sourced from [this page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx), and stores them in a **Supabase** database. The same run then syncs the hours and payment methods of the UT-run restaurants, cafés, markets and food trucks from UT's own sites; privately run places are kept up to date by hand. The scraper lives in [`apps/scraper`](apps/scraper), and a 5-day run finishes in under a minute ([performance](apps/scraper/README.md#performance)). After each scrape, every menu is published to the [open data](#open-data) repo, so the database only needs to keep recent menus.
+At the core of the system is a scheduled **GitHub Actions** workflow that runs twice a day, at 1 AM and 9:17 AM Central. It scrapes the dining menus from UT Austin, sourced from [this page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx), and stores them in a **Supabase** database. UT edits the day's menus during the day, so a second workflow rescrapes today's menus every hour from about 7 AM to 8 PM Central. The same run then syncs the hours and payment methods of the UT-run restaurants, cafés, markets and food trucks from UT's own sites; privately run places are kept up to date by hand. The scraper lives in [`apps/scraper`](apps/scraper), and a 5-day run finishes in under a minute ([performance](apps/scraper/README.md#performance)). After each scrape, every menu is published to the [open data](#open-data) repo, so the database only needs to keep recent menus.
 
-Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications, including Favorite Alerts each morning, are sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
+Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications, including Favorite Alerts each morning, are queued in the database and sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push, in batches with retries and a delivery record for each send. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
 
 The **Expo** mobile application checks the database for new menu data when it opens, when it comes back online and every 30 minutes while it is open, and downloads only the menu days that changed. The data is cached locally in an **SQLite** database using **Drizzle ORM**, so menus you have already loaded show right away, even offline, and a failed refresh never clears them. JavaScript-only changes reach the app over the air through **EAS Update**; native changes ship as a new App Store build.
 
@@ -278,8 +281,8 @@ UT-Dining/
 │   ├── supabase/          # @ut-dining/supabase: generated database types shared by all apps
 │   └── tsconfig/          # @ut-dining/tsconfig: shared TypeScript presets
 ├── supabase/              # Supabase config, migrations, seed data and edge functions (push notifications, admin tools)
-├── .github/workflows/     # CI, scrapers, open data, deploys, app previews, E2E, screenshots, size reports
-├── .agents/               # agent runbook, recipes and verifier skills (with AGENTS.md at the root and in each app)
+├── .github/workflows/     # CI, scrapers, open data, backups, deploys, app previews, E2E, screenshots, size reports
+├── .agents/               # agent runbook and verifier skills (AGENTS.md at the root and in the web, dashboard and scraper apps)
 ├── biome-plugins/         # custom Biome lint rules
 ├── scripts/
 │   ├── dev/               # what the Makefile runs: setup, doctor, database, simulators, sample data, PR tools (ops/)
@@ -307,22 +310,24 @@ There are three Supabase databases. Nothing in development ever points at produc
 | Mobile app | App Store | EAS builds from `apps/mobile`. `release.yml` tags the version, drafts the changelog and can start the App Store build when `staging` is promoted to `main`. |
 | Mobile app updates | EAS Update | JavaScript-only changes ship over the air to the build that matches them |
 | Mobile app previews | EAS Update (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a preview that opens from the QA Menu. It makes a new development build only when native code changed. |
-| Website | [utdining.app](https://utdining.app), moving from Vercel to a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. Vercel serves the domain until the DNS cutover in `.agents/runbook.md`. |
+| Website | [utdining.app](https://utdining.app) on a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. The Vercel website project builds `main` only, as a rollback, until it is removed (see "Website hosting" in `.agents/runbook.md`). |
+| Menu files | `utdining.app/api/menus/v1/` on the website Worker | Written by `website-deploy.yml` on every deploy, which `scraper.yml` starts after each production scrape: `calendar.json` and one file per day in `days/`, the same JSON as the `get_menu_calendar` and `get_menu_day` functions. Static files on Workers Free are free and unlimited, so menu reads stay off Supabase. The app (`apps/mobile/services/database/menuFiles.ts`) and the website's menus page read them first and fall back to Supabase. |
 | Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. |
 | Dashboard | [dashboard.utdining.app](https://dashboard.utdining.app) on Vercel | Production builds from `main`, previews for `staging` and branches with an open PR |
 | Public status page | [status.utdining.app](https://status.utdining.app) | Served by the dashboard app, so it ships with the dashboard |
-| Scraper (production) | GitHub Actions | `scraper.yml`, daily at 07:00 and 15:17 UTC (1 AM and 9 AM Central), with one retry 10 minutes after a failure, and on demand |
+| Scraper (production) | GitHub Actions | `scraper.yml`, daily at 07:00 and 15:17 UTC (1 AM and 9 AM Central), with one retry 10 minutes after a failure, and on demand. `menu-refresh.yml` rescrapes today's menus every hour from 13:40 to 02:40 UTC and republishes the menu files when one changed |
 | Scraper (dev) | GitHub Actions | `scraper-dev.yml`, daily at 07:30 UTC, on pushes to `staging` and on demand |
 | Open data | [EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data) | `open-data.yml`, after each production scrape |
+| Database backups | Cloudflare R2 (private) | `db-backup.yml`, once a day after the production scrape: an encrypted dump that is restored into a throwaway database and checked before upload. Kept 35 days, plus one a month for a year. Steps in `.agents/runbook.md` (Production backups) |
 | Database migrations and edge functions | Supabase | Applied by hand. No workflow deploys them. Migrations must stay backwards compatible with the app versions already installed. |
 
-Vercel only builds an app when its files, a workspace package it uses or a root build file changed, and only for `main`, `staging` or a branch with an open PR (`scripts/vercel-ignore.mjs`). That keeps the project under the free plan's 100 deployments a day.
+Vercel only builds an app when its files, a workspace package it uses or a root build file changed, and only for `main`, `staging` or a branch with an open PR (`scripts/vercel-ignore.mjs`). A dependency update counts only when it changes the packages that app installs (`scripts/ci/deps-scope.mjs`). That keeps the project under the free plan's 100 deployments a day.
 
 ### Branches and releases
 
 1. Branch from `staging` and open a PR into `staging`. CI runs **Lint, typecheck, test** and **Conventional PR title**, and both must pass.
 2. PRs into `staging` are squash merged.
-3. To release, a PR from `staging` into `main` is merged with a merge commit. Only Ethan promotes `staging` to `main`, which ships production. That PR also runs the Maestro E2E suite on an iOS Simulator (`mobile-e2e.yml`).
+3. To release, a PR from `staging` into `main` is merged with a merge commit. Only Ethan promotes `staging` to `main`, which ships production. That PR also needs the Maestro E2E suite to pass on an iOS Simulator (`mobile-e2e.yml`), which runs after each merge to `staging` that changes the app, so the promotion usually reuses that result.
 
 `main` requires a PR, and `staging` can't be force-pushed or deleted.
 
@@ -349,7 +354,7 @@ A: No, this is a student-created project that aims to improve the dining experie
 A: The menu data is scraped twice a day from [UT Austin's official dining page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx) using the scraper in [`apps/scraper`](apps/scraper).
 
 **Q: How often is the menu data updated?**  
-A: The scraper runs twice a day, at 1 AM and 9 AM Central, and retries once if a run fails. The app picks up new menus when you open it, and you can pull down on Home to refresh.
+A: The scraper runs twice a day, at 1 AM and 9 AM Central, and retries once if a run fails. Today's menus are checked again every hour during the day, because UT sometimes changes them after posting. The app picks up new menus when you open it, and you can pull down on Home to refresh.
 
 **Q: Does UT Dining track my location?**  
 A: No. Sorting by Nearest and Nearby Menus both work on your phone. For Nearby Menus, your phone tells the app when you walk into a dining hall, and the app shows the menu itself. Your location is never sent anywhere, and Nearby Menus stays off until you turn it on. The [privacy policy](https://utdining.app/privacy-policy/) has the details.
@@ -383,7 +388,7 @@ A: Make sure you're using a development build and not Expo Go. If the error pers
 3. If issues continue, check Drizzle Studio (press `Shift + M` in terminal) to inspect the database, or reset local data from the QA Menu
 
 **Q: How do I test admin features?**  
-A: The dashboard lives in [`apps/dashboard`](apps/dashboard). Run `make dashboard` and open http://localhost:3000. Sign-in is Google only and limited to the emails in `public.dashboard_admins`, so the quickest way to try admin changes locally is the CLI: `pnpm -s admin locations list --local` (see [apps/cli](apps/cli/README.md)). The app also has admin screens for menus, places and app health, which only appear for dashboard admins.
+A: The dashboard lives in [`apps/dashboard`](apps/dashboard). Run `make dashboard` and open http://localhost:3000. Sign-in is Google only and limited to the emails in `public.dashboard_admins`, so the quickest way to try admin changes locally is the CLI: `pnpm -s admin locations list --local` (see [apps/cli](apps/cli/README.md)). The app also has admin screens for menus, places, app health, app users and traffic, which only appear for dashboard admins.
 
 ## Contributing
 
@@ -409,3 +414,5 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 This project is licensed under the MIT License.
 
 You are free to use, modify, and distribute this software under the terms of the MIT License. See the [LICENSE](LICENSE) file for more details.
+
+The Year in Food fonts are Roboto Flex under the SIL Open Font License ([packages/fonts](packages/fonts/README.md)). Its music is CC0 tracks from Freesound ([credits](apps/mobile/assets/year-in-food/README.md)).

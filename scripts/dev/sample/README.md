@@ -24,7 +24,8 @@ Menus (`data.json` > `menus`):
 - J2 Dining: Breakfast, Lunch and Dinner from 2 days ago to 6 days ahead. Tomorrow's Breakfast exists with no categories (UT posted an empty meal). The Chef's Table at Dinner has `Central Today Special` only today and `Central Tomorrow Special` only tomorrow, so a client that uses the UTC date in the evening shows the wrong one. `Allergen Test Kitchen` has a dish with every allergen, a dish with blank nutrition, and `Seasoned Fries`, which also appears under Grill. One Grill dish has a very long name.
 - JCL Dining: Lunch and Dinner only, with no menu at all the day after tomorrow (UT never posted it; status pages should show a neutral note, not an error).
 - Kins Dining: menus only 2 days ago and yesterday, and force closed (a break).
-- Dish ratings at J2 Dining from 40 sample voters made 3 days ago (`ratings.sql`): Scrambled Eggs 95%, Grilled Chicken Breast 88%, Beef Lasagna 75%, Chicken Tikka Masala 79%, Black Bean Burger 33% (hidden on the menu, shown on the food screen) and Seasoned Fries with 9 ratings (no score shown).
+- Dish ratings at J2 Dining from 40 sample voters made 3 days ago (`ratings.sql`): Scrambled Eggs 95%, Grilled Chicken Breast 88%, Beef Lasagna 75%, Chicken Tikka Masala 79%, Black Bean Burger 33% (hidden on the menu, shown on the food screen), Seasoned Fries with 9 ratings (no score shown), and Pork Pozole 80%.
+- A rename at J2 Dining Dinner: `Pork Pozole` (2 days ago and yesterday) and `Pozole Rojo Soup` (today on) share UT recipe 270051, so the dashboard and in-app admin Ratings list Pozole Rojo Soup as a possible rename. Other sample dishes have no recipe number.
 - The changelog entries from `apps/mobile/e2e/fixtures/changelog.json`.
 
 ## Changing it

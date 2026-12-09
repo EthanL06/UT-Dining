@@ -19,6 +19,7 @@ import m0015 from './0015_old_oracle.sql';
 import m0016 from './0016_cache_indexes.sql';
 import m0017 from './0017_personal_notifications.sql';
 import m0018 from './0018_dish_scores.sql';
+import m0019 from './0019_feature_switches.sql';
 import journal from './meta/_journal.json';
 
 export default {
@@ -43,5 +44,6 @@ export default {
     m0016,
     m0017,
     m0018,
+    m0019,
   },
 };

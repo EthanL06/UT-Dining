@@ -29,8 +29,9 @@ if [[ -z "$changed" ]]; then
   ok "nothing changed since $base"
   exit 0
 fi
+scripts/dev/check-repo-rules.sh || exit 1
 if printf '%s\n' "$changed" | scripts/ci/docs-only.sh; then
-  ok "docs only, skipping pre-push checks"
+  ok "docs only, skipping the other pre-push checks"
   exit 0
 fi
 git diff --quiet HEAD || warn "uncommitted changes are checked too; commit or stash them for an exact result"

@@ -1,3 +1,4 @@
+import { shareUrlWithLook } from '@ut-dining/core';
 import {
   CirclePlus,
   Download,
@@ -13,6 +14,7 @@ import { SHARE_LOOKS, ShareCard, type ShareLook } from '~/components/share/Share
 import { PressableScale } from '~/components/ui/PressableScale';
 import { SwatchPicker } from '~/components/ui/SwatchPicker';
 import { Text } from '~/components/ui/Text';
+import { SHARE_IMAGE } from '~/components/yearInFood/YearShareImage';
 import { analytics } from '~/services/analytics/posthog';
 import {
   captureCard,
@@ -76,15 +78,22 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
   const [look, setLook] = useState<ShareLook>('orange');
   const [done, setDone] = useState<Done>('none');
   const abilities = useMemo(shareAbilities, []);
+  const link = shareUrlWithLook(content.url, look);
+  const message = content.message.replace(content.url, link);
 
   const track = (destination: Destination) => {
-    analytics.capture('share', { kind: content.kind, destination, look });
+    analytics.capture('share', {
+      kind: content.kind,
+      destination,
+      look,
+      ...(content.kind === 'year' && { card: content.card.id }),
+    });
   };
 
   const withCard = async (action: (uri: string) => Promise<void>) => {
     const view = cardRef.current;
     if (!view) return;
-    await action(await captureCard(view));
+    await action(await captureCard(view, content.kind === 'year' ? SHARE_IMAGE.pixels : undefined));
   };
 
   const run = (destination: Destination, action: () => Promise<void>) => {
@@ -104,7 +113,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       background: '#34C759',
       iconColor: '#FFFFFF',
       shown: true,
-      action: () => openMessages(content.message),
+      action: () => openMessages(message),
     },
     {
       id: 'stories' as const,
@@ -123,7 +132,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       iconColor: theme.label,
       shown: abilities.copy,
       action: async () => {
-        await copyLink(content.url);
+        await copyLink(link);
         haptics.success();
         setDone('copied');
       },
@@ -160,7 +169,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       background: theme.sheetCard,
       iconColor: theme.label,
       shown: true,
-      action: () => (abilities.image ? withCard(shareImage) : shareText(content.message)),
+      action: () => (abilities.image ? withCard(shareImage) : shareText(message)),
     },
   ].filter((destination) => destination.shown);
 
@@ -178,7 +187,7 @@ const ShareSheetBody = ({ content }: { content: ShareContent }) => {
       <View className="gap-y-5 px-5 pb-6">
         <ShareCard ref={cardRef} content={content} look={look} />
 
-        {abilities.image && (
+        {abilities.image && content.kind !== 'year' && (
           <SwatchPicker
             swatches={LOOKS.map((option) => ({
               id: option,

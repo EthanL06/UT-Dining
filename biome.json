@@ -51,6 +51,43 @@
         "apps/dashboard/**/*.tsx",
         "!apps/dashboard/components/dashboard/sortable-item.tsx"
       ]
+    },
+    {
+      "path": "./biome-plugins/use-overflow-scroll-view.grit",
+      "includes": [
+        "apps/mobile/app/**/*.tsx",
+        "apps/mobile/components/**/*.tsx",
+        "!apps/mobile/components/ui/**",
+        "!apps/mobile/components/map/SheetScrollView.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/keep-font-scaling.grit",
+      "includes": ["apps/mobile/**/*.tsx", "!apps/mobile/widgets/**"]
+    },
+    {
+      "path": "./biome-plugins/no-format-hints-in-copy.grit",
+      "includes": ["apps/mobile/app/**/*.tsx", "apps/mobile/components/**/*.tsx"]
+    },
+    {
+      "path": "./biome-plugins/no-classname-on-animated.grit",
+      "includes": ["apps/mobile/**/*.tsx"]
+    },
+    {
+      "path": "./biome-plugins/lazy-native-share-modules.grit",
+      "includes": ["apps/mobile/**/*.ts", "apps/mobile/**/*.tsx"]
+    },
+    {
+      "path": "./biome-plugins/website-runtime.grit",
+      "includes": [
+        "apps/website/**/*.ts",
+        "apps/website/**/*.tsx",
+        "!apps/website/lib/environment.ts",
+        "!apps/website/**/*.test.ts",
+        "!apps/website/next.config.ts",
+        "!apps/website/scripts/**",
+        "!apps/website/vitest.config.ts"
+      ]
     }
   ],
   "formatter": {
@@ -322,7 +359,7 @@
       }
     },
     {
-      "includes": ["scripts/qa/perf/**"],
+      "includes": ["scripts/qa/perf/**", "scripts/load/app-traffic.js"],
       "linter": {
         "rules": {
           "correctness": {

@@ -1,12 +1,12 @@
 import {
   chunk,
   dishScoreKey,
-  fetchAllPages,
   flattenMenuTree,
-  getMenuDayVersions,
   getTablesVersion,
   type MenuCalendarDay,
   type MenuDayVersions,
+  menuCalendarFilePath,
+  menuDayFilePath,
   parseMenuCalendar,
   planMenuDays,
 } from '@ut-dining/core';
@@ -16,12 +16,10 @@ import { getTodayInCentralTime } from '~/utils/date';
 import { log } from '~/utils/log';
 import { supabase } from '~/utils/supabase';
 import { writerDb } from './connection';
+import { fromMenuFile } from './menuFiles';
 import * as schema from './schema';
 import { allergens, food_item, location, menu, menu_category, nutrition } from './schema';
 import type { DrizzleDB } from './types';
-
-const MENU_TREE_SELECT =
-  '*,menu_category(*,food_item(*,nutrition!food_item_nutrition_id_fkey(*),allergens!food_item_allergens_id_fkey(*)))';
 
 const optionalRows = <T>(
   name: string,
@@ -95,14 +93,6 @@ export const refreshDishScores = async (): Promise<boolean> => {
   return true;
 };
 
-const fetchMenuVersions = async () => {
-  const { data, error } = await fetchAllPages((from, to) =>
-    supabase.from('menu').select('id,date,updated_at').order('id').range(from, to),
-  );
-  if (error) throw new Error(error.message);
-  return getMenuDayVersions(data ?? []);
-};
-
 type TreeRow = Record<string, unknown> & { id: number };
 type MenuTree = TreeRow & {
   menu_category:
@@ -112,17 +102,27 @@ type MenuTree = TreeRow & {
     | null;
 };
 
-const fetchMenuDay = async (date: string) => {
-  const { data, error } = await supabase.from('menu').select(MENU_TREE_SELECT).eq('date', date);
-  if (error) throw new Error(error.message);
-  return flattenMenuTree((data ?? []) as unknown as MenuTree[]);
+const parseMenuDayTree = (value: unknown) => {
+  if (!Array.isArray(value)) throw new Error('Menu day is not a list');
+  return flattenMenuTree(value as MenuTree[]);
 };
 
-export const fetchMenuCalendar = async (): Promise<MenuCalendarDay[]> => {
-  const { data, error } = await supabase.rpc('get_menu_calendar');
-  if (error) throw new Error(error.message);
-  return parseMenuCalendar(data);
-};
+const fetchMenuDay = (date: string) =>
+  fromMenuFile(menuDayFilePath(date), parseMenuDayTree, async () => {
+    const { data, error } = await supabase.rpc('get_menu_day', { arg_date: date });
+    if (error) throw new Error(error.message);
+    return parseMenuDayTree(data);
+  });
+
+export const fetchMenuCalendar = (): Promise<MenuCalendarDay[]> =>
+  fromMenuFile(menuCalendarFilePath(), parseMenuCalendar, async () => {
+    const { data, error } = await supabase.rpc('get_menu_calendar');
+    if (error) throw new Error(error.message);
+    return parseMenuCalendar(data);
+  });
+
+const fetchMenuVersions = async (): Promise<MenuDayVersions> =>
+  Object.fromEntries((await fetchMenuCalendar()).map((day) => [day.date, day.version]));
 
 // biome-ignore lint/suspicious/noExplicitAny: Drizzle table types are complex
 type InsertGroup = [any, Record<string, unknown>[], number];
@@ -304,9 +304,6 @@ export const syncCacheWithSupabase = async ({
 };
 
 export const downloadMenuDay = async (date: string) => {
-  const { data, error } = await supabase.rpc('get_menu_day', { arg_date: date });
-  if (error) throw new Error(error.message);
-  if (!Array.isArray(data)) throw new Error('Menu day is not a list');
-  const rows = flattenMenuTree(data as unknown as MenuTree[]);
+  const rows = await fetchMenuDay(date);
   await runStatements(writerDb, menuDayStatements(writerDb, date, rows));
 };

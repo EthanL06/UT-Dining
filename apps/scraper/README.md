@@ -7,7 +7,7 @@ pnpm --filter @ut-dining/scraper start   # or make scrape from the repo root
 pnpm --filter @ut-dining/scraper test
 ```
 
-Node runs the TypeScript directly. Environment variables come from `.env` or `.env.local` (written by `make setup` / `make env-local`). `make db-seed DAYS=3` scrapes into local Supabase without touching `.env.local`. In production `.github/workflows/scraper.yml` runs it twice a day, at 1 AM and 9:17 AM Central, and retries a failed run once after 10 minutes.
+Node runs the TypeScript directly. Environment variables come from `.env` or `.env.local` (written by `make setup` / `make env-local`). `make db-seed DAYS=3` scrapes into local Supabase without touching `.env.local`. In production `.github/workflows/scraper.yml` runs it twice a day, at 1 AM and 9:17 AM Central, and retries a failed run once after 10 minutes. `.github/workflows/menu-refresh.yml` rescrapes only today (`DAYS_TO_SCRAPE=1`) every hour from 13:40 to 02:40 UTC, because UT edits the day's menus after posting them (J2 dropped dishes from dinner on 2026-12-07 after the morning scrape). When a menu changed it redeploys the website so the app's menu files update too.
 
 ## Configuration
 

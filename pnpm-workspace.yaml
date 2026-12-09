@@ -11,7 +11,7 @@ onlyBuiltDependencies:
   - lefthook
 
 overrides:
-  esbuild: ^0.25.6
+  esbuild: ^0.28.0
   tanstack-query-dev-tools-expo-plugin>@expo/metro-runtime: ~58.0.15
   tanstack-query-dev-tools-expo-plugin>expo-device: ~58.0.5
   '@xmldom/xmldom@>=0.7.0 <0.8.15': ^0.8.15
@@ -20,7 +20,7 @@ overrides:
   'compression@<1.8.2': ^1.8.2
   'cross-spawn@>=7.0.0 <7.1.0': ^7.1.0
   'fast-uri@>=3.0.0 <3.1.9': ^3.1.9
-  'glob@>=10.2.0 <10.5.0': ^10.5.0
+  'glob@>=10.2.0 <10.5.0': ^15.0.0
   'js-yaml@>=4.0.0 <4.3.2': ^4.3.2
   'minimatch@>=9.0.0 <9.0.7': ^9.0.7
   'node-forge@<1.4.4': ^1.4.4

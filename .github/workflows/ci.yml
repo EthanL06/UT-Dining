@@ -35,11 +35,19 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         if: steps.scope.outputs.docs_only != 'true'
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: steps.scope.outputs.docs_only != 'true'
         with:
           node-version-file: .node-version
           cache: pnpm
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.scope.outputs.docs_only == 'true'
+        with:
+          node-version-file: .node-version
+
+      - name: Repo rules (workflows, edge function pins, agent docs)
+        run: scripts/dev/check-repo-rules.sh
 
       - name: Restore Turborepo cache
         if: steps.scope.outputs.docs_only != 'true'
@@ -75,6 +83,10 @@ jobs:
       - name: Simulator lease and sweeper tests
         if: steps.scope.outputs.docs_only != 'true'
         run: scripts/dev/sim-lease-test.sh
+
+      - name: Script tests
+        if: steps.scope.outputs.docs_only != 'true'
+        run: node --test 'scripts/ci/*.test.mjs' 'scripts/dev/ops/*.test.ts'
 
       - name: No unused files, exports or dependencies
         if: steps.scope.outputs.docs_only != 'true'

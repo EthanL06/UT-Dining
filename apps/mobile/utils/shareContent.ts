@@ -6,9 +6,11 @@ import {
   menuShareTarget,
   placeShareMessage,
   placeShareTarget,
+  roundShareNumber,
   type ShareTarget,
   shareUrl,
 } from '@ut-dining/core';
+import { type YearCard, yearCardUrl } from '@ut-dining/core/year-in-food';
 import type * as schema from '~/services/database/schema';
 import { formatTimeFromNumber, getTodaySchedule, isLocationOpen } from '~/utils/time';
 
@@ -35,24 +37,23 @@ export type ShareContent =
       location: string;
       hours: string;
       openNow: boolean;
-    });
+    })
+  | { kind: 'year'; url: string; message: string; card: YearCard };
 
 export const SHARE_KIND_TITLE: Record<ShareContent['kind'], string> = {
   dish: 'Share Dish',
   menu: 'Share Menu',
   place: 'Share Place',
+  year: 'Share Card',
+};
+
+export const yearShareContent = (card: YearCard): ShareContent => {
+  const url = yearCardUrl(card.id);
+  return { kind: 'year', card, url, message: `${card.shareTitle} ${url}` };
 };
 
 const shortDay = (date: string) =>
   formatCentralDateKey(date, { weekday: 'short', month: 'short', day: 'numeric' });
-
-const number = (value: string | null | undefined) => {
-  if (!value) return null;
-  const match = value.match(/^\s*([\d.]+)\s*([a-z]*)/i);
-  if (!match) return null;
-  const rounded = Math.round(Number.parseFloat(match[1]));
-  return Number.isFinite(rounded) ? `${rounded}${match[2]}` : null;
-};
 
 export const dishShareContent = (
   dish: {
@@ -70,9 +71,9 @@ export const dishShareContent = (
 ): ShareContent => {
   const target = dishShareTarget(dish);
   const facts = [
-    { value: number(dish.nutrition?.calories), label: 'cal' },
-    { value: number(dish.nutrition?.protein), label: 'protein' },
-    { value: number(dish.nutrition?.total_carbohydrates), label: 'carbs' },
+    { value: roundShareNumber(dish.nutrition?.calories), label: 'cal' },
+    { value: roundShareNumber(dish.nutrition?.protein), label: 'protein' },
+    { value: roundShareNumber(dish.nutrition?.total_carbohydrates), label: 'carbs' },
   ].flatMap((fact) => (fact.value ? [{ value: fact.value, label: fact.label }] : []));
   const url = shareUrl(target);
   return {

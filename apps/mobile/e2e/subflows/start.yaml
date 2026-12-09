@@ -14,15 +14,51 @@ env:
       - openLink: exp+ut-dining://expo-development-client/?url=${encodeURIComponent(METRO_URL)}&disableOnboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1
 - openLink: ut-dining://e2e-setup
 - extendedWaitUntil:
-    visible: Open in .*
-    timeout: 10000
+    visible: 'Open in .*|Welcome to UT Dining|(Breakfast|Lunch|Dinner) is served.*|.*Would Like to Send You Notifications.*|.*to use your location.*|Enjoying.*'
+    timeout: 20000
     optional: true
-- tapOn:
-    text: Open
-    optional: true
+- runFlow:
+    when:
+      visible: Open in .*
+    commands:
+      - repeat:
+          while:
+            visible: Open in .*
+          times: 4
+          commands:
+            - tapOn:
+                text: Open
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
 - extendedWaitUntil:
-    visible: '(Breakfast|Lunch|Dinner) is served.*|.*Would Like to Send You Notifications.*|.*to use your location.*|Enjoying.*'
+    visible: 'Welcome to UT Dining|(Breakfast|Lunch|Dinner) is served.*|.*Would Like to Send You Notifications.*|.*to use your location.*|Enjoying.*'
     timeout: 60000
+- runFlow:
+    when:
+      visible: Welcome to UT Dining
+    commands:
+      - openLink: ut-dining://e2e-setup
+      - extendedWaitUntil:
+          visible: 'Open in .*|(Breakfast|Lunch|Dinner) is served.*|.*Would Like to Send You Notifications.*|.*to use your location.*|Enjoying.*'
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: Open in .*
+          commands:
+            - repeat:
+                while:
+                  visible: Open in .*
+                times: 4
+                commands:
+                  - tapOn:
+                      text: Open
+                      optional: true
+                  - waitForAnimationToEnd:
+                      timeout: 2000
+            - extendedWaitUntil:
+                visible: '(Breakfast|Lunch|Dinner) is served.*|.*Would Like to Send You Notifications.*|.*to use your location.*|Enjoying.*'
+                timeout: 30000
 - runFlow:
     when:
       notVisible: '(Breakfast|Lunch|Dinner) is served.*'

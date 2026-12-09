@@ -14,8 +14,10 @@ import {
   type ZonedNow,
 } from '@ut-dining/core';
 import { Search } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { MenuSource, Place } from '@/lib/menus';
+import { placePath } from '@/lib/place-page';
 import { DayStrip } from './DayStrip';
 import { DownloadMenu } from './DownloadMenu';
 import { FoodPanel } from './FoodPanel';
@@ -193,8 +195,14 @@ export function MenusApp({ places, source }: { places: Place[]; source: MenuSour
             <h1 className="text-[clamp(32px,4vw,44px)] leading-[1.05] font-extrabold tracking-[-0.02em]">
               {place.name}
             </h1>
-            <p className="mt-2">
+            <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
               <PlaceStatusLine place={place} now={now} />
+              <Link
+                href={placePath(place)}
+                className="text-accent-text text-[15px] font-semibold hover:underline"
+              >
+                Hours and Info
+              </Link>
             </p>
           </div>
           <div className="flex gap-2">

@@ -22,6 +22,15 @@ on:
       - .github/actions/ios-sim-app/**
       - .github/workflows/mobile-screenshots.yml
   workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number whose body gets the screenshots
+        required: false
+        default: ''
+      screens:
+        description: Lines of apps/mobile/e2e/screenshots.txt to take (default every screen)
+        required: false
+        default: ''
 
 concurrency:
   group: mobile-screenshots-${{ github.event.pull_request.number || github.ref }}
@@ -48,8 +57,13 @@ jobs:
       EXPO_PUBLIC_STATUS_API_URL: http://127.0.0.1:54331/api/status
       MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
       MAESTRO_VERSION: 2.12.1
-      TOPIC: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || (github.event_name == 'push' && 'staging') || format('run-{0}', github.run_id) }}
+      TOPIC: ${{ (github.event.pull_request.number || inputs.pr) && format('pr-{0}', github.event.pull_request.number || inputs.pr) || (github.event_name == 'push' && 'staging') || format('run-{0}', github.run_id) }}
     steps:
+      - name: Check the inputs
+        env:
+          PR: ${{ inputs.pr }}
+        run: '[[ -z "$PR" || "$PR" =~ ^[0-9]+$ ]] || { echo "::error::pr must be a number"; exit 1; }'
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Create and boot a simulator
@@ -65,7 +79,7 @@ jobs:
       - id: app
         uses: ./.github/actions/ios-sim-app
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .node-version
 
@@ -96,7 +110,15 @@ jobs:
           xcrun simctl install "$SIM" .context/app/*.app
 
       - name: Take screenshots
-        run: ./scripts/qa/mobile-screenshots.sh --sim "$SIM" --release --fixture-server --out "$RUNNER_TEMP/screenshots"
+        env:
+          SCREENS: ${{ inputs.screens }}
+        run: |
+          LIST=apps/mobile/e2e/screenshots.txt
+          if [[ -n "$SCREENS" ]]; then
+            LIST="$RUNNER_TEMP/screens.txt"
+            printf "%s\n" "$SCREENS" >"$LIST"
+          fi
+          ./scripts/qa/mobile-screenshots.sh --sim "$SIM" --release --fixture-server --list "$LIST" --out "$RUNNER_TEMP/screenshots"
 
       - name: Upload Maestro output
         if: always()
@@ -153,12 +175,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Embed the screenshots in the PR body
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || inputs.pr != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
         run: >-
           node scripts/qa/pr-screenshots-body.ts --repo "$GITHUB_REPOSITORY"
-          --pr "${{ github.event.pull_request.number }}" --sha "$ASSETS_SHA"
+          --pr "$PR" --sha "$ASSETS_SHA"
           --dir "$RUNNER_TEMP/screenshots"
           --caption "iOS screenshots of ${HEAD_SHA:0:7} from CI (fixture data), light and dark."

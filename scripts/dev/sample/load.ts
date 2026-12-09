@@ -28,6 +28,7 @@ type SampleFood = {
   meals?: string[];
   days?: number[];
   blankNutrition?: boolean;
+  recipe?: string;
 };
 
 type SampleMenu = {
@@ -109,7 +110,9 @@ const buildDays = (today: string) =>
                     .filter((food) => !food.days || food.days.includes(offset))
                     .map((food) => ({
                       name: food.name,
-                      link: '',
+                      link: food.recipe
+                        ? `https://hf-foodpro.austin.utexas.edu/foodpro/label.aspx?RecNumAndPort=${food.recipe}*1`
+                        : '',
                       nutrition: nutritionOf(food),
                       allergens: allergensOf(food),
                     })),
@@ -204,3 +207,6 @@ execFileSync(join(root, 'scripts/dev/db.sh'), ['psql', '-q', '-v', 'ON_ERROR_STO
   stdio: ['pipe', 'ignore', 'inherit'],
 });
 console.log('  ok    dish ratings at J2 Dining from 40 sample voters');
+
+const added = await request('rpc/sync_dishes', { method: 'POST', body: '{}' });
+console.log(`  ok    ${String(added)} dishes, Pozole Rojo Soup listed as a possible rename`);

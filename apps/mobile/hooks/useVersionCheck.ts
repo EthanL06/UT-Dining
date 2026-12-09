@@ -49,6 +49,7 @@ export const useVersionCheck = () => {
           version: requiredVersion,
           required: true,
           releaseNotes: null,
+          message: appInfo?.update_message ?? null,
         });
         return true;
       }
