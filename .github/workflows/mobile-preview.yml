@@ -56,8 +56,10 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      actions: write
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      IOS_BUILDER: ${{ vars.IOS_BUILDER || 'github' }}
       OTA_PUBLISH_TOKEN_DEV: ${{ secrets.OTA_PUBLISH_TOKEN_DEV }}
       OTA_PRIVATE_KEY_DEV: ${{ secrets.OTA_PRIVATE_KEY_DEV }}
       EXPO_METRO_CACHE_OUTPUT_DIR: ${{ github.workspace }}/.context/metro-cache
@@ -146,6 +148,8 @@ jobs:
 
       - name: Publish to staging
         if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: scripts/ci/mobile-preview.sh staging
 
       - name: Publish PR preview

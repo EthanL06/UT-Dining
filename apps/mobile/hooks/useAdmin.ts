@@ -8,6 +8,7 @@ import {
 } from '~/services/admin/insights';
 import { fetchAdminReports, setAdminReportStatus } from '~/services/admin/reports';
 import { checkAdminAccess, signInAsAdmin, signOutAdmin } from '~/services/admin/session';
+import { fetchServerSettings, saveServerSettings } from '~/services/admin/settings';
 import {
   type AdminPlace,
   fetchAdminHealth,
@@ -20,6 +21,7 @@ import {
   refreshHall,
   saveAdminPlace,
 } from '~/services/admin/tools';
+import type { SettingsChanges } from '~/utils/adminSettings';
 
 const ACCESS_KEY = ['admin', 'access'];
 const HEALTH_KEY = ['admin', 'health'];
@@ -30,6 +32,7 @@ const LIVE_KEY = ['admin', 'live'];
 const REPORTS_KEY = ['admin', 'reports'];
 const FAVORITE_ALERTS_KEY = ['admin', 'favoriteAlerts'];
 const DISH_SCORES_KEY = ['admin', 'dishScores'];
+const SERVER_SETTINGS_KEY = ['admin', 'serverSettings'];
 
 export const useAdminAccess = () =>
   useQuery({ queryKey: ACCESS_KEY, queryFn: checkAdminAccess, staleTime: 60_000, retry: false });
@@ -154,3 +157,20 @@ export const useAdminTraffic = (body: TrafficRequestBody) =>
     staleTime: 60_000,
     placeholderData: keepPreviousData,
   });
+
+export const useAdminServerSettings = () =>
+  useQuery({ queryKey: SERVER_SETTINGS_KEY, queryFn: fetchServerSettings, retry: false });
+
+export const useSaveServerSettings = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (changes: SettingsChanges) => saveServerSettings(id, changes),
+    onSuccess: (settings) => {
+      queryClient.setQueryData(SERVER_SETTINGS_KEY, settings);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: DISH_SCORES_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['appInformation'] }),
+      ]);
+    },
+  });
+};

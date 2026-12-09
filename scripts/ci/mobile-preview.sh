@@ -6,13 +6,15 @@ usage() {
     'Usage: scripts/ci/mobile-preview.sh staging | pr <number>' \
     '' \
     'Ships the dev app (UT Dining (Dev), dev Supabase) from CI with EAS.' \
-    'If no preview build matches the iOS fingerprint, it starts one (unless MOBILE_PREVIEW_BUILDS=0).' \
+    'If no dev build matches the iOS fingerprint (EAS cloud builds and GitHub builds uploaded with eas upload)' \
+    'and none is running, it starts one (unless MOBILE_PREVIEW_BUILDS=0): on a GitHub macOS runner with' \
+    'ios-build.yml, which costs no EAS build, or on EAS with IOS_BUILDER=eas.' \
     'A PR head that only merged staging waits for the next push instead (MOBILE_PREVIEW_BUILDS=force builds anyway).' \
     'Then it publishes the JS as a signed update to updates-dev.utdining.app (apps/updates):' \
     'to the staging channel, or to pr-<number> for a PR.' \
     'With a PR number and GH_TOKEN set, it posts or edits one PR comment with the links.' \
     '' \
-    'Needs EXPO_TOKEN, OTA_PUBLISH_TOKEN_DEV and OTA_PRIVATE_KEY_DEV.' \
+    'Needs EXPO_TOKEN, OTA_PUBLISH_TOKEN_DEV and OTA_PRIVATE_KEY_DEV, and GH_TOKEN with actions: write to start a GitHub build.' \
     'Production builds and the production channel are never touched.'
 }
 
@@ -20,6 +22,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ACCOUNT_URL="https://expo.dev/accounts/ethanl06/projects/ut-dining"
 UPDATES_URL="${OTA_URL:-https://updates-dev.utdining.app}"
 PROFILE=preview
+DEV_BUNDLE=com.ethanl06.ut-dining.dev
+BUILDER="${IOS_BUILDER:-github}"
 ENVIRONMENT=preview
 MARKER='<!-- mobile-preview -->'
 
@@ -64,7 +68,7 @@ npx expo config --json --type public >"$work/config.json"
 config="$(cat "$work/config.json")"
 bundle="$(jq -r '.ios.bundleIdentifier' <<<"$config")"
 policy="$(jq -r '.runtimeVersion.policy // empty' <<<"$config")"
-[[ "$bundle" == com.ethanl06.ut-dining.dev ]] || die "preview resolved to bundle $bundle, expected the dev bundle"
+[[ "$bundle" == "$DEV_BUNDLE" ]] || die "preview resolved to bundle $bundle, expected the dev bundle"
 [[ "$policy" == fingerprint ]] || die "preview runtime policy is '$policy', expected fingerprint"
 [[ "$(jq -r '.updates.enabled' <<<"$config")" == true ]] || die "preview resolved with updates off"
 
@@ -73,8 +77,13 @@ fingerprint="$(npx expo-updates fingerprint:generate --platform ios | jq -r '.ha
 [[ -n "$fingerprint" && "$fingerprint" != null ]] || die "could not compute the iOS fingerprint"
 echo "iOS fingerprint: $fingerprint"
 
-builds="$(eas build:list --platform ios --build-profile "$PROFILE" --fingerprint-hash "$fingerprint" --limit 20 --json --non-interactive)"
-build="$(jq -c '[.[] | select(.status == "FINISHED" or .status == "IN_PROGRESS" or .status == "IN_QUEUE" or .status == "NEW")] | sort_by(.status != "FINISHED") | first // empty' <<<"$builds")"
+builds="$(eas build:list --platform ios --fingerprint-hash "$fingerprint" --limit 20 --json --non-interactive)"
+build="$(jq -c --arg bundle "$DEV_BUNDLE" '[.[] | select(.distribution == "INTERNAL" and (.appIdentifier // $bundle) == $bundle and (.status == "FINISHED" or .status == "IN_PROGRESS" or .status == "IN_QUEUE" or .status == "NEW"))] | sort_by(.status != "FINISHED") | first // empty' <<<"$builds")"
+run_url=""
+if [[ -z "$build" && -n "${GH_TOKEN:-}" && -n "${GITHUB_REPOSITORY:-}" ]]; then
+  run_url="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios-build.yml/runs?per_page=30" \
+    --jq "[.workflow_runs[] | select((.status != \"completed\") and (.display_title | contains(\"$fingerprint\")))][0].html_url // empty" 2>/dev/null || true)"
+fi
 
 staging_merge() {
   [[ "$(git cat-file -p HEAD | grep -c '^parent ')" -gt 1 ]] &&
@@ -89,7 +98,19 @@ if [[ -z "$build" ]]; then
     build_state=deferred
   else
     message="${pr:+PR #$pr }${sha} ${channel}"
-    if build="$(eas build --platform ios --profile "$PROFILE" --non-interactive --no-wait --json --message "$message" | jq -c 'first')" && [[ -n "$build" && "$build" != null ]]; then
+    if [[ "$BUILDER" == github ]]; then
+      if [[ -n "$run_url" ]]; then
+        build_state=running
+      elif gh workflow run ios-build.yml --repo "$GITHUB_REPOSITORY" --ref staging \
+        -f profile=preview -f ref="$(git rev-parse HEAD)" -f fingerprint="$fingerprint" -f pr="$pr"; then
+        build_state=started
+        sleep 5
+        run_url="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios-build.yml/runs?event=workflow_dispatch&per_page=5" --jq '.workflow_runs[0].html_url // empty' || true)"
+      else
+        build_state=failed
+        echo "::warning::Could not start a dev build on GitHub (see the gh output above). The update still publishes."
+      fi
+    elif build="$(eas build --platform ios --profile "$PROFILE" --non-interactive --no-wait --json --message "$message" | jq -c 'first')" && [[ -n "$build" && "$build" != null ]]; then
       build_state=started
     else
       build=""
@@ -102,6 +123,7 @@ fi
 build_id="$(jq -r '.id // empty' <<<"${build:-{\}}")"
 build_status="$(jq -r '.status // empty' <<<"${build:-{\}}")"
 build_url="${build_id:+$ACCOUNT_URL/builds/$build_id}"
+build_url="${build_url:-$run_url}"
 
 update_message="${pr:+PR #$pr: }$(git log -1 --format=%s | cut -c1-80) ($sha)"
 published="$("$ROOT/apps/updates/scripts/publish.sh" "$channel" --message "$update_message" --config "$work/config.json" --runtime-version "$fingerprint")"
@@ -126,8 +148,15 @@ case "$build_state" in
       build_line="A dev build for this native code is already running ([build page]($build_url)). Install it once it finishes."
     fi
     ;;
-  started) build_line="Native code changed, so a new dev build started ([build page]($build_url)). It takes about 6 minutes, longer if another build is queued. Open that page on your iPhone to install it, then the OTA update below applies." ;;
-  failed) build_line="Native code changed, but a new dev build could not start (often the EAS free plan's monthly iOS builds are used up). The update below needs a dev build made from this commit; see the run log." ;;
+  started)
+    if [[ "$BUILDER" == github ]]; then
+      build_line="Native code changed, so a new dev build started on GitHub ([run]($build_url)). It takes about 45 minutes and doesn't use an EAS build. This PR gets a comment with the install link when it's ready; then the OTA update below applies."
+    else
+      build_line="Native code changed, so a new dev build started ([build page]($build_url)). It takes about 6 minutes, longer if another build is queued. Open that page on your iPhone to install it, then the OTA update below applies."
+    fi
+    ;;
+  running) build_line="A dev build for this native code is already running on GitHub ([run]($build_url)). Install it from the link it posts when it finishes." ;;
+  failed) build_line="Native code changed, but a new dev build could not start. The update below needs a dev build made from this commit; see the run log." ;;
   skipped) build_line="Native code changed, but builds are off for this run, so nothing new is installable until someone builds it." ;;
   deferred) build_line="This PR needs a new dev build now that staging is merged in. To save EAS builds, one starts with the next push to this PR, or add the \`dev-build\` label to start it now." ;;
 esac
