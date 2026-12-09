@@ -102,5 +102,5 @@ Pick the smallest one that fixes it.
 - Dashboard: Vercel > the dashboard project > Deployments > Instant Rollback.
 - Edge functions: run Deploy edge functions from a `main` that has the revert, or from Ethan's Mac at tag `v2.1.0` with `supabase functions deploy <name> --project-ref yrmylgizphirqqkzgbth`.
 - Database: paste `rollback.sql` (old function bodies, drops the device trigger, unschedules the push jobs) in the prod SQL editor. New tables stay; nothing reads them once the functions are back. Revert the merge on `main` first so the scraper and functions match.
-- Whole database, last resort: restore the step 1 backup ("Restore production" in `.agents/runbook.md`).
+- Whole database, last resort: restore the step 1 backup ("Restore production" in `.agents/runbook/production-backups.md`).
 - App build: in App Store Connect, remove 2.2.0 from review or pause the phased release; keep required version at 2.1.0.

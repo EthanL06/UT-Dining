@@ -58,8 +58,10 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      actions: write
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      IOS_BUILDER: ${{ vars.IOS_BUILDER || 'github' }}
       OTA_PUBLISH_TOKEN_DEV: ${{ secrets.OTA_PUBLISH_TOKEN_DEV }}
       OTA_PRIVATE_KEY_DEV: ${{ secrets.OTA_PRIVATE_KEY_DEV }}
       EXPO_METRO_CACHE_OUTPUT_DIR: ${{ github.workspace }}/.context/metro-cache
@@ -114,6 +116,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 2
 
+      - name: Compute the lockfile key
+        id: lock
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
+        run: echo "key=$(node scripts/qa/ios-cache-keys.mjs lock-key)" >> "$GITHUB_OUTPUT"
+
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
 
@@ -124,7 +131,7 @@ jobs:
           cache: pnpm
 
       - if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline --filter @ut-dining/mobile... --filter @ut-dining/updates...
 
       - name: Restore eas-cli
         id: eas-cache
@@ -147,13 +154,15 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .context/metro-cache
-          key: ota-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
+          key: ota-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
           restore-keys: |
-            ota-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
+            ota-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
             ota-metro-
 
       - name: Publish to staging
         if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: scripts/ci/mobile-preview.sh staging
 
       - name: Publish PR preview
