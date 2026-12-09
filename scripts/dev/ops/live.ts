@@ -2,10 +2,10 @@ import {
   type Build,
   buildPr,
   buildUrl,
-  fetchEas,
+  fetchBuilds,
+  fetchChannelUpdates,
   RUNNING_BUILD,
   type Update,
-  updateUrl,
 } from './expo.ts';
 import { gh, type PullRequest } from './github.ts';
 
@@ -79,6 +79,7 @@ const central = (iso: string | null) =>
 export interface Live {
   generatedAt: string;
   eas: 'ok' | string;
+  ota: 'ok' | string;
   prs: LivePr[];
   builds: Build[];
   staging: { head: string; update: Update | null; run: Run | undefined };
@@ -87,12 +88,17 @@ export interface Live {
 
 export const collectLive = async (prs: PullRequest[]): Promise<Live> => {
   const branches = [...prs.map((pr) => `pr-${pr.number}`), 'staging'];
-  const eas = await fetchEas(branches, 25).then(
-    (data) => ({ ok: true as const, data }),
-    (error: unknown) => ({ ok: false as const, error: String(error) }),
-  );
-  const builds = eas.ok ? eas.data.builds : [];
-  const update = (name: string) => (eas.ok ? (eas.data.updates.get(name) ?? null) : null);
+  const settle = <T>(promise: Promise<T>) =>
+    promise.then(
+      (data) => ({ ok: true as const, data }),
+      (error: unknown) => ({ ok: false as const, error: String(error) }),
+    );
+  const [eas, ota] = await Promise.all([
+    settle(fetchBuilds(25)),
+    settle(fetchChannelUpdates(branches)),
+  ]);
+  const builds = eas.ok ? eas.data : [];
+  const update = (name: string) => (ota.ok ? (ota.data.get(name) ?? null) : null);
   const live: LivePr[] = prs.map((pr) => {
     const ota = otaState(pr.head.sha, previewRun(pr.head.sha), update(`pr-${pr.number}`));
     const runtime =
@@ -125,6 +131,7 @@ export const collectLive = async (prs: PullRequest[]): Promise<Live> => {
   return {
     generatedAt: new Date().toISOString(),
     eas: eas.ok ? 'ok' : eas.error,
+    ota: ota.ok ? 'ok' : ota.error,
     prs: live,
     builds,
     staging: { head: stagingHead, update: update('staging'), run: previewRun(stagingHead) },
@@ -143,9 +150,9 @@ const otaText = (ota: OtaState, head: string): string => {
     case 'failed':
       return `FAILED for head ([run](${ota.run}))`;
     case 'current':
-      return `live for head, ${central(ota.update.createdAt)} ([update](${updateUrl(ota.update.group)}))`;
+      return `live for head, ${central(ota.update.createdAt)} ([update](${ota.update.url}))`;
     case 'stale':
-      return `OLD: built from ${short(ota.update.gitCommitHash)}, head is ${short(head)} ([update](${updateUrl(ota.update.group)}))`;
+      return `OLD: built from ${short(ota.update.gitCommitHash)}, head is ${short(head)} ([update](${ota.update.url}))`;
     case 'missing':
       return 'none published';
   }
@@ -168,11 +175,12 @@ const cell = (text: string) => text.replace(/\|/g, '/');
 
 export const renderLive = (live: Live, ci: Map<number, string>): string => {
   const out = [
-    `Generated ${central(live.generatedAt)} Central (${live.generatedAt}) from live GitHub and EAS data.`,
+    `Generated ${central(live.generatedAt)} Central (${live.generatedAt}) from live GitHub, EAS and update server data.`,
     'Older than 15 minutes means stale: ask a thread to run `make status` before quoting it.',
     '',
   ];
   if (live.eas !== 'ok') out.push(`EAS data unavailable: ${live.eas}`, '');
+  if (live.ota !== 'ok') out.push(`Update server data unavailable: ${live.ota}`, '');
   out.push(
     '## Open PRs',
     '',
@@ -208,7 +216,7 @@ export const renderLive = (live: Live, ci: Map<number, string>): string => {
     '## Staging OTA',
     '',
     `- staging head ${short(staging.head)}; Mobile preview run on it: ${stagingRun}`,
-    `- latest staging update: ${staging.update ? `${short(staging.update.gitCommitHash)} at ${central(staging.update.createdAt)} ([update](${updateUrl(staging.update.group)}))` : 'none'}`,
+    `- latest staging update: ${staging.update ? `${short(staging.update.gitCommitHash)} at ${central(staging.update.createdAt)} ([update](${staging.update.url}))` : 'none'}`,
     '',
     '## Merged into staging in the last 24 h',
     '',

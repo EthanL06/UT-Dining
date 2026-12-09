@@ -8,14 +8,17 @@ usage() {
     'Ships the dev app (UT Dining (Dev), dev Supabase) from CI with EAS.' \
     'If no preview build matches the iOS fingerprint, it starts one (unless MOBILE_PREVIEW_BUILDS=0).' \
     'A PR head that only merged staging waits for the next push instead (MOBILE_PREVIEW_BUILDS=force builds anyway).' \
-    'Then it publishes the JS as an EAS Update: to the staging channel, or to pr-<number> for a PR.' \
+    'Then it publishes the JS as a signed update to updates-dev.utdining.app (apps/updates):' \
+    'to the staging channel, or to pr-<number> for a PR.' \
     'With a PR number and GH_TOKEN set, it posts or edits one PR comment with the links.' \
     '' \
-    'Needs EXPO_TOKEN. Production builds and the production channel are never touched.'
+    'Needs EXPO_TOKEN, OTA_PUBLISH_TOKEN_DEV and OTA_PRIVATE_KEY_DEV.' \
+    'Production builds and the production channel are never touched.'
 }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ACCOUNT_URL="https://expo.dev/accounts/ethanl06/projects/ut-dining"
+UPDATES_URL="${OTA_URL:-https://updates-dev.utdining.app}"
 PROFILE=preview
 ENVIRONMENT=preview
 MARKER='<!-- mobile-preview -->'
@@ -46,6 +49,8 @@ esac
 
 [[ "$channel" != production ]] || die "refusing to publish to the production channel"
 [[ -n "${EXPO_TOKEN:-}" ]] || die "EXPO_TOKEN is not set"
+[[ -n "${OTA_PUBLISH_TOKEN_DEV:-}" ]] || die "OTA_PUBLISH_TOKEN_DEV is not set (make ota-setup ENV=dev)"
+[[ -n "${OTA_PRIVATE_KEY_DEV:-}${OTA_PRIVATE_KEY_DEV_PATH:-}" ]] || die "OTA_PRIVATE_KEY_DEV is not set (make ota-setup ENV=dev)"
 command -v eas >/dev/null || die "eas-cli is not installed"
 command -v jq >/dev/null || die "jq is not installed"
 
@@ -81,8 +86,13 @@ if [[ -z "$build" ]]; then
     build_state=deferred
   else
     message="${pr:+PR #$pr }${sha} ${channel}"
-    build="$(eas build --platform ios --profile "$PROFILE" --non-interactive --no-wait --json --message "$message" | jq -c 'first')"
-    build_state=started
+    if build="$(eas build --platform ios --profile "$PROFILE" --non-interactive --no-wait --json --message "$message" | jq -c 'first')" && [[ -n "$build" && "$build" != null ]]; then
+      build_state=started
+    else
+      build=""
+      build_state=failed
+      echo "::warning::Could not start a dev build (see the eas build output above). The update still publishes."
+    fi
   fi
 fi
 
@@ -90,16 +100,12 @@ build_id="$(jq -r '.id // empty' <<<"${build:-{\}}")"
 build_status="$(jq -r '.status // empty' <<<"${build:-{\}}")"
 build_url="${build_id:+$ACCOUNT_URL/builds/$build_id}"
 
-if ! eas channel:view "$channel" --json --non-interactive >/dev/null 2>&1; then
-  eas channel:create "$channel" --json --non-interactive >/dev/null
-fi
-
 update_message="${pr:+PR #$pr: }$(git log -1 --format=%s | cut -c1-80) ($sha)"
-updates="$(eas update --channel "$channel" --environment "$ENVIRONMENT" --platform ios --message "$update_message" --non-interactive --json)"
-group="$(jq -r 'first.group' <<<"$updates")"
-runtime="$(jq -r 'first.runtimeVersion' <<<"$updates")"
+published="$("$ROOT/apps/updates/scripts/publish.sh" "$channel" --message "$update_message")"
+runtime="$(jq -r '.runtimeVersion' <<<"$published")"
 [[ "$runtime" == "$fingerprint" ]] || die "update runtime $runtime does not match fingerprint $fingerprint"
-update_url="$ACCOUNT_URL/updates/$group"
+echo "Published update $(jq -r '.id' <<<"$published") ($(jq -r '.uploaded' <<<"$published") new files)"
+update_url="$UPDATES_URL/channels/$channel"
 
 qr_url=""
 if [[ "$mode" == pr && -n "${SUPABASE_DEV_URL:-}" && -n "${SUPABASE_DEV_SERVICE_KEY:-}" ]]; then
@@ -118,6 +124,7 @@ case "$build_state" in
     fi
     ;;
   started) build_line="Native code changed, so a new dev build started ([build page]($build_url)). It takes about 6 minutes, longer if another build is queued. Open that page on your iPhone to install it, then the OTA update below applies." ;;
+  failed) build_line="Native code changed, but a new dev build could not start (often the EAS free plan's monthly iOS builds are used up). The update below needs a dev build made from this commit; see the run log." ;;
   skipped) build_line="Native code changed, but builds are off for this run, so nothing new is installable until someone builds it." ;;
   deferred) build_line="This PR needs a new dev build now that staging is merged in. To save EAS builds, one starts with the next push to this PR, or add the \`dev-build\` label to start it now." ;;
 esac

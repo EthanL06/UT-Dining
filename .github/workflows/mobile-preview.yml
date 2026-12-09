@@ -56,6 +56,8 @@ jobs:
       pull-requests: write
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      OTA_PUBLISH_TOKEN_DEV: ${{ secrets.OTA_PUBLISH_TOKEN_DEV }}
+      OTA_PRIVATE_KEY_DEV: ${{ secrets.OTA_PRIVATE_KEY_DEV }}
       EXPO_METRO_CACHE_OUTPUT_DIR: ${{ github.workspace }}/.context/metro-cache
     steps:
       - name: Check Expo token

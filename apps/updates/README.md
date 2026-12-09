@@ -2,7 +2,7 @@
 
 Our own server for app updates (issue #398), so publishing JS no longer counts toward Expo's 1,000 update users a month on the Free plan. It speaks the [Expo Updates protocol v1](https://docs.expo.dev/technical-specs/expo-updates-1/) that `expo-updates` already uses, so the app keeps `expo-updates` and only its update URL changes.
 
-Status: the server and scripts exist. No app build points at it yet. The dev app, staging and PR previews move over next, and the App Store app with the next App Store build.
+Status: the dev app (channel `staging` and PR previews `pr-<n>`) uses `updates-dev.utdining.app`, published by `scripts/ci/mobile-preview.sh`. The App Store app still uses EAS Update until it moves over with an App Store build.
 
 ## How it works
 
