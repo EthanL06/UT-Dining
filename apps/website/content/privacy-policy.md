@@ -15,6 +15,7 @@ However, we may collect certain non-personal, technical information automaticall
 
 - **Location Data** (with your permission): Used to show your location on the campus map, to sort places by how close they are, and, if you turn on Nearby Menus, to notify you when you arrive at an open dining hall. For Nearby Menus, iOS watches a small area around each dining hall on your phone and tells the app when you enter or leave one. The app keeps a short history of those times on your phone, so it can skip a hall you just left or live next to, and decides on your phone whether to show a notification. Your location is never sent to our servers or to anyone else.
 - **Device & Usage Data**: We use PostHog to anonymously track general app usage patterns, crashes, and performance issues. This includes which screens you open and a few actions, like sharing a menu or turning on Nearby Menus. When the app hits an error or crashes, it sends the error message, where in the app's code it happened, the screen you were on and which app version and update you have, so we can fix it. It does not include your location, favorites, meal plan or allergy list. This helps us improve the app but does not personally identify you.
+- **App Updates**: Each time the app opens, it asks utdining.app whether there's a newer update for your app version. It sends the app version, your phone's system, which update you have and a random app ID. We don't keep these; Cloudflare keeps its standard request logs.
 - **App Launches**: Each time the app opens, it sends Expo a random app ID, the app version, your phone's system (iOS or Android) and its version. We use this to count how many people use each version of the app. It does not identify you.
 - **Push Notification Token** (only if you allow notifications): If you turn on notifications, the app sends a push token and a random device ID to our servers so we can send you notifications. The device ID is random and isn't linked to your name, email or Apple ID. If a token stops working, we delete it. For each notification we send, we keep a record of whether it reached your phone for 14 days, then delete it.
 - **Favorites for Favorite Alerts** (only if you turn on Favorite Alerts): The app sends the names of your favorite dishes and their dining halls, with the same random device ID, so we can check each morning's menus and notify you when a favorite is served. Nothing else about you is sent. Turning Favorite Alerts off deletes this list from our servers.
@@ -30,7 +31,7 @@ However, we may collect certain non-personal, technical information automaticall
 We use the following third-party services in our app:
 
 - **Supabase** – For backend functionality like content and data delivery
-- **Cloudflare** – To deliver menus to the app from utdining.app and to store our encrypted backups. Like any web host, it keeps standard request logs, such as IP addresses
+- **Cloudflare** – To deliver menus and app updates from utdining.app and to store our encrypted backups. Like any web host, it keeps standard request logs, such as IP addresses
 - **PostHog** – For anonymous usage analytics, crash reports, and performance tracking
 - **Expo Push Notifications** (with Apple Push Notification service) – To deliver push notifications
 - **Expo Insights** – To count app launches by app version and phone system

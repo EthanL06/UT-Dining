@@ -39,6 +39,7 @@ import { stackContainerProps } from '~/components/TabStack';
 import { SectionBoundary } from '~/components/ui/SectionBoundary';
 import { VersionCheckProvider } from '~/components/VersionCheckProvider';
 import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitializer';
+import { useAppFonts } from '~/hooks/useAppFonts';
 import { useAutoApplyUpdates } from '~/hooks/useAutoApplyUpdates';
 import { useCloseShareSheetOnLink } from '~/hooks/useCloseShareSheetOnLink';
 import { usePostHogScreens } from '~/hooks/usePostHogScreens';
@@ -97,6 +98,7 @@ const navigationTheme = (isDarkMode: boolean) => {
 
 const AppContent = () => {
   const { success, error } = useMigrations(writerDb, migrations);
+  const fonts = useAppFonts();
   const { incrementLaunchCount } = useAppLaunchStore();
   useSyncQueries({ queryClient });
   usePostHogScreens();
@@ -120,7 +122,7 @@ const AppContent = () => {
     return <AppErrorScreen {...MIGRATION_ERROR_COPY} error={error} source="sqlite-migration" />;
   }
 
-  if (!success) return null;
+  if (!success || fonts === 'loading') return null;
 
   return (
     <QueryClientProvider client={queryClient}>
