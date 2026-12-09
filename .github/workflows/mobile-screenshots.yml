@@ -50,6 +50,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: read
     env:
       APP_VARIANT: development
       EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54331
@@ -78,6 +79,9 @@ jobs:
 
       - id: app
         uses: ./.github/actions/ios-sim-app
+        with:
+          reuse-from: staging
+          github-token: ${{ github.token }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -110,6 +114,8 @@ jobs:
           xcrun simctl install "$SIM" .context/app/*.app
 
       - name: Take screenshots
+        id: shots
+        timeout-minutes: 45
         env:
           SCREENS: ${{ inputs.screens }}
         run: |
@@ -131,12 +137,17 @@ jobs:
           if-no-files-found: ignore
 
       - name: Push the screenshots to assets/${{ env.TOPIC }}
+        if: always() && steps.app.outcome == 'success'
         env:
           REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           TOKEN: ${{ github.token }}
         run: |
           SHOTS="$RUNNER_TEMP/screenshots"
+          if ! compgen -G "$SHOTS/*.png" >/dev/null; then
+            echo "::warning::No screenshots were taken, so nothing was pushed."
+            exit 0
+          fi
           WORK="$RUNNER_TEMP/assets"
           mkdir -p "$WORK/apps/dashboard" "$WORK/apps/website"
           cp "$SHOTS"/*.png "$WORK/"
@@ -175,13 +186,18 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Embed the screenshots in the PR body
-        if: github.event_name == 'pull_request' || inputs.pr != ''
+        if: always() && env.ASSETS_SHA != '' && (github.event_name == 'pull_request' || inputs.pr != '')
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
-        run: >-
-          node scripts/qa/pr-screenshots-body.ts --repo "$GITHUB_REPOSITORY"
-          --pr "$PR" --sha "$ASSETS_SHA"
-          --dir "$RUNNER_TEMP/screenshots"
-          --caption "iOS screenshots of ${HEAD_SHA:0:7} from CI (fixture data), light and dark."
+        run: |
+          caption="iOS screenshots of ${HEAD_SHA:0:7} from CI (fixture data), light and dark."
+          missing="$RUNNER_TEMP/screenshots/missing.txt"
+          if [[ -s "$missing" ]]; then
+            caption="$caption Not taken this run: $(tr '\n' ' ' <"$missing")"
+          fi
+          node scripts/qa/pr-screenshots-body.ts --repo "$GITHUB_REPOSITORY" \
+            --pr "$PR" --sha "$ASSETS_SHA" \
+            --dir "$RUNNER_TEMP/screenshots" \
+            --caption "$caption"
