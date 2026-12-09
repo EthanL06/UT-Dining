@@ -77,7 +77,8 @@ else
   bash -c "$export_cmd" >&2
 fi
 
-args=(--channel "$channel" --runtime-version "$runtime" --dist "$dist" --config "$work/config.json" --message "$message")
+args=(--channel "$channel" --runtime-version "$runtime" --dist "$dist" --config "$work/config.json" --message "$message"
+  --git-commit "$(git rev-parse HEAD)")
 [[ "$production" == true ]] && args+=(--production)
 [[ -n "$dry_run" ]] && args+=("$dry_run")
 node "$ROOT/apps/updates/scripts/publish.ts" "${args[@]}"

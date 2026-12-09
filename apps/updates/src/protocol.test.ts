@@ -31,6 +31,7 @@ const update: StoredUpdate = {
   id: '0754DD6E-3B7C-4F3B-9E4A-2D8B6B1C0F11',
   createdAt: '2026-12-09T05:00:00.000Z',
   message: 'fix: menu',
+  gitCommit: 'abc1234',
   body: '{"id":"x"}',
   signature: 'c2ln',
 };
@@ -39,6 +40,7 @@ const rollback: StoredRollback = {
   kind: 'rollback',
   createdAt: '2026-12-09T06:00:00.000Z',
   message: '',
+  gitCommit: null,
   body: '{"type":"rollBackToEmbedded"}',
   signature: 'c2ln',
 };

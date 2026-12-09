@@ -3,6 +3,8 @@ import {
   type Bucket,
   bearerToken,
   bucketForChannel,
+  channelKey,
+  channelSummary,
   decideReply,
   historyKey,
   historyPrefix,
@@ -98,6 +100,15 @@ const serveAsset = async (env: Env, bucket: Bucket, hash: string) => {
   });
 };
 
+const serveChannel = async (env: Env, channel: string) => {
+  const r2 = bucketFor(env, bucketForChannel(channel));
+  const object = r2 ? await r2.get(channelKey(channel)) : null;
+  if (!object) return text('Nothing published on this channel', 404);
+  return new Response(object.body, {
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=30' },
+  });
+};
+
 const sameSecret = async (given: string, expected: string) => {
   const encoder = new TextEncoder();
   const [a, b] = await Promise.all([
@@ -176,6 +187,8 @@ const putRecord = async (request: Request, r2: R2Bucket, url: URL, bucket: Bucke
     options,
   );
   await r2.put(latestKey(where.channel, where.runtimeVersion, where.platform), serialized, options);
+  const summary = channelSummary(where.channel, where.runtimeVersion, where.platform, record);
+  await r2.put(channelKey(where.channel), JSON.stringify(summary), options);
   return json({ stored: record.kind === 'update' ? record.id : 'rollback', ...where });
 };
 
@@ -223,6 +236,9 @@ export default {
       return serveManifest(request, env, url);
     }
     if (segments.length === 1 && segments[0] === 'health') return text('ok', 200);
+    if (segments[0] === 'channels' && segments.length === 2 && isSafeSegment(segments[1] ?? '')) {
+      return serveChannel(env, segments[1] ?? '');
+    }
     if (segments[0] === 'assets' && segments.length === 3) {
       const bucket = parseBucket(segments[1]);
       const hash = segments[2] ?? '';

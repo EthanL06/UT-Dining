@@ -23,6 +23,7 @@ const { values } = parseArgs({
     dist: { type: 'string' },
     config: { type: 'string' },
     message: { type: 'string', default: '' },
+    'git-commit': { type: 'string' },
     production: { type: 'boolean', default: false },
     'dry-run': { type: 'boolean', default: false },
   },
@@ -86,6 +87,7 @@ const record: StoredUpdate = {
   id: manifest.id,
   createdAt: manifest.createdAt,
   message: values.message,
+  gitCommit: values['git-commit'] ?? null,
   body,
   signature: signBody(body, privateKey(bucket)),
 };

@@ -9,6 +9,7 @@ export type StoredUpdate = {
   id: string;
   createdAt: string;
   message: string;
+  gitCommit: string | null;
   body: string;
   signature: string;
 };
@@ -17,11 +18,23 @@ export type StoredRollback = {
   kind: 'rollback';
   createdAt: string;
   message: string;
+  gitCommit: string | null;
   body: string;
   signature: string;
 };
 
 export type StoredRecord = StoredUpdate | StoredRollback;
+
+export type ChannelSummary = {
+  channel: string;
+  runtimeVersion: string;
+  platform: Platform;
+  kind: StoredRecord['kind'];
+  id: string | null;
+  createdAt: string;
+  message: string;
+  gitCommit: string | null;
+};
 
 export type ManifestRequest = {
   platform: Platform;
@@ -69,6 +82,24 @@ export const historyKey = (
   }.json`;
 
 export const assetKey = (hash: string) => `assets/${hash}`;
+
+export const channelKey = (channel: string) => `channels/${channel}.json`;
+
+export const channelSummary = (
+  channel: string,
+  runtimeVersion: string,
+  platform: Platform,
+  record: StoredRecord,
+): ChannelSummary => ({
+  channel,
+  runtimeVersion,
+  platform,
+  kind: record.kind,
+  id: record.kind === 'update' ? record.id : null,
+  createdAt: record.createdAt,
+  message: record.message,
+  gitCommit: record.gitCommit,
+});
 
 const parsePlatform = (value: string | null): Platform | null =>
   value === 'ios' || value === 'android' ? value : null;
@@ -177,12 +208,14 @@ export const parseStoredRecord = (value: unknown): StoredRecord | null => {
     return null;
   }
   const message = isString(record.message) ? record.message : '';
+  const gitCommit = isString(record.gitCommit) ? record.gitCommit : null;
   if (record.kind === 'update' && isString(record.id)) {
     return {
       kind: 'update',
       id: record.id,
       createdAt: record.createdAt,
       message,
+      gitCommit,
       body: record.body,
       signature: record.signature,
     };
@@ -192,6 +225,7 @@ export const parseStoredRecord = (value: unknown): StoredRecord | null => {
       kind: 'rollback',
       createdAt: record.createdAt,
       message,
+      gitCommit,
       body: record.body,
       signature: record.signature,
     };

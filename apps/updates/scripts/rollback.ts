@@ -53,6 +53,7 @@ const next = (): StoredRecord => {
       kind: 'rollback',
       createdAt: now.toISOString(),
       message: 'Back to the built-in code',
+      gitCommit: null,
       body,
       signature: signBody(body, privateKey(bucket)),
     };
@@ -70,6 +71,7 @@ const next = (): StoredRecord => {
     id: manifest.id,
     createdAt: manifest.createdAt,
     message: `Republished ${source.id}${source.message ? `: ${source.message}` : ''}`,
+    gitCommit: source.gitCommit,
     body,
     signature: signBody(body, privateKey(bucket)),
   };

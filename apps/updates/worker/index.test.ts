@@ -62,6 +62,7 @@ const update = {
   id: '11111111-2222-3333-4444-555555555555',
   createdAt: '2026-12-09T05:00:00.000Z',
   message: 'fix: menu',
+  gitCommit: 'abc1234',
   body: '{"id":"11111111-2222-3333-4444-555555555555"}',
   signature: 'c2ln',
 };
@@ -109,6 +110,28 @@ describe('update worker', () => {
       headers: manifestHeaders('staging', { 'expo-current-update-id': update.id }),
     });
     expect(current.status).toBe(204);
+  });
+
+  it('shows the newest publish of a channel without the manifest', async () => {
+    const { call } = setup();
+    expect((await call('/channels/staging')).status).toBe(404);
+    await call('/admin/dev/records?channel=staging&runtime-version=abc123&platform=ios', {
+      method: 'PUT',
+      headers: { authorization: 'Bearer dev-token' },
+      body: JSON.stringify(update),
+    });
+    const response = await call('/channels/staging');
+    expect(await response.json()).toEqual({
+      channel: 'staging',
+      runtimeVersion: 'abc123',
+      platform: 'ios',
+      kind: 'update',
+      id: update.id,
+      createdAt: update.createdAt,
+      message: 'fix: menu',
+      gitCommit: 'abc1234',
+    });
+    expect((await call('/channels/production')).status).toBe(404);
   });
 
   it('keeps each channel apart', async () => {
