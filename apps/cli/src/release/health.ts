@@ -13,6 +13,7 @@ export type Release =
   | { kind: 'store'; version: string; previous: string | null; releasedAt: string }
   | {
       kind: 'ota';
+      source: 'eas' | 'self';
       version: string;
       group: string;
       updateId: string;
@@ -106,8 +107,31 @@ export const otaRelease = (updates: unknown): Release | null => {
     return null;
   return {
     kind: 'ota',
+    source: 'eas',
     version: runtimeVersion,
     group,
+    updateId: id,
+    message: typeof message === 'string' ? (message.split('\n')[0] ?? '') : '',
+    releasedAt: createdAt,
+  };
+};
+
+export const selfHostedRelease = (summary: unknown): Release | null => {
+  if (!isRecord(summary)) return null;
+  const { kind, id, runtimeVersion, createdAt, message, platform } = summary;
+  if (
+    kind !== 'update' ||
+    platform !== 'ios' ||
+    typeof id !== 'string' ||
+    typeof runtimeVersion !== 'string' ||
+    typeof createdAt !== 'string'
+  )
+    return null;
+  return {
+    kind: 'ota',
+    source: 'self',
+    version: runtimeVersion,
+    group: id,
     updateId: id,
     message: typeof message === 'string' ? (message.split('\n')[0] ?? '') : '',
     releasedAt: createdAt,
@@ -129,6 +153,12 @@ const baseFilter = (release: Release) =>
 
 const hogqlTime = (iso: string) =>
   quote(new Date(iso).toISOString().replace('T', ' ').slice(0, 19));
+
+export const usersQuery = (release: Release) =>
+  `select ${cohortExpression(release)} as cohort, count(distinct person_id) as users from events where properties.$app_namespace = ${quote(APP_NAMESPACE)} and ${cohortFilter(release)} and timestamp >= toDateTime(${hogqlTime(release.releasedAt)}) group by cohort`;
+
+export const versionsQuery = () =>
+  `select distinct properties.$app_version from events where properties.$app_namespace = ${quote(APP_NAMESPACE)} and timestamp >= now() - interval 30 day and isNotNull(properties.$app_version)`;
 
 export const countsQuery = (release: Release) =>
   `select ${cohortExpression(release)} as cohort, count() as errors, countIf(properties.$exception_level = 'fatal') as crashes from events where ${baseFilter(release)} and timestamp >= toDateTime(${hogqlTime(release.releasedAt)}) group by cohort`;
@@ -153,6 +183,21 @@ export const parseCounts = (body: unknown) => {
   }
   return counts;
 };
+
+export const parseUsers = (body: unknown) => {
+  const users = { current: 0, previous: 0 };
+  for (const [cohort, count] of rows(body)) {
+    if (cohort === 'current' || cohort === 'previous') users[cohort] = num(count);
+  }
+  return users;
+};
+
+export const parseVersions = (body: unknown) =>
+  rows(body)
+    .map(([version]) => version)
+    .filter(
+      (version): version is string => typeof version === 'string' && /^\d+(\.\d+)*$/.test(version),
+    );
 
 const firstText = (value: unknown): string => {
   if (Array.isArray(value)) return typeof value[0] === 'string' ? value[0] : '';

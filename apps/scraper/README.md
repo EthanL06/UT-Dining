@@ -21,6 +21,7 @@ Node runs the TypeScript directly. Environment variables come from `.env` or `.e
 | `START_DATE`          | today   | First day to scrape as `YYYY-MM-DD`, for testing and backfill      |
 | `MENU_RETENTION_DAYS` | unset   | When uploading, delete menus older than this many days (minimum 7) |
 | `ONLY_LOCATION`       | unset   | Scrape one location by its app name (`Kins Dining`); the workflows' `location` input sets it |
+| `SAVE_RAW_PAGES`      | unset   | `true` also saves every FoodPro page the run read to `data/raw` (see Saved FoodPro pages) |
 
 Every run also writes the scraped data to `data/ut_menus_<timestamp>.json`.
 
@@ -62,6 +63,19 @@ Pages that fail to load after retries are listed too.
 
 `scraper-dev.yml` runs nightly against the dev project and on every push to `staging`. When the check finds a problem it opens one issue labeled `scraper-health`, assigned to the repo owner, and comments on it on later failing nights. The first clean run closes it. Runs from other branches do not touch issues.
 
+## Saved FoodPro pages
+
+Production runs keep every FoodPro page they read, so a parser fix can be checked against past menus and a real page can become a test fixture. With `SAVE_RAW_PAGES=true` a run writes `data/raw/manifest.json` (dates, locations, and each URL with the SHA-256 of its page) and `data/raw/pages/<sha256>.html`, one file per distinct page. `scraper.yml` uploads every run from `main`, and `menu-refresh.yml` uploads the runs where UT changed today's menu, to the `ut-dining-backups` R2 bucket as `foodpro/YYYY/MM/DD/<HHMMSS>-<scrape|refresh>.tar.xz` (Central time). They use the backup token (`R2_BACKUP_ACCESS_KEY_ID`, `R2_BACKUP_SECRET_ACCESS_KEY`, `CLOUDFLARE_ACCOUNT_ID`); a missing secret only warns. A 15-day run is about 1,070 pages and 35 MB, and about 400 KB packed. The `foodpro/` prefix has no lifecycle rule, so it is kept.
+
+```sh
+make raw-pages ARGS="list 2026-12-09"                          # runs saved that Central day
+make raw-pages ARGS="replay foodpro/2026/12/09/011021-scrape.tar.xz"  # parse it again with today's code
+make raw-pages ARGS="get foodpro/2026/12/09/011021-scrape.tar.xz /tmp/run"
+pnpm --filter @ut-dining/scraper replay /tmp/run               # same as replay, from a folder (absolute path)
+```
+
+A replay serves every request from the saved pages (a nutrition label is found by its recipe number, whichever location linked it), writes `data/*.json` and the health report as a live run does, and never uploads, even with `ENABLE_SUPABASE=true`. Replaying a run with unchanged code gives the same JSON as the run itself.
+
 ## Output
 
 The JSON shape, location names, meal names and allergen keys are the same as the previous scraper's, so the database function and the apps need no changes.
@@ -94,6 +108,15 @@ How a run works:
 `scraper-dev.yml` turns that report into one issue labeled `places-health`, assigned to the repo owner, through `scripts/ci/health-issue.sh`. It comments only when the report changed and closes the issue on the first clean run. New, missing and dropped places open the issue without failing the job.
 
 To stop syncing a place, remove its line from `sources.ts`; its hours then stay as they are and can be edited in the dashboard again. Edits in the dashboard to a synced place are overwritten on the next run.
+
+## Dining events
+
+`pnpm --filter @ut-dining/scraper events` keeps the `dining_events` table in step with the food events on [housing.utexas.edu/events](https://housing.utexas.edu/events) (issue #316). Both scraper workflows run it after places. UT's calendar has no feed, so the step reads the upcoming list (up to 5 pages) and each event's page: title, blurb, photo, start and end in Central time (from the page's Google Calendar link, falling back to the date text), location, and the page's own `.ics` link, which the app's Add to Calendar opens.
+
+- Only food events are kept (`src/events/filter.ts`): the Dining, UT Farm Stand and Nutrition & Wellness types (94, 93, 145), a location that matches one of our places, or food words in the title. UT's tags are unreliable (Late Night Breakfast is tagged Job Fair), so type is not enough on its own. A block list drops student advisory committee meetings, Music on the Forty, job fairs, hiring and info sessions. Cancelled events are dropped.
+- Locations are matched to `location` rows by name (`matchEventLocations` in `@ut-dining/core`), so the app can link to the place's menu and show how busy it is.
+- Rows that ended more than a day ago are deleted, and so are upcoming rows UT took down, but only when the whole list was read.
+- `data/events.json` has what was kept and skipped and why. A list page that changed shape or an event page that failed to load makes the run exit 1, and the prod workflow's health issue says so. Without `ENABLE_SUPABASE=true` the run only prints what would change.
 
 ## Open data export
 

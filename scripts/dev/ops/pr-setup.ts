@@ -3,6 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { checkPullRequest } from '../../ci/pr-body.ts';
 import { ETHAN, env, getPr, gh, prFiles, prNumber, REPO, say, tryGh } from './github.ts';
 
 const USAGE = `Usage: make pr-setup PR=<n> [THREAD=<project thread URL>] [LABELS="mobile tooling"] [IMAGES=<dir>]
@@ -189,7 +190,18 @@ const main = () => {
       say.ok(`labels: ${valid.join(', ')}`);
     }
   }
+  const problems = checkPullRequest({
+    body,
+    author: pr.user.login,
+    authorType: pr.user.type ?? 'User',
+    base: pr.base.ref,
+    labels: [...pr.labels.map((label) => label.name), ...labels],
+    files: prFiles(number),
+  });
+  for (const problem of problems) say.bad(problem);
+  if (problems.length === 0) say.ok('body passes the PR body check');
   say.ok(pr.html_url);
+  if (problems.length > 0) process.exitCode = 1;
 };
 
 main();

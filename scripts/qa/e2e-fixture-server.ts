@@ -240,6 +240,7 @@ const server = createServer((req, res) => {
   if (url.pathname === '/rest/v1/rpc/dish_scores') return send(res, 200, dishScores());
   if (url.pathname === '/rest/v1/rpc/crowd_now') return send(res, 200, crowdNow());
   if (url.pathname === '/rest/v1/rpc/crowd_curve') return send(res, 200, crowdCurve());
+  if (url.pathname === '/rest/v1/rpc/crowd_settings') return send(res, 200, {});
   if (url.pathname === '/rest/v1/rpc/sync_versions') return send(res, 200, syncVersions());
   if (url.pathname === '/rest/v1/rpc/get_menu_calendar') return send(res, 200, menuCalendar());
   if (url.pathname === '/rest/v1/rpc/get_menu_day') {
@@ -251,6 +252,7 @@ const server = createServer((req, res) => {
   if (!match) return send(res, 404, { message: `No route for ${url.pathname}` });
 
   const table = match[1];
+  if (table === 'dining_events') return send(res, 200, []);
   if (table === 'user_devices') {
     return req.method === 'GET' ? send(res, 200, []) : send(res, 201, null);
   }

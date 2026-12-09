@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!**/*.md"]
+    "includes": ["**", "!**/*.md", "!apps/scraper/src/**/fixtures/*.html"]
   },
   "plugins": [
     {
@@ -76,6 +76,14 @@
     {
       "path": "./biome-plugins/lazy-native-share-modules.grit",
       "includes": ["apps/mobile/**/*.ts", "apps/mobile/**/*.tsx"]
+    },
+    {
+      "path": "./biome-plugins/website-shared-ui.grit",
+      "includes": [
+        "apps/website/app/**/*.tsx",
+        "apps/website/components/**/*.tsx",
+        "!apps/website/components/ui/**"
+      ]
     },
     {
       "path": "./biome-plugins/website-runtime.grit",

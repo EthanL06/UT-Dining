@@ -17,10 +17,10 @@ DAYS ?= 3
 export DB SEED DAYS SIM FORCE METRO_PORT SUPABASE_EXCLUDE
 
 .PHONY: help setup install doctor \
-	dev mobile ios android dashboard website scrape places admin mobile-preview \
+	dev mobile ios android dashboard website scrape places raw-pages admin mobile-preview \
 	db-up db-down db-status db-reset db-migrate db-new db-types db-check db-push-dev db-seed db-fixtures db-sample db-fresh db-psql db-studio db-backup \
 	env-local env-dev \
-	check verify pre-push check-staged check-comments check-size check-state check-ui check-repo check-unused functions fix lint typecheck test build \
+	check verify pre-push check-staged check-comments check-size check-state check-ui check-dupes check-repo check-unused functions fix lint typecheck test build \
 	sim sims sim-lease sim-release sim-leases sims-idle sim-sweep sim-sweeper test-sims e2e e2e-fixtures qa screenshots check-screenshots pr-screenshots ios-app perf-build size-report \
 	merge-pr agent-permissions load-test \
 	worktree worktree-rm worktrees \
@@ -47,6 +47,7 @@ help:
 	'  website         Website on http://localhost:3001' \
 	'  scrape          Run the scraper once with apps/scraper/.env.local' \
 	'  places          Sync UT-run restaurant, cafe and food truck hours (dry run unless ENABLE_SUPABASE=true)' \
+	'  raw-pages       Saved FoodPro pages in R2. ARGS="list 2026-12-09", ARGS="replay <key>" reparses one' \
 	'  admin           Dashboard data CLI (dev by default). ARGS="locations list --local". See apps/cli/README.md' \
 	'  load-test       k6 app traffic against hosted dev, never prod. PROFILE=smoke|peak|stress SCALE=10. See scripts/load/README.md' \
 	'' \
@@ -83,7 +84,8 @@ help:
 	'  check-size      Fail on any source file over 500 lines (MAX_LINES=n to try another cap)' \
 	'  check-state     Fail on implicit state machines (2+ boolean useState in one function, string-typed status)' \
 	'  check-ui        Fail on new raw colors, spacing numbers, fixed inline styles, unlabeled icon buttons' \
-	'                  and hand-rolled dates in UI code. ARGS=--update rewrites the baseline' \
+	'                  hand-rolled dates, copy (tech words, dashes, hours, Title Case), close icons and image sizes. ARGS=--update rewrites the baseline' \
+	'  check-dupes     Fail on new copied blocks in app, website and dashboard UI (jscpd). ARGS=--update rewrites the baseline' \
 	'  check-repo      Fail on unpinned Actions, jobs without timeouts, floating JSR pins, stale paths or make' \
 	'                  targets in agent docs, a root AGENTS.md over budget, and moved App Store website paths' \
 	'  check-unused    Fail on unused files, exports and dependencies (knip, config in knip.json)' \
@@ -141,6 +143,12 @@ help:
 	'                  PR=<n> ARGS="--no-update --no-wait --timeout 40"' \
 	'  pr-setup        Attribution lines, assignee and review request, labels, inline images.' \
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
+	'  app-logs        Warnings and errors from the Dev app on real phones, from PostHog. HOURS=24 ARGS="--errors --grep push"' \
+	'  vault           Vault secrets the scheduled jobs read: which the dev project lacks. ARGS="--apply" fills them, "--prod" reads prod names' \
+	'  ci-logs         Failed CI job logs, readable from cloud sessions (saved to assets/ci-logs). RUN=<id|url> PR=<n> BRANCH=' \
+	'  pr-open         The one way to open a PR: checks title and body, then one REST call, then pr-setup.' \
+	'                  TITLE="feat(x): ..." BODY=<file> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
+	'  pr-check        The "PR body" CI check, before CI: a body file before you open the PR, or a PR. BODY=<file> or PR=<n>' \
 	'  update-prs      Merge staging into open PRs that share files with the latest staging change. ARGS="--all --dry-run"' \
 	'  ota-check       Follow the staging OTA update for a merge until it is live. PR=<merged n> or ARGS="--sha <sha>"' \
 	'  ota-sourcemaps  Upload an OTA update'"'"'s source maps to PostHog error tracking. DIST=<dir> (default apps/mobile/dist)' \
@@ -190,6 +198,9 @@ scrape:
 
 places:
 	@pnpm --filter @ut-dining/scraper places $(ARGS)
+
+raw-pages:
+	@$(DEV)/raw-pages.sh $(ARGS)
 
 admin:
 	@node apps/cli/src/index.ts $(ARGS)
@@ -289,6 +300,9 @@ check-state:
 
 check-ui:
 	@$(DEV)/check-ui-rules.sh $(ARGS)
+
+check-dupes:
+	@$(DEV)/check-duplicates.sh $(ARGS)
 
 check-repo:
 	@$(DEV)/check-repo-rules.sh
@@ -394,7 +408,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts digest pr-ready pr-setup update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover
+.PHONY: status alerts digest pr-ready pr-setup app-logs update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover pr-check pr-open vault ci-logs
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -407,6 +421,21 @@ digest:
 
 pr-ready:
 	@$(OPS)/pr-ready.ts $(PR) $(ARGS)
+
+app-logs:
+	@$(OPS)/app-logs.ts $(if $(HOURS),--hours $(HOURS)) $(ARGS)
+
+vault:
+	@$(OPS)/vault.ts $(ARGS)
+
+ci-logs:
+	@$(OPS)/ci-logs.ts $(if $(RUN),--run "$(RUN)") $(if $(PR),--pr $(PR)) $(if $(BRANCH),--branch "$(BRANCH)") $(ARGS)
+
+pr-open:
+	@$(OPS)/pr-open.ts --title "$(TITLE)" --body "$(BODY)" $(if $(THREAD),--thread "$(THREAD)") $(foreach label,$(LABELS),--label "$(label)") $(if $(IMAGES),--images "$(IMAGES)") $(ARGS)
+
+pr-check:
+	@$(OPS)/pr-check.ts $(if $(PR),--pr $(PR)) $(if $(BODY),--body "$(BODY)") $(foreach label,$(LABELS),--label "$(label)") $(ARGS)
 
 pr-setup:
 	@$(OPS)/pr-setup.ts $(PR) $(if $(THREAD),--thread "$(THREAD)") $(foreach label,$(LABELS),--label "$(label)") $(if $(IMAGES),--images "$(IMAGES)") $(ARGS)

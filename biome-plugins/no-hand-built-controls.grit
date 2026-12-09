@@ -45,6 +45,14 @@ or {
     $specifiers <: contains `GlassButton` as $glass,
     register_diagnostic(span=$glass, message="Round glass buttons are IconButton with the glass surface, from ~/components/ui/IconButton.", severity="error")
   },
+  `<Pressable $attributes>$children</Pressable>` as $element where {
+    $attributes <: r"(?s).*className=\"[^\"]*rounded-full.*",
+    register_diagnostic(span=$element, message="A rounded Pressable is a button, chip or icon button. Use Button, Chip or IconButton from ~/components/ui.", severity="error")
+  },
+  `<Pressable $attributes />` as $element where {
+    $attributes <: r"(?s).*className=\"[^\"]*rounded-full.*",
+    register_diagnostic(span=$element, message="A rounded Pressable is a button, chip or icon button. Use Button, Chip or IconButton from ~/components/ui.", severity="error")
+  },
   `<PressableScale $attributes>$children</PressableScale>` as $element where {
     $attributes <: r"(?s).*className=\"[^\"]*rounded-full.*",
     register_diagnostic(span=$element, message="A rounded PressableScale is a button, chip or icon button. Use Button, Chip or IconButton from ~/components/ui.", severity="error")

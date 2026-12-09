@@ -10,6 +10,8 @@ import Reanimated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+import { RowSeparator } from '~/components/ui/Separator';
+import { Switch } from '~/components/ui/Switch';
 import { Text } from '~/components/ui/Text';
 
 import { useSettingsStore } from '~/store/useSettingsStore';
@@ -62,6 +64,26 @@ export const GroupedSection = ({
   );
 };
 
+type GroupedRowProps = {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  leading?: ReactNode;
+  trailing?: ReactNode;
+  detail?: string;
+  showChevron?: boolean;
+  isFirst?: boolean;
+  separatorInset?: number;
+  titleColor?: string;
+  multilineSubtitle?: boolean;
+  onPress?: () => void;
+  onLongPress?: () => void;
+  disabled?: boolean;
+  testID?: string;
+  detailTestID?: string;
+  selected?: boolean;
+  pressed?: boolean;
+};
+
 export const GroupedRow = ({
   title,
   subtitle,
@@ -80,25 +102,7 @@ export const GroupedRow = ({
   detailTestID,
   selected,
   pressed: pressedFromParent = false,
-}: {
-  title: ReactNode;
-  subtitle?: ReactNode;
-  leading?: ReactNode;
-  trailing?: ReactNode;
-  detail?: string;
-  showChevron?: boolean;
-  isFirst?: boolean;
-  separatorInset?: number;
-  titleColor?: string;
-  multilineSubtitle?: boolean;
-  onPress?: () => void;
-  onLongPress?: () => void;
-  disabled?: boolean;
-  testID?: string;
-  detailTestID?: string;
-  selected?: boolean;
-  pressed?: boolean;
-}) => {
+}: GroupedRowProps) => {
   const theme = useTheme();
 
   return (
@@ -115,18 +119,7 @@ export const GroupedRow = ({
         <View
           style={{ backgroundColor: pressed || pressedFromParent ? theme.fill : 'transparent' }}
         >
-          {!isFirst && (
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                left: separatorInset,
-                height: 0.5,
-                backgroundColor: theme.separator,
-              }}
-            />
-          )}
+          {!isFirst && <RowSeparator inset={separatorInset} />}
           <View className="min-h-[52px] flex-row items-center gap-x-3 px-4 py-2.5">
             {leading}
             <View className="flex-1">
@@ -164,6 +157,64 @@ export const GroupedRow = ({
     </Pressable>
   );
 };
+
+export const ICON_ROW_INSET = 58;
+
+export const IconRow = ({
+  Icon,
+  color,
+  separatorInset = ICON_ROW_INSET,
+  ...row
+}: Omit<GroupedRowProps, 'leading'> & { Icon: LucideIcon; color: string }) => (
+  <GroupedRow
+    {...row}
+    separatorInset={separatorInset}
+    leading={<IconSquare Icon={Icon} color={color} />}
+  />
+);
+
+export const IconToggleRow = ({
+  title,
+  subtitle,
+  Icon,
+  color,
+  value,
+  onValueChange,
+  isFirst,
+  separatorInset,
+  testID,
+  switchTestID,
+}: {
+  title: string;
+  subtitle?: string;
+  Icon: LucideIcon;
+  color: string;
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+  isFirst?: boolean;
+  separatorInset?: number;
+  testID?: string;
+  switchTestID?: string;
+}) => (
+  <IconRow
+    testID={testID}
+    isFirst={isFirst}
+    separatorInset={separatorInset}
+    Icon={Icon}
+    color={color}
+    title={title}
+    subtitle={subtitle}
+    multilineSubtitle
+    trailing={
+      <Switch
+        testID={switchTestID}
+        accessibilityLabel={title}
+        value={value}
+        onValueChange={onValueChange}
+      />
+    }
+  />
+);
 
 export const IconSquare = ({ Icon, color }: { Icon: LucideIcon; color: string }) => (
   <View

@@ -39,7 +39,7 @@ step "R2 bucket $BUCKET"
 if wrangler r2 bucket info "$BUCKET" >/dev/null 2>&1; then
   ok "exists"
 else
-  wrangler r2 bucket create "$BUCKET"
+  (cd "$(mktemp -d)" && CI=true npx --yes "wrangler@$WRANGLER_VERSION" r2 bucket create "$BUCKET")
   ok "created"
 fi
 if [[ "$TARGET" == dev ]]; then

@@ -5,6 +5,7 @@ import {
   Accessibility,
   Activity,
   Bell,
+  CalendarDays,
   ChefHat,
   Code,
   Filter,
@@ -25,19 +26,20 @@ import {
   Users,
   Wrench,
 } from 'lucide-react-native';
-import React from 'react';
+import React, { type ComponentProps } from 'react';
 import { Linking, View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
 import { VersionLabel } from '~/components/admin/VersionLabel';
 import { NearbyAlertsRow } from '~/components/nearby/NearbyAlertsRow';
 import { PersonalAlertRows } from '~/components/settings/PersonalAlertRows';
 import { TabSwipe } from '~/components/TabSwipe';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedSection, ICON_ROW_INSET, IconRow, IconToggleRow } from '~/components/ui/Grouped';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
-import { Switch } from '~/components/ui/Switch';
 import { Text } from '~/components/ui/Text';
 import { useAppInformation } from '~/hooks/useAppInformation';
+import { useDiningEvents } from '~/hooks/useDiningEvents';
 import { forceMenuSync } from '~/hooks/useMenuSync';
+import { useNow } from '~/hooks/useNow';
 import { type PermissionState, usePermission } from '~/hooks/usePermission';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
 import type { AppInformation } from '~/services/database/schema';
@@ -46,6 +48,7 @@ import { useAllergyProfile } from '~/store/useAllergyProfileStore';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { showQaTools } from '~/utils/appVariant';
+import { eventsTodayDetail } from '~/utils/eventsView';
 import { haptics } from '~/utils/haptics';
 import { log } from '~/utils/log';
 import { SERVICE_STATUS_COLORS } from '~/utils/serviceStatus';
@@ -53,7 +56,6 @@ import { useTheme } from '~/utils/theme';
 import { formatTimeSinceSync } from '~/utils/time';
 
 const ITUNES_ITEM_ID = '6743042002';
-const ROW_INSET = 58;
 
 const ICON_COLORS = {
   red: '#E0463F',
@@ -72,70 +74,25 @@ const SUPPORT_ICONS: Record<string, { Icon: LucideIcon; color: string }> = {
   'Source Code': { Icon: Code, color: ICON_COLORS.indigo },
 };
 
-const LinkRow = ({
-  title,
-  subtitle,
-  Icon,
-  color,
-  isFirst,
-  detail,
-  onPress,
-  testID,
-  detailTestID,
-}: {
-  title: string;
-  subtitle?: string;
-  Icon: LucideIcon;
-  color: string;
-  isFirst?: boolean;
-  detail?: string;
-  onPress?: () => void;
-  testID?: string;
-  detailTestID?: string;
-}) => (
-  <GroupedRow
-    testID={testID}
-    detailTestID={detailTestID}
-    isFirst={isFirst}
-    separatorInset={ROW_INSET}
-    leading={<IconSquare Icon={Icon} color={color} />}
-    title={title}
-    subtitle={subtitle}
-    detail={detail}
-    showChevron={!!onPress}
-    onPress={onPress}
-  />
-);
-
-const ToggleRow = ({
-  title,
-  Icon,
-  color,
-  value,
-  onToggle,
-  isFirst,
-  testID,
-}: {
-  title: string;
-  Icon: LucideIcon;
-  color: string;
-  value: boolean;
-  onToggle: () => void;
-  isFirst?: boolean;
-  testID: string;
-}) => {
+const EventsLinkRow = () => {
+  const now = useNow(60_000);
+  const { enabled, events } = useDiningEvents();
+  if (!enabled) return null;
   return (
-    <GroupedRow
-      isFirst={isFirst}
-      separatorInset={ROW_INSET}
-      leading={<IconSquare Icon={Icon} color={color} />}
-      title={title}
-      trailing={
-        <Switch testID={testID} accessibilityLabel={title} value={value} onValueChange={onToggle} />
-      }
+    <LinkRow
+      title="Events"
+      testID="settings-events"
+      Icon={CalendarDays}
+      color={ICON_COLORS.purple}
+      detail={eventsTodayDetail({ enabled, events, now })}
+      onPress={() => router.push('/events')}
     />
   );
 };
+
+const LinkRow = (props: ComponentProps<typeof IconRow>) => (
+  <IconRow {...props} showChevron={!!props.onPress} />
+);
 
 const SyncDataRow = () => {
   const lastSyncedAt = useDataSyncStore((state) => state.lastSupabaseQueryTime);
@@ -219,8 +176,8 @@ const PermissionRows = () => {
         detail={label(location)}
         onPress={open(location)}
       />
-      <NearbyAlertsRow separatorInset={ROW_INSET} />
-      <PersonalAlertRows separatorInset={ROW_INSET} />
+      <NearbyAlertsRow separatorInset={ICON_ROW_INSET} />
+      <PersonalAlertRows separatorInset={ICON_ROW_INSET} />
     </>
   );
 };
@@ -228,11 +185,11 @@ const PermissionRows = () => {
 const ServiceStatusRow = ({ isFirst }: { isFirst: boolean }) => {
   const { data: status } = useServiceStatus();
   return (
-    <GroupedRow
+    <IconRow
       testID="settings-service-status"
       isFirst={isFirst}
-      separatorInset={ROW_INSET}
-      leading={<IconSquare Icon={Activity} color={ICON_COLORS.green} />}
+      Icon={Activity}
+      color={ICON_COLORS.green}
       title="Service Status"
       trailing={
         status ? (
@@ -283,9 +240,9 @@ const InformationSection = ({ appInfo }: { appInfo: AppInformation }) => {
           onPress={() => Linking.openURL('https://ethanlanting.dev')}
         />
         {contributors.length > 0 && (
-          <GroupedRow
-            separatorInset={ROW_INSET}
-            leading={<IconSquare Icon={Users} color={ICON_COLORS.gray} />}
+          <IconRow
+            Icon={Users}
+            color={ICON_COLORS.gray}
             title="Open Source Contributors"
             subtitle={contributors}
             multilineSubtitle
@@ -356,6 +313,7 @@ const SettingsPage = () => {
               color={ICON_COLORS.orange}
               onPress={() => router.push('/meal-plan')}
             />
+            <EventsLinkRow />
             <LinkRow
               title="Filters"
               testID="settings-filters"
@@ -375,30 +333,30 @@ const SettingsPage = () => {
           </GroupedSection>
 
           <GroupedSection header="Display">
-            <ToggleRow
+            <IconToggleRow
               isFirst
               title="Dark Mode"
-              testID="settings-dark-mode-switch"
+              switchTestID="settings-dark-mode-switch"
               Icon={Moon}
               color={ICON_COLORS.indigo}
               value={isDarkMode}
-              onToggle={toggleDarkMode}
+              onValueChange={toggleDarkMode}
             />
-            <ToggleRow
+            <IconToggleRow
               title="Colorblind Mode"
-              testID="settings-colorblind-switch"
+              switchTestID="settings-colorblind-switch"
               Icon={Accessibility}
               color={ICON_COLORS.purple}
               value={isColorBlindMode}
-              onToggle={toggleColorBlindMode}
+              onValueChange={toggleColorBlindMode}
             />
-            <ToggleRow
+            <IconToggleRow
               title="Use Colloquial Names"
-              testID="settings-colloquial-names-switch"
+              switchTestID="settings-colloquial-names-switch"
               Icon={Type}
               color={ICON_COLORS.gray}
               value={useColloquialNames}
-              onToggle={toggleColloquialNames}
+              onValueChange={toggleColloquialNames}
             />
           </GroupedSection>
 

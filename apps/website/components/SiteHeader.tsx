@@ -4,11 +4,13 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ButtonLink } from '@/components/ui/Button';
 import { useIndicator } from '@/components/ui/useIndicator';
 import { APP_STORE_URL, asset } from '@/lib/site';
 
 const menuLinks = [
   { href: '/menus/', label: 'Menus' },
+  { href: '/events/', label: 'Events' },
   { href: '/data/', label: 'Data' },
   { href: '/#features', label: 'Features' },
   { href: '/blog/', label: 'Blog' },
@@ -18,6 +20,7 @@ const menuLinks = [
 
 const navLinks = [
   { href: '/menus/', label: 'Menus', page: 'menus' },
+  { href: '/events/', label: 'Events', page: 'events' },
   { href: '/data/', label: 'Data', page: 'data' },
   { href: '/blog/', label: 'Blog', page: 'blog' },
   { href: '/changelog/', label: 'Changelog', page: 'changelog' },
@@ -84,12 +87,9 @@ export function SiteHeader() {
             </Link>
           ))}
         </div>
-        <a
-          href={APP_STORE_URL}
-          className="press bg-accent rounded-full px-3.5 py-2 font-semibold whitespace-nowrap text-white hover:opacity-90"
-        >
+        <ButtonLink href={APP_STORE_URL} external size="sm" className="hover:opacity-90">
           Download
-        </a>
+        </ButtonLink>
         <details data-menu className="group sm:hidden">
           <summary
             aria-label="Menu"

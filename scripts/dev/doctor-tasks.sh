@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 
-TASKS="github dev-data dev-migrations local-db ios eas prod-read prod-ops analytics"
+TASKS="github dev-data dev-vault dev-migrations local-db ios eas prod-read prod-ops analytics"
 
 task_summary() {
   case "$1" in
     github) echo "GitHub reads and writes (gh api, PRs, workflow runs)" ;;
     dev-data) echo "Dev data with the CLI (pnpm -s admin --dev)" ;;
+    dev-vault) echo "Vault secrets the dev scheduled jobs need (make vault)" ;;
     dev-migrations) echo "Apply migrations to hosted dev (make db-push-dev)" ;;
     local-db) echo "Local Supabase (make db-fresh, db-types, db-check)" ;;
     ios) echo "iOS Simulator on this machine (make ios, make pr-screenshots)" ;;
@@ -52,6 +53,12 @@ check_task() {
       need_var SUPABASE_DEV_URL "The dev project's URL."
       need_var SUPABASE_DEV_SERVICE_KEY "The dev project's service role key."
       [[ "${SUPABASE_DEV_URL:-}" == *"$PROD_REF"* ]] && TASK_MISSING+=("SUPABASE_DEV_URL points at PRODUCTION. Fix the variable.")
+      ;;
+    dev-vault)
+      need_var SUPABASE_DEV_ACCESS_TOKEN "A Supabase access token of the account that owns dev and not production."
+      if [[ -n "${SUPABASE_DEV_ACCESS_TOKEN:-}" ]] && ! node scripts/dev/ops/vault.ts >/dev/null 2>&1; then
+        TASK_MISSING+=("Dev is missing Vault secrets, so some scheduled jobs do nothing. make vault lists them; make vault ARGS=--apply fills what it can.")
+      fi
       ;;
     dev-migrations)
       need_var SUPABASE_DEV_ACCESS_TOKEN "A Supabase access token of the account that owns dev and not production (supabase.com/dashboard/account/tokens)."

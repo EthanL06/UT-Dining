@@ -115,6 +115,7 @@ export type Database = {
           app_version: string;
           created_at: string;
           credits_contributors: Json | null;
+          crowd_settings: NonNullable<Json>;
           feature_switches: NonNullable<Json>;
           id: string;
           min_dish_ratings: number;
@@ -129,6 +130,7 @@ export type Database = {
           app_version?: string;
           created_at?: string;
           credits_contributors?: Json | null;
+          crowd_settings?: NonNullable<Json>;
           feature_switches?: NonNullable<Json>;
           id?: string;
           min_dish_ratings?: number;
@@ -142,6 +144,7 @@ export type Database = {
           app_version?: string;
           created_at?: string;
           credits_contributors?: Json | null;
+          crowd_settings?: NonNullable<Json>;
           feature_switches?: NonNullable<Json>;
           id?: string;
           min_dish_ratings?: number;
@@ -393,6 +396,55 @@ export type Database = {
         Update: {
           device_id?: string;
           favorites?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      dining_events: {
+        Row: {
+          all_day: boolean;
+          calendar_url: string | null;
+          description: string | null;
+          ends_at: string;
+          image_alt: string | null;
+          image_url: string | null;
+          location_ids: string[];
+          location_text: string | null;
+          slug: string;
+          source_url: string;
+          starts_at: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          all_day?: boolean;
+          calendar_url?: string | null;
+          description?: string | null;
+          ends_at: string;
+          image_alt?: string | null;
+          image_url?: string | null;
+          location_ids?: string[];
+          location_text?: string | null;
+          slug: string;
+          source_url: string;
+          starts_at: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          all_day?: boolean;
+          calendar_url?: string | null;
+          description?: string | null;
+          ends_at?: string;
+          image_alt?: string | null;
+          image_url?: string | null;
+          location_ids?: string[];
+          location_text?: string | null;
+          slug?: string;
+          source_url?: string;
+          starts_at?: string;
+          title?: string;
           updated_at?: string;
         };
         Relationships: [];
@@ -1254,6 +1306,7 @@ export type Database = {
           usual: number;
         }[];
       };
+      crowd_settings: { Args: Record<PropertyKey, never>; Returns: Json };
       crowd_sync_since: { Args: Record<PropertyKey, never>; Returns: string };
       dashboard_status: { Args: Record<PropertyKey, never>; Returns: Json };
       dish_scores: {

@@ -14,6 +14,7 @@ import Reanimated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { FilterType } from '~/components/FilterBar';
 import { HomeChips } from '~/components/home/HomeChips';
+import { HomeEvents } from '~/components/home/HomeEvents';
 import { HomeSkeleton } from '~/components/home/HomeSkeleton';
 import { NearestPrompt } from '~/components/home/NearestPrompt';
 import { PlaceRows } from '~/components/home/PlaceRows';
@@ -23,7 +24,7 @@ import { YearInFoodLink } from '~/components/home/YearInFoodLink';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import OnboardingScreen from '~/components/onboarding/OnboardingScreen';
 import { TabSwipe } from '~/components/TabSwipe';
-import { Button } from '~/components/ui/Button';
+import { EmptyState } from '~/components/ui/EmptyState';
 import { GroupedSection } from '~/components/ui/Grouped';
 import { Image } from '~/components/ui/Image';
 import { SectionBoundary } from '~/components/ui/SectionBoundary';
@@ -72,18 +73,6 @@ const greeting = (time: Date) => {
   if (hour < 12) return 'Good Morning!';
   if (hour < 18) return 'Good Afternoon!';
   return 'Good Evening!';
-};
-
-const CenteredMessage = ({ children }: { children: React.ReactNode }) => {
-  const theme = useTheme();
-  return (
-    <View
-      className="flex-1 items-center justify-center px-8"
-      style={{ backgroundColor: theme.background }}
-    >
-      {children}
-    </View>
-  );
 };
 
 export default function Home() {
@@ -176,18 +165,13 @@ export default function Home() {
 
   if (view.kind === 'cache-error') {
     return (
-      <CenteredMessage>
-        <Text variant="title3">Failed to load data!</Text>
-        <Text variant="subheadline" tone="secondary" className="mb-4 max-w-64 text-center">
-          If you just updated the app, close and reopen the app.
-        </Text>
-        <Button
-          label="Reload"
-          size="sm"
-          style={{ alignSelf: 'center' }}
-          onPress={() => void syncNow()}
-        />
-      </CenteredMessage>
+      <EmptyState
+        placement="fill"
+        backgroundColor={theme.background}
+        title="Couldn't load menus"
+        body="If you just updated the app, close and reopen it."
+        action={{ label: 'Reload', onPress: () => void syncNow() }}
+      />
     );
   }
 
@@ -226,20 +210,13 @@ export default function Home() {
         <OnboardingScreen isOnboardingComplete={isOnboardingComplete} />
 
         {view.kind === 'first-sync-failed' ? (
-          <CenteredMessage>
-            <Text variant="title3" className="mb-1">
-              Can't load menus yet
-            </Text>
-            <Text variant="subheadline" tone="secondary" className="mb-4 text-center">
-              UT Dining needs a connection the first time you open it.
-            </Text>
-            <Button
-              label="Try again"
-              size="sm"
-              style={{ alignSelf: 'center' }}
-              onPress={() => void menuSync.refetch()}
-            />
-          </CenteredMessage>
+          <EmptyState
+            placement="fill"
+            backgroundColor={theme.background}
+            title="Can't load menus yet"
+            body="UT Dining needs a connection the first time you open it."
+            action={{ label: 'Try Again', onPress: () => void menuSync.refetch() }}
+          />
         ) : (
           <Reanimated.ScrollView
             testID="home-scroll"
@@ -265,7 +242,7 @@ export default function Home() {
             <Text variant="largeTitle" accessibilityRole="header" className="mx-5">
               {greeting(currentTime)}
             </Text>
-            <Text variant="subheadline" tone="secondary" className="mx-5 mb-4">
+            <Text variant="callout" tone="secondary" className="mx-5 mb-4">
               {MEAL_MESSAGE[timeOfDay(currentTime)]}
               {view.kind === 'ready' && freshnessNote && ` · ${freshnessNote}`}
             </Text>
@@ -285,6 +262,10 @@ export default function Home() {
                   icon={<MealPlanIcon size={20} color={theme.tint} filled />}
                 />
               </View>
+            </SectionBoundary>
+
+            <SectionBoundary name="home-events">
+              <HomeEvents />
             </SectionBoundary>
 
             {showYearEntry(yearInFood) && (

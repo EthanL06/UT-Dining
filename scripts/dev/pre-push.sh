@@ -30,6 +30,9 @@ if [[ -z "$changed" ]]; then
   exit 0
 fi
 scripts/dev/check-repo-rules.sh || exit 1
+if command -v gh >/dev/null 2>&1 && ! node scripts/dev/ops/pr-check.ts --branch; then
+  warn "this branch's PR body fails the PR body check; fix it with make pr-check PR=<n>"
+fi
 if printf '%s\n' "$changed" | scripts/ci/docs-only.sh; then
   ok "docs only, skipping the other pre-push checks"
   exit 0
@@ -57,6 +60,7 @@ run comments scripts/dev/check-comments.sh --base "$merge_base"
 run file-size scripts/dev/check-file-size.sh
 run state scripts/dev/check-state-machines.sh
 run ui scripts/dev/check-ui-rules.sh
+run dupes scripts/dev/check-duplicates.sh
 run unused pnpm exec knip --no-progress --no-config-hints
 run typecheck-test env TURBO_SCM_BASE="$merge_base" pnpm exec turbo run typecheck test --affected --output-logs=errors-only
 if has '(^|/)package\.json$|^pnpm-(lock|workspace)\.yaml$'; then

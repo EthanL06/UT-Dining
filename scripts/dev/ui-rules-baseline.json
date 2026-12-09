@@ -15,9 +15,6 @@
   "apps/dashboard/components/dashboard/configuration/help-support-section.tsx": {
     "static-inline-style": 2
   },
-  "apps/dashboard/components/dashboard/locations/empty-state.tsx": {
-    "static-inline-style": 1
-  },
   "apps/dashboard/components/dashboard/locations/location-image-field.tsx": {
     "static-inline-style": 4
   },
@@ -62,8 +59,7 @@
     "static-inline-style": 2
   },
   "apps/mobile/app/(tabs)/(home)/index.tsx": {
-    "spacing-literal": 2,
-    "static-inline-style": 2
+    "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/_layout.tsx": {
     "static-inline-style": 1
@@ -80,6 +76,7 @@
   },
   "apps/mobile/app/(tabs)/settings/index.tsx": {
     "color-literal": 7,
+    "copy-tech-talk": 1,
     "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/settings/qa.tsx": {
@@ -212,7 +209,7 @@
     "color-literal": 2
   },
   "apps/mobile/components/share/ShareCard.tsx": {
-    "static-inline-style": 5
+    "static-inline-style": 3
   },
   "apps/mobile/components/sheets/FiltersSheet.tsx": {
     "color-literal": 3,

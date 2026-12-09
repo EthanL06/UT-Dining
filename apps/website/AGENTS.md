@@ -12,7 +12,7 @@ Public site, changelog and privacy policy. Next.js 16. Production is a static ex
 - Place pages (`/place/<slug>/`) are prebuilt for every place at deploy time by `page.static.tsx` (today's menu, the week's hours, meal times and Restaurant structured data from `lib/place-page.ts`), so search engines read them without JavaScript. The Worker serves the prebuilt page and falls back to the shell only for a place added since the last deploy. The 3-hourly deploy at midnight Central rolls them to the new day. `page.dynamic.tsx` renders the same `PlaceDetails` on Vercel. `/menus/` lists every place page below the menu app, and the sitemap lists them all.
 - Redirects live in `public/_redirects` (Cloudflare static assets) and in `redirects` in `next.config.ts` (Vercel only, since a static export can't have them). Change both together. The homepage shows the App Store rating as plain text from the iTunes lookup at build time; don't put it in `aggregateRating`, because Google's review snippet rules forbid ratings collected on other sites.
 - Share links have two versions that must change together: `.dynamic.tsx` routes rendered on the server and `.static.tsx` shells the Worker fills in. PR previews have neither.
-- Segmented controls use `Segmented` and pill toggles `ToggleChip` (`components/ui/`); don't hand-roll another `aria-pressed` group.
+- Shared pieces live in `components/ui/`: `Segmented` and `ToggleChip` for `aria-pressed` groups, `Button` and `ButtonLink` (tones `accent`, `strong`, `tile`, `bg`, `soft`), `IconButton`, `GroupedList` for a rounded divided list, and `EmptyState` / `NotFoundCard` for message cards. `biome-plugins/website-shared-ui.grit` fails on a hand-built filled pill, divided list or message card.
 - Microinteractions are shared, so new UI uses them instead of new ones: the `press` class on buttons, chips and pills, `useIndicator` (`components/ui/useIndicator.ts`) for a highlight that slides between options, the `animate-pop-in`, `animate-rise`, `animate-sheet-up`, `animate-fade-in`, `animate-bump`, `animate-heart-pop` and `animate-roll` utilities from `app/globals.css`, and the `reveal` class for tiles that fade up on scroll. Reduced motion is handled once in `globals.css`. Hover areas hug what they highlight, so a text link never stretches across its grid column.
 - Images can't be dragged (`theme.js` and `globals.css` handle every `img`), and drawn mockups (phone frames, fake widgets, rows and charts) get `select-none` so a drag doesn't select their text.
 - `next dev` keeps the block below up to date. Commit it when it changes.
@@ -26,3 +26,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
