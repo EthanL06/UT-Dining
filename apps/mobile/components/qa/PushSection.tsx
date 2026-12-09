@@ -2,10 +2,10 @@ import { formatCentral } from '@ut-dining/core';
 import * as Notifications from 'expo-notifications';
 import { Bell, Send } from 'lucide-react-native';
 
-import { GroupedSection } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { sendTestPush } from '~/services/qa/testPush';
 import { usePushNotificationsStore } from '~/store/usePushNotificationsStore';
-import { ActionRow, COLORS, InfoRow, share, useActionStatus } from './shared';
+import { COLORS, InfoRow, share, useActionStatus } from './shared';
 
 export const PushSection = () => {
   const expoPushToken = usePushNotificationsStore((state) => state.expoPushToken);
@@ -34,7 +34,7 @@ export const PushSection = () => {
       header="Push Notifications"
       footer="Local fires in 3 seconds, so you can lock the phone. Remote goes through dev Supabase (qa-test-push), Expo and APNs to this phone only."
     >
-      <ActionRow
+      <IconRow
         isFirst
         testID="qa-send-local-notification"
         title="Send Local Notification"
@@ -43,7 +43,7 @@ export const PushSection = () => {
         detail={detail('local')}
         onPress={sendLocal}
       />
-      <ActionRow
+      <IconRow
         testID="qa-send-remote-push"
         title="Send Test Push to This Phone"
         Icon={Send}

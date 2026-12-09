@@ -1,13 +1,13 @@
 'use client';
 
-import { ActionIcon, Button, Group, Paper, Stack, Text, TextInput, Title } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
+import { ActionIcon, Button, Group, Paper, Stack, Text, TextInput } from '@mantine/core';
 import { IconDeviceFloppy, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 import { updateHelpSupportConfig } from '@/app/(private)/dashboard/configuration/action';
 import { EmptyState } from '@/components/dashboard/empty-state';
 import { log } from '@/lib/log';
 import type { HelpSupportConfig, HelpSupportLink } from '@/types/config';
+import { ConfigSection, showNotSaved, showSaved } from './config-section';
 
 interface HelpSupportSectionProps {
   initialConfig: HelpSupportConfig;
@@ -80,115 +80,97 @@ export function HelpSupportSection({ initialConfig }: HelpSupportSectionProps) {
       const updatedConfig = await updateHelpSupportConfig(config);
       setConfig(updatedConfig);
 
-      notifications.show({
-        title: 'Success!',
-        message: 'Help & Support section updated successfully.',
-        color: 'green',
-        autoClose: 3000,
-      });
+      showSaved('Help & Support section updated successfully.', 'Success!');
     } catch (error) {
       log.error('Failed to update help & support section:', error);
 
-      notifications.show({
-        title: 'Error',
-        message: 'Failed to update help & support section. Please try again.',
-        color: 'red',
-        autoClose: 5000,
-      });
+      showNotSaved('Failed to update help & support section. Please try again.', 'Error');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <Paper p="xl" withBorder>
-      <Stack gap="lg">
+    <ConfigSection
+      title="Help & Support"
+      description="Configure help and support links with customizable labels and URLs."
+    >
+      <Stack gap="md">
         <div>
-          <Title order={2} mb="xs">
-            Help & Support
-          </Title>
-          <Text size="sm" c="dimmed">
-            Configure help and support links with customizable labels and URLs.
-          </Text>
-        </div>
-
-        <Stack gap="md">
-          <div>
-            <Group justify="space-between" align="center" mb="sm">
-              <Text size="sm" fw={500}>
-                Support Links
-              </Text>
-              <Group gap="xs">
-                <Button variant="light" size="xs" onClick={handleResetToDefaults}>
-                  Reset to Defaults
-                </Button>
-                <ActionIcon
-                  aria-label="Add link"
-                  variant="white"
-                  c={'var(--color-UTColors)'}
-                  onClick={handleAddLink}
-                  size="sm"
-                >
-                  <IconPlus size={16} />
-                </ActionIcon>
-              </Group>
+          <Group justify="space-between" align="center" mb="sm">
+            <Text size="sm" fw={500}>
+              Support Links
+            </Text>
+            <Group gap="xs">
+              <Button variant="light" size="xs" onClick={handleResetToDefaults}>
+                Reset to Defaults
+              </Button>
+              <ActionIcon
+                aria-label="Add link"
+                variant="white"
+                c={'var(--color-UTColors)'}
+                onClick={handleAddLink}
+                size="sm"
+              >
+                <IconPlus size={16} />
+              </ActionIcon>
             </Group>
+          </Group>
 
-            {config.links.length === 0 ? (
-              <EmptyState title="No links yet. Click the + button to add one or reset to defaults." />
-            ) : (
-              <Stack gap="sm">
-                {config.links.map((link) => (
-                  <Paper key={link.id} p="sm" withBorder>
-                    <Group gap="sm" align="flex-start">
-                      <Text size="sm" fw={500} c="dimmed" style={{ minWidth: 40 }}>
-                        {link.order}
-                      </Text>
+          {config.links.length === 0 ? (
+            <EmptyState title="No links yet. Click the + button to add one or reset to defaults." />
+          ) : (
+            <Stack gap="sm">
+              {config.links.map((link) => (
+                <Paper key={link.id} p="sm" withBorder>
+                  <Group gap="sm" align="flex-start">
+                    <Text size="sm" fw={500} c="dimmed" style={{ minWidth: 40 }}>
+                      {link.order}
+                    </Text>
 
-                      <Stack gap="xs" style={{ flex: 1 }}>
-                        <TextInput
-                          label="Label"
-                          placeholder="Enter link label"
-                          value={link.label}
-                          onChange={(e) => handleUpdateLink(link.id, 'label', e.target.value)}
-                          size="sm"
-                        />
-                        <TextInput
-                          label="URL"
-                          placeholder="Enter URL (e.g., https://example.com)"
-                          value={link.url}
-                          onChange={(e) => handleUpdateLink(link.id, 'url', e.target.value)}
-                          size="sm"
-                        />
-                      </Stack>
+                    <Stack gap="xs" style={{ flex: 1 }}>
+                      <TextInput
+                        label="Label"
+                        placeholder="Enter link label"
+                        value={link.label}
+                        onChange={(e) => handleUpdateLink(link.id, 'label', e.target.value)}
+                        size="sm"
+                      />
+                      <TextInput
+                        label="URL"
+                        placeholder="Enter URL (e.g., https://example.com)"
+                        value={link.url}
+                        onChange={(e) => handleUpdateLink(link.id, 'url', e.target.value)}
+                        size="sm"
+                      />
+                    </Stack>
 
-                      <ActionIcon
-                        aria-label="Remove link"
-                        variant="subtle"
-                        color="red"
-                        onClick={() => handleDeleteLink(link.id)}
-                        mt={28}
-                      >
-                        <IconTrash size={16} />
-                      </ActionIcon>
-                    </Group>
-                  </Paper>
-                ))}
-              </Stack>
-            )}
-          </div>
-        </Stack>
-
-        <Group justify="flex-end">
-          <Button
-            leftSection={<IconDeviceFloppy size={16} />}
-            onClick={handleSave}
-            loading={isLoading}
-          >
-            Save
-          </Button>
-        </Group>
+                    <ActionIcon
+                      aria-label="Remove link"
+                      variant="subtle"
+                      color="red"
+                      onClick={() => handleDeleteLink(link.id)}
+                      mt={28}
+                    >
+                      <IconTrash size={16} />
+                    </ActionIcon>
+                  </Group>
+                </Paper>
+              ))}
+            </Stack>
+          )}
+        </div>
       </Stack>
-    </Paper>
+
+      <Group justify="flex-end">
+        <Button
+          leftSection={<IconDeviceFloppy size={16} />}
+          onClick={handleSave}
+          loading={isLoading}
+        >
+          Save
+        </Button>
+      </Group>
+    </ConfigSection>
   );
 }

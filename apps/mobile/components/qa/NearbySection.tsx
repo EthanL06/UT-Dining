@@ -1,8 +1,8 @@
 import { MapPinned } from 'lucide-react-native';
 import { useState } from 'react';
-import { GroupedSection } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { simulateNearbyEnter, watchedZones } from '~/services/nearby/nearbyAlerts';
-import { ActionRow, COLORS, useActionStatus } from './shared';
+import { COLORS, useActionStatus } from './shared';
 
 export const NearbySection = () => {
   const { run, detail } = useActionStatus();
@@ -18,7 +18,7 @@ export const NearbySection = () => {
       }
     >
       {zones.map((zone, index) => (
-        <ActionRow
+        <IconRow
           key={zone.id}
           isFirst={index === 0}
           testID={`qa-nearby-${index}`}
