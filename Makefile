@@ -144,6 +144,7 @@ help:
 	'  pr-setup        Attribution lines, assignee and review request, labels, inline images.' \
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
 	'  vault           Vault secrets the scheduled jobs read: which the dev project lacks. ARGS="--apply" fills them, "--prod" reads prod names' \
+	'  ci-logs         Failed CI job logs, readable from cloud sessions (saved to assets/ci-logs). RUN=<id|url> PR=<n> BRANCH=' \
 	'  pr-open         The one way to open a PR: checks title and body, then one REST call, then pr-setup.' \
 	'                  TITLE="feat(x): ..." BODY=<file> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
 	'  pr-check        The "PR body" CI check, before CI: a body file before you open the PR, or a PR. BODY=<file> or PR=<n>' \
@@ -406,7 +407,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts digest pr-ready pr-setup vault update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover pr-check pr-open
+.PHONY: status alerts digest pr-ready pr-setup vault update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover pr-check pr-open ci-logs
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -422,6 +423,9 @@ pr-ready:
 
 vault:
 	@$(OPS)/vault.ts $(ARGS)
+
+ci-logs:
+	@$(OPS)/ci-logs.ts $(if $(RUN),--run "$(RUN)") $(if $(PR),--pr $(PR)) $(if $(BRANCH),--branch "$(BRANCH)") $(ARGS)
 
 pr-open:
 	@$(OPS)/pr-open.ts --title "$(TITLE)" --body "$(BODY)" $(if $(THREAD),--thread "$(THREAD)") $(foreach label,$(LABELS),--label "$(label)") $(if $(IMAGES),--images "$(IMAGES)") $(ARGS)
