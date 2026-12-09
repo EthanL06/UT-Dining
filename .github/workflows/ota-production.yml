@@ -1,0 +1,98 @@
+name: Production update
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: What the update changes
+        required: true
+        type: string
+      dry_run:
+        description: Bundle and sign only, upload nothing
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: ota-production
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  EAS_CLI_VERSION: 27.11.0
+
+jobs:
+  publish:
+    name: Publish to the App Store app
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: app-store
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      OTA_PUBLISH_TOKEN_PROD: ${{ secrets.OTA_PUBLISH_TOKEN_PROD }}
+      OTA_PRIVATE_KEY_PROD: ${{ secrets.OTA_PRIVATE_KEY_PROD }}
+      HOG_PERSONAL_API_KEY: ${{ secrets.HOG_PERSONAL_API_KEY }}
+      HOG_PROJECT_ID: '193923'
+      MESSAGE: ${{ inputs.message }}
+      DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+    steps:
+      - name: Check secrets
+        run: |
+          for name in EXPO_TOKEN OTA_PUBLISH_TOKEN_PROD OTA_PRIVATE_KEY_PROD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set in the app-store environment. Run make ota-setup ENV=prod on the Mac."
+              exit 1
+            fi
+          done
+          if ! curl -fsS --max-time 10 https://updates.utdining.app/health >/dev/null; then
+            echo "::error::updates.utdining.app is not answering."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install eas-cli
+        run: |
+          npm install --prefix ~/.eas-cli --no-audit --no-fund "eas-cli@$EAS_CLI_VERSION"
+          echo "$HOME/.eas-cli/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Publish
+        run: |
+          apps/updates/scripts/publish.sh production --production --message "$MESSAGE" \
+            --dist "$RUNNER_TEMP/dist" $DRY_RUN >"$RUNNER_TEMP/published.json"
+          cat "$RUNNER_TEMP/published.json"
+
+      - name: Upload source maps
+        if: inputs.dry_run == false
+        run: |
+          if [ -z "$HOG_PERSONAL_API_KEY" ]; then
+            echo "::warning::HOG_PERSONAL_API_KEY is not set in the app-store environment, so errors from this update show minified stack traces."
+            exit 0
+          fi
+          scripts/dev/ota-sourcemaps.sh "$RUNNER_TEMP/dist"
+
+      - name: Verify like a phone
+        if: inputs.dry_run == false
+        run: |
+          runtime="$(jq -r '.runtimeVersion' "$RUNNER_TEMP/published.json")"
+          node apps/updates/scripts/check.ts --channel production --runtime-version "$runtime" \
+            --certificate apps/mobile/certs/prod/certificate.pem
+
+      - name: Start the release health watch
+        if: inputs.dry_run == false
+        run: gh workflow run release-health.yml --repo "$GITHUB_REPOSITORY" --ref main
