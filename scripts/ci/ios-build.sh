@@ -63,8 +63,13 @@ eas build --local --platform ios --profile "$profile" --non-interactive --output
 echo "Built $ipa in $(( ($(date +%s) - start) / 60 )) min"
 
 plist="$(mktemp -d)"
-unzip -q -o "$ipa" 'Payload/*.app/Expo.plist' 'Payload/*.app/Info.plist' -d "$plist"
+unzip -q -o "$ipa" 'Payload/*.app/Expo.plist' 'Payload/*.app/Info.plist' 'Payload/*.app/EXUpdates.bundle/*' -d "$plist"
 runtime="$(plutil -extract EXUpdatesRuntimeVersion raw "$plist"/Payload/*.app/Expo.plist)"
+if [[ "$runtime" == file:* ]]; then
+  runtime_file="$(echo "$plist"/Payload/*.app/EXUpdates.bundle/"${runtime#file:}")"
+  [[ -s "$runtime_file" ]] || die "Expo.plist points the runtime at ${runtime#file:}, which the app does not contain"
+  runtime="$(tr -d '[:space:]' <"$runtime_file")"
+fi
 bundle="$(plutil -extract CFBundleIdentifier raw "$plist"/Payload/*.app/Info.plist)"
 build_number="$(plutil -extract CFBundleVersion raw "$plist"/Payload/*.app/Info.plist)"
 echo "Bundle $bundle, build $build_number, runtime $runtime"
