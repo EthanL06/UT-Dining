@@ -120,7 +120,7 @@ export const sampleEvents = (
       image_url: sample.image,
       image_alt: sample.imageAlt,
       source_url: `${UT}/events`,
-      calendar_url: null,
+      calendar_url: `${UT}/events`,
     };
   });
 };
