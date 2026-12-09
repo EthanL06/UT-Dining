@@ -45,11 +45,9 @@
   "apps/mobile/components/ui/Skeleton.tsx": 1,
   "apps/website/app/dish/[...slug]/page.static.tsx": 1,
   "apps/website/app/menu/[...slug]/page.static.tsx": 1,
-  "apps/website/app/not-found.tsx": 1,
   "apps/website/app/og/[...slug]/route.dynamic.tsx": 1,
   "apps/website/app/og/[...slug]/route.static.tsx": 1,
   "apps/website/app/year-in-food/2026/[card]/og.png/route.tsx": 1,
   "apps/website/app/year-in-food/2026/[card]/story.png/route.tsx": 1,
-  "apps/website/components/menus/MenusApp.tsx": 1,
-  "apps/website/components/ShareShell.tsx": 1
+  "apps/website/components/menus/MenusApp.tsx": 1
 }

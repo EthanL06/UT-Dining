@@ -20,6 +20,7 @@ import { useMounted } from '@mantine/hooks';
 import { IconDeviceFloppy, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { updateCreditsConfig } from '@/app/(private)/dashboard/configuration/action';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import { log } from '@/lib/log';
 import type { Contributor, CreditsConfig } from '@/types/config';
 import { ConfigSection, showNotSaved, showSaved } from './config-section';
@@ -168,9 +169,7 @@ export function CreditsSection({ initialConfig }: CreditsSectionProps) {
           </Group>
 
           {config.contributors.length === 0 ? (
-            <Text size="sm" c="dimmed" ta="center" py="md">
-              No contributors yet. Click the + button to add one.
-            </Text>
+            <EmptyState title="No contributors yet. Click the + button to add one." />
           ) : isClient ? (
             <SortableContributorsList
               contributors={config.contributors}
