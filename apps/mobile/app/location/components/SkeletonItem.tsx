@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
-import { Animated, View } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 
 import type { RowPosition } from '~/components/FoodComponent';
+import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import { useTheme } from '~/utils/theme';
 
 const RADIUS = 26;
@@ -9,33 +10,16 @@ const RADIUS = 26;
 const SkeletonItem = React.memo(
   ({ isHeader = false, position = 'middle' }: { isHeader?: boolean; position?: RowPosition }) => {
     const theme = useTheme();
-    const pulse = React.useRef(new Animated.Value(0.5)).current;
-
-    useEffect(() => {
-      const loop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulse, { toValue: 1, duration: 750, useNativeDriver: true }),
-          Animated.timing(pulse, { toValue: 0.5, duration: 750, useNativeDriver: true }),
-        ]),
-      );
-      loop.start();
-      return () => loop.stop();
-    }, [pulse]);
-
     const bar = (width: number | `${number}%`, height: number) => (
-      <Animated.View
-        style={{
-          width,
-          height,
-          borderRadius: height / 2,
-          backgroundColor: theme.fill,
-          opacity: pulse,
-        }}
-      />
+      <SkeletonBar width={width} height={height} />
     );
 
     if (isHeader) {
-      return <View className="mx-5 mt-6 mb-3">{bar(160, 20)}</View>;
+      return (
+        <SkeletonPulse label="Loading the menu">
+          <View className="mx-5 mt-6 mb-3">{bar(160, 20)}</View>
+        </SkeletonPulse>
+      );
     }
 
     const top = position === 'first' || position === 'single';
@@ -43,7 +27,7 @@ const SkeletonItem = React.memo(
 
     return (
       <View
-        className="mx-4 min-h-[60px] justify-center gap-y-2 px-4 py-3"
+        className="mx-4 min-h-[60px] justify-center px-4 py-3"
         style={{
           backgroundColor: theme.card,
           borderTopLeftRadius: top ? RADIUS : 0,
@@ -64,8 +48,12 @@ const SkeletonItem = React.memo(
             }}
           />
         )}
-        {bar('62%', 14)}
-        {bar('40%', 11)}
+        <SkeletonPulse announce={false}>
+          <View className="gap-y-2">
+            {bar('62%', 14)}
+            {bar('40%', 11)}
+          </View>
+        </SkeletonPulse>
       </View>
     );
   },
