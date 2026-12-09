@@ -20,7 +20,7 @@ export default defineConfig({
             'e2e/**',
             'ios/**',
             'android/**',
-            'services/database/sync.test.ts',
+            'services/database/sync*.test.ts',
           ],
         },
       },
@@ -29,7 +29,7 @@ export default defineConfig({
         test: {
           name: 'sync',
           isolate: true,
-          include: ['services/database/sync.test.ts'],
+          include: ['services/database/sync*.test.ts'],
         },
       },
     ],

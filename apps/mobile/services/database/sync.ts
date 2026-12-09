@@ -3,12 +3,19 @@ import {
   dishScoreKey,
   flattenMenuTree,
   getTablesVersion,
+  localTableVersion,
   type MenuCalendarDay,
   type MenuDayVersions,
   menuCalendarFilePath,
   menuDayFilePath,
   parseMenuCalendar,
+  parseSyncTableVersions,
   planMenuDays,
+  planTableSync,
+  type RowWithId,
+  SYNC_TABLE_GROUPS,
+  type SyncTableGroup,
+  type SyncTableVersions,
 } from '@ut-dining/core';
 import type { SQLiteBindValue } from 'expo-sqlite';
 import migrations from '~/drizzle/migrations';
@@ -24,52 +31,51 @@ import type { DrizzleDB } from './types';
 const optionalRows = <T>(
   name: string,
   result: { data: T[] | null; error: { message: string } | null },
-  skip: boolean,
 ): T[] | null => {
-  if (skip) return null;
   if (!result.error) return result.data ?? [];
   log.warn(`${name} did not load, keeping the saved copy`, { error: result.error.message });
   return null;
 };
 
-const fetchSharedTables = async (skipOptional: boolean) => {
-  const [locationResult, locationTypeResult, appInformationResult, notificationResult, typeResult] =
-    await Promise.all([
-      supabase.from('location').select('*').order('id'),
-      supabase.from('location_type').select('*').order('id'),
-      supabase.from('app_information').select('*').order('id'),
-      supabase.from('notifications').select('*').order('id'),
-      supabase.from('notification_types').select('*').order('id'),
-    ]);
+const fetchTableVersions = async (): Promise<SyncTableVersions | null> => {
+  const { data, error } = await supabase.rpc('sync_versions');
+  if (error) {
+    log.warn('Table versions did not load, downloading every table', { error: error.message });
+    return null;
+  }
+  return parseSyncTableVersions(data);
+};
 
+const fetchPlaces = async () => {
+  const [locationResult, locationTypeResult] = await Promise.all([
+    supabase.from('location').select('*').order('id'),
+    supabase.from('location_type').select('*').order('id'),
+  ]);
   for (const result of [locationResult, locationTypeResult]) {
     if (result.error) throw new Error(result.error.message);
   }
-
-  const notifications = optionalRows('Notifications', notificationResult, skipOptional);
-  const notificationTypes = optionalRows('Notification types', typeResult, skipOptional);
-  const inbox =
-    notifications && notificationTypes
-      ? { notifications, notification_types: notificationTypes }
-      : null;
-
-  return {
+  const places = {
     location: locationResult.data ?? [],
     location_type: locationTypeResult.data ?? [],
-    app_information: optionalRows('App information', appInformationResult, skipOptional),
-    inbox,
   };
+  if (places.location.length === 0) throw new Error('Supabase returned no locations');
+  return places;
 };
 
-type SharedTables = Awaited<ReturnType<typeof fetchSharedTables>>;
+const fetchAppInformation = async () =>
+  optionalRows('App information', await supabase.from('app_information').select('*').order('id'));
 
-const sharedTablesVersion = (shared: SharedTables) =>
-  getTablesVersion({
-    location: shared.location,
-    location_type: shared.location_type,
-    ...(shared.app_information ? { app_information: shared.app_information } : {}),
-    ...(shared.inbox ?? {}),
-  });
+const fetchInbox = async () => {
+  const [notificationResult, typeResult] = await Promise.all([
+    supabase.from('notifications').select('*').order('id'),
+    supabase.from('notification_types').select('*').order('id'),
+  ]);
+  const notifications = optionalRows('Notifications', notificationResult);
+  const notificationTypes = optionalRows('Notification types', typeResult);
+  return notifications && notificationTypes
+    ? { notifications, notification_types: notificationTypes }
+    : null;
+};
 
 const fetchDishScores = async () => {
   const { data, error } = await supabase.rpc('dish_scores');
@@ -164,35 +170,76 @@ function* dishScoreStatements(db: DrizzleDB, rows: DishScoreRows) {
   yield* insertStatements(db, [[schema.dish_score, rows, 150]]);
 }
 
-function* sharedTableStatements(db: DrizzleDB, shared: SharedTables) {
-  const { app_information: appInformation, inbox } = shared;
-  for (const table of [
-    ...(inbox ? [schema.notifications, schema.notification_types] : []),
-    location,
-    schema.location_type,
-    ...(appInformation ? [schema.app_information] : []),
-  ]) {
-    yield db.delete(table).toSQL();
-  }
+type Places = Awaited<ReturnType<typeof fetchPlaces>>;
+type AppInformationRows = NonNullable<Awaited<ReturnType<typeof fetchAppInformation>>>;
+type Inbox = NonNullable<Awaited<ReturnType<typeof fetchInbox>>>;
 
-  const groups: InsertGroup[] = [
-    [schema.location_type, shared.location_type, 150],
-    [location, shared.location, 45],
-  ];
-  if (appInformation) groups.push([schema.app_information, appInformation, 150]);
-  if (inbox) {
-    groups.push([schema.notification_types, inbox.notification_types, 200]);
-    groups.push([
+function* placesStatements(db: DrizzleDB, places: Places) {
+  yield db.delete(location).toSQL();
+  yield db.delete(schema.location_type).toSQL();
+  yield* insertStatements(db, [
+    [schema.location_type, places.location_type, 150],
+    [location, places.location, 45],
+  ]);
+}
+
+function* appInformationStatements(db: DrizzleDB, rows: AppInformationRows) {
+  yield db.delete(schema.app_information).toSQL();
+  yield* insertStatements(db, [[schema.app_information, rows, 150]]);
+}
+
+function* inboxStatements(db: DrizzleDB, inbox: Inbox) {
+  yield db.delete(schema.notifications).toSQL();
+  yield db.delete(schema.notification_types).toSQL();
+  yield* insertStatements(db, [
+    [schema.notification_types, inbox.notification_types, 200],
+    [
       schema.notifications,
       inbox.notifications.map((notification) => ({
         ...notification,
         sent_at: notification.scheduled_at || notification.created_at,
       })),
       150,
-    ]);
-  }
-  yield* insertStatements(db, groups);
+    ],
+  ]);
 }
+
+interface TableDownload {
+  group: SyncTableGroup;
+  rows: Record<string, readonly RowWithId[]>;
+  statements: (db: DrizzleDB) => Iterable<{ sql: string; params: unknown[] }>;
+}
+
+const downloadTables = async (group: SyncTableGroup): Promise<TableDownload | null> => {
+  switch (group) {
+    case 'places': {
+      const places = await fetchPlaces();
+      return { group, rows: places, statements: (db) => placesStatements(db, places) };
+    }
+    case 'app_information': {
+      const rows = await fetchAppInformation();
+      return rows
+        ? {
+            group,
+            rows: { app_information: rows },
+            statements: (db) => appInformationStatements(db, rows),
+          }
+        : null;
+    }
+    case 'inbox': {
+      const inbox = await fetchInbox();
+      return inbox ? { group, rows: inbox, statements: (db) => inboxStatements(db, inbox) } : null;
+    }
+    case 'dish_scores': {
+      const rows = await fetchDishScores();
+      return rows
+        ? { group, rows: { dish_score: rows }, statements: (db) => dishScoreStatements(db, rows) }
+        : null;
+    }
+  }
+};
+
+const OPTIONAL_GROUPS: readonly SyncTableGroup[] = ['app_information', 'inbox'];
 
 function* menuDayStatements(db: DrizzleDB, date: string, rows: ReturnType<typeof flattenMenuTree>) {
   yield* deleteMenuDaysStatements([date]);
@@ -208,13 +255,11 @@ function* menuDayStatements(db: DrizzleDB, date: string, rows: ReturnType<typeof
 interface MenuSyncOptions {
   force: boolean;
   syncedVersions: MenuDayVersions;
-  syncedSharedVersion: string | null;
-  syncedScoresVersion: string | null;
+  syncedTableVersions: SyncTableVersions;
   keep: () => readonly string[];
   onCachedDates: (dates: readonly string[]) => void;
   onVersionsChange: (versions: MenuDayVersions) => void;
-  onSharedVersionChange: (version: string) => void;
-  onScoresVersionChange: (version: string) => void;
+  onTableVersionsChange: (versions: SyncTableVersions) => void;
   onCacheChange: () => void | Promise<void>;
   skipOptionalTables?: boolean;
 }
@@ -225,49 +270,50 @@ const readCachedMenuDates = async (db: DrizzleDB) =>
 const hasCachedLocations = async (db: DrizzleDB) =>
   (await db.select({ id: location.id }).from(location).limit(1)).length > 0;
 
-export const syncCacheWithSupabase = async ({
-  force,
-  syncedVersions,
-  syncedSharedVersion,
-  syncedScoresVersion,
-  keep,
-  onCachedDates,
-  onVersionsChange,
-  onSharedVersionChange,
-  onScoresVersionChange,
-  onCacheChange,
-  skipOptionalTables = false,
-}: MenuSyncOptions): Promise<boolean> => {
-  const db = writerDb;
-  const [shared, remote, dishScores] = await Promise.all([
-    fetchSharedTables(skipOptionalTables),
-    fetchMenuVersions(),
-    fetchDishScores(),
-  ]);
+const syncTables = async (
+  db: DrizzleDB,
+  remote: SyncTableVersions | null,
+  { force, syncedTableVersions, onTableVersionsChange, skipOptionalTables }: MenuSyncOptions,
+) => {
+  const schemaVersion = migrations.journal.entries.length;
+  const hasPlaces = await hasCachedLocations(db);
+  const plan = planTableSync({
+    remote,
+    synced: syncedTableVersions,
+    schemaVersion,
+    force,
+    hasPlaces,
+    groups: SYNC_TABLE_GROUPS.filter(
+      (group) => !(skipOptionalTables && OPTIONAL_GROUPS.includes(group)),
+    ),
+  });
+  const downloads = await Promise.all(plan.map(downloadTables));
 
-  if (shared.location.length === 0) {
-    throw new Error('Supabase returned no locations');
-  }
-
+  let versions = syncedTableVersions;
   let changed = false;
-  const sharedVersion = `${migrations.journal.entries.length}:${sharedTablesVersion(shared)}`;
-  if (force || sharedVersion !== syncedSharedVersion || !(await hasCachedLocations(db))) {
-    await runStatements(db, sharedTableStatements(db, shared));
-    onSharedVersionChange(sharedVersion);
+  for (const download of downloads) {
+    if (!download) continue;
+    const version = localTableVersion(
+      schemaVersion,
+      remote?.[download.group] ?? getTablesVersion(download.rows),
+    );
+    const missing = download.group === 'places' && !hasPlaces;
+    if (!force && !missing && version === versions[download.group]) continue;
+    await runStatements(db, download.statements(db));
+    versions = { ...versions, [download.group]: version };
+    onTableVersionsChange(versions);
     changed = true;
-    await onCacheChange();
   }
+  return changed;
+};
 
-  if (dishScores) {
-    const scoresVersion = getTablesVersion({ dish_score: dishScores });
-    if (force || scoresVersion !== syncedScoresVersion) {
-      await runStatements(db, dishScoreStatements(db, dishScores));
-      onScoresVersionChange(scoresVersion);
-      changed = true;
-      await onCacheChange();
-    }
-  }
+export const syncCacheWithSupabase = async (options: MenuSyncOptions): Promise<boolean> => {
+  const { force, syncedVersions, keep, onCachedDates, onVersionsChange, onCacheChange } = options;
+  const db = writerDb;
+  const [remoteTables, remote] = await Promise.all([fetchTableVersions(), fetchMenuVersions()]);
 
+  let changed = await syncTables(db, remoteTables, options);
+  if (changed) await onCacheChange();
   const cachedDates = await readCachedMenuDates(db);
   const plan = planMenuDays({
     remote,

@@ -26,7 +26,7 @@ Prod state below was read on 2026-12-08 (read-only queries). Read it again on th
 
 ## 2. Database migrations (**prod**)
 
-Five, in this order. All add things; shipped 2.0 and 2.1 apps keep working.
+Six, in this order. All add things; shipped 2.0 and 2.1 apps keep working.
 
 | Migration | What it does | Undo |
 | --- | --- | --- |
@@ -35,11 +35,12 @@ Five, in this order. All add things; shipped 2.0 and 2.1 apps keep working.
 | `20261207090000_push_queue` | Push queue tables, `push-worker` and `push-messages-cleanup` cron jobs. | Unschedule both jobs; redeploy the 2.1.0 push functions. |
 | `20261207230000_feature_switches` | Feature switches and the update message. Missing switch = on, except `year_in_food`, which stays off. | Leave it; switches default to on. |
 | `20261208020000_stable_dish_ids` | Dish IDs and rename review; backfills from menus, keeps every vote. Replaces the scraper's upload function, so it must go in before the merge. | Restore the old functions from `rollback.sql`. |
+| `20261209050000_sync_versions` | One version per table group, so 2.2 apps download places, the inbox and scores only when they changed (#447). Read-only. | `drop function public.sync_versions();` (apps fall back to downloading everything). |
 
 - [ ] Before: note the number of rows from `select count(*) from dish_scores()` and `select count(*) from dish_ratings` (548 votes on 2026-12-08, 460 of them the vote top-up).
-- [ ] Ethan, in the staging worktree: `pnpm exec supabase link --project-ref yrmylgizphirqqkzgbth` (prod account login), `pnpm exec supabase db push --dry-run`. It must list exactly the five above. Show it, wait for go.
+- [ ] Ethan, in the staging worktree: `pnpm exec supabase link --project-ref yrmylgizphirqqkzgbth` (prod account login), `pnpm exec supabase db push --dry-run`. It must list exactly the six above. Show it, wait for go.
 - [ ] `pnpm exec supabase db push`, then link back to dev: `pnpm exec supabase link --project-ref bdnlfwyfgvaployvrivk`.
-- [ ] After (agent, read-only): `dish_scores()` and `dish_ratings` counts unchanged; `dishes` filled; cron jobs `push-worker` and `push-messages-cleanup` present; trigger `check_user_device` present; `app_information.feature_switches` has no `year_in_food: true`; `min_dish_ratings` still 1.
+- [ ] After (agent, read-only): `dish_scores()` and `dish_ratings` counts unchanged; `dishes` filled; cron jobs `push-worker` and `push-messages-cleanup` present; trigger `check_user_device` present; `select public.sync_versions()` returns four versions; `app_information.feature_switches` has no `year_in_food: true`; `min_dish_ratings` still 1.
 - [ ] The app opens, scores show on the prod app, the dashboard Ratings and Configuration pages load.
 
 ## 3. Promote (**prod**)

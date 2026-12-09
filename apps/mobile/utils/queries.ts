@@ -35,15 +35,13 @@ const syncWithSupabase = singleFlight(async ({ force, onCacheChange }: SyncRun) 
     syncCacheWithSupabase({
       force,
       syncedVersions: store.menuDayVersions,
-      syncedSharedVersion: store.sharedTablesVersion,
-      syncedScoresVersion: store.dishScoresVersion,
+      syncedTableVersions: store.tableVersions,
       keep,
       onCachedDates: (dates) => {
         cache.dates = dates;
       },
       onVersionsChange: store.setMenuDayVersions,
-      onSharedVersionChange: store.setSharedTablesVersion,
-      onScoresVersionChange: store.setDishScoresVersion,
+      onTableVersionsChange: store.setTableVersions,
       onCacheChange,
       skipOptionalTables: useQaBreakStore.getState().broken.includes('extra-tables'),
     }),
