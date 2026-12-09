@@ -86,8 +86,13 @@ if [[ -z "$build" ]]; then
     build_state=deferred
   else
     message="${pr:+PR #$pr }${sha} ${channel}"
-    build="$(eas build --platform ios --profile "$PROFILE" --non-interactive --no-wait --json --message "$message" | jq -c 'first')"
-    build_state=started
+    if build="$(eas build --platform ios --profile "$PROFILE" --non-interactive --no-wait --json --message "$message" | jq -c 'first')" && [[ -n "$build" && "$build" != null ]]; then
+      build_state=started
+    else
+      build=""
+      build_state=failed
+      echo "::warning::Could not start a dev build (see the eas build output above). The update still publishes."
+    fi
   fi
 fi
 
@@ -119,6 +124,7 @@ case "$build_state" in
     fi
     ;;
   started) build_line="Native code changed, so a new dev build started ([build page]($build_url)). It takes about 6 minutes, longer if another build is queued. Open that page on your iPhone to install it, then the OTA update below applies." ;;
+  failed) build_line="Native code changed, but a new dev build could not start (often the EAS free plan's monthly iOS builds are used up). The update below needs a dev build made from this commit; see the run log." ;;
   skipped) build_line="Native code changed, but builds are off for this run, so nothing new is installable until someone builds it." ;;
   deferred) build_line="This PR needs a new dev build now that staging is merged in. To save EAS builds, one starts with the next push to this PR, or add the \`dev-build\` label to start it now." ;;
 esac
