@@ -20,6 +20,8 @@ broken-menu e2e-setup?broken=ratings,allergies,nutrition&allergies=milk,soy,whea
 broken-food food/Maestro%20Veggie%20Burger?location=J2%20Dining&menu=Lunch&category=Maestro%20Grill .*Nutrition Facts.*
 broken-toasts e2e-setup?serviceStatus=degraded&broken=toasts .*Favorites.*
 home-lunch e2e-setup?clock=12:30 .*Favorites.*
+j2-dining-crowd e2e-setup?clock=12:30&open=location/J2%20Dining .*Busy.*
+crowd crowd?location=J2%20Dining .*How Busy.*
 broken-meal-strip e2e-setup?clock=12:30&broken=meal-strip .*Favorites.*
 broken-home-extras e2e-setup?clock=off&broken=home-extras Good .*
 home-year-in-food e2e-setup?yearInFood=on .*Year in Food.*

@@ -49,6 +49,43 @@ const dishScores = () => {
   return DISH_SCORES[data].map((score) => ({ location_id: j2.id, ...score }));
 };
 
+const HOURLY_CROWD = [
+  2, 1, 1, 0, 0, 0, 1, 4, 8, 10, 18, 30, 34, 26, 16, 12, 18, 28, 30, 24, 16, 10, 6, 3,
+];
+
+const placeId = (name: string) => currentTables().location?.find((row) => row.name === name)?.id;
+
+const crowdNow = () => {
+  const j2 = placeId('J2 Dining');
+  const kins = placeId('Kins Dining');
+  return [
+    ...(j2
+      ? [
+          {
+            location_id: j2,
+            recent: 40,
+            usual: 32,
+            peak: 68,
+            reports: [
+              { level: 2, line: 10, age: 120 },
+              { level: 2, line: 5, age: 540 },
+            ],
+          },
+        ]
+      : []),
+    ...(kins ? [{ location_id: kins, recent: 9, usual: 20, peak: 45, reports: [] }] : []),
+  ];
+};
+
+const crowdCurve = () =>
+  Array.from({ length: 7 }, (_, weekday) =>
+    Array.from({ length: 96 }, (_, slot) => ({
+      weekday,
+      slot,
+      sessions: HOURLY_CROWD[Math.floor(slot / 4)] * (weekday === 0 || weekday === 6 ? 0.6 : 1),
+    })),
+  ).flat();
+
 const versionOf = (value: unknown) => createHash('md5').update(JSON.stringify(value)).digest('hex');
 
 const syncVersions = () => {
@@ -201,6 +238,8 @@ const server = createServer((req, res) => {
     return send(res, 200, { status: 'operational', label: 'Operational', components: [] });
   }
   if (url.pathname === '/rest/v1/rpc/dish_scores') return send(res, 200, dishScores());
+  if (url.pathname === '/rest/v1/rpc/crowd_now') return send(res, 200, crowdNow());
+  if (url.pathname === '/rest/v1/rpc/crowd_curve') return send(res, 200, crowdCurve());
   if (url.pathname === '/rest/v1/rpc/sync_versions') return send(res, 200, syncVersions());
   if (url.pathname === '/rest/v1/rpc/get_menu_calendar') return send(res, 200, menuCalendar());
   if (url.pathname === '/rest/v1/rpc/get_menu_day') {

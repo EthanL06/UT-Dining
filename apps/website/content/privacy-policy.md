@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Effective Date:** July 27, 2025  
-**Last Updated:** December 8, 2026
+**Last Updated:** December 9, 2026
 
 **UT Dining** (“we,” “our,” or “us”) is committed to respecting your privacy. This Privacy Policy explains how our app handles your information when you use UT Dining.
 
@@ -19,6 +19,8 @@ However, we may collect certain non-personal, technical information automaticall
 - **Push Notification Token** (only if you allow notifications): If you turn on notifications, the app sends a push token and a random device ID to our servers so we can send you notifications. The device ID is random and isn't linked to your name, email or Apple ID. If a token stops working, we delete it. For each notification we send, we keep a record of whether it reached your phone for 14 days, then delete it.
 - **Favorites for Favorite Alerts** (only if you turn on Favorite Alerts): The app sends the names of your favorite dishes and their dining halls, with the same random device ID, so we can check each morning's menus and notify you when a favorite is served. Nothing else about you is sent. Turning Favorite Alerts off deletes this list from our servers.
 - **Dish Ratings** (only if you rate a dish): The first time you rate a dish, the app creates a random anonymous ID with Supabase and sends your thumbs up or down with the dish name and dining hall. The ID is not tied to your name, email, or Apple or Google account. It only makes sure each phone gets one vote per dish and limits how many votes one phone can send. We show only totals, never who voted.
+- **How Busy Reports** (only if you send one): When you tell us how busy a place is, the app sends the level you picked, the line length if you picked one, and the place, with the same anonymous ID used for dish ratings. The ID only limits how many reports one phone can send. Reports are combined and shown as a level for 20 minutes, never who sent them, and deleted after 2 days.
+- **How Busy and Popular Times**: To show how busy a place usually is, we count how many people opened each place's menu in each 15 minutes, from the PostHog usage data above. We store only those counts per place, never who opened a menu, and delete them after 35 days.
 - **Reports of Wrong Info** (only if you send one): When you report wrong hours, a wrong menu or other wrong info about a place or dish, the app sends what you picked, your note if you wrote one, the place and dish, the app version and the same random device ID. The device ID only lets us limit how many reports one phone can send. Reports are read only by the developer and are never shown publicly.
 
 ---
@@ -43,7 +45,7 @@ Your favorites, meal plan, allergy list and settings are stored **locally on you
 
 - Local data is retained only for as long as the app remains installed.
 - If you delete the app, all locally stored data is permanently removed.
-- The only data we store on our servers is the push notification token, the random device ID, your favorites list if you turn on Favorite Alerts, your dish ratings with their anonymous ID, and any reports of wrong info you send, all described above. We keep encrypted backups of this data, stored with Cloudflare, so we can restore the app if something breaks. Daily backups are deleted after 35 days and monthly backups after a year. You can stop push notifications at any time in your device settings. To have your token deleted, contact us at the address below.
+- The only data we store on our servers is the push notification token, the random device ID, your favorites list if you turn on Favorite Alerts, your dish ratings and How Busy reports with their anonymous ID, counts of menu opens per place, and any reports of wrong info you send, all described above. We keep encrypted backups of this data, stored with Cloudflare, so we can restore the app if something breaks. Daily backups are deleted after 35 days and monthly backups after a year. You can stop push notifications at any time in your device settings. To have your token deleted, contact us at the address below.
 - There are no accounts, so there is no other cloud-based data to delete or manage.
 
 ---

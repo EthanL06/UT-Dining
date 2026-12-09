@@ -13,6 +13,7 @@ import { Keyboard, Pressable, View } from 'react-native';
 import { SheetHeader } from '~/components/sheets/SheetParts';
 import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
+import { Notice } from '~/components/ui/Notice';
 import { Text, TextInput } from '~/components/ui/Text';
 import { useLocationDetails } from '~/hooks/useLocationDetails';
 import { submitReport } from '~/services/reports/reports';
@@ -252,41 +253,23 @@ export const ReportForm = ({ payload }: { payload: ReportTarget }) => {
 
           <View className="px-4 pt-1 pb-6">
             {step.send === 'limited' && (
-              <View
-                testID="report-limited"
-                accessibilityLiveRegion="polite"
-                className="mb-3 px-4 py-3"
-                style={{
-                  backgroundColor: theme.warningSoft,
-                  borderRadius: 20,
-                  borderCurve: 'continuous',
-                }}
-              >
-                <Text variant="subheadline" emphasized color={theme.warning}>
-                  You've sent a lot of reports today
-                </Text>
-                <Text variant="footnote" tone="secondary" className="mt-0.5">
-                  Thanks for the help. You can send more tomorrow.
-                </Text>
+              <View className="mb-3">
+                <Notice
+                  testID="report-limited"
+                  tone="warning"
+                  title="You've sent a lot of reports today"
+                  body="Thanks for the help. You can send more tomorrow."
+                />
               </View>
             )}
             {step.send === 'failed' && (
-              <View
-                testID="report-failed"
-                accessibilityLiveRegion="polite"
-                className="mb-3 px-4 py-3"
-                style={{
-                  backgroundColor: theme.dangerSoft,
-                  borderRadius: 20,
-                  borderCurve: 'continuous',
-                }}
-              >
-                <Text variant="subheadline" emphasized color={theme.danger}>
-                  We couldn't send your report
-                </Text>
-                <Text variant="footnote" tone="secondary" className="mt-0.5">
-                  Check your connection and try again.
-                </Text>
+              <View className="mb-3">
+                <Notice
+                  testID="report-failed"
+                  tone="danger"
+                  title="We couldn't send your report"
+                  body="Check your connection and try again."
+                />
               </View>
             )}
             <Button

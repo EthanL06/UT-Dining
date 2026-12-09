@@ -6,7 +6,7 @@ import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 export type ChipSize = 'xs' | 'sm' | 'md';
-export type ChipSurface = 'fill' | 'sheet' | 'card' | 'outlined';
+export type ChipSurface = 'fill' | 'sheet' | 'card' | 'outlined' | 'tinted';
 export type ChipRole = 'button' | 'radio' | 'switch';
 
 const HEIGHT: Record<ChipSize, number> = { xs: 32, sm: 34, md: 40 };
@@ -23,6 +23,8 @@ export const useChipColors = (selected: boolean, surface: ChipSurface = 'fill') 
       return { background: theme.card, foreground: theme.tint, border: undefined };
     case 'outlined':
       return { background: theme.card, foreground: theme.tint, border: theme.separator };
+    case 'tinted':
+      return { background: theme.tintSoft, foreground: theme.tint, border: undefined };
   }
 };
 

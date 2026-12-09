@@ -54,6 +54,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **What's being served**: While a meal is on, a bar above the tabs shows what's being served and where, one tap from the menu.
 - **Search**: Find any food on today's menus in a second.
 - **Two weeks ahead**: Scroll a hall's dates to see menus about two weeks out, or look back at past days.
+- **How Busy**: Open now places show how busy they are, on Home and next to a menu's hours. Tap it for Popular Times by hour and day, and tell others how busy it is and how long the line is with one tap.
 - **Nearby Menus**: Turn it on and we'll show you the menu when you walk into a dining hall that's open. It won't ping you again for a hall you just left, and your location never leaves your phone.
 
 ### Know what you're eating
