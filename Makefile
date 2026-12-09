@@ -20,7 +20,7 @@ export DB SEED DAYS SIM FORCE METRO_PORT SUPABASE_EXCLUDE
 	dev mobile ios android dashboard website scrape places admin mobile-preview \
 	db-up db-down db-status db-reset db-migrate db-new db-types db-check db-push-dev db-seed db-fixtures db-sample db-fresh db-psql db-studio db-backup \
 	env-local env-dev \
-	check verify pre-push check-staged check-comments check-size check-state check-ui check-repo check-unused functions fix lint typecheck test build \
+	check verify pre-push check-staged check-comments check-size check-state check-ui check-dupes check-repo check-unused functions fix lint typecheck test build \
 	sim sims sim-lease sim-release sim-leases sims-idle sim-sweep sim-sweeper test-sims e2e e2e-fixtures qa screenshots check-screenshots pr-screenshots ios-app perf-build size-report \
 	merge-pr agent-permissions load-test \
 	worktree worktree-rm worktrees \
@@ -84,6 +84,7 @@ help:
 	'  check-state     Fail on implicit state machines (2+ boolean useState in one function, string-typed status)' \
 	'  check-ui        Fail on new raw colors, spacing numbers, fixed inline styles, unlabeled icon buttons' \
 	'                  hand-rolled dates, copy (tech words, dashes, hours, Title Case), close icons and image sizes. ARGS=--update rewrites the baseline' \
+	'  check-dupes     Fail on new copied blocks in app, website and dashboard UI (jscpd). ARGS=--update rewrites the baseline' \
 	'  check-repo      Fail on unpinned Actions, jobs without timeouts, floating JSR pins, stale paths or make' \
 	'                  targets in agent docs, a root AGENTS.md over budget, and moved App Store website paths' \
 	'  check-unused    Fail on unused files, exports and dependencies (knip, config in knip.json)' \
@@ -292,6 +293,9 @@ check-state:
 
 check-ui:
 	@$(DEV)/check-ui-rules.sh $(ARGS)
+
+check-dupes:
+	@$(DEV)/check-duplicates.sh $(ARGS)
 
 check-repo:
 	@$(DEV)/check-repo-rules.sh
