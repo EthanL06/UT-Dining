@@ -216,7 +216,7 @@
     "color-literal": 2
   },
   "apps/mobile/components/share/ShareCard.tsx": {
-    "static-inline-style": 5
+    "static-inline-style": 3
   },
   "apps/mobile/components/sheets/FiltersSheet.tsx": {
     "color-literal": 3,

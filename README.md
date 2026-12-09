@@ -54,6 +54,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **What's being served**: While a meal is on, a bar above the tabs shows what's being served and where, one tap from the menu.
 - **Search**: Find any food on today's menus in a second.
 - **Two weeks ahead**: Scroll a hall's dates to see menus about two weeks out, or look back at past days.
+- **Dining events**: Late Night Breakfast, farm stands, tastings and other food events from UT's calendar. Today's events show on Home and on each hall's page, the Events page (from Home or Settings) lists what's coming up, and Event Alerts give you a heads-up 30 minutes before one starts. They're on [utdining.app/events](https://utdining.app/events/) too.
 - **How Busy**: Open now places show how busy they are, on Home and next to a menu's hours. Tap it for Popular Times by hour and day, and tell others how busy it is and how long the line is with one tap.
 - **Nearby Menus**: Turn it on and we'll show you the menu when you walk into a dining hall that's open. It won't ping you again for a hall you just left, and your location never leaves your phone.
 
@@ -76,14 +77,14 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Liquid Glass**: The tab bar, map controls and buttons use the iOS 26 Liquid Glass look, with native large titles and smooth zoom transitions into places and dishes.
 - **Widgets and Live Activities**: Home and Lock Screen widgets for what's open, the current meal and your favorites, and a closing-time countdown on the Lock Screen and in the Dynamic Island.
 - **Quick actions**: Press and hold the app icon to jump to Favorites, the Map or the halls you favorite most.
-- **Share**: Send a dish, menu or place as a card or a link that opens in the app.
+- **Share**: Send a dish, menu, place or event as a card or a link that opens in the app or on the website.
 - **Year in Food**: Each December, a story of the year at the dining halls in big numbers, from the busiest hour of the week to dishes served only once, with a card for your own favorites and meal plan. Share any card to Instagram or TikTok as a story image. Turn on sound, or press a volume button, for a different progressive house track on every card.
 - **Report wrong info**: Tell us when hours, a menu or a dish look wrong.
 - **Works offline**: Menus you've already loaded open instantly, even with no signal, and stay put if a refresh fails.
 - **Service status**: If menus are late or something is down, Home tells you, and you can check [status.utdining.app](https://status.utdining.app) anytime.
 - **What's New**: See what changed after each update, or anytime from Settings.
 - **Make it yours**: Dark Mode, Colorblind Mode and the names students actually use for each place (Colloquial Names).
-- **Notifications**: News, dining alerts, Favorite Alerts and Meal Reminders, in one inbox in the app.
+- **Notifications**: News, dining alerts, Favorite Alerts, Meal Reminders and Event Alerts, in one inbox in the app.
 
 ## Tech Stack
 
@@ -148,7 +149,7 @@ flowchart LR
     Upptime -. checks .-> Supabase
 ```
 
-At the core of the system is a scheduled **GitHub Actions** workflow that runs twice a day, at 1 AM and 9:17 AM Central. It scrapes the dining menus from UT Austin, sourced from [this page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx), and stores them in a **Supabase** database. UT edits the day's menus during the day, so a second workflow rescrapes today's menus every hour from about 7 AM to 8 PM Central. The same run then syncs the hours and payment methods of the UT-run restaurants, cafés, markets and food trucks from UT's own sites; privately run places are kept up to date by hand. The scraper lives in [`apps/scraper`](apps/scraper), and a 5-day run finishes in under a minute ([performance](apps/scraper/README.md#performance)). After each scrape, every menu is published to the [open data](#open-data) repo, so the database only needs to keep recent menus.
+At the core of the system is a scheduled **GitHub Actions** workflow that runs twice a day, at 1 AM and 9:17 AM Central. It scrapes the dining menus from UT Austin, sourced from [this page](https://hf-foodpro.austin.utexas.edu/foodpro/location.aspx), and stores them in a **Supabase** database. UT edits the day's menus during the day, so a second workflow rescrapes today's menus every hour from about 7 AM to 8 PM Central. The same run then syncs the hours and payment methods of the UT-run restaurants, cafés, markets and food trucks from UT's own sites; privately run places are kept up to date by hand. The scraper lives in [`apps/scraper`](apps/scraper), and a 5-day run finishes in under a minute ([performance](apps/scraper/README.md#performance)). After each scrape, every menu is published to the [open data](#open-data) repo, so the database only needs to keep recent menus. The FoodPro pages each production run read are kept in Cloudflare R2, so a parser fix can be replayed against past menus ([saved pages](apps/scraper/README.md#saved-foodpro-pages)).
 
 Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications, including Favorite Alerts each morning, are queued in the database and sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push, in batches with retries and a delivery record for each send. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
 
@@ -219,6 +220,7 @@ Run `make` (or `make help`) for the full list. Variables go after the target, fo
 | `make dashboard` / `make website` / `make mobile` | Start one of them |
 | `make android` | Build and run the app on an Android emulator |
 | `make scrape` | Run the scraper once with `apps/scraper/.env.local` |
+| `make raw-pages` | List, download or replay the FoodPro pages saved by production scrapes |
 | `make places` | Sync UT-run restaurant, café and food truck hours (a dry run unless `ENABLE_SUPABASE=true`) |
 | `make admin ARGS="locations list"` | Run the admin CLI (same as `pnpm -s admin ...`, see [apps/cli](apps/cli/README.md)) |
 | `make verify` | Fast check of only what your diff touches: Biome, the comment check, typecheck and tests of the affected packages, then what else to verify for that diff |

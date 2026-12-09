@@ -5,6 +5,7 @@ import {
   Accessibility,
   Activity,
   Bell,
+  CalendarDays,
   ChefHat,
   Code,
   Filter,
@@ -36,7 +37,9 @@ import { GroupedSection, ICON_ROW_INSET, IconRow, IconToggleRow } from '~/compon
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
 import { Text } from '~/components/ui/Text';
 import { useAppInformation } from '~/hooks/useAppInformation';
+import { useDiningEvents } from '~/hooks/useDiningEvents';
 import { forceMenuSync } from '~/hooks/useMenuSync';
+import { useNow } from '~/hooks/useNow';
 import { type PermissionState, usePermission } from '~/hooks/usePermission';
 import { openStatusPage, useServiceStatus } from '~/hooks/useServiceStatus';
 import type { AppInformation } from '~/services/database/schema';
@@ -45,6 +48,7 @@ import { useAllergyProfile } from '~/store/useAllergyProfileStore';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { showQaTools } from '~/utils/appVariant';
+import { eventsTodayDetail } from '~/utils/eventsView';
 import { haptics } from '~/utils/haptics';
 import { log } from '~/utils/log';
 import { SERVICE_STATUS_COLORS } from '~/utils/serviceStatus';
@@ -68,6 +72,22 @@ const SUPPORT_ICONS: Record<string, { Icon: LucideIcon; color: string }> = {
   'Contact Support': { Icon: Mail, color: ICON_COLORS.blue },
   'Privacy Policy': { Icon: Shield, color: ICON_COLORS.gray },
   'Source Code': { Icon: Code, color: ICON_COLORS.indigo },
+};
+
+const EventsLinkRow = () => {
+  const now = useNow(60_000);
+  const { enabled, events } = useDiningEvents();
+  if (!enabled) return null;
+  return (
+    <LinkRow
+      title="Events"
+      testID="settings-events"
+      Icon={CalendarDays}
+      color={ICON_COLORS.purple}
+      detail={eventsTodayDetail({ enabled, events, now })}
+      onPress={() => router.push('/events')}
+    />
+  );
 };
 
 const LinkRow = (props: ComponentProps<typeof IconRow>) => (
@@ -293,6 +313,7 @@ const SettingsPage = () => {
               color={ICON_COLORS.orange}
               onPress={() => router.push('/meal-plan')}
             />
+            <EventsLinkRow />
             <LinkRow
               title="Filters"
               testID="settings-filters"

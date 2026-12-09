@@ -1,12 +1,14 @@
 import {
   dishShareMessage,
   dishShareTarget,
+  eventAnchor,
   formatCentralDateKey,
   menuShareMessage,
   menuShareTarget,
   placeShareMessage,
   placeShareTarget,
   roundShareNumber,
+  SHARE_ORIGIN,
   type ShareTarget,
   shareUrl,
 } from '@ut-dining/core';
@@ -38,13 +40,44 @@ export type ShareContent =
       hours: string;
       openNow: boolean;
     })
-  | { kind: 'year'; url: string; message: string; card: YearCard };
+  | { kind: 'year'; url: string; message: string; card: YearCard }
+  | {
+      kind: 'event';
+      url: string;
+      message: string;
+      title: string;
+      eyebrow: string;
+      place: string | null;
+    };
 
 export const SHARE_KIND_TITLE: Record<ShareContent['kind'], string> = {
   dish: 'Share Dish',
   menu: 'Share Menu',
   place: 'Share Place',
   year: 'Share Card',
+  event: 'Share Event',
+};
+
+const eventDayText = (day: string) =>
+  day === 'Today' || day === 'Tomorrow' ? day.toLowerCase() : `on ${day}`;
+
+export const eventShareContent = (event: {
+  key: string;
+  title: string;
+  day: string;
+  times: string;
+  place: string | null;
+}): ShareContent => {
+  const url = `${SHARE_ORIGIN}/events/#${eventAnchor(event.key)}`;
+  const where = event.place ? ` at ${event.place}` : '';
+  return {
+    kind: 'event',
+    url,
+    message: `${event.title}, ${eventDayText(event.day)}${where} ${url}`,
+    title: event.title,
+    eyebrow: `${event.day} · ${event.times}`,
+    place: event.place,
+  };
 };
 
 export const yearShareContent = (card: YearCard): ShareContent => {

@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily' as const,
       priority: place.kind === 'dining-hall' ? 0.8 : 0.5,
     })),
+    { url: absoluteUrl('/events/'), changeFrequency: 'daily', priority: 0.7 },
     { url: absoluteUrl('/data/'), changeFrequency: 'weekly', priority: 0.5 },
     {
       url: absoluteUrl('/changelog/'),

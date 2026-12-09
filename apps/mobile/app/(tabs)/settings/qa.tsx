@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { BreakPartsSection } from '~/components/qa/BreakPartsSection';
 import { BuildInfoSection } from '~/components/qa/BuildInfoSection';
 import { DataSection } from '~/components/qa/DataSection';
+import { EventsSection } from '~/components/qa/EventsSection';
 import { LiveActivitySection } from '~/components/qa/LiveActivitySection';
 import { LoadingSection } from '~/components/qa/LoadingSection';
 import { MenuFreshnessSection } from '~/components/qa/MenuFreshnessSection';
@@ -42,6 +43,7 @@ const QAScreen = () => {
         <PromptsSection />
         <DataSection />
         <LoadingSection />
+        <EventsSection />
         <YearInFoodSection />
         <StatusToastSection />
         <MenuFreshnessSection />

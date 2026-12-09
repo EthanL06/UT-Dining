@@ -25,6 +25,11 @@ export const FEATURE_SWITCHES = [
     off: 'Hides How Busy on menus and Home, and the server stops taking crowd reports.',
   },
   {
+    key: 'dining_events',
+    label: 'Dining Events',
+    off: 'Hides events on Home, the Events page and event alerts.',
+  },
+  {
     key: 'year_in_food',
     label: 'Year in Food',
     off: 'Hides the Year in Food story and its card on Home. Off until you turn it on.',
@@ -42,6 +47,7 @@ export const FEATURE_DEFAULTS: FeatureSwitches = {
   live_activities: true,
   sharing: true,
   crowd_levels: true,
+  dining_events: true,
   year_in_food: false,
 };
 
