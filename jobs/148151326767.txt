@@ -2,4 +2,190 @@ CI / Lint, typecheck, test: failure
 Step: Repo rules (workflows, edge function pins, agent docs)
 Run: https://github.com/EthanL06/UT-Dining/actions/runs/48260045571/job/148151326767
 Branch claude/project-thread-a5plhd-gh-builds at d6d9297, PR #471
-(could not read the job log: the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway)
+… 9 lines …
+26.04.1
+LTS
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Contents: read
+Metadata: read
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Download action repository 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115' (SHA:73e46992e05b19abd31f2f3c20e0e7370d762115)
+Download action repository 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+Download action repository 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9' (SHA:55cc8345863c7cc4c66a329aec7e433d2d1c52a9)
+Download action repository 'denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed' (SHA:22d081ff2d3a40755e97629de92e3bcbfa7cf2ed)
+Complete job name: Lint, typecheck, test
+with:
+  fetch-depth: 2
+  repository: EthanL06/UT-Dining
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+Syncing repository: EthanL06/UT-Dining
+Working directory is '/home/runner/work/UT-Dining/UT-Dining'
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/a9e61f2d-2d0a-4ee0-80d1-287b8bbc9ccd' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/UT-Dining/UT-Dining
+Deleting the contents of '/home/runner/work/UT-Dining/UT-Dining'
+[command]/usr/bin/git init /home/runner/work/UT-Dining/UT-Dining
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/UT-Dining/UT-Dining/.git/
+[command]/usr/bin/git remote add origin https://github.com/EthanL06/UT-Dining
+[command]/usr/bin/git config --local gc.auto 0
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git.path /home/runner/work/_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +09d1eabc0800624711f480963c97d9955df38848:refs/remotes/pull/471/merge
+From https://github.com/EthanL06/UT-Dining
+ * [new ref]         09d1eabc0800624711f480963c97d9955df38848 -> pull/471/merge
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+[command]/usr/bin/git checkout --progress --force refs/remotes/pull/471/merge
+Note: switching to 'refs/remotes/pull/471/merge'.
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+  git switch -c <new-branch-name>
+Or undo this operation with:
+  git switch -
+Turn off this advice by setting config variable advice.detachedHead to false
+HEAD is now at 09d1eab Merge d6d9297d4f6e20fd35fadac6a2d59f7c0b3a6016 into 3bfd1ab43440d70afe2fc122ac31aa1e33f4b95d
+[command]/usr/bin/git log -1 --format=%H
+09d1eabc0800624711f480963c97d9955df38848
+[36;1mif [[ "$EVENT" == pull_request ]] && git diff --name-only HEAD^1 HEAD | scripts/ci/docs-only.sh; then[0m
+[36;1m  echo "docs_only=true" >> "$GITHUB_OUTPUT"[0m
+[36;1m  echo "Docs-only change: skipping install, lint, typecheck, tests and builds." >> "$GITHUB_STEP_SUMMARY"[0m
+[36;1mfi[0m
+shell: /usr/bin/bash -e {0}
+env:
+  EVENT: pull_request
+with:
+  dest: ~/setup-pnpm
+  run_install: null
+  cache: false
+  cache_dependency_path: pnpm-lock.yaml
+  package_json_file: package.json
+  standalone: false
+added 1 package, and audited 2 packages in 2s
+1 package is looking for funding
+  run `npm fund` for details
+found 0 vulnerabilities
+Checking for updates...
+Switching pnpm from v11.28.10 to v10.34.9...
+.../v11/998-1a259e4c7e4-becc1e9ec26f94a0 | Progress: resolved 1, reused 0, downloaded 0, added 0
+.../v11/998-1a259e4c7e4-becc1e9ec26f94a0 |   +1 +
+.../v11/998-1a259e4c7e4-becc1e9ec26f94a0 | Progress: resolved 1, reused 0, downloaded 1, added 1, done
+[WARN] Detected a pnpm v10 installation layout at PNPM_HOME. The pnpm shims at PNPM_HOME have been refreshed so the new version is active, but pnpm v11 expects bins in PNPM_HOME/bin. Run "pnpm setup" to migrate your PATH to the v11 layout.
+Successfully updated pnpm to v10.34.9
+Installation Completed!
+with:
+  node-version-file: .node-version
+  cache: pnpm
+  check-latest: false
+  allow-alpha: false
+  token: ***
+  package-manager-cache: true
+env:
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Node version file is not TOML file
+Resolved .node-version as 24
+Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+node: v24.22.3
+npm: 11.19.1
+yarn: 1.22.22
+[command]/home/runner/setup-pnpm/node_modules/.bin/bin/pnpm store path --silent
+/home/runner/setup-pnpm/node_modules/.bin/store/v10
+Cache hit for: node-cache-Linux-x64-pnpm-391f43dab3b170450139ea61565e16d4bf7732f289430d4e22d28b314cce1853
+Received 0 of 173804198 (0.0%), 0.0 MBs/sec
+Received 46137344 of 173804198 (26.5%), 22.0 MBs/sec
+Received 134217728 of 173804198 (77.2%), 42.7 MBs/sec
+Received 173804198 of 173804198 (100.0%), 49.3 MBs/sec
+Cache Size: ~166 MB (173804198 B)
+[command]/usr/bin/tar -xf /home/runner/work/_temp/44e5854f-869b-4c57-a006-6c5b68831253/cache.tzst -P -C /home/runner/work/UT-Dining/UT-Dining --use-compress-program unzstd
+Cache restored successfully
+Cache restored from key: node-cache-Linux-x64-pnpm-391f43dab3b170450139ea61565e16d4bf7732f289430d4e22d28b314cce1853
+[36;1mscripts/dev/check-repo-rules.sh[0m
+shell: /usr/bin/bash -e {0}
+env:
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+.github/workflows/ci-logs.yml:1: add 'iOS build' (.github/workflows/ios-build.yml) to workflow_run.workflows so its failed logs are saved
+  fail  repo rule findings above. Fix the file, or the doc that points at it
+##[error]Process completed with exit code 1.
+Post job cleanup.
+Pruning is unnecessary.
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/ee96cfef-cd34-4b9c-9333-68784a5dcedc' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/UT-Dining/UT-Dining
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git.path
+includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git.path
+/home/runner/work/_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-57b9024e\-6a1f\-4935\-a485\-c88da2f5759c\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git/worktrees/*.path
+/home/runner/work/_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-57b9024e\-6a1f\-4935\-a485\-c88da2f5759c\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-57b9024e\-6a1f\-4935\-a485\-c88da2f5759c\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-57b9024e\-6a1f\-4935\-a485\-c88da2f5759c\.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '/home/runner/work/_temp/git-credentials-57b9024e-6a1f-4935-a485-c88da2f5759c.config'
+Cleaning up orphan processes
