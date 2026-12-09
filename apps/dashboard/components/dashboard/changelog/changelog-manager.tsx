@@ -26,6 +26,7 @@ import {
   deleteChangelogEntry,
   saveChangelogEntry,
 } from '@/app/(private)/dashboard/changelog/action';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import {
   type ChangelogEntry,
   type ChangelogEntryInput,
@@ -272,13 +273,7 @@ export function ChangelogManager({ entries }: { entries: ChangelogEntry[] }) {
         </Button>
       </Group>
 
-      {sorted.length === 0 && (
-        <Card withBorder radius="md" padding="xl">
-          <Text c="dimmed" ta="center">
-            No changelog entries yet.
-          </Text>
-        </Card>
-      )}
+      {sorted.length === 0 && <EmptyState variant="card" title="No changelog entries yet." />}
 
       {sorted.map((entry) => (
         <Card key={entry.id} withBorder radius="md" padding="lg">

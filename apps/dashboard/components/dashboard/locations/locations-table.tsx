@@ -4,12 +4,12 @@ import { closestCenter, DndContext, type DragEndEvent, type UniqueIdentifier } f
 import { arrayMove, SortableContext } from '@dnd-kit/sortable';
 import { Paper, Table } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconGripVertical } from '@tabler/icons-react';
+import { IconGripVertical, IconMapPin, IconPlus } from '@tabler/icons-react';
 import { useEffect, useId, useState } from 'react';
 import { updateLocationDisplayOrder } from '@/app/(private)/dashboard/action';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import type { Location, LocationType } from '@/types/location';
 import { DraggableLocationRow } from './draggable-location-row';
-import { EmptyState } from './empty-state';
 import { LocationRow } from './location-row';
 
 interface LocationsTableProps {
@@ -124,7 +124,17 @@ export function LocationsTable({
   }, []);
 
   if (locations.length === 0) {
-    return <EmptyState onAddLocation={onAddLocation} />;
+    return (
+      <EmptyState
+        variant="card"
+        icon={IconMapPin}
+        title="No locations yet"
+        body="Get started by adding your first dining location"
+        action={
+          onAddLocation && { label: 'Add First Location', onClick: onAddLocation, icon: IconPlus }
+        }
+      />
+    );
   }
 
   const handleDragEnd = () => {};

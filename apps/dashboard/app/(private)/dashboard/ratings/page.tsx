@@ -23,6 +23,7 @@ import {
   SWING_MIN_CHANGE,
   SWING_MIN_LAST_DAY,
 } from '@ut-dining/core';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import { LinkedDishes } from '@/components/dashboard/ratings/linked-dishes';
 import { MinRatingsForm } from '@/components/dashboard/ratings/min-ratings-form';
 import { RatingsTabs } from '@/components/dashboard/ratings/ratings-tabs';
@@ -34,9 +35,7 @@ export const dynamic = 'force-dynamic';
 
 const DishTable = ({ dishes, empty }: { dishes: RankedDish[]; empty: string }) =>
   dishes.length === 0 ? (
-    <Text fz="sm" c="dimmed">
-      {empty}
-    </Text>
+    <EmptyState title={empty} />
   ) : (
     <Table verticalSpacing={6} fz="sm">
       <TableThead>
