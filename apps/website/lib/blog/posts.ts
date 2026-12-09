@@ -1,5 +1,6 @@
 import { siteEnvironment } from '../environment';
 import { dietaryFilters } from './posts/dietary-filters';
+import { diningEvents } from './posts/dining-events';
 import { diningHalls } from './posts/dining-halls';
 import { favoriteAlerts } from './posts/favorite-alerts';
 import { mealPlan } from './posts/meal-plan';
@@ -13,6 +14,7 @@ import { yearInFood } from './posts/year-in-food';
 import type { Post } from './types';
 
 export const allPosts: Post[] = [
+  diningEvents,
   yearInFood,
   whatsNew21,
   protein,

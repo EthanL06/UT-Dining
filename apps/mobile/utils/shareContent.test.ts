@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dishShareContent, menuShareContent } from './shareContent';
+import { dishShareContent, eventShareContent, menuShareContent } from './shareContent';
 
 describe('dishShareContent', () => {
   it('builds the card, link and message', () => {
@@ -61,5 +61,40 @@ describe('menuShareContent', () => {
       more: 3,
       url: 'https://utdining.app/menu/kins-dining/2026-12-03/dinner/',
     });
+  });
+});
+
+describe('eventShareContent', () => {
+  it('links to the event on the website', () => {
+    expect(
+      eventShareContent({
+        key: 'late-night-breakfast-5:2026-12-08',
+        title: 'Late Night Breakfast',
+        day: 'Today',
+        times: '10:00 PM to 12:00 AM',
+        place: 'J2 Dining',
+      }),
+    ).toEqual({
+      kind: 'event',
+      url: 'https://utdining.app/events/#late-night-breakfast-5-2026-12-08',
+      message:
+        'Late Night Breakfast, today at J2 Dining https://utdining.app/events/#late-night-breakfast-5-2026-12-08',
+      title: 'Late Night Breakfast',
+      eyebrow: 'Today · 10:00 PM to 12:00 AM',
+      place: 'J2 Dining',
+    });
+  });
+
+  it('names the day when it is further out', () => {
+    const content = eventShareContent({
+      key: 'farm-stand:2026-12-11',
+      title: 'UT Farm Stand Market',
+      day: 'Friday, Dec 11',
+      times: '10:00 AM to 02:00 PM',
+      place: null,
+    });
+    expect(content.message).toBe(
+      'UT Farm Stand Market, on Friday, Dec 11 https://utdining.app/events/#farm-stand-2026-12-11',
+    );
   });
 });

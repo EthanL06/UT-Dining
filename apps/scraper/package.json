@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node --import ./src/load-env.ts src/index.ts",
     "places": "node --import ./src/load-env.ts src/places.ts",
+    "events": "node --import ./src/load-env.ts src/events.ts",
     "replay": "node --import ./src/load-env.ts src/index.ts --replay",
     "typecheck": "node ../../node_modules/tsgo/bin/tsc --noEmit",
     "test": "vitest run --no-isolate",

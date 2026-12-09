@@ -96,6 +96,20 @@ const navigationTheme = (isDarkMode: boolean) => {
   return { ...base, colors: { ...base.colors, background: getTheme(isDarkMode).background } };
 };
 
+const PUSHED_SCREEN_OPTIONS = {
+  headerShown: false,
+  fullScreenGestureEnabled: false,
+} as const;
+
+const sheetOptions = (isDarkMode: boolean) =>
+  ({
+    presentation: 'formSheet',
+    sheetGrabberVisible: true,
+    sheetAllowedDetents: 'fitToContents',
+    headerShown: false,
+    contentStyle: { backgroundColor: getTheme(isDarkMode).sheet },
+  }) as const;
+
 const AppContent = () => {
   const { success, error } = useMigrations(writerDb, migrations);
   const fonts = useAppFonts();
@@ -194,35 +208,13 @@ const AppContent = () => {
                       }}
                     />
 
-                    <Stack.Screen
-                      name="crowd"
-                      options={{
-                        presentation: 'formSheet',
-                        sheetGrabberVisible: true,
-                        sheetAllowedDetents: 'fitToContents',
-                        headerShown: false,
-                        contentStyle: { backgroundColor: getTheme(isDarkMode).sheet },
-                      }}
-                    />
+                    <Stack.Screen name="crowd" options={sheetOptions(isDarkMode)} />
 
-                    <Stack.Screen
-                      name="report"
-                      options={{
-                        presentation: 'formSheet',
-                        sheetGrabberVisible: true,
-                        sheetAllowedDetents: 'fitToContents',
-                        headerShown: false,
-                        contentStyle: { backgroundColor: getTheme(isDarkMode).sheet },
-                      }}
-                    />
+                    <Stack.Screen name="event" options={sheetOptions(isDarkMode)} />
 
-                    <Stack.Screen
-                      name="dish/[food]"
-                      options={{
-                        headerShown: false,
-                        fullScreenGestureEnabled: false,
-                      }}
-                    />
+                    <Stack.Screen name="report" options={sheetOptions(isDarkMode)} />
+
+                    <Stack.Screen name="dish/[food]" options={PUSHED_SCREEN_OPTIONS} />
 
                     <Stack.Screen name="shared" options={{ animation: 'fade' }} />
 
@@ -237,28 +229,12 @@ const AppContent = () => {
                       }}
                     />
 
-                    <Stack.Screen
-                      name="favorites"
-                      options={{
-                        headerShown: false,
-                        fullScreenGestureEnabled: false,
-                      }}
-                    />
+                    <Stack.Screen name="favorites" options={PUSHED_SCREEN_OPTIONS} />
 
-                    <Stack.Screen
-                      name="meal-plan"
-                      options={{
-                        headerShown: false,
-                        fullScreenGestureEnabled: false,
-                      }}
-                    />
-                    <Stack.Screen
-                      name="location/[location]"
-                      options={{
-                        headerShown: false,
-                        fullScreenGestureEnabled: false,
-                      }}
-                    />
+                    <Stack.Screen name="events" options={PUSHED_SCREEN_OPTIONS} />
+
+                    <Stack.Screen name="meal-plan" options={PUSHED_SCREEN_OPTIONS} />
+                    <Stack.Screen name="location/[location]" options={PUSHED_SCREEN_OPTIONS} />
                   </Stack>
                 </VersionCheckProvider>
               </SheetProvider>
