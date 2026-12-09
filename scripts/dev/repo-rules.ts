@@ -81,6 +81,27 @@ const checkWorkflows = () => {
     checkUses(file, lines(file));
 };
 
+const checkCiLogsCoverage = () => {
+  const file = '.github/workflows/ci-logs.yml';
+  if (!existsSync(file)) return;
+  const text = readFileSync(file, 'utf8');
+  const block = /workflows:\n((?:\s+- .+\n)+)/.exec(text)?.[1] ?? '';
+  const listed = new Set(
+    [...block.matchAll(/- ['"]?(.+?)['"]?\s*$/gm)].map((match) => match[1] ?? ''),
+  );
+  for (const workflow of listFiles('.github/workflows', (p) => /\.ya?ml$/.test(p))) {
+    if (workflow === file) continue;
+    const name = /^name:\s*['"]?(.+?)['"]?\s*$/m.exec(readFileSync(workflow, 'utf8'))?.[1];
+    if (name && !listed.has(name)) {
+      report(
+        file,
+        1,
+        `add '${name}' (${workflow}) to workflow_run.workflows so its failed logs are saved`,
+      );
+    }
+  }
+};
+
 const checkEdgeFunctionPins = () => {
   for (const file of listFiles('supabase/functions', (p) => /\.tsx?$/.test(p))) {
     lines(file).forEach((line, index) => {
@@ -181,6 +202,7 @@ const checkWebsitePaths = () => {
 };
 
 checkWorkflows();
+checkCiLogsCoverage();
 checkEdgeFunctionPins();
 checkAgentDocs();
 checkWebsitePaths();

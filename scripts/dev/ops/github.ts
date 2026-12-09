@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
+import { CI_LOGS_BRANCH, logTail } from './log-excerpt.ts';
 
 export const env = (name: string): string | undefined => process.env[name] || undefined;
 
@@ -232,21 +233,28 @@ export const checksFor = (sha: string): CheckSummary[] => {
   return [...fromRuns, ...fromStatuses];
 };
 
+export const readCiLog = (path: string): string | null => {
+  const run = spawnSync(
+    'gh',
+    [
+      'api',
+      '-H',
+      'Accept: application/vnd.github.raw',
+      `repos/${REPO}/contents/${path}?ref=${encodeURIComponent(CI_LOGS_BRANCH)}`,
+    ],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  );
+  return run.status === 0 ? run.stdout : null;
+};
+
 export const jobLogTail = (jobId: number, lines = 40): string => {
-  const text = (() => {
-    try {
-      return ghText(`actions/jobs/${jobId}/logs`);
-    } catch (error) {
-      return `(could not read the job log: ${error instanceof Error ? error.message : String(error)})`;
-    }
-  })();
-  const clean = text
-    .split('\n')
-    .map((line) => line.replace(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z ?/, '').trimEnd())
-    .filter((line) => line && !line.startsWith('##[group]') && !line.startsWith('##[endgroup]'));
-  const errorAt = clean.findIndex((line) => line.startsWith('##[error]'));
-  const end = errorAt >= 0 ? Math.min(clean.length, errorAt + 5) : clean.length;
-  return clean.slice(Math.max(0, end - lines), end).join('\n');
+  try {
+    return logTail(ghText(`actions/jobs/${jobId}/logs`), lines);
+  } catch (error) {
+    const saved = readCiLog(`jobs/${jobId}.txt`);
+    if (saved) return logTail(saved, lines);
+    return `(could not read the job log: ${error instanceof Error ? error.message : String(error)}; the CI logs workflow saves failed jobs to ${CI_LOGS_BRANCH} a minute after the run ends, so try make ci-logs)`;
+  }
 };
 
 const color = (code: string) => (text: string) =>
