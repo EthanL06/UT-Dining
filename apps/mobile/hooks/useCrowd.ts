@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CrowdNowRow, CurveRow } from '@ut-dining/core';
+import type { CurveRow } from '@ut-dining/core';
 import { useCallback } from 'react';
 import { fetchCrowdCurve, fetchCrowdNow } from '~/services/crowd/crowd';
-import type { Loaded } from '~/utils/crowdView';
+import type { CrowdSnapshot, Loaded } from '~/utils/crowdView';
 import { useFeatureEnabled } from './useFeatureSwitches';
 
 const CROWD_NOW_KEY = ['crowd', 'now'] as const;
@@ -22,7 +22,7 @@ export const useCrowdNow = () => {
     refetchInterval: 5 * 60_000,
     retry: 1,
   });
-  return { enabled, rows: toLoaded<readonly CrowdNowRow[]>(query) };
+  return { enabled, crowd: toLoaded<CrowdSnapshot>(query) };
 };
 
 export const useCrowdCurve = (locationId: string | null) => {
