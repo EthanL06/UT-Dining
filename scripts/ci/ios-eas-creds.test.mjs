@@ -10,7 +10,7 @@ import {
   graphqlRequest,
   incrementRemoteBuildNumber,
 } from './ios-eas-creds.mjs';
-import { mergeEntitlements } from './ios-entitlements.mjs';
+import { mergeEntitlements, parseProvisioningProfilePlistXml } from './ios-entitlements.mjs';
 
 const SCRIPT_PATH = fileURLToPath(new URL('./ios-eas-creds.mjs', import.meta.url));
 
@@ -324,5 +324,36 @@ describe('mergeEntitlements', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('parses provisioning profile XML containing date and data fields on macOS', (t) => {
+    if (process.platform !== 'darwin') {
+      t.skip('plutil is macOS-only');
+      return;
+    }
+    const sampleXml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CreationDate</key><date>2026-01-01T00:00:00Z</date>
+  <key>DeveloperCertificates</key><array><data>AQIDBA==</data></array>
+  <key>Name</key><string>*[expo] com.ethanl06.ut-dining.dev AdHoc</string>
+  <key>TeamIdentifier</key><array><string>WFS5SA7MSF</string></array>
+  <key>UUID</key><string>290776fe-a87d-460c-9196-5970c401a146</string>
+  <key>Entitlements</key><dict>
+    <key>application-identifier</key><string>WFS5SA7MSF.com.ethanl06.ut-dining.dev</string>
+    <key>com.apple.developer.team-identifier</key><string>WFS5SA7MSF</string>
+    <key>get-task-allow</key><false/>
+    <key>aps-environment</key><string>production</string>
+  </dict>
+</dict></plist>`;
+    const decoded = parseProvisioningProfilePlistXml(sampleXml);
+    assert.equal(decoded.uuid, '290776fe-a87d-460c-9196-5970c401a146');
+    assert.equal(decoded.teamId, 'WFS5SA7MSF');
+    assert.equal(decoded.name, '*[expo] com.ethanl06.ut-dining.dev AdHoc');
+    assert.equal(
+      decoded.entitlements['application-identifier'],
+      'WFS5SA7MSF.com.ethanl06.ut-dining.dev',
+    );
+    assert.equal(decoded.entitlements['get-task-allow'], false);
   });
 });

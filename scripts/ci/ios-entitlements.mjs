@@ -41,23 +41,34 @@ const writeJsonAsPlist = (obj, outPath) => {
   });
 };
 
+const extractPlistValue = (plistXml, keyPath, format = 'raw') => {
+  try {
+    return execFileSync('plutil', ['-extract', keyPath, format, '-o', '-', '--', '-'], {
+      input: plistXml,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    }).trim();
+  } catch {
+    return '';
+  }
+};
+
+export const parseProvisioningProfilePlistXml = (plistXml) => {
+  const entitlementsJson = extractPlistValue(plistXml, 'Entitlements', 'json');
+  return {
+    uuid: extractPlistValue(plistXml, 'UUID', 'raw'),
+    name: extractPlistValue(plistXml, 'Name', 'raw'),
+    teamId: extractPlistValue(plistXml, 'TeamIdentifier.0', 'raw'),
+    entitlements: entitlementsJson ? JSON.parse(entitlementsJson) : {},
+  };
+};
+
 export const decodeProvisioningProfile = (profilePath) => {
   const plistXml = execFileSync('security', ['cms', '-D', '-i', profilePath], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const jsonText = execFileSync('plutil', ['-convert', 'json', '-o', '-', '--', '-'], {
-    input: plistXml,
-    encoding: 'utf8',
-    stdio: ['pipe', 'pipe', 'pipe'],
-  });
-  const parsed = JSON.parse(jsonText);
-  return {
-    uuid: parsed.UUID ?? '',
-    name: parsed.Name ?? '',
-    teamId: Array.isArray(parsed.TeamIdentifier) ? (parsed.TeamIdentifier[0] ?? '') : '',
-    entitlements: parsed.Entitlements ?? {},
-  };
+  return parseProvisioningProfilePlistXml(plistXml);
 };
 
 export const mergeEntitlementsFiles = ({ target, profileJson, role, out }) => {
