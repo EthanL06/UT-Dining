@@ -19,6 +19,7 @@ import type { ReactNode } from 'react';
 import { FoodFlagIcon } from '@/components/ui/FoodFlagIcon';
 import { Segmented } from '@/components/ui/Segmented';
 import { ToggleChip } from '@/components/ui/ToggleChip';
+import { Button } from '../ui/Button';
 import { usePopover } from './usePopover';
 
 type Props = {
@@ -195,11 +196,11 @@ export function MenuToolbar(props: Props) {
         />
       )}
       <div ref={box} className="relative">
-        <button
-          type="button"
+        <Button
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="press bg-tile flex h-10 items-center gap-1.5 rounded-full px-3.5"
+          tone="tile"
+          size="bar"
         >
           <SlidersHorizontal size={16} aria-hidden />
           Filters
@@ -211,7 +212,7 @@ export function MenuToolbar(props: Props) {
               {count}
             </span>
           )}
-        </button>
+        </Button>
         {open && (
           <div className="bg-tile animate-pop-in absolute top-full left-0 z-30 mt-2 w-[min(360px,calc(100vw-48px))] origin-top-left rounded-3xl p-5 shadow-xl">
             <FilterPanel filters={filters} sort={sort} onFilters={onFilters} onSort={onSort} />
@@ -219,26 +220,28 @@ export function MenuToolbar(props: Props) {
         )}
       </div>
       {chips.map((chip) => (
-        <button
+        <Button
           key={chip.key}
-          type="button"
           onClick={chip.clear}
-          className="press bg-accent-soft text-accent-text animate-pop-in flex h-10 items-center gap-1 rounded-full px-3.5 font-semibold"
+          tone="soft"
+          size="bar"
+          className="animate-pop-in gap-x-1 font-semibold"
         >
           {chip.label}
           <X size={14} aria-label="Remove" />
-        </button>
+        </Button>
       ))}
       {sort.by !== 'menu' && (
-        <button
-          type="button"
+        <Button
           onClick={() => onSort(DEFAULT_MENU_SORT)}
-          className="press bg-tile text-accent-text animate-pop-in flex h-10 items-center gap-1.5 rounded-full px-3.5 font-semibold"
+          tone="tile"
+          size="bar"
+          className="text-accent-text animate-pop-in font-semibold"
         >
           <ArrowDownUp size={15} aria-hidden />
           {sortLabel}
           <X size={14} aria-label="Remove" />
-        </button>
+        </Button>
       )}
     </div>
   );

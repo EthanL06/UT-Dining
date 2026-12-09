@@ -28,9 +28,9 @@ import { ScrollView, View } from 'react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { AdminError, AdminLoading } from '~/components/admin/AdminStates';
 import { TrafficScrubChart } from '~/components/admin/TrafficScrubChart';
-import { ActionRow, COLORS, InfoRow } from '~/components/qa/shared';
+import { COLORS, InfoRow } from '~/components/qa/shared';
 import { Chip } from '~/components/ui/Chip';
-import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
+import { GroupedRow, GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { SegmentedControl } from '~/components/ui/SegmentedControl';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import { Text } from '~/components/ui/Text';
@@ -301,7 +301,7 @@ const TrafficScreen = () => {
           {view.kind === 'loading' ? <AdminLoading rows={3} /> : null}
           {view.kind === 'ready' && <Highlights report={view.report} />}
           <GroupedSection>
-            <ActionRow
+            <IconRow
               isFirst
               testID="admin-rush-hours"
               title="Rush Hours"

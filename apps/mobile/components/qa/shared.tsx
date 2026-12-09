@@ -1,13 +1,10 @@
 import { BRAND_COLORS } from '@ut-dining/core';
-import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { Alert, Share } from 'react-native';
-import { GroupedRow, IconSquare } from '~/components/ui/Grouped';
+import { GroupedRow } from '~/components/ui/Grouped';
 import { Text } from '~/components/ui/Text';
 import { useChangelogStore } from '~/store/useChangelogStore';
 import { haptics } from '~/utils/haptics';
-
-export const ROW_INSET = 58;
 
 export const COLORS = {
   orange: BRAND_COLORS.burntOrange,
@@ -61,40 +58,6 @@ export const confirm = (title: string, message: string, onConfirm: () => void) =
 export const share = (message: string) => {
   Share.share({ message }).catch(() => {});
 };
-
-export const ActionRow = ({
-  title,
-  subtitle,
-  Icon,
-  color,
-  isFirst,
-  detail,
-  onPress,
-  onLongPress,
-  testID,
-}: {
-  title: string;
-  subtitle?: string;
-  Icon: LucideIcon;
-  color: string;
-  isFirst?: boolean;
-  detail?: string;
-  onPress?: () => void;
-  onLongPress?: () => void;
-  testID?: string;
-}) => (
-  <GroupedRow
-    testID={testID}
-    isFirst={isFirst}
-    separatorInset={ROW_INSET}
-    leading={<IconSquare Icon={Icon} color={color} />}
-    title={title}
-    subtitle={subtitle}
-    detail={detail}
-    onPress={onPress}
-    onLongPress={onLongPress}
-  />
-);
 
 export const InfoRow = ({
   label,

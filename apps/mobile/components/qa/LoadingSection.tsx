@@ -1,9 +1,9 @@
 import { Loader } from 'lucide-react-native';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { Switch } from '~/components/ui/Switch';
 import { useQaSkeletonStore } from '~/store/useQaSkeletonStore';
 import { haptics } from '~/utils/haptics';
-import { COLORS, ROW_INSET } from './shared';
+import { COLORS } from './shared';
 
 export const LoadingSection = () => {
   const forceSkeletons = useQaSkeletonStore((state) => state.forceSkeletons);
@@ -14,10 +14,10 @@ export const LoadingSection = () => {
       header="Loading"
       footer="Keeps Home, menus, foods, places, Nearby and the Changelog on their loading skeletons. Turn it off to see your data again."
     >
-      <GroupedRow
+      <IconRow
         isFirst
-        separatorInset={ROW_INSET}
-        leading={<IconSquare Icon={Loader} color={COLORS.gray} />}
+        Icon={Loader}
+        color={COLORS.gray}
         title="Always Show Skeletons"
         trailing={
           <Switch
