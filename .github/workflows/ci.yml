@@ -86,7 +86,7 @@ jobs:
 
       - name: Script tests
         if: steps.scope.outputs.docs_only != 'true'
-        run: node --test 'scripts/ci/*.test.mjs' 'scripts/dev/ops/*.test.ts'
+        run: node --test 'scripts/ci/*.test.mjs' 'scripts/qa/*.test.mjs' 'scripts/dev/ops/*.test.ts'
 
       - name: No unused files, exports or dependencies
         if: steps.scope.outputs.docs_only != 'true'

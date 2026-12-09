@@ -3,36 +3,48 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/qa/ios-sim-app.sh [--out <dir>] [--shells <dir>] [--key] [--swap <app>]
+Usage: scripts/qa/ios-sim-app.sh [--out <dir>] [--shells <dir>] [--key] [--swap <app>] [--no-app-cache]
 
 Builds the release simulator app of com.ethanl06.ut-dining.dev (APP_VARIANT=development) into
 <out> (default .context/app), arm64 only.
 
-The native build is kept in <shells>/<native key>/ (default $IOS_SHELL_DIR, then
-.context/ios-shell). The native key hashes the Xcode version, the lockfile, the package.json
-files, app.config.js and the app icons, so JavaScript changes reuse the native build and a
-dependency or config change builds it again.
-When a native build with the same key exists, the script copies it and rebuilds only the
-JavaScript bundle, its assets and the Expo config files inside it (a couple of minutes instead
-of a full Xcode build). Metro's transform cache lives in <metro cache>/<hash of the EXPO_PUBLIC_*
-values> (default $METRO_CACHE_DIR, then .context/metro-cache), so a rebuild transforms only the
-files that changed. The full build links the precompiled Expo modules that ship in their npm
-packages (EXPO_USE_PRECOMPILED_MODULES=0 turns that off) and goes through ccache when USE_CCACHE=1.
+The native shell is kept in <shells>/<native key>/ (default $IOS_SHELL_DIR, then the shared
+repo .context/ios-shell across worktrees). The native key hashes the Xcode version, app.config.js,
+app icons, certs, patches and only the native iOS packages in apps/mobile's dependency closure,
+so JavaScript and non-mobile changes reuse the native shell.
 
-  --key          Print the native key and exit.
-  --swap <app>   Rebuild only the JavaScript of an existing release .app in place.
+When a native shell with the same key exists, the script clones it and runs a single Metro pass
+(scripts/qa/ios-bundle-swap.mjs) to produce main.jsbundle (Hermes bytecode), assets,
+EXUpdates.bundle/app.manifest and EXConstants.bundle/app.config. On local macOS runs, an
+app-level cache in .context/ios-app-cache skips even the bundle swap when nothing affecting the
+app changed.
+
+  --key           Print the native key and exit.
+  --swap <app>    Rebuild only the JavaScript of an existing simulator .app in place.
+  --no-app-cache  Skip the local built-app cache and always rebuild the JS bundle.
 
 EXPO_PUBLIC_* variables are read when the bundle is built, so set them the same way for every run.
 USAGE
 }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+COMMON_GIT="$(git -C "$ROOT" rev-parse --git-common-dir 2>/dev/null || true)"
+if [[ -n "$COMMON_GIT" ]]; then
+  COMMON_ROOT="$(cd "$ROOT" && cd "$COMMON_GIT/.." && pwd)"
+else
+  COMMON_ROOT="$ROOT"
+fi
 MOBILE="$ROOT/apps/mobile"
 OUT="$ROOT/.context/app"
-SHELLS="${IOS_SHELL_DIR:-$ROOT/.context/ios-shell}"
-METRO_CACHE="${METRO_CACHE_DIR:-$ROOT/.context/metro-cache}"
+SHELLS="${IOS_SHELL_DIR:-$COMMON_ROOT/.context/ios-shell}"
+METRO_CACHE="${METRO_CACHE_DIR:-$COMMON_ROOT/.context/metro-cache}"
+APP_CACHE="${IOS_APP_CACHE_DIR:-$COMMON_ROOT/.context/ios-app-cache}"
 MODE=build
 SWAP_APP=""
+USE_APP_CACHE=true
+if [[ "${CI:-}" == true || "${GITHUB_ACTIONS:-}" == true ]]; then
+  USE_APP_CACHE=false
+fi
 export APP_VARIANT="${APP_VARIANT:-development}"
 
 while [[ $# -gt 0 ]]; do
@@ -41,6 +53,7 @@ while [[ $# -gt 0 ]]; do
     --shells) SHELLS="$2"; shift 2 ;;
     --key) MODE=key; shift ;;
     --swap) MODE=swap; SWAP_APP="$2"; shift 2 ;;
+    --no-app-cache) USE_APP_CACHE=false; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "ios-sim-app: unknown option $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -49,16 +62,22 @@ done
 fail() { echo "ios-sim-app: $*" >&2; exit 1; }
 step() { echo "==> $*"; }
 
+copy_app() {
+  local src="$1" dst="$2"
+  rm -rf "$dst"
+  mkdir -p "$(dirname "$dst")"
+  cp -cR "$src" "$dst" 2>/dev/null || cp -R "$src" "$dst"
+}
+
 native_key() {
-  local inputs xcode
-  inputs="$(cd "$ROOT" && {
-    find apps/mobile/assets/icons -type f
-    ls pnpm-lock.yaml pnpm-workspace.yaml package.json apps/mobile/package.json apps/mobile/app.config.js
-    ls -d patches/* 2>/dev/null || true
-  } | LC_ALL=C sort | while read -r file; do shasum "$file"; done | shasum | cut -c1-16)"
-  xcode="$(xcodebuild -version 2>/dev/null | tr '\n' ' ' | shasum | cut -c1-8)"
-  [[ -n "$inputs" && -n "$xcode" ]] || fail "could not compute the native key."
-  echo "v3-$xcode-$inputs"
+  local key
+  key="$(cd "$ROOT" && node "$ROOT/scripts/qa/ios-cache-keys.mjs" native-key --profile sim-release)"
+  [[ -n "$key" ]] || fail "could not compute the native key."
+  echo "$key"
+}
+
+app_key() {
+  cd "$ROOT" && node "$ROOT/scripts/qa/ios-cache-keys.mjs" app-key
 }
 
 find_hermesc() {
@@ -70,80 +89,27 @@ find_hermesc() {
   (cd "$MOBILE" && node -p "require('path').join(require('path').dirname(require.resolve('hermes-compiler/package.json', {paths: [require('path').dirname(require.resolve('react-native/package.json'))]})), 'hermesc', 'osx-bin', 'hermesc')")
 }
 
-run_logged() {
-  local label="$1" log="$2" limit="$3" pid started elapsed
-  shift 3
-  started="$(date +%s)"
-  step "$label"
-  "$@" > "$log" 2>&1 &
-  pid=$!
-  while kill -0 "$pid" 2>/dev/null; do
-    elapsed=$(( $(date +%s) - started ))
-    if [[ "$elapsed" -ge "$limit" ]]; then
-      kill "$pid" 2>/dev/null || true
-      tail -50 "$log"
-      fail "$label took over $limit s and was stopped."
-    fi
-    sleep 2
-  done
-  wait "$pid" || { tail -50 "$log"; fail "$label failed."; }
-  echo "    done in $(( $(date +%s) - started )) s"
-}
-
 metro_cache_dir() {
   local values
   values="$(env | grep -E '^(EXPO_PUBLIC_[A-Z0-9_]*|APP_VARIANT|NODE_ENV)=' | LC_ALL=C sort | shasum | cut -c1-12)"
   echo "$METRO_CACHE/$values"
 }
 
-wait_all() {
-  local pid failed=0
-  for pid in "$@"; do
-    wait "$pid" || failed=1
-  done
-  [[ "$failed" -eq 0 ]] || fail "a step failed."
-}
-
 swap_bundle() {
-  local app hermesc tmp entry updates constants fingerprint pids=()
+  local app hermesc
   app="$(cd "$1" && pwd)"
   hermesc="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
-  [[ -f "$app/main.jsbundle" ]] || fail "$app has no main.jsbundle, so it is not a release build."
+  [[ -f "$app/Info.plist" ]] || fail "$app has no Info.plist."
   [[ -x "$hermesc" ]] || fail "no hermesc at $hermesc."
-  tmp="$(mktemp -d)"
-  cd "$MOBILE"
-  entry="$(node -e "require('expo/scripts/resolveAppEntry')" "$PWD" ios absolute)"
-  updates="$(dirname "$(node -p "require.resolve('expo-updates/package.json')")")"
-  constants="$(dirname "$(node -p "require.resolve('expo-constants/package.json')")")"
   EXPO_METRO_CACHE_OUTPUT_DIR="$(metro_cache_dir)"
   export EXPO_METRO_CACHE_OUTPUT_DIR
   mkdir -p "$EXPO_METRO_CACHE_OUTPUT_DIR"
-  if [[ -s "$app/EXUpdates.bundle/fingerprint" ]]; then
-    fingerprint="$(cat "$app/EXUpdates.bundle/fingerprint")"
-    export EXPO_UPDATES_FINGERPRINT_OVERRIDE="$fingerprint"
-  fi
-
-  rm -rf "$app/assets" "$app/main.jsbundle"
-  mkdir -p "$app/EXUpdates.bundle" "$app/EXConstants.bundle"
-  run_logged "Bundling the JavaScript (Metro cache $EXPO_METRO_CACHE_OUTPUT_DIR)" "$tmp/bundle.log" 600 \
-    npx expo export:embed --platform ios --dev false --minify false \
-    --entry-file "$entry" --bundle-output "$tmp/main.jsbundle" --assets-dest "$app"
-  run_logged "Compiling it with hermesc" "$tmp/hermesc.log" 300 \
-    "$hermesc" -emit-binary -max-diagnostic-width=80 -O -out "$app/main.jsbundle" "$tmp/main.jsbundle" &
-  pids+=("$!")
-  run_logged "Writing EXUpdates.bundle/app.manifest" "$tmp/updates.log" 600 \
-    node "$updates/utils/build/createUpdatesResources.js" ios "$PWD" "$app/EXUpdates.bundle" all "$entry" production &
-  pids+=("$!")
-  run_logged "Writing EXConstants.bundle/app.config" "$tmp/constants.log" 120 \
-    node "$constants/scripts/getAppConfig.js" "$PWD" "$app/EXConstants.bundle" ios false production &
-  pids+=("$!")
-  wait_all "${pids[@]}"
-  unset EXPO_METRO_CACHE_OUTPUT_DIR EXPO_UPDATES_FINGERPRINT_OVERRIDE
+  step "Bundling JavaScript, Hermes bytecode and metadata (Metro cache $EXPO_METRO_CACHE_OUTPUT_DIR)"
+  node "$ROOT/scripts/qa/ios-bundle-swap.mjs" "$MOBILE" "$app" "$hermesc" "${HERMESC_OPT:--Og}"
+  unset EXPO_METRO_CACHE_OUTPUT_DIR
   if [[ -d "$app/_CodeSignature" ]]; then
     codesign --force --sign - --timestamp=none "$app" >/dev/null
   fi
-  rm -rf "$tmp"
-  cd "$ROOT"
 }
 
 ccache_wrappers() {
@@ -169,15 +135,13 @@ build_native() {
     ccache -z >/dev/null
     step "Compiling C, C++ and Objective-C through ccache ($(ccache -k cache_dir))"
   fi
-  EXPO_METRO_CACHE_OUTPUT_DIR="$(metro_cache_dir)"
-  export EXPO_METRO_CACHE_OUTPUT_DIR
-  mkdir -p "$EXPO_METRO_CACHE_OUTPUT_DIR"
   cd "$MOBILE/ios"
   workspace="$(ls -d ./*.xcworkspace 2>/dev/null | head -1)"
   [[ -n "$workspace" ]] || fail "expo prebuild made no Xcode workspace, so pod install failed. See its output above."
   workspace="${workspace#./}"
   scheme="${workspace%.xcworkspace}"
-  step "Building $scheme for the simulator (arm64). Log: apps/mobile/ios/build.log"
+  step "Building native shell $scheme for the simulator (arm64). Log: apps/mobile/ios/build.log"
+  SKIP_BUNDLING=1 \
   xcodebuild \
     -workspace "$workspace" \
     -scheme "$scheme" \
@@ -190,6 +154,14 @@ build_native() {
     ONLY_ACTIVE_ARCH=YES \
     CODE_SIGNING_ALLOWED=NO \
     CLANG_ENABLE_EXPLICIT_MODULES=NO \
+    SWIFT_OPTIMIZATION_LEVEL=-Onone \
+    DEBUG_INFORMATION_FORMAT=dwarf \
+    GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
+    DWARF_DSYM_FILE_SHOULD_ACCOMPANY_PRODUCT=NO \
+    COMPILER_INDEX_STORE_ENABLE=NO \
+    ENABLE_TESTABILITY=NO \
+    STRIP_INSTALLED_PRODUCT=NO \
+    DEPLOYMENT_POSTPROCESSING=NO \
     ${cc_args[@]+"${cc_args[@]}"} \
     > build.log 2>&1 || {
       grep -nE "error:|Error:|@build-script-error|BUILD FAILED" -A8 build.log | head -150
@@ -197,16 +169,27 @@ build_native() {
     }
   sed -n '/Build Timing Summary/,$p' build.log | grep -E "seconds|BUILD" | sort -t'|' -k2 -rn | head -15 || true
   tail -3 build.log
-  unset EXPO_METRO_CACHE_OUTPUT_DIR
   if [[ ${#cc_args[@]} -gt 0 ]]; then
     ccache -s || true
   fi
   app="$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)"
   rm -rf "$shell"
   mkdir -p "$shell"
-  cp -R "$app" "$shell/"
+  copy_app "$app" "$shell/$(basename "$app")"
   cp "$(find_hermesc)" "$shell/hermesc"
   cd "$ROOT"
+}
+
+prune_app_cache() {
+  [[ -d "$APP_CACHE" ]] || return 0
+  local count=0 entry
+  while IFS= read -r entry; do
+    [[ -n "$entry" ]] || continue
+    count=$((count + 1))
+    if [[ "$count" -gt 3 ]]; then
+      rm -rf "$APP_CACHE/$entry"
+    fi
+  done < <(ls -1t "$APP_CACHE" 2>/dev/null || true)
 }
 
 [[ "$(uname)" == "Darwin" ]] || fail "needs macOS with Xcode."
@@ -223,13 +206,25 @@ case "$MODE" in
     ;;
 esac
 
+if [[ "$USE_APP_CACHE" == true ]]; then
+  AKEY="$(app_key)"
+  CACHED_APP="$(ls -d "$APP_CACHE/$AKEY"/*.app 2>/dev/null | head -1 || true)"
+  if [[ -n "$CACHED_APP" && -f "$CACHED_APP/main.jsbundle" ]]; then
+    step "Reusing cached simulator app $AKEY"
+    rm -rf "$OUT"
+    mkdir -p "$OUT"
+    OUT="$(cd "$OUT" && pwd)"
+    copy_app "$CACHED_APP" "$OUT/$(basename "$CACHED_APP")"
+    echo "App: $OUT/$(basename "$CACHED_APP")"
+    exit 0
+  fi
+fi
+
 KEY="$(native_key)"
 SHELL_DIR="$SHELLS/$KEY"
-FRESH=false
 if ! ls -d "$SHELL_DIR"/*.app >/dev/null 2>&1 || [[ ! -x "$SHELL_DIR/hermesc" ]]; then
   step "No native build for $KEY. Building one."
   build_native "$SHELL_DIR"
-  FRESH=true
 else
   step "Reusing the native build $KEY"
 fi
@@ -237,9 +232,14 @@ fi
 rm -rf "$OUT"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-cp -R "$SHELL_DIR"/*.app "$OUT/"
-APP="$(ls -d "$OUT"/*.app | head -1)"
-if [[ "$FRESH" == false ]]; then
-  swap_bundle "$APP" "$SHELL_DIR/hermesc"
+SHELL_APP="$(ls -d "$SHELL_DIR"/*.app | head -1)"
+copy_app "$SHELL_APP" "$OUT/$(basename "$SHELL_APP")"
+APP="$OUT/$(basename "$SHELL_APP")"
+swap_bundle "$APP" "$SHELL_DIR/hermesc"
+
+if [[ "$USE_APP_CACHE" == true && -n "${AKEY:-}" ]]; then
+  copy_app "$APP" "$APP_CACHE/$AKEY/$(basename "$APP")"
+  prune_app_cache
 fi
+
 echo "App: $APP"

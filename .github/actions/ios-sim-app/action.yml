@@ -20,12 +20,19 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Compute cache keys
+      id: keys
+      shell: bash
+      run: |
+        echo "app=ios-release-app-$(node scripts/qa/ios-cache-keys.mjs app-key)" >> "$GITHUB_OUTPUT"
+        echo "lock=$(node scripts/qa/ios-cache-keys.mjs lock-key)" >> "$GITHUB_OUTPUT"
+
     - name: Look up the built app
       id: app-cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/app
-        key: ios-release-app-${{ hashFiles('apps/mobile/**', '!apps/mobile/e2e/**', 'packages/core/**', 'packages/food-icons/**', 'patches/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'scripts/qa/ios-sim-app.sh') }}
+        key: ${{ steps.keys.outputs.app }}
         lookup-only: true
 
     - name: Look for this app built on another branch
@@ -72,11 +79,24 @@ runs:
       if: steps.plan.outputs.build == 'true'
       with:
         node-version-file: .node-version
-        cache: pnpm
+
+    - name: Resolve pnpm store path
+      id: pnpm-store
+      if: steps.plan.outputs.build == 'true'
+      shell: bash
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore pnpm store
+      if: steps.plan.outputs.build == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ${{ steps.pnpm-store.outputs.path }}
+        key: pnpm-mobile-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.lock }}
+        restore-keys: pnpm-mobile-${{ runner.os }}-${{ runner.arch }}-
 
     - if: steps.plan.outputs.build == 'true'
       shell: bash
-      run: pnpm install --frozen-lockfile
+      run: pnpm install --frozen-lockfile --prefer-offline --filter @ut-dining/mobile...
 
     - name: Compute the native key
       id: native
@@ -98,9 +118,10 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/metro-cache
-        key: ios-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
+        key: ios-metro-${{ steps.keys.outputs.lock }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
         restore-keys: |
-          ios-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
+          ios-metro-${{ steps.keys.outputs.lock }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
+          ios-metro-
 
     - name: Install ccache
       if: steps.plan.outputs.build == 'true' && steps.shell.outputs.cache-hit != 'true'
@@ -117,9 +138,9 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.ccache
-        key: ios-ccache-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+        key: ios-ccache-${{ steps.keys.outputs.lock }}-${{ github.sha }}
         restore-keys: |
-          ios-ccache-${{ hashFiles('pnpm-lock.yaml') }}-
+          ios-ccache-${{ steps.keys.outputs.lock }}-
           ios-ccache-
 
     - name: Restore CocoaPods
@@ -127,7 +148,7 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/Library/Caches/CocoaPods
-        key: ios-pods-${{ hashFiles('pnpm-lock.yaml') }}
+        key: ios-pods-${{ steps.keys.outputs.lock }}
         restore-keys: ios-pods-
 
     - name: Build the app
