@@ -241,7 +241,7 @@ export default function Home() {
             <Text variant="largeTitle" accessibilityRole="header" className="mx-5">
               {greeting(currentTime)}
             </Text>
-            <Text variant="subheadline" tone="secondary" className="mx-5 mb-4">
+            <Text variant="callout" tone="secondary" className="mx-5 mb-4">
               {MEAL_MESSAGE[timeOfDay(currentTime)]}
               {view.kind === 'ready' && freshnessNote && ` · ${freshnessNote}`}
             </Text>

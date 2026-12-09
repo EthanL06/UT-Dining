@@ -8,13 +8,17 @@ import {
   newIssues,
   otaRelease,
   parseCounts,
+  parseUsers,
+  parseVersions,
   postedCheckpoints,
   previousVersion,
   type Release,
   releaseKey,
   renderReport,
   runtimeUsers,
+  selfHostedRelease,
   storeRelease,
+  usersQuery,
   verdict,
 } from './health.ts';
 
@@ -27,6 +31,7 @@ const store: Release = {
 
 const ota: Release = {
   kind: 'ota',
+  source: 'eas',
   version: '2.1.1',
   group: 'group-abcdef12',
   updateId: 'update-ios-1',
@@ -246,5 +251,60 @@ describe('renderReport', () => {
       '- [TypeError: boom](https://us.posthog.com/project/193923/error_tracking/abc) (7)',
     );
     expect(text).toContain('- Run: https://run');
+  });
+});
+
+describe('self-hosted updates', () => {
+  const summary = {
+    channel: 'production',
+    runtimeVersion: '2.3.0',
+    platform: 'ios',
+    kind: 'update',
+    id: 'd4bb5a71-b679-49de-880b-02f9df4df6a4',
+    createdAt: '2026-12-20T05:18:51.297Z',
+    message: 'fix: menu crash\nmore detail',
+  };
+
+  it('reads the production channel summary as an OTA release', () => {
+    expect(selfHostedRelease(summary)).toEqual({
+      kind: 'ota',
+      source: 'self',
+      version: '2.3.0',
+      group: summary.id,
+      updateId: summary.id,
+      message: 'fix: menu crash',
+      releasedAt: summary.createdAt,
+    });
+  });
+
+  it('skips rollbacks, other platforms and missing channels', () => {
+    expect(selfHostedRelease({ ...summary, kind: 'rollback' })).toBeNull();
+    expect(selfHostedRelease({ ...summary, platform: 'android' })).toBeNull();
+    expect(selfHostedRelease(null)).toBeNull();
+  });
+
+  it('counts people per cohort from PostHog', () => {
+    const release = selfHostedRelease(summary);
+    if (!release) throw new Error('expected a release');
+    expect(usersQuery(release)).toContain(
+      "properties.update_id = 'd4bb5a71-b679-49de-880b-02f9df4df6a4'",
+    );
+    expect(usersQuery(store)).toContain("properties.$app_version in ('2.1.1', '2.1.0')");
+    expect(
+      parseUsers({
+        results: [
+          ['current', 120],
+          ['previous', '900'],
+        ],
+      }),
+    ).toEqual({ current: 120, previous: 900 });
+    expect(parseUsers({})).toEqual({ current: 0, previous: 0 });
+  });
+
+  it('keeps only real version numbers from PostHog', () => {
+    expect(parseVersions({ results: [['2.2.0'], ['2.3.0'], [null], ['dev']] })).toEqual([
+      '2.2.0',
+      '2.3.0',
+    ]);
   });
 });
