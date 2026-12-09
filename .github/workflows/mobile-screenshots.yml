@@ -6,6 +6,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - pnpm-lock.yaml
       - scripts/qa/**
@@ -16,6 +17,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - pnpm-lock.yaml
       - scripts/qa/**
@@ -39,12 +41,52 @@ concurrency:
 permissions: {}
 
 jobs:
-  mac-slot:
-    name: Wait for a Mac slot
+  changes:
+    name: Check for app changes
     if: >-
       github.event_name != 'pull_request' ||
       (contains(github.event.pull_request.labels.*.name, 'screenshots') &&
       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$EVENT" == workflow_dispatch || "$ACTION" == labeled ]]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DIFF_BASE="$BASE"
+          if [[ "$EVENT" == push ]]; then
+            DIFF_BASE="$BEFORE"
+          fi
+          if [[ -n "$DIFF_BASE" && ! "$DIFF_BASE" =~ ^0+$ ]]; then
+            AFFECTED="$(node scripts/qa/ios-cache-keys.mjs affected "$DIFF_BASE" --mode screenshots)"
+            if [[ "$AFFECTED" == false ]]; then
+              echo "No iOS app or screenshot files changed, so screenshots are skipped."
+              echo "app=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "app=true" >> "$GITHUB_OUTPUT"
+
+  mac-slot:
+    name: Wait for a Mac slot
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 100
     permissions:

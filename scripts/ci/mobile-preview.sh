@@ -62,7 +62,10 @@ cd "$ROOT/apps/mobile"
 export APP_VARIANT=preview
 export DEV_UPDATES=1
 
-config="$(npx expo config --json --type public)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+npx expo config --json --type public >"$work/config.json"
+config="$(cat "$work/config.json")"
 bundle="$(jq -r '.ios.bundleIdentifier' <<<"$config")"
 policy="$(jq -r '.runtimeVersion.policy // empty' <<<"$config")"
 [[ "$bundle" == "$DEV_BUNDLE" ]] || die "preview resolved to bundle $bundle, expected the dev bundle"
@@ -123,7 +126,7 @@ build_url="${build_id:+$ACCOUNT_URL/builds/$build_id}"
 build_url="${build_url:-$run_url}"
 
 update_message="${pr:+PR #$pr: }$(git log -1 --format=%s | cut -c1-80) ($sha)"
-published="$("$ROOT/apps/updates/scripts/publish.sh" "$channel" --message "$update_message")"
+published="$("$ROOT/apps/updates/scripts/publish.sh" "$channel" --message "$update_message" --config "$work/config.json" --runtime-version "$fingerprint")"
 runtime="$(jq -r '.runtimeVersion' <<<"$published")"
 [[ "$runtime" == "$fingerprint" ]] || die "update runtime $runtime does not match fingerprint $fingerprint"
 echo "Published update $(jq -r '.id' <<<"$published") ($(jq -r '.uploaded' <<<"$published") new files)"
