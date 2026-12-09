@@ -81,6 +81,21 @@ unpack() {
   esac
 }
 
+managed_gaps() {
+  awk '
+    /^COPY "(auth|storage)"\."[^"]+" \(.*\) FROM stdin;$/ {
+      split($2, part, "\"")
+      table = "\"" part[2] "\".\"" part[4] "\""
+      printf "create table if not exists %s ();\n", table
+      columns = $0
+      sub(/^[^(]*\(/, "", columns)
+      sub(/\) FROM stdin;$/, "", columns)
+      count = split(columns, column, ", ")
+      for (i = 1; i <= count; i++) printf "alter table %s add column if not exists %s text;\n", table, column[i]
+    }
+  ' "$1"
+}
+
 restored_counts() {
   local url="$1" manifest_file="$2" tables
   tables="$(jq -r '.tables | keys[]' "$manifest_file")"
@@ -136,8 +151,9 @@ verify() {
   ok "running on 127.0.0.1:${prefix}22"
 
   step "Restoring the backup from $(jq -r .created_at "$dir/manifest.json")"
+  managed_gaps "$dir/data.sql" >"$work/managed-gaps.sql"
   if psql "$url" -q --single-transaction -v ON_ERROR_STOP=1 \
-    -f "$dir/roles.sql" -f "$dir/schema.sql" \
+    -f "$dir/roles.sql" -f "$dir/schema.sql" -f "$work/managed-gaps.sql" \
     -c 'SET session_replication_role = replica' \
     -f "$dir/data.sql" >"$work/restore.log" 2>&1; then
     ok "roles, schema and data restored in one transaction"
