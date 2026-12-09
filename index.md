@@ -1,0 +1,12 @@
+iOS screenshots of c4e375f8a8f3ded4fb0491edc018880ef8ccaf28 (fixture data)
+
+| Screen | Light | Dark |
+|---|---|---|
+| crowd | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/crowd-light.png" width="220"> | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/crowd-dark.png" width="220"> |
+| favorites | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/favorites-light.png" width="220"> | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/favorites-dark.png" width="220"> |
+| food-details | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/food-details-light.png" width="220"> | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/food-details-dark.png" width="220"> |
+| home-lunch | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/home-lunch-light.png" width="220"> | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/home-lunch-dark.png" width="220"> |
+| j2-dining | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/j2-dining-light.png" width="220"> | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/j2-dining-dark.png" width="220"> |
+| map | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/map-light.png" width="220"> | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/map-dark.png" width="220"> |
+| meal-plan | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/meal-plan-light.png" width="220"> | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/meal-plan-dark.png" width="220"> |
+| settings | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/settings-light.png" width="220"> | <img src="https://raw.githubusercontent.com/EthanL06/UT-Dining/5b041a14ce32a2676aff4fc574a17f83fe4f21e7/settings-dark.png" width="220"> |
