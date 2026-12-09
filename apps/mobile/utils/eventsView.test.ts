@@ -1,6 +1,12 @@
 import type { DiningEventRow } from '@ut-dining/core';
 import { describe, expect, it } from 'vitest';
-import { eventSheetView, eventsPageView, homeEventsView } from './eventsView';
+import {
+  eventSheetView,
+  eventsPageView,
+  eventsTodayDetail,
+  hallEventsView,
+  homeEventsView,
+} from './eventsView';
 
 const row = (slug: string, starts: string, ends: string): DiningEventRow => ({
   slug,
@@ -92,5 +98,73 @@ describe('eventSheetView', () => {
       kind: 'missing',
     });
     expect(eventSheetView({ status: 'pending' }, 'e', NOW)).toEqual({ kind: 'loading' });
+  });
+});
+
+describe('eventsTodayDetail', () => {
+  it('counts the events still on today', () => {
+    expect(
+      eventsTodayDetail({
+        enabled: true,
+        events: { status: 'success', data: [TODAY_A, TODAY_B, TOMORROW, ENDED] },
+        now: NOW,
+      }),
+    ).toBe('2 today');
+  });
+
+  it('shows nothing with no events today, while loading or when switched off', () => {
+    expect(
+      eventsTodayDetail({
+        enabled: true,
+        events: { status: 'success', data: [TOMORROW] },
+        now: NOW,
+      }),
+    ).toBeUndefined();
+    expect(
+      eventsTodayDetail({ enabled: true, events: { status: 'pending' }, now: NOW }),
+    ).toBeUndefined();
+    expect(
+      eventsTodayDetail({
+        enabled: false,
+        events: { status: 'success', data: [TODAY_A] },
+        now: NOW,
+      }),
+    ).toBeUndefined();
+  });
+});
+
+describe('hallEventsView', () => {
+  const kins = { ...TODAY_B, slug: 'kins', location_ids: ['kins'] };
+
+  it('shows the picked day’s events at this hall only', () => {
+    const view = hallEventsView({
+      enabled: true,
+      events: { status: 'success', data: [TODAY_A, kins, TOMORROW, ENDED] },
+      locationId: 'j2',
+      date: '2026-12-08',
+      now: NOW,
+    });
+    expect(view.kind === 'ready' && view.items.map((item) => item.event.slug)).toEqual(['a']);
+  });
+
+  it('follows the week strip to another day', () => {
+    const view = hallEventsView({
+      enabled: true,
+      events: { status: 'success', data: [TODAY_A, TOMORROW] },
+      locationId: 'j2',
+      date: '2026-12-09',
+      now: NOW,
+    });
+    expect(view.kind === 'ready' && view.items.map((item) => item.event.slug)).toEqual(['d']);
+  });
+
+  it('is hidden when the hall has nothing that day or the place is unknown', () => {
+    const events = { status: 'success' as const, data: [TODAY_A] };
+    expect(
+      hallEventsView({ enabled: true, events, locationId: 'kins', date: '2026-12-08', now: NOW }),
+    ).toEqual({ kind: 'hidden' });
+    expect(
+      hallEventsView({ enabled: true, events, locationId: null, date: '2026-12-08', now: NOW }),
+    ).toEqual({ kind: 'hidden' });
   });
 });

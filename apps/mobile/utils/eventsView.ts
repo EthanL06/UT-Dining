@@ -2,6 +2,7 @@ import {
   type DiningEventRow,
   type EventDayGroup,
   type EventOccurrence,
+  eventsOnDate,
   groupEventsByDay,
   toCentralTime,
   upcomingEventOccurrences,
@@ -75,4 +76,41 @@ export const eventSheetView = (
     items.find((candidate) => candidate.key === key) ??
     items.find((candidate) => candidate.event.slug === slug && (!date || candidate.date >= date));
   return item ? { kind: 'ready', item } : { kind: 'missing' };
+};
+
+export const eventsTodayDetail = ({
+  enabled,
+  events,
+  now,
+}: {
+  enabled: boolean;
+  events: Loaded<readonly DiningEventRow[]>;
+  now: Date;
+}): string | undefined => {
+  if (!enabled || events.status !== 'success') return undefined;
+  const today = toCentralTime(now).date;
+  const count = upcomingEventOccurrences(events.data, now).filter(
+    (item) => item.date === today,
+  ).length;
+  return count > 0 ? `${count} today` : undefined;
+};
+
+export type HallEventsView = { kind: 'hidden' } | { kind: 'ready'; items: EventOccurrence[] };
+
+export const hallEventsView = ({
+  enabled,
+  events,
+  locationId,
+  date,
+  now,
+}: {
+  enabled: boolean;
+  events: Loaded<readonly DiningEventRow[]>;
+  locationId: string | null;
+  date: string;
+  now: Date;
+}): HallEventsView => {
+  if (!enabled || !locationId || events.status !== 'success') return { kind: 'hidden' };
+  const items = eventsOnDate(upcomingEventOccurrences(events.data, now), date, locationId);
+  return items.length === 0 ? { kind: 'hidden' } : { kind: 'ready', items };
 };

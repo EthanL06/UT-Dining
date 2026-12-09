@@ -1,6 +1,9 @@
 import { CalendarDays, CalendarPlus } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ButtonLink } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { GroupedList } from '@/components/ui/GroupedList';
 import type { EventCard, EventDay } from '@/lib/events';
 
 const EventPlaces = ({ card }: { card: EventCard }) => {
@@ -54,20 +57,14 @@ const EventItem = ({ card }: { card: EventCard }) => {
         )}
         <div className="mt-1.5 flex flex-wrap gap-2">
           {card.calendarUrl && (
-            <a
-              href={card.calendarUrl}
-              className="press bg-accent inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[15px] font-semibold text-white"
-            >
+            <ButtonLink href={card.calendarUrl} external size="bar" className="font-semibold">
               <CalendarPlus size={16} strokeWidth={2.25} aria-hidden />
               Add to Calendar
-            </a>
+            </ButtonLink>
           )}
-          <a
-            href={card.sourceUrl}
-            className="press bg-accent-soft text-accent-text inline-flex items-center rounded-full px-4 py-2 text-[15px] font-semibold"
-          >
+          <ButtonLink href={card.sourceUrl} external tone="soft" size="pill">
             More Details
-          </a>
+          </ButtonLink>
         </div>
       </div>
     </article>
@@ -77,17 +74,11 @@ const EventItem = ({ card }: { card: EventCard }) => {
 export function EventsList({ days }: { days: EventDay[] }) {
   if (days.length === 0) {
     return (
-      <div className="bg-tile flex flex-col items-center gap-2 rounded-[22px] px-6 py-12 text-center">
-        <CalendarDays
-          size={40}
-          fill="currentColor"
-          fillOpacity={0.3}
-          aria-hidden
-          className="text-muted"
-        />
-        <h2 className="text-[20px] font-semibold">No Events Coming Up</h2>
-        <p className="text-muted text-[16px]">UT usually posts events about a week ahead.</p>
-      </div>
+      <EmptyState
+        icon={<CalendarDays size={40} fill="currentColor" fillOpacity={0.3} aria-hidden />}
+        title="No Events Coming Up"
+        body="UT usually posts events about a week ahead."
+      />
     );
   }
   return (
@@ -104,11 +95,11 @@ export function EventsList({ days }: { days: EventDay[] }) {
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <h2 className="text-muted pt-1 text-[14px] font-semibold">{day.label}</h2>
-            <div className="bg-tile divide-line divide-y overflow-hidden rounded-[22px]">
+            <GroupedList>
               {day.cards.map((card) => (
                 <EventItem key={card.key} card={card} />
               ))}
-            </div>
+            </GroupedList>
           </div>
         </section>
       ))}

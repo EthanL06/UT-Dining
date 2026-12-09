@@ -25,7 +25,7 @@ export const diningEvents: Post = {
       },
       {
         title: "Tap All Events to see what's coming up.",
-        body: 'Events are grouped by day. Add one to your calendar in a tap.',
+        body: "It's in Settings under Quick Links too. Events are grouped by day, and a hall's page shows its own.",
       },
       {
         title: 'In Settings, under App Permissions, turn on Event Alerts.',

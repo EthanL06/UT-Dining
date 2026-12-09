@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
 import { EventRow } from '~/components/events/EventRow';
+import { EventsCard } from '~/components/events/EventsCard';
 import { GroupedRow } from '~/components/ui/Grouped';
 import { useDiningEvents } from '~/hooks/useDiningEvents';
 import { useNow } from '~/hooks/useNow';
@@ -15,11 +15,7 @@ export const HomeEvents = () => {
   const view = homeEventsView({ enabled, events, now });
   if (view.kind === 'hidden') return null;
   return (
-    <View
-      testID="home-events"
-      className="mx-4 mb-3 overflow-hidden"
-      style={{ backgroundColor: theme.card, borderRadius: 22, borderCurve: 'continuous' }}
-    >
+    <EventsCard testID="home-events" className="mx-4 mb-3">
       {view.items.map((item, index) => (
         <EventRow
           key={item.key}
@@ -41,6 +37,6 @@ export const HomeEvents = () => {
           router.push('/events');
         }}
       />
-    </View>
+    </EventsCard>
   );
 };
