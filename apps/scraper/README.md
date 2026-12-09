@@ -21,6 +21,7 @@ Node runs the TypeScript directly. Environment variables come from `.env` or `.e
 | `START_DATE`          | today   | First day to scrape as `YYYY-MM-DD`, for testing and backfill      |
 | `MENU_RETENTION_DAYS` | unset   | When uploading, delete menus older than this many days (minimum 7) |
 | `ONLY_LOCATION`       | unset   | Scrape one location by its app name (`Kins Dining`); the workflows' `location` input sets it |
+| `SAVE_RAW_PAGES`      | unset   | `true` also saves every FoodPro page the run read to `data/raw` (see Saved FoodPro pages) |
 
 Every run also writes the scraped data to `data/ut_menus_<timestamp>.json`.
 
@@ -61,6 +62,19 @@ Every run also checks that FoodPro still looks the way the parser expects and wr
 Pages that fail to load after retries are listed too.
 
 `scraper-dev.yml` runs nightly against the dev project and on every push to `staging`. When the check finds a problem it opens one issue labeled `scraper-health`, assigned to the repo owner, and comments on it on later failing nights. The first clean run closes it. Runs from other branches do not touch issues.
+
+## Saved FoodPro pages
+
+Production runs keep every FoodPro page they read, so a parser fix can be checked against past menus and a real page can become a test fixture. With `SAVE_RAW_PAGES=true` a run writes `data/raw/manifest.json` (dates, locations, and each URL with the SHA-256 of its page) and `data/raw/pages/<sha256>.html`, one file per distinct page. `scraper.yml` uploads every run from `main`, and `menu-refresh.yml` uploads the runs where UT changed today's menu, to the `ut-dining-backups` R2 bucket as `foodpro/YYYY/MM/DD/<HHMMSS>-<scrape|refresh>.tar.xz` (Central time). They use the backup token (`R2_BACKUP_ACCESS_KEY_ID`, `R2_BACKUP_SECRET_ACCESS_KEY`, `CLOUDFLARE_ACCOUNT_ID`); a missing secret only warns. A 15-day run is about 1,070 pages and 35 MB, and about 400 KB packed. The `foodpro/` prefix has no lifecycle rule, so it is kept.
+
+```sh
+make raw-pages ARGS="list 2026-12-09"                          # runs saved that Central day
+make raw-pages ARGS="replay foodpro/2026/12/09/011021-scrape.tar.xz"  # parse it again with today's code
+make raw-pages ARGS="get foodpro/2026/12/09/011021-scrape.tar.xz /tmp/run"
+pnpm --filter @ut-dining/scraper replay /tmp/run               # same as replay, from a folder (absolute path)
+```
+
+A replay serves every request from the saved pages (a nutrition label is found by its recipe number, whichever location linked it), writes `data/*.json` and the health report as a live run does, and never uploads, even with `ENABLE_SUPABASE=true`. Replaying a run with unchanged code gives the same JSON as the run itself.
 
 ## Output
 

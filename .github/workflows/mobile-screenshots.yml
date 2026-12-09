@@ -39,12 +39,32 @@ concurrency:
 permissions: {}
 
 jobs:
-  screenshots:
-    name: Take screenshots
+  mac-slot:
+    name: Wait for a Mac slot
     if: >-
       github.event_name != 'pull_request' ||
       (contains(github.event.pull_request.labels.*.name, 'screenshots') &&
       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: scripts/ci
+      - name: Leave Macs free for iOS builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          MAC_SLOTS: ${{ vars.SCREENSHOT_MAC_SLOTS || '3' }}
+        run: scripts/ci/mac-slot.sh
+
+  screenshots:
+    name: Take screenshots
+    needs: mac-slot
     runs-on: macos-26
     timeout-minutes: 120
     permissions:
