@@ -39,6 +39,7 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           ENABLE_SUPABASE: 'true'
           DAYS_TO_SCRAPE: '1'
+          SAVE_RAW_PAGES: ${{ github.ref == 'refs/heads/main' }}
           TZ: America/Chicago
         run: |
           set -o pipefail
@@ -51,6 +52,20 @@ jobs:
             echo "changed=true" >>"$GITHUB_OUTPUT"
           else
             echo "Today's menus are unchanged."
+          fi
+
+      - name: Save the FoodPro pages to R2
+        if: steps.scrape.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::FoodPro pages were not saved. Add the R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY and CLOUDFLARE_ACCOUNT_ID secrets."
+          elif [ -f apps/scraper/data/raw/manifest.json ]; then
+            scripts/dev/raw-pages.sh upload apps/scraper/data/raw refresh
           fi
 
       - name: Upload scraped JSON
