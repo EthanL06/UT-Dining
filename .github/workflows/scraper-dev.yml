@@ -154,6 +154,16 @@ jobs:
           TZ: America/Chicago
         run: pnpm --filter @ut-dining/scraper places
 
+      - name: Sync dining events
+        id: events
+        if: always() && steps.scrape.outcome != 'skipped' && !inputs.location
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_DEV_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_DEV_SERVICE_KEY }}
+          ENABLE_SUPABASE: 'true'
+          TZ: America/Chicago
+        run: pnpm --filter @ut-dining/scraper events
+
       - name: Report places health
         if: always() && steps.places.outcome != 'skipped' && (github.event_name == 'schedule' || github.ref == 'refs/heads/staging')
         env:

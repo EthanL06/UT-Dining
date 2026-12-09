@@ -8,6 +8,7 @@ import type { ShareContent } from '~/utils/shareContent';
 export type { ShareLook };
 
 const YEAR_PREVIEW_HEIGHT = 360;
+const EYEBROW_STYLE = { opacity: 0.85 };
 
 export const SHARE_LOOKS: Record<ShareLook, ShareLookColors & { label: string; swatch: string }> = {
   orange: {
@@ -27,17 +28,33 @@ export const SHARE_LOOKS: Record<ShareLook, ShareLookColors & { label: string; s
   },
 };
 
+const Heading = ({
+  eyebrow,
+  title,
+  color,
+  lines,
+}: {
+  eyebrow: string;
+  title: string;
+  color: string;
+  lines: number;
+}) => (
+  <>
+    <Text variant="subheadline" color={color} style={EYEBROW_STYLE}>
+      {eyebrow}
+    </Text>
+    <Text variant="largeTitle" color={color} numberOfLines={lines}>
+      {title}
+    </Text>
+  </>
+);
+
 const Body = ({ content, color, open }: { content: ShareContent; color: string; open: string }) => {
   switch (content.kind) {
     case 'dish':
       return (
         <>
-          <Text variant="subheadline" color={color} style={{ opacity: 0.85 }}>
-            {content.eyebrow}
-          </Text>
-          <Text variant="largeTitle" color={color} numberOfLines={3}>
-            {content.name}
-          </Text>
+          <Heading eyebrow={content.eyebrow} title={content.name} color={color} lines={3} />
           {content.facts.length > 0 && (
             <View className="flex-row gap-x-5">
               {content.facts.map((fact) => (
@@ -57,12 +74,7 @@ const Body = ({ content, color, open }: { content: ShareContent; color: string; 
     case 'menu':
       return (
         <>
-          <Text variant="subheadline" color={color} style={{ opacity: 0.85 }}>
-            {content.eyebrow}
-          </Text>
-          <Text variant="largeTitle" color={color} numberOfLines={2}>
-            {content.location}
-          </Text>
+          <Heading eyebrow={content.eyebrow} title={content.location} color={color} lines={2} />
           <View className="gap-y-1">
             {content.dishes.map((dish) => (
               <Text key={dish} variant="headline" color={color} numberOfLines={1}>
@@ -79,6 +91,17 @@ const Body = ({ content, color, open }: { content: ShareContent; color: string; 
       );
     case 'year':
       return null;
+    case 'event':
+      return (
+        <>
+          <Heading eyebrow={content.eyebrow} title={content.title} color={color} lines={3} />
+          {content.place && (
+            <Text variant="headline" color={color} numberOfLines={2}>
+              {content.place}
+            </Text>
+          )}
+        </>
+      );
     case 'place':
       return (
         <>
