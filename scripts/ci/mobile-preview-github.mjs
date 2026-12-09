@@ -6,8 +6,18 @@ import { selectMatchingBuild } from './eas-graphql.mjs';
 
 const execFileAsync = promisify(execFile);
 
-export const MARKER = '<!-- mobile-preview -->';
+const MARKER = '<!-- mobile-preview -->';
 const PROFILE = 'preview';
+
+const githubHeaders = (token) => ({
+  accept: 'application/vnd.github+json',
+  authorization: `Bearer ${token}`,
+  'x-github-api-version': '2022-11-28',
+  'user-agent': 'ut-dining-ci',
+  'content-type': 'application/json',
+});
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const ensureEasBinary = async ({ mobileDir, easVersion }) => {
   const check = async (bin) => {
@@ -43,8 +53,6 @@ export const listBuildsViaCli = async ({ mobileDir, easVersion, fingerprint }) =
       'build:list',
       '--platform',
       'ios',
-      '--build-profile',
-      PROFILE,
       '--fingerprint-hash',
       fingerprint,
       '--limit',
@@ -79,14 +87,71 @@ export const startBuildViaCli = async ({ mobileDir, easVersion, message }) => {
   return Array.isArray(parsed) ? (parsed[0] ?? null) : parsed;
 };
 
+export const findRunningGithubBuild = async ({ repo, token, fingerprint, fetcher = fetch }) => {
+  if (!repo || !token) return '';
+  try {
+    const res = await fetcher(
+      `https://api.github.com/repos/${repo}/actions/workflows/ios-build.yml/runs?per_page=30`,
+      { headers: githubHeaders(token) },
+    );
+    if (!res.ok) return '';
+    const data = await res.json();
+    const runs = Array.isArray(data?.workflow_runs) ? data.workflow_runs : [];
+    const match = runs.find(
+      (run) =>
+        run?.status !== 'completed' &&
+        typeof run?.display_title === 'string' &&
+        run.display_title.includes(fingerprint),
+    );
+    return typeof match?.html_url === 'string' ? match.html_url : '';
+  } catch {
+    return '';
+  }
+};
+
+export const dispatchGithubBuild = async ({
+  repo,
+  token,
+  ref,
+  fingerprint,
+  pr,
+  fetcher = fetch,
+}) => {
+  if (!repo || !token) return { started: false, runUrl: '' };
+  const res = await fetcher(
+    `https://api.github.com/repos/${repo}/actions/workflows/ios-build.yml/dispatches`,
+    {
+      method: 'POST',
+      headers: githubHeaders(token),
+      body: JSON.stringify({
+        ref: 'staging',
+        inputs: {
+          profile: PROFILE,
+          ref,
+          fingerprint,
+          pr: String(pr ?? ''),
+        },
+      }),
+    },
+  );
+  if (!res.ok) return { started: false, runUrl: '' };
+  await sleep(5000);
+  try {
+    const listRes = await fetcher(
+      `https://api.github.com/repos/${repo}/actions/workflows/ios-build.yml/runs?event=workflow_dispatch&per_page=5`,
+      { headers: githubHeaders(token) },
+    );
+    if (!listRes.ok) return { started: true, runUrl: '' };
+    const data = await listRes.json();
+    const url = data?.workflow_runs?.[0]?.html_url;
+    return { started: true, runUrl: typeof url === 'string' ? url : '' };
+  } catch {
+    return { started: true, runUrl: '' };
+  }
+};
+
 export const upsertPrComment = async ({ repo, pr, token, body, fetcher = fetch }) => {
-  const headers = {
-    accept: 'application/vnd.github+json',
-    authorization: `Bearer ${token}`,
-    'x-github-api-version': '2022-11-28',
-    'user-agent': 'ut-dining-ci',
-    'content-type': 'application/json',
-  };
+  const headers = githubHeaders(token);
   let existingId = null;
   for (let page = 1; page <= 10; page += 1) {
     const res = await fetcher(
@@ -124,6 +189,7 @@ export const formatPreviewComment = ({
   sha,
   channel,
   fingerprint,
+  builder,
   buildState,
   buildStatus,
   buildUrl,
@@ -139,11 +205,17 @@ export const formatPreviewComment = ({
           : `A dev build for this native code is already running ([build page](${buildUrl})). Install it once it finishes.`;
       break;
     case 'started':
-      buildLine = `Native code changed, so a new dev build started ([build page](${buildUrl})). It takes about 6 minutes, longer if another build is queued. Open that page on your iPhone to install it, then the OTA update below applies.`;
+      buildLine =
+        builder === 'github'
+          ? `Native code changed, so a new dev build started on GitHub ([run](${buildUrl})). It takes about 45 minutes and doesn't use an EAS build. This PR gets a comment with the install link when it's ready; then the OTA update below applies.`
+          : `Native code changed, so a new dev build started ([build page](${buildUrl})). It takes about 6 minutes, longer if another build is queued. Open that page on your iPhone to install it, then the OTA update below applies.`;
+      break;
+    case 'running':
+      buildLine = `A dev build for this native code is already running on GitHub ([run](${buildUrl})). Install it from the link it posts when it finishes.`;
       break;
     case 'failed':
       buildLine =
-        "Native code changed, but a new dev build could not start (often the EAS free plan's monthly iOS builds are used up). The update below needs a dev build made from this commit; see the run log.";
+        'Native code changed, but a new dev build could not start. The update below needs a dev build made from this commit; see the run log.';
       break;
     case 'skipped':
       buildLine =

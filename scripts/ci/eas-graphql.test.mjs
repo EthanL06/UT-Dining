@@ -8,21 +8,52 @@ const jsonResponse = (body, status = 200) => ({
   json: async () => body,
 });
 
-test('selectMatchingBuild prefers FINISHED over in-flight builds and ignores errored builds', () => {
+test('selectMatchingBuild prefers FINISHED internal dev builds and ignores store/errored builds', () => {
   const result = selectMatchingBuild([
-    { id: 'err-1', status: 'ERRORED' },
-    { id: 'prog-1', status: 'IN_PROGRESS' },
-    { id: 'fin-1', status: 'FINISHED' },
+    {
+      id: 'store-1',
+      status: 'FINISHED',
+      distribution: 'STORE',
+      appIdentifier: 'com.ethanl06.ut-dining',
+    },
+    {
+      id: 'err-1',
+      status: 'ERRORED',
+      distribution: 'INTERNAL',
+      appIdentifier: 'com.ethanl06.ut-dining.dev',
+    },
+    {
+      id: 'prog-1',
+      status: 'IN_PROGRESS',
+      distribution: 'INTERNAL',
+      appIdentifier: 'com.ethanl06.ut-dining.dev',
+    },
+    {
+      id: 'fin-1',
+      status: 'FINISHED',
+      distribution: 'INTERNAL',
+      appIdentifier: null,
+    },
   ]);
-  assert.deepEqual(result, { id: 'fin-1', status: 'FINISHED' });
+  assert.deepEqual(result, {
+    id: 'fin-1',
+    status: 'FINISHED',
+    distribution: 'INTERNAL',
+    appIdentifier: null,
+  });
 
   const inFlight = selectMatchingBuild([
-    { id: 'err-1', status: 'ERRORED' },
-    { id: 'q-1', status: 'IN_QUEUE' },
+    { id: 'err-1', status: 'ERRORED', distribution: 'INTERNAL', appIdentifier: null },
+    { id: 'q-1', status: 'IN_QUEUE', distribution: 'INTERNAL', appIdentifier: null },
   ]);
-  assert.deepEqual(inFlight, { id: 'q-1', status: 'IN_QUEUE' });
+  assert.equal(inFlight?.id, 'q-1');
 
-  assert.equal(selectMatchingBuild([{ id: 'c-1', status: 'CANCELED' }]), null);
+  assert.equal(
+    selectMatchingBuild([
+      { id: 'c-1', status: 'CANCELED', distribution: 'INTERNAL', appIdentifier: null },
+    ]),
+    null,
+  );
 });
 
 test('fetchPreviewEnv extracts non-empty env vars and passes Bearer token', async () => {
@@ -87,7 +118,7 @@ test('fetchPreviewEnv returns ok=false on HTTP, GraphQL, or network errors for s
   assert.equal(netErr.ok, false);
 });
 
-test('findPreviewBuild filters iOS preview builds by fingerprint and returns best match', async () => {
+test('findPreviewBuild filters iOS builds by fingerprint and matches both EAS and GitHub-uploaded internal builds', async () => {
   let seenVars = null;
   const res = await findPreviewBuild({
     token: 'tok',
@@ -101,8 +132,13 @@ test('findPreviewBuild filters iOS preview builds by fingerprint and returns bes
             byId: {
               id: 'proj-1',
               builds: [
-                { id: 'b-1', status: 'IN_PROGRESS' },
-                { id: 'b-2', status: 'FINISHED' },
+                { id: 'b-1', status: 'IN_PROGRESS', distribution: 'INTERNAL', appIdentifier: null },
+                {
+                  id: 'b-2',
+                  status: 'FINISHED',
+                  distribution: 'INTERNAL',
+                  appIdentifier: 'com.ethanl06.ut-dining.dev',
+                },
               ],
             },
           },
@@ -113,7 +149,8 @@ test('findPreviewBuild filters iOS preview builds by fingerprint and returns bes
   assert.deepEqual(seenVars, {
     appId: 'proj-1',
     limit: 20,
-    filter: { platform: 'IOS', buildProfile: 'preview', fingerprintHash: 'fp-abc' },
+    filter: { platform: 'IOS', fingerprintHash: 'fp-abc' },
   });
-  assert.deepEqual(res, { ok: true, build: { id: 'b-2', status: 'FINISHED' } });
+  assert.equal(res.ok, true);
+  assert.equal(res.build?.id, 'b-2');
 });

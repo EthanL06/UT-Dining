@@ -1,5 +1,6 @@
 const EXPO_GRAPHQL_URL = 'https://api.expo.dev/graphql';
 const DEFAULT_TIMEOUT_MS = 10_000;
+const DEV_BUNDLE = 'com.ethanl06.ut-dining.dev';
 const ACTIVE_BUILD_STATUSES = new Set(['FINISHED', 'IN_PROGRESS', 'IN_QUEUE', 'NEW']);
 
 const ENV_VARS_QUERY = `
@@ -24,6 +25,8 @@ const BUILDS_QUERY = `
         builds(offset: 0, limit: $limit, filter: $filter) {
           id
           status
+          distribution
+          appIdentifier
         }
       }
     }
@@ -60,10 +63,15 @@ const postGraphql = async ({
   return { ok: true, data: payload.data };
 };
 
-export const selectMatchingBuild = (builds) => {
+export const selectMatchingBuild = (builds, bundle = DEV_BUNDLE) => {
   if (!Array.isArray(builds)) return null;
   const active = builds.filter(
-    (item) => item && typeof item.id === 'string' && ACTIVE_BUILD_STATUSES.has(item.status),
+    (item) =>
+      item &&
+      typeof item.id === 'string' &&
+      item.distribution === 'INTERNAL' &&
+      (item.appIdentifier ?? bundle) === bundle &&
+      ACTIVE_BUILD_STATUSES.has(item.status),
   );
   const finished = active.find((item) => item.status === 'FINISHED');
   return finished ?? active[0] ?? null;
@@ -116,7 +124,7 @@ export const findPreviewBuild = async ({
   token,
   projectId,
   fingerprint,
-  profile = 'preview',
+  bundle = DEV_BUNDLE,
   limit = 20,
   fetcher = fetch,
   timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -133,7 +141,6 @@ export const findPreviewBuild = async ({
         limit,
         filter: {
           platform: 'IOS',
-          buildProfile: profile,
           fingerprintHash: fingerprint,
         },
       },
@@ -145,7 +152,7 @@ export const findPreviewBuild = async ({
     if (!Array.isArray(builds)) {
       return { ok: false, error: 'Expo GraphQL returned no builds list' };
     }
-    return { ok: true, build: selectMatchingBuild(builds) };
+    return { ok: true, build: selectMatchingBuild(builds, bundle) };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }

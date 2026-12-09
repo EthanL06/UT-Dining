@@ -15,6 +15,8 @@ import {
 import { isSafeSegment } from '../../apps/updates/src/protocol.ts';
 import { fetchPreviewEnv, findPreviewBuild } from './eas-graphql.mjs';
 import {
+  dispatchGithubBuild,
+  findRunningGithubBuild,
   formatPreviewComment,
   listBuildsViaCli,
   startBuildViaCli,
@@ -27,7 +29,6 @@ const execFileAsync = promisify(execFile);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MOBILE_DIR = path.join(ROOT, 'apps/mobile');
 const ACCOUNT_URL = 'https://expo.dev/accounts/ethanl06/projects/ut-dining';
-const PROFILE = 'preview';
 const ENVIRONMENT = 'preview';
 const DEV_REFRESH_DAYS = 20;
 const UPLOAD_CONCURRENCY = 4;
@@ -121,6 +122,9 @@ const main = async () => {
   const privateKeyPem = resolvePrivateKey();
   const updatesBaseUrl = readEnv('OTA_URL') || UPDATES_URLS.dev;
   const easVersion = readEnv('EAS_CLI_VERSION', '27.11.0');
+  const builder = readEnv('IOS_BUILDER', 'github');
+  const ghToken = readEnv('GH_TOKEN');
+  const repo = readEnv('GITHUB_REPOSITORY');
 
   const tooling = loadMobileTooling();
   if (!tooling.ok) fallbackToCli(tooling.reason);
@@ -191,7 +195,6 @@ const main = async () => {
       token: expoToken,
       projectId,
       fingerprint,
-      profile: PROFILE,
     });
 
     const tMetro0 = performance.now();
@@ -295,12 +298,35 @@ const main = async () => {
   }
 
   let buildState = 'existing';
+  let runUrl = '';
   const buildsMode = readEnv('MOBILE_PREVIEW_BUILDS', '1');
   if (!build) {
     if (buildsMode === '0') {
       buildState = 'skipped';
     } else if (mode === 'pr' && buildsMode !== 'force' && isStagingMerge()) {
       buildState = 'deferred';
+    } else if (builder === 'github') {
+      runUrl = await findRunningGithubBuild({ repo, token: ghToken, fingerprint });
+      if (runUrl) {
+        buildState = 'running';
+      } else {
+        const dispatched = await dispatchGithubBuild({
+          repo,
+          token: ghToken,
+          ref: fullCommit,
+          fingerprint,
+          pr,
+        });
+        if (dispatched.started) {
+          buildState = 'started';
+          runUrl = dispatched.runUrl;
+        } else {
+          buildState = 'failed';
+          process.stdout.write(
+            '::warning::Could not start a dev build on GitHub (see the workflow dispatch output above). The update still publishes.\n',
+          );
+        }
+      }
     } else {
       const message = `${pr ? `PR #${pr} ` : ''}${sha} ${channel}`;
       try {
@@ -328,14 +354,12 @@ const main = async () => {
 
   const buildId = build?.id ?? '';
   const buildStatus = build?.status ?? '';
-  const buildUrl = buildId ? `${ACCOUNT_URL}/builds/${buildId}` : '';
+  const buildUrl = buildId ? `${ACCOUNT_URL}/builds/${buildId}` : runUrl;
   const updateUrl = `${updatesBaseUrl.replace(/\/+$/, '')}/channels/${channel}`;
   process.stdout.write(`Published update ${manifestId} (${uploadedCount} new files)\n`);
 
   const supabaseUrl = readEnv('SUPABASE_DEV_URL');
   const supabaseKey = readEnv('SUPABASE_DEV_SERVICE_KEY');
-  const ghToken = readEnv('GH_TOKEN');
-  const repo = readEnv('GITHUB_REPOSITORY');
   const bucket = readEnv('PREVIEW_INDEX_BUCKET', 'qa-previews');
   const hasPreviewIndex = mode === 'pr' && Boolean(supabaseUrl && supabaseKey);
   const qrUrl = hasPreviewIndex
@@ -348,6 +372,7 @@ const main = async () => {
     sha,
     channel,
     fingerprint,
+    builder,
     buildState,
     buildStatus,
     buildUrl,
