@@ -20,6 +20,8 @@ interface SettingsState {
   setFavoriteAlertsEnabled: (isEnabled: boolean) => void;
   isMealRemindersEnabled: boolean;
   setMealRemindersEnabled: (isEnabled: boolean) => void;
+  isEventAlertsEnabled: boolean;
+  setEventAlertsEnabled: (isEnabled: boolean) => void;
   homeSort: HomeSort;
   setHomeSort: (sort: HomeSort) => void;
 }
@@ -61,6 +63,10 @@ export const useSettingsStore = create<SettingsState>()(
       isMealRemindersEnabled: true,
       setMealRemindersEnabled: (isMealRemindersEnabled) => {
         set({ isMealRemindersEnabled });
+      },
+      isEventAlertsEnabled: false,
+      setEventAlertsEnabled: (isEventAlertsEnabled) => {
+        set({ isEventAlertsEnabled });
       },
       homeSort: 'default',
       setHomeSort: (homeSort) => {

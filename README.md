@@ -54,6 +54,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **What's being served**: While a meal is on, a bar above the tabs shows what's being served and where, one tap from the menu.
 - **Search**: Find any food on today's menus in a second.
 - **Two weeks ahead**: Scroll a hall's dates to see menus about two weeks out, or look back at past days.
+- **Dining events**: Late Night Breakfast, farm stands, tastings and other food events from UT's calendar. Today's events show on Home and on each hall's page, the Events page (from Home or Settings) lists what's coming up, and Event Alerts give you a heads-up 30 minutes before one starts. They're on [utdining.app/events](https://utdining.app/events/) too.
 - **How Busy**: Open now places show how busy they are, on Home and next to a menu's hours. Tap it for Popular Times by hour and day, and tell others how busy it is and how long the line is with one tap.
 - **Nearby Menus**: Turn it on and we'll show you the menu when you walk into a dining hall that's open. It won't ping you again for a hall you just left, and your location never leaves your phone.
 
@@ -76,14 +77,14 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Liquid Glass**: The tab bar, map controls and buttons use the iOS 26 Liquid Glass look, with native large titles and smooth zoom transitions into places and dishes.
 - **Widgets and Live Activities**: Home and Lock Screen widgets for what's open, the current meal and your favorites, and a closing-time countdown on the Lock Screen and in the Dynamic Island.
 - **Quick actions**: Press and hold the app icon to jump to Favorites, the Map or the halls you favorite most.
-- **Share**: Send a dish, menu or place as a card or a link that opens in the app.
+- **Share**: Send a dish, menu, place or event as a card or a link that opens in the app or on the website.
 - **Year in Food**: Each December, a story of the year at the dining halls in big numbers, from the busiest hour of the week to dishes served only once, with a card for your own favorites and meal plan. Share any card to Instagram or TikTok as a story image. Turn on sound, or press a volume button, for a different progressive house track on every card.
 - **Report wrong info**: Tell us when hours, a menu or a dish look wrong.
 - **Works offline**: Menus you've already loaded open instantly, even with no signal, and stay put if a refresh fails.
 - **Service status**: If menus are late or something is down, Home tells you, and you can check [status.utdining.app](https://status.utdining.app) anytime.
 - **What's New**: See what changed after each update, or anytime from Settings.
 - **Make it yours**: Dark Mode, Colorblind Mode and the names students actually use for each place (Colloquial Names).
-- **Notifications**: News, dining alerts, Favorite Alerts and Meal Reminders, in one inbox in the app.
+- **Notifications**: News, dining alerts, Favorite Alerts, Meal Reminders and Event Alerts, in one inbox in the app.
 
 ## Tech Stack
 
