@@ -1,37 +1,19 @@
-import { useEffect } from 'react';
 import { View } from 'react-native';
-import Reanimated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
 import { RowSeparator } from '~/components/ui/Separator';
+import { SkeletonPulse } from '~/components/ui/Skeleton';
 import { useTheme } from '~/utils/theme';
 
 const TITLE_WIDTHS = ['62%', '48%', '70%', '54%', '40%'] as const;
 
 export const SkeletonRows = ({ count = 5, testID }: { count?: number; testID?: string }) => {
   const theme = useTheme();
-  const reduceMotion = useReducedMotion();
-  const opacity = useSharedValue(1);
-
-  useEffect(() => {
-    if (!reduceMotion) opacity.value = withRepeat(withTiming(0.45, { duration: 750 }), -1, true);
-  }, [opacity, reduceMotion]);
-
-  const pulse = useAnimatedStyle(() => ({ opacity: opacity.value }));
-
   return (
     <View
       testID={testID}
-      accessible
-      accessibilityLabel="Loading places"
       className="mx-3 overflow-hidden"
       style={{ backgroundColor: theme.card, borderRadius: 22, borderCurve: 'continuous' }}
     >
-      <Reanimated.View style={pulse}>
+      <SkeletonPulse label="Loading places">
         {TITLE_WIDTHS.slice(0, count).map((width, index) => (
           <View key={width} className="min-h-[58px] flex-row items-center gap-x-3 px-4 py-2.5">
             {index > 0 && <RowSeparator inset={64} />}
@@ -42,7 +24,7 @@ export const SkeletonRows = ({ count = 5, testID }: { count?: number; testID?: s
             </View>
           </View>
         ))}
-      </Reanimated.View>
+      </SkeletonPulse>
     </View>
   );
 };
