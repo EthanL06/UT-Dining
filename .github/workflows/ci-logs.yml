@@ -10,6 +10,7 @@ on:
       - 'Database'
       - 'Dependency audit'
       - 'Deploy edge functions'
+      - 'iOS build'
       - 'Keep dev Supabase awake'
       - 'Label PR'
       - 'Load test (dev)'

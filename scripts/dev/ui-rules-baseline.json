@@ -82,6 +82,9 @@
   "apps/mobile/app/(tabs)/settings/qa.tsx": {
     "spacing-literal": 2
   },
+  "apps/mobile/app/_layout.tsx": {
+    "hand-rolled-loading": 1
+  },
   "apps/mobile/app/changelog.tsx": {
     "spacing-literal": 3
   },
@@ -102,6 +105,9 @@
   "apps/mobile/app/meal-plan.tsx": {
     "spacing-literal": 1,
     "static-inline-style": 1
+  },
+  "apps/mobile/app/preview/[pr].tsx": {
+    "hand-rolled-loading": 1
   },
   "apps/mobile/app/shared.tsx": {
     "spacing-literal": 2,
@@ -157,6 +163,7 @@
   },
   "apps/mobile/components/home/RefreshDrop.tsx": {
     "color-literal": 2,
+    "hand-rolled-loading": 1,
     "spacing-literal": 1
   },
   "apps/mobile/components/map/MapPins.tsx": {
@@ -209,7 +216,7 @@
     "color-literal": 2
   },
   "apps/mobile/components/share/ShareCard.tsx": {
-    "static-inline-style": 5
+    "static-inline-style": 3
   },
   "apps/mobile/components/sheets/FiltersSheet.tsx": {
     "color-literal": 3,
