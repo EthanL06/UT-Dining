@@ -1,4 +1,5 @@
-import { CalendarClock, Heart, type LucideIcon } from 'lucide-react-native';
+import { BRAND_COLORS } from '@ut-dining/core';
+import { CalendarClock, CalendarDays, Heart, type LucideIcon } from 'lucide-react-native';
 import { GroupedRow, IconSquare } from '~/components/ui/Grouped';
 import { Switch } from '~/components/ui/Switch';
 import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
@@ -54,8 +55,11 @@ export const PersonalAlertRows = ({ separatorInset }: { separatorInset: number }
     setFavoriteAlertsEnabled,
     isMealRemindersEnabled,
     setMealRemindersEnabled,
+    isEventAlertsEnabled,
+    setEventAlertsEnabled,
   } = useSettingsStore();
   const favoriteAlertsOn = useFeatureEnabled('favorite_alerts');
+  const eventsOn = useFeatureEnabled('dining_events');
   const turn = (set: (value: boolean) => void) => (value: boolean) => {
     set(value);
     if (value && notifications.state === 'undetermined') void notifications.request();
@@ -87,6 +91,18 @@ export const PersonalAlertRows = ({ separatorInset }: { separatorInset: number }
         onChange={turn(setMealRemindersEnabled)}
         separatorInset={separatorInset}
       />
+      {eventsOn && (
+        <AlertRow
+          testID="event-alerts"
+          title="Event Alerts"
+          subtitle={blocked ? NEEDS_NOTIFICATIONS : 'A heads-up 30 minutes before a dining event'}
+          Icon={CalendarDays}
+          color={BRAND_COLORS.burntOrange}
+          value={isEventAlertsEnabled}
+          onChange={turn(setEventAlertsEnabled)}
+          separatorInset={separatorInset}
+        />
+      )}
     </>
   );
 };

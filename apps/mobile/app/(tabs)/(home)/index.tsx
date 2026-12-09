@@ -14,6 +14,7 @@ import Reanimated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { FilterType } from '~/components/FilterBar';
 import { HomeChips } from '~/components/home/HomeChips';
+import { HomeEvents } from '~/components/home/HomeEvents';
 import { HomeSkeleton } from '~/components/home/HomeSkeleton';
 import { NearestPrompt } from '~/components/home/NearestPrompt';
 import { PlaceRows } from '~/components/home/PlaceRows';
@@ -285,6 +286,10 @@ export default function Home() {
                   icon={<MealPlanIcon size={20} color={theme.tint} filled />}
                 />
               </View>
+            </SectionBoundary>
+
+            <SectionBoundary name="home-events">
+              <HomeEvents />
             </SectionBoundary>
 
             {showYearEntry(yearInFood) && (

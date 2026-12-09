@@ -397,6 +397,55 @@ export type Database = {
         };
         Relationships: [];
       };
+      dining_events: {
+        Row: {
+          all_day: boolean;
+          calendar_url: string | null;
+          description: string | null;
+          ends_at: string;
+          image_alt: string | null;
+          image_url: string | null;
+          location_ids: string[];
+          location_text: string | null;
+          slug: string;
+          source_url: string;
+          starts_at: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          all_day?: boolean;
+          calendar_url?: string | null;
+          description?: string | null;
+          ends_at: string;
+          image_alt?: string | null;
+          image_url?: string | null;
+          location_ids?: string[];
+          location_text?: string | null;
+          slug: string;
+          source_url: string;
+          starts_at: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          all_day?: boolean;
+          calendar_url?: string | null;
+          description?: string | null;
+          ends_at?: string;
+          image_alt?: string | null;
+          image_url?: string | null;
+          location_ids?: string[];
+          location_text?: string | null;
+          slug?: string;
+          source_url?: string;
+          starts_at?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       dish_rating_events: {
         Row: {
           created_at: string;

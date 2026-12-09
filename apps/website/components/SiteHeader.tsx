@@ -9,6 +9,7 @@ import { APP_STORE_URL, asset } from '@/lib/site';
 
 const menuLinks = [
   { href: '/menus/', label: 'Menus' },
+  { href: '/events/', label: 'Events' },
   { href: '/data/', label: 'Data' },
   { href: '/#features', label: 'Features' },
   { href: '/blog/', label: 'Blog' },
@@ -18,6 +19,7 @@ const menuLinks = [
 
 const navLinks = [
   { href: '/menus/', label: 'Menus', page: 'menus' },
+  { href: '/events/', label: 'Events', page: 'events' },
   { href: '/data/', label: 'Data', page: 'data' },
   { href: '/blog/', label: 'Blog', page: 'blog' },
   { href: '/changelog/', label: 'Changelog', page: 'changelog' },

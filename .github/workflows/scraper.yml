@@ -115,6 +115,16 @@ jobs:
           TZ: America/Chicago
         run: pnpm --filter @ut-dining/scraper places
 
+      - name: Sync dining events
+        id: events
+        if: always() && !inputs.location
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ENABLE_SUPABASE: 'true'
+          TZ: America/Chicago
+        run: pnpm --filter @ut-dining/scraper events
+
       - name: Upload scraped JSON
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -132,7 +142,7 @@ jobs:
           ASSIGNEE: ${{ github.repository_owner }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           LABEL: scrape-failed
-          LABEL_DESCRIPTION: The prod menu scrape or places sync failed
+          LABEL_DESCRIPTION: The prod menu scrape, places or events sync failed
           TITLE: The menu scrape or hours sync failed
           REPORT: ${{ runner.temp }}/scrape-report.json
           BODY: ${{ runner.temp }}/scrape-report.md
@@ -140,6 +150,7 @@ jobs:
           SCRAPE: ${{ steps.scrape.outcome }}
           RETRY: ${{ steps.retry.outcome }}
           PLACES: ${{ steps.places.outcome }}
+          EVENTS: ${{ steps.events.outcome }}
         run: |
           problems=()
           if [ "$SCRAPE" = skipped ]; then
@@ -149,6 +160,9 @@ jobs:
           fi
           if [ "$PLACES" = failure ]; then
             problems+=("The restaurant, café and food truck hours sync failed.")
+          fi
+          if [ "$EVENTS" = failure ]; then
+            problems+=("The dining events sync failed, so new events from UT's calendar stop showing in the app.")
           fi
           healthy=$([ "${#problems[@]}" -eq 0 ] && echo true || echo false)
           echo "{\"healthy\": $healthy}" > "$REPORT"

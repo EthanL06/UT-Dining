@@ -54,6 +54,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **What's being served**: While a meal is on, a bar above the tabs shows what's being served and where, one tap from the menu.
 - **Search**: Find any food on today's menus in a second.
 - **Two weeks ahead**: Scroll a hall's dates to see menus about two weeks out, or look back at past days.
+- **Dining events**: Late Night Breakfast, farm stands, tastings and other food events from UT's calendar. Today's events show on Home, the Events page lists what's coming up, and Event Alerts give you a heads-up 30 minutes before one starts. They're on [utdining.app/events](https://utdining.app/events/) too.
 - **How Busy**: Open now places show how busy they are, on Home and next to a menu's hours. Tap it for Popular Times by hour and day, and tell others how busy it is and how long the line is with one tap.
 - **Nearby Menus**: Turn it on and we'll show you the menu when you walk into a dining hall that's open. It won't ping you again for a hall you just left, and your location never leaves your phone.
 
@@ -83,7 +84,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Service status**: If menus are late or something is down, Home tells you, and you can check [status.utdining.app](https://status.utdining.app) anytime.
 - **What's New**: See what changed after each update, or anytime from Settings.
 - **Make it yours**: Dark Mode, Colorblind Mode and the names students actually use for each place (Colloquial Names).
-- **Notifications**: News, dining alerts, Favorite Alerts and Meal Reminders, in one inbox in the app.
+- **Notifications**: News, dining alerts, Favorite Alerts, Meal Reminders and Event Alerts, in one inbox in the app.
 
 ## Tech Stack
 

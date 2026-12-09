@@ -41,7 +41,7 @@ We do **not** share any user data with third parties for marketing or advertisin
 
 ## 3. Data Storage
 
-Your favorites, meal plan, allergy list and settings are stored **locally on your device**. They are never sent to our servers, except your favorites list if you turn on Favorite Alerts. Meal Reminders, widgets, Live Activities, Home Screen quick actions and the Your Year card in Year in Food all work from the data on your phone. A Year in Food card leaves your phone only if you share it.
+Your favorites, meal plan, allergy list and settings are stored **locally on your device**. They are never sent to our servers, except your favorites list if you turn on Favorite Alerts. Meal Reminders, Event Alerts, widgets, Live Activities, Home Screen quick actions and the Your Year card in Year in Food all work from the data on your phone. A Year in Food card leaves your phone only if you share it.
 
 - Local data is retained only for as long as the app remains installed.
 - If you delete the app, all locally stored data is permanently removed.
@@ -57,7 +57,7 @@ The app may request the following permissions:
 - **Location Access** – To show your current location on the interactive campus map and sort places by distance
 - **Location Access “Always”** (only if you turn on Nearby Menus) – So your phone can notify you when you arrive at an open dining hall, even when the app is closed. You can turn Nearby Menus off in the app’s Settings at any time.
 - **Photos** (only if you tap Save Image when sharing) – To save the image you share to your photos. The app never reads your photos.
-- **Notifications** – To alert you about dining hall closures, special hours, or new menu updates, and, if you turn them on, Favorite Alerts and Meal Reminders
+- **Notifications** – To alert you about dining hall closures, special hours, or new menu updates, and, if you turn them on, Favorite Alerts, Meal Reminders and Event Alerts
 
 These permissions are optional and can be managed through your device settings.
 

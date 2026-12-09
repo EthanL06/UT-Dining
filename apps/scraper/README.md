@@ -95,6 +95,15 @@ How a run works:
 
 To stop syncing a place, remove its line from `sources.ts`; its hours then stay as they are and can be edited in the dashboard again. Edits in the dashboard to a synced place are overwritten on the next run.
 
+## Dining events
+
+`pnpm --filter @ut-dining/scraper events` keeps the `dining_events` table in step with the food events on [housing.utexas.edu/events](https://housing.utexas.edu/events) (issue #316). Both scraper workflows run it after places. UT's calendar has no feed, so the step reads the upcoming list (up to 5 pages) and each event's page: title, blurb, photo, start and end in Central time (from the page's Google Calendar link, falling back to the date text), location, and the page's own `.ics` link, which the app's Add to Calendar opens.
+
+- Only food events are kept (`src/events/filter.ts`): the Dining, UT Farm Stand and Nutrition & Wellness types (94, 93, 145), a location that matches one of our places, or food words in the title. UT's tags are unreliable (Late Night Breakfast is tagged Job Fair), so type is not enough on its own. A block list drops student advisory committee meetings, Music on the Forty, job fairs, hiring and info sessions. Cancelled events are dropped.
+- Locations are matched to `location` rows by name (`matchEventLocations` in `@ut-dining/core`), so the app can link to the place's menu and show how busy it is.
+- Rows that ended more than a day ago are deleted, and so are upcoming rows UT took down, but only when the whole list was read.
+- `data/events.json` has what was kept and skipped and why. A list page that changed shape or an event page that failed to load makes the run exit 1, and the prod workflow's health issue says so. Without `ENABLE_SUPABASE=true` the run only prints what would change.
+
 ## Open data export
 
 `pnpm --filter @ut-dining/scraper export` writes every menu, dish and location to plain JSON and CSV files for the public [EthanL06/ut-dining-data](https://github.com/EthanL06/ut-dining-data) repository. `open-data/README.md` is that repository's README and documents the schema; the workflow copies it over on every run, so change the schema and its docs in the same PR.

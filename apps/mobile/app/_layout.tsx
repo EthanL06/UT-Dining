@@ -204,6 +204,17 @@ const AppContent = () => {
                     />
 
                     <Stack.Screen
+                      name="event"
+                      options={{
+                        presentation: 'formSheet',
+                        sheetGrabberVisible: true,
+                        sheetAllowedDetents: 'fitToContents',
+                        headerShown: false,
+                        contentStyle: { backgroundColor: getTheme(isDarkMode).sheet },
+                      }}
+                    />
+
+                    <Stack.Screen
                       name="report"
                       options={{
                         presentation: 'formSheet',
@@ -237,6 +248,14 @@ const AppContent = () => {
 
                     <Stack.Screen
                       name="favorites"
+                      options={{
+                        headerShown: false,
+                        fullScreenGestureEnabled: false,
+                      }}
+                    />
+
+                    <Stack.Screen
+                      name="events"
                       options={{
                         headerShown: false,
                         fullScreenGestureEnabled: false,
