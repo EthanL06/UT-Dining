@@ -24,8 +24,8 @@ export const diningEvents: Post = {
         body: 'When something is on today, it shows under Favorites and Meal Plan. Tap it for the time, the place and how busy it is.',
       },
       {
-        title: "Tap All Events to see what's coming up.",
-        body: "It's in Settings under Quick Links too. Events are grouped by day, and a hall's page shows its own.",
+        title: "Open Events in Settings to see what's coming up.",
+        body: "It's under Quick Links. Events are grouped by day, and a hall's page shows its own.",
       },
       {
         title: 'In Settings, under App Permissions, turn on Event Alerts.',

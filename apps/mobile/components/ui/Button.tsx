@@ -17,6 +17,7 @@ export type ButtonVariant =
   | 'sheet'
   | 'brand'
   | 'muted'
+  | 'plain'
   | 'poster'
   | 'posterOutline';
 
@@ -50,6 +51,8 @@ const variantColors = (
       return { background: theme.sheetCard, foreground: theme.tint };
     case 'brand':
       return { background: COLORS['ut-burnt-orange'], foreground: '#FFFFFF' };
+    case 'plain':
+      return { background: 'transparent', foreground: theme.tint };
     case 'muted':
       return isDarkMode
         ? { background: '#404040', foreground: '#E5E7EB' }

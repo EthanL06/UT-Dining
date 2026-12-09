@@ -15,6 +15,7 @@ export const OverflowScrollView = ({
   containerClassName,
   style,
   onScroll,
+  onScrollBeginDrag,
   wrap = (scroll) => scroll,
   ...props
 }: ScrollViewProps & {
@@ -25,16 +26,22 @@ export const OverflowScrollView = ({
   containerClassName?: string;
 }) => {
   const theme = useTheme();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [position, setPosition] = useState<'untouched' | 'top' | 'scrolled'>('untouched');
+  const isScrolled = position === 'scrolled';
 
   const scroll = wrap(
     <Scroll
       scrollEventThrottle={32}
       {...props}
       style={divider ? [{ flexShrink: 1 }, style] : style}
-      alwaysBounceVertical={false}
+      alwaysBounceVertical={position !== 'untouched'}
+      onScrollBeginDrag={(event) => {
+        setPosition((current) => (current === 'untouched' ? 'top' : current));
+        onScrollBeginDrag?.(event);
+      }}
       onScroll={(event) => {
-        if (divider) setIsScrolled(event.nativeEvent.contentOffset.y > 0);
+        const y = event.nativeEvent.contentOffset.y;
+        setPosition((current) => (y > 0 ? 'scrolled' : current === 'untouched' ? current : 'top'));
         onScroll?.(event);
       }}
     />,

@@ -15,17 +15,25 @@ import { useNow } from '~/hooks/useNow';
 import { eventsPageView } from '~/utils/eventsView';
 import { useTheme } from '~/utils/theme';
 
-const DATE_COLUMN = 48;
-const THUMB = 56;
+const DATE_TILE = 52;
+const PHOTO = 52;
 
-const DateColumn = ({ weekday, day, today }: { weekday: string; day: string; today: boolean }) => {
+const DateTile = ({ weekday, day, today }: { weekday: string; day: string; today: boolean }) => {
   const theme = useTheme();
   return (
-    <View className="items-center pt-2" style={{ width: DATE_COLUMN }}>
-      <Text variant="caption" emphasized color={today ? theme.tint : theme.secondaryLabel}>
+    <View
+      className="items-center pt-1.5 pb-2"
+      style={{
+        width: DATE_TILE,
+        borderRadius: 12,
+        borderCurve: 'continuous',
+        backgroundColor: today ? theme.tint : theme.card,
+      }}
+    >
+      <Text variant="eyebrow" color={today ? theme.onTint : theme.tint}>
         {weekday}
       </Text>
-      <Text variant="title2" color={today ? theme.tint : theme.label}>
+      <Text variant="title2" color={today ? theme.onTint : theme.label}>
         {day}
       </Text>
     </View>
@@ -37,7 +45,7 @@ const DayCard = ({ children }: { children: React.ReactNode }) => {
   return (
     <View
       className="flex-1 overflow-hidden"
-      style={{ backgroundColor: theme.card, borderRadius: 22, borderCurve: 'continuous' }}
+      style={{ backgroundColor: theme.card, borderRadius: 14, borderCurve: 'continuous' }}
     >
       {children}
     </View>
@@ -45,18 +53,11 @@ const DayCard = ({ children }: { children: React.ReactNode }) => {
 };
 
 const DayGroup = ({ group, now }: { group: EventDayGroup; now: Date }) => (
-  <View className="mb-4 flex-row gap-x-2 pr-4 pl-2" accessibilityLabel={group.label}>
-    <DateColumn weekday={group.weekday} day={group.day} today={group.label === 'Today'} />
+  <View className="mb-3.5 flex-row items-start gap-x-3 px-4" accessibilityLabel={group.label}>
+    <DateTile weekday={group.weekday} day={group.day} today={group.label === 'Today'} />
     <DayCard>
       {group.items.map((item, index) => (
-        <EventRow
-          key={item.key}
-          testID="events-row"
-          item={item}
-          now={now}
-          isFirst={index === 0}
-          thumb={THUMB}
-        />
+        <EventRow key={item.key} testID="events-row" item={item} now={now} isFirst={index === 0} />
       ))}
     </DayCard>
   </View>
@@ -65,19 +66,17 @@ const DayGroup = ({ group, now }: { group: EventDayGroup; now: Date }) => (
 const LoadingDays = () => (
   <SkeletonPulse testID="events-loading" label="Loading events">
     {[2, 1].map((rows) => (
-      <View key={rows} className="mb-4 flex-row gap-x-2 pr-4 pl-2">
-        <View className="items-center gap-y-1.5 pt-2" style={{ width: DATE_COLUMN }}>
-          <SkeletonBar width={26} height={10} />
-          <SkeletonBar width={24} height={22} radius={6} />
-        </View>
+      <View key={rows} className="mb-3.5 flex-row items-start gap-x-3 px-4">
+        <SkeletonBar width={DATE_TILE} height={52} radius={12} />
         <DayCard>
           {Array.from({ length: rows }, (_, index) => index).map((index) => (
             <View key={index} className="min-h-[76px] flex-row items-center gap-x-3 px-4 py-2.5">
-              <SkeletonBar width={THUMB} height={THUMB} radius={14} />
               <View className="flex-1 gap-y-2">
+                <SkeletonBar width="45%" height={10} />
                 <SkeletonBar width="75%" height={14} />
                 <SkeletonBar width="55%" height={12} />
               </View>
+              <SkeletonBar width={PHOTO} height={PHOTO} radius={10} />
             </View>
           ))}
         </DayCard>

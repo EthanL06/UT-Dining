@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   type DiningEventRow,
   eventDayLabel,
+  formatEventEyebrow,
+  formatEventRange,
   formatEventStatus,
   formatEventTimes,
+  formatEventToday,
   groupEventsByDay,
   matchEventLocations,
   upcomingEventOccurrences,
@@ -98,6 +101,32 @@ describe('upcomingEventOccurrences', () => {
 });
 
 describe('labels', () => {
+  it('writes compact ranges, a live eyebrow and today lines', () => {
+    const [late] = upcomingEventOccurrences([event({})], new Date('2026-12-08T08:00:00-06:00'));
+    const [demo] = upcomingEventOccurrences(
+      [event({ starts_at: '2026-12-08T17:00:00-06:00', ends_at: '2026-12-08T18:00:00-06:00' })],
+      new Date('2026-12-08T08:00:00-06:00'),
+    );
+    const [lunch] = upcomingEventOccurrences(
+      [event({ starts_at: '2026-12-08T11:00:00-06:00', ends_at: '2026-12-08T15:00:00-06:00' })],
+      new Date('2026-12-08T08:00:00-06:00'),
+    );
+    expect(formatEventRange(late.times)).toBe('10:00 PM – 12:00 AM');
+    expect(formatEventRange(demo.times)).toBe('05:00 – 06:00 PM');
+    expect(formatEventEyebrow(lunch, new Date('2026-12-08T12:00:00-06:00'))).toBe(
+      'Now · Until 03:00 PM',
+    );
+    expect(formatEventToday(late, new Date('2026-12-08T08:00:00-06:00'))).toBe(
+      'Tonight · 10:00 PM',
+    );
+    expect(formatEventToday(lunch, new Date('2026-12-08T08:00:00-06:00'), { showEnd: true })).toBe(
+      'Today · 11:00 AM to 03:00 PM',
+    );
+    expect(formatEventToday(lunch, new Date('2026-12-08T12:00:00-06:00'))).toBe(
+      'Now until 03:00 PM',
+    );
+  });
+
   it('shows 11:59 PM as midnight with leading zeros', () => {
     const [item] = upcomingEventOccurrences([event({})], new Date('2026-12-08T08:00:00-06:00'));
     expect(formatEventTimes(item.times)).toBe('10:00 PM to 12:00 AM');
