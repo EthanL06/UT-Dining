@@ -23,7 +23,7 @@ const samePrs = (left, right) => {
   return JSON.stringify(normalize(left)) === JSON.stringify(normalize(right));
 };
 
-const fetchOpenPrNumbers = async ({ repo, token, fetcher }) => {
+export const fetchOpenPrNumbers = async ({ repo, token, fetcher = fetch }) => {
   if (!token) return null;
   const open = new Set();
   for (let page = 1; page <= 10; page += 1) {
@@ -175,6 +175,8 @@ export const updatePreviewIndex = async ({
   mobileDir = '',
   maxAttempts = DEFAULT_MAX_ATTEMPTS,
   settleMs = DEFAULT_SETTLE_MS,
+  prefetchedOpenPrs,
+  qrVerified = false,
   fetcher = fetch,
   qrEncoder = generateQrPng,
 }) => {
@@ -208,7 +210,7 @@ export const updatePreviewIndex = async ({
       : null;
 
   const ensureQr = async () => {
-    if (mode !== 'add') return;
+    if (mode !== 'add' || qrVerified) return;
     const exists = await storage.headPublic(qrPath);
     if (exists) return;
     const png = qrEncoder(`ut-dining-dev://preview/${prNumber}`, { mobileDir });
@@ -229,7 +231,9 @@ export const updatePreviewIndex = async ({
   const [, , openPrs, initialNames] = await Promise.all([
     mutateEntry(),
     ensureQr(),
-    fetchOpenPrNumbers({ repo, token: ghToken, fetcher }),
+    prefetchedOpenPrs !== undefined
+      ? Promise.resolve(prefetchedOpenPrs)
+      : fetchOpenPrNumbers({ repo, token: ghToken, fetcher }),
     storage.listEntries(),
   ]);
 

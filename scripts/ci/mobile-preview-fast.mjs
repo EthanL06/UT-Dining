@@ -16,13 +16,14 @@ import { isSafeSegment } from '../../apps/updates/src/protocol.ts';
 import { fetchPreviewEnv, findPreviewBuild } from './eas-graphql.mjs';
 import {
   dispatchGithubBuild,
+  findExistingCommentId,
   findRunningGithubBuild,
   formatPreviewComment,
   listBuildsViaCli,
   startBuildViaCli,
   upsertPrComment,
 } from './mobile-preview-github.mjs';
-import { updatePreviewIndex } from './preview-index-fast.mjs';
+import { fetchOpenPrNumbers, updatePreviewIndex } from './preview-index-fast.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -183,12 +184,22 @@ const main = async () => {
 
   const workDir = mkdtempSync(path.join(os.tmpdir(), 'mobile-preview-'));
   const distDir = path.join(workDir, 'dist');
+  const supabaseUrl = readEnv('SUPABASE_DEV_URL');
+  const supabaseKey = readEnv('SUPABASE_DEV_SERVICE_KEY');
+  const bucket = readEnv('PREVIEW_INDEX_BUCKET', 'qa-previews');
+  const hasPreviewIndex = mode === 'pr' && Boolean(supabaseUrl && supabaseKey);
+  const qrUrl = hasPreviewIndex
+    ? `${supabaseUrl.replace(/\/+$/, '')}/storage/v1/object/public/${bucket}/qr/pr-${pr}.png`
+    : '';
   let tMetroMs = 0;
   let tHermesMs = 0;
   let tUploadMs = 0;
   let uploadedCount = 0;
   let manifestId = '';
   let buildLookup;
+  let prefetchedCommentId;
+  let prefetchedOpenPrs;
+  let qrVerified = false;
 
   try {
     const buildPromise = findPreviewBuild({
@@ -196,6 +207,20 @@ const main = async () => {
       projectId,
       fingerprint,
     });
+    const commentIdPromise =
+      mode === 'pr' && ghToken && repo
+        ? findExistingCommentId({ repo, pr, token: ghToken }).catch(() => undefined)
+        : Promise.resolve(undefined);
+    const openPrsPromise = hasPreviewIndex
+      ? fetchOpenPrNumbers({ repo: repo || 'EthanL06/UT-Dining', token: ghToken }).catch(
+          () => undefined,
+        )
+      : Promise.resolve(undefined);
+    const qrHeadPromise = hasPreviewIndex
+      ? fetch(qrUrl, { method: 'HEAD' })
+          .then((res) => res.ok)
+          .catch(() => false)
+      : Promise.resolve(false);
 
     const tMetro0 = performance.now();
     await tooling.exportAppAsync(MOBILE_DIR, {
@@ -221,14 +246,17 @@ const main = async () => {
     const jsAbs = path.join(distDir, exported.bundle);
     const hbcRel = exported.bundle.replace(/\.js$/, '.hbc');
     const hbcAbs = path.join(distDir, hbcRel);
-    await execFileAsync(tooling.hermesBin, ['-w', '-emit-binary', '-Og', '-out', hbcAbs, jsAbs]);
-    unlinkSync(jsAbs);
-    const hbcBytes = new Uint8Array(readFileSync(hbcAbs));
-    tHermesMs = performance.now() - tHermes0;
+    const hermesPromise = execFileAsync(tooling.hermesBin, [
+      '-w',
+      '-emit-binary',
+      '-Og',
+      '-out',
+      hbcAbs,
+      jsAbs,
+    ]);
 
-    const tUpload0 = performance.now();
+    const client = createClient(updatesBaseUrl, 'dev', publishToken);
     const readDist = (relPath) => new Uint8Array(readFileSync(path.join(distDir, relPath)));
-    const launch = fileFacts({ path: hbcRel, ext: null }, hbcBytes, 'application/javascript');
     const assetBytes = new Map();
     const assets = exported.assets.map((asset) => {
       const bytes = readDist(asset.path);
@@ -236,8 +264,37 @@ const main = async () => {
       assetBytes.set(facts.hash, bytes);
       return facts;
     });
-    assetBytes.set(launch.hash, hbcBytes);
+    const uniqueAssets = [...new Map(assets.map((file) => [file.hash, file])).values()];
+    const staticAssetsPromise = (async () => {
+      if (uniqueAssets.length === 0) return 0;
+      const missingStatic = new Set(
+        await client.missing(
+          uniqueAssets.map((file) => file.hash),
+          DEV_REFRESH_DAYS,
+        ),
+      );
+      const staticUploads = uniqueAssets.filter((file) => missingStatic.has(file.hash));
+      const queue = [...staticUploads];
+      await Promise.all(
+        Array.from({ length: UPLOAD_CONCURRENCY }, async () => {
+          for (let file = queue.shift(); file; file = queue.shift()) {
+            const bytes = assetBytes.get(file.hash);
+            if (bytes) {
+              await client.putAsset(file.hash, bytes, file.contentType);
+            }
+          }
+        }),
+      );
+      return staticUploads.length;
+    })();
 
+    const [, staticUploadedCount] = await Promise.all([hermesPromise, staticAssetsPromise]);
+    unlinkSync(jsAbs);
+    const hbcBytes = new Uint8Array(readFileSync(hbcAbs));
+    tHermesMs = performance.now() - tHermes0;
+
+    const tUpload0 = performance.now();
+    const launch = fileFacts({ path: hbcRel, ext: null }, hbcBytes, 'application/javascript');
     const manifest = buildManifest({
       createdAt: new Date(),
       runtimeVersion: fingerprint,
@@ -259,32 +316,22 @@ const main = async () => {
       signature: signBody(manifestBody, privateKeyPem),
     };
 
-    const client = createClient(updatesBaseUrl, 'dev', publishToken);
-    const unique = [...new Map([launch, ...assets].map((file) => [file.hash, file])).values()];
-    const missing = new Set(
-      await client.missing(
-        unique.map((file) => file.hash),
-        DEV_REFRESH_DAYS,
-      ),
-    );
-    const uploads = unique.filter((file) => missing.has(file.hash));
-    uploadedCount = uploads.length;
-
-    const queue = [...uploads];
-    await Promise.all(
-      Array.from({ length: UPLOAD_CONCURRENCY }, async () => {
-        for (let file = queue.shift(); file; file = queue.shift()) {
-          const bytes = assetBytes.get(file.hash);
-          if (bytes) {
-            await client.putAsset(file.hash, bytes, file.contentType);
-          }
-        }
-      }),
-    );
+    const missingLaunch = await client.missing([launch.hash], DEV_REFRESH_DAYS);
+    let launchUploaded = 0;
+    if (missingLaunch.includes(launch.hash)) {
+      await client.putAsset(launch.hash, hbcBytes, launch.contentType);
+      launchUploaded = 1;
+    }
+    uploadedCount = staticUploadedCount + launchUploaded;
     await client.putRecord({ channel, runtimeVersion: fingerprint, platform: 'ios' }, record);
     tUploadMs = performance.now() - tUpload0;
 
-    buildLookup = await buildPromise;
+    [buildLookup, prefetchedCommentId, prefetchedOpenPrs, qrVerified] = await Promise.all([
+      buildPromise,
+      commentIdPromise,
+      openPrsPromise,
+      qrHeadPromise,
+    ]);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }
@@ -358,14 +405,6 @@ const main = async () => {
   const updateUrl = `${updatesBaseUrl.replace(/\/+$/, '')}/channels/${channel}`;
   process.stdout.write(`Published update ${manifestId} (${uploadedCount} new files)\n`);
 
-  const supabaseUrl = readEnv('SUPABASE_DEV_URL');
-  const supabaseKey = readEnv('SUPABASE_DEV_SERVICE_KEY');
-  const bucket = readEnv('PREVIEW_INDEX_BUCKET', 'qa-previews');
-  const hasPreviewIndex = mode === 'pr' && Boolean(supabaseUrl && supabaseKey);
-  const qrUrl = hasPreviewIndex
-    ? `${supabaseUrl.replace(/\/+$/, '')}/storage/v1/object/public/${bucket}/qr/pr-${pr}.png`
-    : '';
-
   const body = formatPreviewComment({
     mode,
     pr,
@@ -398,6 +437,8 @@ const main = async () => {
         repo: repo || 'EthanL06/UT-Dining',
         ghToken,
         mobileDir: MOBILE_DIR,
+        prefetchedOpenPrs,
+        qrVerified,
       }).catch((err) => {
         process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
         process.stdout.write(
@@ -407,7 +448,9 @@ const main = async () => {
     );
   }
   if (mode === 'pr' && ghToken && repo) {
-    finishTasks.push(upsertPrComment({ repo, pr, token: ghToken, body }));
+    finishTasks.push(
+      upsertPrComment({ repo, pr, token: ghToken, body, existingId: prefetchedCommentId }),
+    );
   }
   await Promise.all(finishTasks);
   const tFinishMs = performance.now() - tFinish0;

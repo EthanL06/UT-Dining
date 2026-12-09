@@ -150,9 +150,8 @@ export const dispatchGithubBuild = async ({
   }
 };
 
-export const upsertPrComment = async ({ repo, pr, token, body, fetcher = fetch }) => {
+export const findExistingCommentId = async ({ repo, pr, token, fetcher = fetch }) => {
   const headers = githubHeaders(token);
-  let existingId = null;
   for (let page = 1; page <= 10; page += 1) {
     const res = await fetcher(
       `https://api.github.com/repos/${repo}/issues/${pr}/comments?per_page=100&page=${page}`,
@@ -164,17 +163,23 @@ export const upsertPrComment = async ({ repo, pr, token, body, fetcher = fetch }
     const match = comments.find(
       (item) => typeof item?.body === 'string' && item.body.startsWith(MARKER),
     );
-    if (match?.id) {
-      existingId = match.id;
-      break;
-    }
+    if (match?.id) return match.id;
     if (comments.length < 100) break;
   }
+  return null;
+};
 
-  const endpoint = existingId
-    ? `https://api.github.com/repos/${repo}/issues/comments/${existingId}`
+export const upsertPrComment = async ({ repo, pr, token, body, existingId, fetcher = fetch }) => {
+  const headers = githubHeaders(token);
+  const resolvedId =
+    existingId !== undefined
+      ? existingId
+      : await findExistingCommentId({ repo, pr, token, fetcher });
+
+  const endpoint = resolvedId
+    ? `https://api.github.com/repos/${repo}/issues/comments/${resolvedId}`
     : `https://api.github.com/repos/${repo}/issues/${pr}/comments`;
-  const method = existingId ? 'PATCH' : 'POST';
+  const method = resolvedId ? 'PATCH' : 'POST';
   const res = await fetcher(endpoint, {
     method,
     headers,

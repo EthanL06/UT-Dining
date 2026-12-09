@@ -148,6 +148,7 @@ jobs:
         if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
         with:
           node-version-file: .node-version
+          package-manager-cache: false
 
       - name: Restore node_modules
         id: nm

@@ -40,16 +40,17 @@ export const createClient = (baseUrl: string, bucket: Bucket, token: string) => 
 
   return {
     async missing(hashes: string[], refreshDays: number | null) {
-      const missing: string[] = [];
-      for (const part of chunk(hashes, HASHES_PER_CHECK)) {
-        const result = (await call('/missing', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ hashes: part, refreshDays }),
-        })) as { missing: string[] };
-        missing.push(...result.missing);
-      }
-      return missing;
+      const results = await Promise.all(
+        chunk(hashes, HASHES_PER_CHECK).map(
+          (part) =>
+            call('/missing', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ hashes: part, refreshDays }),
+            }) as Promise<{ missing: string[] }>,
+        ),
+      );
+      return results.flatMap((result) => result.missing);
     },
     async putAsset(hash: string, bytes: Uint8Array, contentType: string) {
       await call(`/assets/${hash}`, {
