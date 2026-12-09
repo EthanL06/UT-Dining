@@ -26,3 +26,5 @@ broken-meal-strip e2e-setup?clock=12:30&broken=meal-strip .*Favorites.*
 broken-home-extras e2e-setup?clock=off&broken=home-extras Good .*
 home-year-in-food e2e-setup?yearInFood=on .*Year in Food.*
 year-in-food e2e-setup?yearInFood=on&open=year-in-food Year in Food
+admin e2e-setup?adminAccessToken=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMGFkMDEiLCJlbWFpbCI6ImFkbWluQGZpeHR1cmUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.fixture&adminRefreshToken=fixture&open=settings/admin .*Server Settings.*
+admin-server e2e-setup?adminAccessToken=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMGFkMDEiLCJlbWFpbCI6ImFkbWluQGZpeHR1cmUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.fixture&adminRefreshToken=fixture&open=settings/admin/server .*Votes to Show a Score.*

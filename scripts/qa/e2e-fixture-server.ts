@@ -227,6 +227,32 @@ const send = (res: import('node:http').ServerResponse, status: number, body: unk
   res.end(json);
 };
 
+const FIXTURE_ADMIN_EMAIL = 'admin@fixture.test';
+
+const fixtureAdmin = (req: IncomingMessage): Row | null => {
+  const token = req.headers.authorization?.replace(/^Bearer /, '') ?? '';
+  const [, payload, signature] = token.split('.');
+  if (!payload || signature !== 'fixture') return null;
+  try {
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Row;
+    if (claims.email !== FIXTURE_ADMIN_EMAIL) return null;
+    return {
+      id: claims.sub,
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: FIXTURE_ADMIN_EMAIL,
+      app_metadata: { provider: 'google', providers: ['google'] },
+      user_metadata: {},
+      created_at: '2026-01-01T00:00:00Z',
+    };
+  } catch {
+    return null;
+  }
+};
+
+const wantsObject = (req: IncomingMessage) =>
+  (req.headers.accept ?? '').includes('application/vnd.pgrst.object+json');
+
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${port}`);
   const match = url.pathname.match(/^\/rest\/v1\/([a-z_]+)$/);
@@ -236,6 +262,13 @@ const server = createServer((req, res) => {
   if (url.pathname === '/health') return send(res, 200, { ok: true, data });
   if (url.pathname === '/api/status') {
     return send(res, 200, { status: 'operational', label: 'Operational', components: [] });
+  }
+  if (url.pathname === '/auth/v1/user') {
+    const user = fixtureAdmin(req);
+    return user ? send(res, 200, user) : send(res, 401, { message: 'Not signed in' });
+  }
+  if (url.pathname === '/rest/v1/rpc/is_dashboard_admin') {
+    return send(res, 200, fixtureAdmin(req) !== null);
   }
   if (url.pathname === '/rest/v1/rpc/dish_scores') return send(res, 200, dishScores());
   if (url.pathname === '/rest/v1/rpc/crowd_now') return send(res, 200, crowdNow());
@@ -273,11 +306,13 @@ const server = createServer((req, res) => {
     const limit = url.searchParams.get('limit');
     rows = rows.slice(offset, limit === null ? undefined : offset + Number(limit));
     const select = parseSelect(url.searchParams.get('select') ?? '*');
-    return send(
-      res,
-      200,
-      rows.map((row) => shape(table, row, select)),
-    );
+    const shaped = rows.map((row) => shape(table, row, select));
+    if (wantsObject(req)) {
+      return shaped.length === 1
+        ? send(res, 200, shaped[0])
+        : send(res, 406, { message: `Expected one row, found ${shaped.length}` });
+    }
+    return send(res, 200, shaped);
   } catch (error) {
     return send(res, 400, { message: (error as Error).message });
   }

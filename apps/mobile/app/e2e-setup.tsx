@@ -96,14 +96,17 @@ export default function E2ESetup() {
       setFreshnessOverride(isFreshnessOverride(freshness) ? freshness : 'live');
       setBrokenParts(parseQaBreakParts(broken));
       setYearPreview(yearInFood === 'on');
-      const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
-      if (isLocal && adminAccessToken && adminRefreshToken) {
-        setLocalAdminSession(adminAccessToken, adminRefreshToken).catch((error: unknown) =>
-          log.warn(`Local admin session failed: ${String(error)}`),
-        );
-      }
     }
-    router.replace(isDevVariant && open ? (`/${open}` as Href) : '/');
+    const target = isDevVariant && open ? (`/${open}` as Href) : '/';
+    const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
+    if (isDevVariant && isLocal && adminAccessToken && adminRefreshToken) {
+      setLocalAdminSession(adminAccessToken, adminRefreshToken)
+        .then(() => queryClient.invalidateQueries({ queryKey: ['admin'] }))
+        .catch((error: unknown) => log.warn(`Local admin session failed: ${String(error)}`))
+        .finally(() => router.replace(target));
+    } else {
+      router.replace(target);
+    }
     if (isDevVariant && sheet === 'filters') {
       setTimeout(() => void SheetManager.show('filters'), 600);
     }
