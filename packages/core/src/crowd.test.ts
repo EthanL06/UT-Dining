@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   activityLevel,
   barIndexAt,
-  compareToUsual,
   crowdNow,
   hourLabel,
   parseCrowdReports,
   popularTimes,
   usualLabel,
 } from './crowd.ts';
+import { DEFAULT_CROWD_SETTINGS } from './crowd-settings.ts';
 
 const row = (overrides: Partial<Parameters<typeof crowdNow>[0] & object> = {}) => ({
   location_id: 'j2',
@@ -47,17 +47,14 @@ describe('crowdNow', () => {
     expect(crowdNow(row({ recent: 10, peak: 60 }))).toEqual({
       kind: 'activity',
       level: 1,
-      compared: 'quieter',
     });
     expect(crowdNow(row({ recent: 30, peak: 60 }))).toEqual({
       kind: 'activity',
       level: 2,
-      compared: 'usual',
     });
     expect(crowdNow(row({ recent: 50, usual: 30, peak: 60 }))).toEqual({
       kind: 'activity',
       level: 3,
-      compared: 'busier',
     });
   });
 
@@ -78,7 +75,6 @@ describe('crowdNow', () => {
       count: 3,
       newestMinutes: 0,
       lineMinutes: 10,
-      compared: 'quieter',
     });
   });
 
@@ -90,21 +86,47 @@ describe('crowdNow', () => {
   it('works even when the place has no usual numbers yet', () => {
     expect(
       crowdNow(row({ usual: null, peak: 0, reports: [{ level: 1, line: 0, age: 10 }] })),
-    ).toMatchObject({ kind: 'reports', level: 1, compared: null });
+    ).toMatchObject({ kind: 'reports', level: 1 });
   });
 });
 
-describe('compareToUsual and activityLevel', () => {
-  it('needs enough usual sessions to compare', () => {
-    expect(compareToUsual(10, null)).toBeNull();
-    expect(compareToUsual(10, 3)).toBeNull();
-    expect(compareToUsual(10, 4)).toBe('busier');
-  });
-
+describe('activityLevel', () => {
   it('needs a real peak to rate activity', () => {
     expect(activityLevel(5, 7)).toBeNull();
     expect(activityLevel(0, 8)).toBe(1);
     expect(activityLevel(8, 8)).toBe(3);
+  });
+});
+
+describe('server settings', () => {
+  const tuned = {
+    ...DEFAULT_CROWD_SETTINGS,
+    report_window_minutes: 10,
+    report_packed_from: 2.9,
+    busy_from: 0.5,
+    packed_from: 0.9,
+    min_peak_sessions: 20,
+  };
+
+  it('drops reports outside the window', () => {
+    const reports = [{ level: 3, line: null, age: 11 * 60 }];
+    expect(crowdNow(row({ recent: 0, peak: 0, reports }), tuned)).toEqual({ kind: 'unknown' });
+    expect(crowdNow(row({ recent: 0, peak: 0, reports }))).toMatchObject({ level: 3 });
+  });
+
+  it('moves the report cutoffs', () => {
+    const reports = [
+      { level: 3, line: null, age: 0 },
+      { level: 2, line: null, age: 0 },
+    ];
+    expect(crowdNow(row({ reports }))).toMatchObject({ level: 3 });
+    expect(crowdNow(row({ reports }), tuned)).toMatchObject({ level: 2 });
+  });
+
+  it('moves the menu-open cutoffs and the hide limit', () => {
+    expect(activityLevel(24, 60, tuned)).toBe(1);
+    expect(activityLevel(36, 60, tuned)).toBe(2);
+    expect(activityLevel(10, 19, tuned)).toBeNull();
   });
 });
 
