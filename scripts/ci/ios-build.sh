@@ -159,7 +159,7 @@ else
 
     step "Generating iOS project (precompiled Expo modules: $EXPO_USE_PRECOMPILED_MODULES, flavor: $EXPO_PRECOMPILED_FLAVOR)"
     jsi_cache="${IOS_DEVICE_JSI_CACHE:-$ROOT/.context/ios-device-jsi}"
-    jsi_apple_dir="$(cd "$MOBILE" && node -e "const path = require('node:path'); try { console.log(path.join(path.dirname(require.resolve('expo-modules-jsi/package.json')), 'apple')); } catch {}" 2>/dev/null || true)"
+    jsi_apple_dir="$(cd "$MOBILE" && node -e "const path = require('node:path'); try { const expoDir = path.dirname(require.resolve('expo/package.json')); const coreDir = path.dirname(require.resolve('expo-modules-core/package.json', { paths: [expoDir] })); console.log(path.join(path.dirname(require.resolve('expo-modules-jsi/package.json', { paths: [expoDir, coreDir] })), 'apple')); } catch {}" 2>/dev/null || true)"
     if [[ -n "$jsi_apple_dir" && -d "$jsi_cache/ExpoModulesJSI.xcframework" ]]; then
       mkdir -p "$jsi_apple_dir/Products"
       copy_app "$jsi_cache/ExpoModulesJSI.xcframework" "$jsi_apple_dir/Products/ExpoModulesJSI.xcframework"
