@@ -18,18 +18,24 @@ import {
   otaRelease,
   POSTHOG_PROJECT,
   parseCounts,
+  parseUsers,
+  parseVersions,
   postedCheckpoints,
   type Release,
   releaseKey,
   renderReport,
   runtimeUsers,
+  selfHostedRelease,
   storeRelease,
+  usersQuery,
   verdict,
+  versionsQuery,
   WATCH_HOURS,
 } from './health.ts';
 
 const EXPO_PROJECT_ID = '005ee5ea-5ec3-4d96-af00-5d6203694b74';
 const CHANNEL = 'production';
+const UPDATES_URL = 'https://updates.utdining.app';
 const ASSIGNEE = 'EthanL06';
 
 const { values } = parseArgs({
@@ -118,12 +124,15 @@ const findReleases = async (): Promise<Release[]> => {
   const sources = await expo(SOURCES_QUERY, { appId: EXPO_PROJECT_ID, channel: CHANNEL });
   const builds = dig(sources, 'data', 'app', 'byId', 'builds');
   const runtimes = [
-    ...new Set(
-      (Array.isArray(builds) ? builds : [])
+    ...new Set([
+      ...(Array.isArray(builds) ? builds : [])
         .map((build) => dig(build, 'runtimeVersion'))
         .filter((runtime): runtime is string => typeof runtime === 'string' && runtime !== ''),
-    ),
+      ...parseVersions(await hogql(versionsQuery())),
+    ]),
   ];
+  const summaryResponse = await fetch(`${UPDATES_URL}/channels/${CHANNEL}`);
+  const summary: unknown = summaryResponse.ok ? await summaryResponse.json() : null;
   const lookupResponse = await fetch(
     `https://itunes.apple.com/lookup?bundleId=${APP_NAMESPACE}&country=us&t=${now}`,
   );
@@ -131,6 +140,7 @@ const findReleases = async (): Promise<Release[]> => {
   const releases = [
     storeRelease(lookup, runtimes),
     otaRelease(dig(sources, 'data', 'app', 'byId', 'updateBranchByName', 'updates')),
+    selfHostedRelease(summary),
   ];
   return releases.filter(
     (release): release is Release =>
@@ -148,17 +158,20 @@ const usersFor = async (runtime: string, since: string) =>
     }),
   );
 
+const cohortsFor = async (release: Release) => {
+  if (release.kind === 'ota' && release.source === 'eas') {
+    return cohortUsers(release, await usersFor(release.version, release.releasedAt), null);
+  }
+  return parseUsers(await hogql(usersQuery(release)));
+};
+
 const compare = async (release: Release): Promise<Comparison> => {
-  const [countsBody, issuesBody, current, previous] = await Promise.all([
+  const [countsBody, issuesBody, users] = await Promise.all([
     hogql(countsQuery(release)),
     hogql(issuesQuery(release)),
-    usersFor(release.version, release.releasedAt),
-    release.kind === 'store' && release.previous
-      ? usersFor(release.previous, release.releasedAt)
-      : Promise.resolve(null),
+    cohortsFor(release),
   ]);
   const counts = parseCounts(countsBody);
-  const users = cohortUsers(release, current, previous);
   return {
     current: { users: users.current, ...counts.current },
     previous: { users: users.previous, ...counts.previous },

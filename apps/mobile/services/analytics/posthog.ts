@@ -68,4 +68,6 @@ export const posthogClient = POSTHOG_API_KEY
   ? new PostHog(POSTHOG_API_KEY, POSTHOG_CONFIG.options)
   : undefined;
 
+void posthogClient?.register({ update_id: Updates.updateId ?? null });
+
 export const analytics = getSafePostHog(posthogClient);

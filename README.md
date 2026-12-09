@@ -101,7 +101,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
   - Local: [SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/) with [Drizzle ORM](https://orm.drizzle.team/) (learn more [here](https://expo.dev/blog/modern-sqlite-for-react-native-apps))
 - **Data Fetching**: [TanStack Query](https://tanstack.com/query/latest) (React Query)
 - **Persistent Storage**: [MMKV](https://github.com/mrousavy/react-native-mmkv)
-- **Updates**: [EAS Build](https://docs.expo.dev/build/introduction/) for builds; [EAS Update](https://docs.expo.dev/eas-update/introduction/) for App Store updates, and our own update server (`apps/updates`, Cloudflare Workers and R2) for staging and per-PR previews
+- **Updates**: [EAS Build](https://docs.expo.dev/build/introduction/) for builds; our own update server (`apps/updates`, Cloudflare Workers and R2) for App Store updates, staging and per-PR previews, and [EAS Update](https://docs.expo.dev/eas-update/introduction/) for App Store versions before the switch
 - **Analytics**: [PostHog](https://posthog.com/) for usage analytics and crash reports
 - **Styling**: [NativeWind](https://www.nativewind.dev/) (Tailwind CSS for React Native)
 - **Icons**: [Lucide React Native](https://lucide.dev/guide/packages/lucide-react-native)
@@ -124,7 +124,7 @@ flowchart LR
     App["Expo app"]
     SQLite[("SQLite cache<br/>Drizzle ORM")]
     ExpoPush["Expo Push"]
-    EAS["EAS Update"]
+    Updates["Update server<br/>updates.utdining.app"]
     Upptime["Upptime<br/>every 5 minutes"]
 
     Scraper -- scrapes --> FoodPro
@@ -141,7 +141,7 @@ flowchart LR
     App <--> SQLite
     Supabase -- push notifications --> ExpoPush
     ExpoPush --> App
-    EAS -- over-the-air updates --> App
+    Updates -- signed over-the-air updates --> App
     Upptime -. checks .-> Website
     Upptime -. checks .-> Dashboard
     Upptime -. checks .-> Status
@@ -152,7 +152,7 @@ At the core of the system is a scheduled **GitHub Actions** workflow that runs t
 
 Hours, force closes, support links, the changelog and push notifications are managed from the admin dashboard ([`apps/dashboard`](apps/dashboard)) or its command line twin ([`apps/cli`](apps/cli)), and both write to the same Supabase database. Push notifications, including Favorite Alerts each morning, are queued in the database and sent by Supabase edge functions ([`supabase/functions`](supabase/functions)) through Expo Push, in batches with retries and a delivery record for each send. Nearby Menus notifications are different: they are decided and shown entirely on the phone, with no server involved.
 
-The **Expo** mobile application checks the database for new menu data when it opens, when it comes back online and every 30 minutes while it is open, and downloads only the menu days that changed. The data is cached locally in an **SQLite** database using **Drizzle ORM**, so menus you have already loaded show right away, even offline, and a failed refresh never clears them. JavaScript-only changes reach the app over the air through **EAS Update**; native changes ship as a new App Store build.
+The **Expo** mobile application checks the database for new menu data when it opens, when it comes back online and every 30 minutes while it is open, and downloads only the menu days that changed. The data is cached locally in an **SQLite** database using **Drizzle ORM**, so menus you have already loaded show right away, even offline, and a failed refresh never clears them. JavaScript-only changes reach the app over the air as signed updates from our own update server (**Cloudflare Workers** and **R2**); native changes ship as a new App Store build.
 
 ## Getting Started
 
@@ -309,7 +309,7 @@ There are three Supabase databases. Nothing in development ever points at produc
 | What | Where | How it ships |
 | --- | --- | --- |
 | Mobile app | App Store | EAS builds from `apps/mobile`. `release.yml` tags the version, drafts the changelog and can start the App Store build when `staging` is promoted to `main`. |
-| Mobile app updates | EAS Update | JavaScript-only changes ship over the air to the build that matches them |
+| Mobile app updates | Self-hosted update server (Cloudflare Workers + R2) | JavaScript-only changes ship over the air to the build that matches them |
 | Mobile app previews | Update server at `updates-dev.utdining.app` (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a signed update that opens from the QA Menu. It makes a new development build only when native code changed. |
 | Website | [utdining.app](https://utdining.app) on a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. The Vercel website project builds `main` only, as a rollback, until it is removed (see "Website hosting" in `.agents/runbook.md`). |
 | Menu files | `utdining.app/api/menus/v1/` on the website Worker | Written by `website-deploy.yml` on every deploy, which `scraper.yml` starts after each production scrape: `calendar.json` and one file per day in `days/`, the same JSON as the `get_menu_calendar` and `get_menu_day` functions. Static files on Workers Free are free and unlimited, so menu reads stay off Supabase. The app (`apps/mobile/services/database/menuFiles.ts`) and the website's menus page read them first and fall back to Supabase. The other tables the app keeps (places, the inbox, app settings and dish scores) stay on Supabase, but the app first asks `sync_versions` for one version per group (under 200 bytes) and downloads only the groups that changed (#447). |
