@@ -4,7 +4,6 @@ run-name: >-
   iOS ${{ inputs.profile || 'preview' }} build
   ${{ inputs.fingerprint && format('runtime {0}', inputs.fingerprint) || '' }}
   ${{ inputs.pr && format('for PR #{0}', inputs.pr) || '' }}
-  ${{ github.event.pull_request.number && format('for PR #{0}', github.event.pull_request.number) || '' }}
 
 on:
   workflow_dispatch:
@@ -52,10 +51,6 @@ on:
         value: ${{ jobs.production.outputs.runtime }}
       build-number:
         value: ${{ jobs.production.outputs.build-number }}
-  pull_request:
-    paths:
-      - .github/workflows/ios-build.yml
-      - scripts/ci/ios-build.sh
 
 concurrency:
   group: ios-build-${{ inputs.profile || 'preview' }}-${{ inputs.fingerprint || inputs.ref || github.event.pull_request.number || github.ref }}
