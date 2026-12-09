@@ -68,29 +68,67 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 120
     permissions:
+      actions: read
       contents: read
       pull-requests: write
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       GH_TOKEN: ${{ github.token }}
       PR: ${{ inputs.pr || github.event.pull_request.number }}
+      IOS_BUILD_MODE: ${{ vars.IOS_BUILD_MODE || 'fast' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}
 
-      - uses: ./.github/actions/ios-build-tools
+      - id: tools
+        uses: ./.github/actions/ios-build-tools
         with:
           eas-cli-version: ${{ env.EAS_CLI_VERSION }}
+          profile: preview
+          reuse-from: staging
+          github-token: ${{ github.token }}
+          build-mode: ${{ env.IOS_BUILD_MODE }}
 
       - name: Build and upload
         id: build
         env:
           FINGERPRINT: ${{ inputs.fingerprint }}
           WHAT: ${{ inputs.ref || github.head_ref || github.ref_name }}
+          IOS_DEVICE_SHELL_KEY: ${{ steps.tools.outputs.shell-raw-key }}
         run: |
           export BUILD_MESSAGE="${PR:+PR $PR, }$WHAT on GitHub run $GITHUB_RUN_ID"
           scripts/ci/ios-build.sh preview
+
+      - uses: ./.github/actions/ios-build-save-caches
+        if: always() && steps.tools.outcome == 'success'
+        with:
+          profile: preview
+          build-mode: ${{ env.IOS_BUILD_MODE }}
+          shell-key: ${{ steps.tools.outputs.shell-key }}
+          shell-raw-key: ${{ steps.tools.outputs.shell-raw-key }}
+          shell-dir: ${{ steps.tools.outputs.shell-dir }}
+          shell-hit: ${{ steps.tools.outputs.shell-hit }}
+          shell-built: ${{ steps.build.outputs.shell-built }}
+          metro-key: ${{ steps.tools.outputs.metro-key }}
+          metro-hit: ${{ steps.tools.outputs.metro-hit }}
+          ccache-key: ${{ steps.tools.outputs.ccache-key }}
+          dd-key: ${{ steps.tools.outputs.dd-key }}
+          spm-key: ${{ steps.tools.outputs.spm-key }}
+          spm-hit: ${{ steps.tools.outputs.spm-hit }}
+          jsi-key: ${{ steps.tools.outputs.jsi-key }}
+          jsi-hit: ${{ steps.tools.outputs.jsi-hit }}
+          build-outcome: ${{ steps.build.outcome }}
+          upload-shell-artifact: ${{ env.PR == '' && 'true' || 'false' }}
+
+      - name: Upload xcodebuild log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-build-preview-log
+          path: .context/ios-build/xcodebuild-preview.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Report the install link
         env:
@@ -120,6 +158,7 @@ jobs:
       name: app-store
       url: https://appstoreconnect.apple.com/apps
     permissions:
+      actions: read
       contents: read
     outputs:
       runtime: ${{ steps.build.outputs.runtime }}
@@ -128,6 +167,7 @@ jobs:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       HOG_PERSONAL_API_KEY: ${{ secrets.HOG_PERSONAL_API_KEY }}
       HOG_PROJECT_ID: ${{ vars.HOG_PROJECT_ID || '193923' }}
+      IOS_BUILD_MODE: ${{ vars.IOS_BUILD_MODE || 'fast' }}
     steps:
       - name: Build only from main or a release tag
         env:
@@ -142,18 +182,54 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
-      - uses: ./.github/actions/ios-build-tools
+      - id: tools
+        uses: ./.github/actions/ios-build-tools
         with:
           eas-cli-version: ${{ env.EAS_CLI_VERSION }}
+          profile: production
+          reuse-from: main
+          github-token: ${{ github.token }}
+          build-mode: ${{ env.IOS_BUILD_MODE }}
 
       - name: Build
         id: build
         env:
           SUBMIT: ${{ inputs.submit && '1' || '0' }}
           WHAT: ${{ inputs.ref || github.ref_name }}
+          IOS_DEVICE_SHELL_KEY: ${{ steps.tools.outputs.shell-raw-key }}
         run: |
           export BUILD_MESSAGE="$WHAT on GitHub run $GITHUB_RUN_ID"
           scripts/ci/ios-build.sh production
+
+      - uses: ./.github/actions/ios-build-save-caches
+        if: always() && steps.tools.outcome == 'success'
+        with:
+          profile: production
+          build-mode: ${{ env.IOS_BUILD_MODE }}
+          shell-key: ${{ steps.tools.outputs.shell-key }}
+          shell-raw-key: ${{ steps.tools.outputs.shell-raw-key }}
+          shell-dir: ${{ steps.tools.outputs.shell-dir }}
+          shell-hit: ${{ steps.tools.outputs.shell-hit }}
+          shell-built: ${{ steps.build.outputs.shell-built }}
+          metro-key: ${{ steps.tools.outputs.metro-key }}
+          metro-hit: ${{ steps.tools.outputs.metro-hit }}
+          ccache-key: ${{ steps.tools.outputs.ccache-key }}
+          dd-key: ${{ steps.tools.outputs.dd-key }}
+          spm-key: ${{ steps.tools.outputs.spm-key }}
+          spm-hit: ${{ steps.tools.outputs.spm-hit }}
+          jsi-key: ${{ steps.tools.outputs.jsi-key }}
+          jsi-hit: ${{ steps.tools.outputs.jsi-hit }}
+          build-outcome: ${{ steps.build.outcome }}
+          upload-shell-artifact: 'true'
+
+      - name: Upload xcodebuild log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-build-production-log
+          path: .context/ios-build/xcodebuild-production.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Summary
         env:

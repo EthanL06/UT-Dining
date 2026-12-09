@@ -150,7 +150,7 @@ case "$build_state" in
     ;;
   started)
     if [[ "$BUILDER" == github ]]; then
-      build_line="Native code changed, so a new dev build started on GitHub ([run]($build_url)). It takes about 45 minutes and doesn't use an EAS build. This PR gets a comment with the install link when it's ready; then the OTA update below applies."
+      build_line="Native code changed, so a new dev build started on GitHub ([run]($build_url)). It uses cached native builds and doesn't count against EAS builds. This PR gets a comment with the install link when it's ready; then the OTA update below applies."
     else
       build_line="Native code changed, so a new dev build started ([build page]($build_url)). It takes about 6 minutes, longer if another build is queued. Open that page on your iPhone to install it, then the OTA update below applies."
     fi
