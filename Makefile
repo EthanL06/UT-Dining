@@ -141,6 +141,8 @@ help:
 	'                  PR=<n> ARGS="--no-update --no-wait --timeout 40"' \
 	'  pr-setup        Attribution lines, assignee and review request, labels, inline images.' \
 	'                  PR=<n> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
+	'  pr-open         The one way to open a PR: checks title and body, then one REST call, then pr-setup.' \
+	'                  TITLE="feat(x): ..." BODY=<file> THREAD=<url> LABELS="mobile" IMAGES=<dir>' \
 	'  pr-check        The "PR body" CI check, before CI: a body file before you open the PR, or a PR. BODY=<file> or PR=<n>' \
 	'  update-prs      Merge staging into open PRs that share files with the latest staging change. ARGS="--all --dry-run"' \
 	'  ota-check       Follow the staging OTA update for a merge until it is live. PR=<merged n> or ARGS="--sha <sha>"' \
@@ -395,7 +397,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts digest pr-ready pr-setup pr-check update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover
+.PHONY: status alerts digest pr-ready pr-setup pr-check pr-open update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -408,6 +410,9 @@ digest:
 
 pr-ready:
 	@$(OPS)/pr-ready.ts $(PR) $(ARGS)
+
+pr-open:
+	@$(OPS)/pr-open.ts --title "$(TITLE)" --body "$(BODY)" $(if $(THREAD),--thread "$(THREAD)") $(foreach label,$(LABELS),--label "$(label)") $(if $(IMAGES),--images "$(IMAGES)") $(ARGS)
 
 pr-check:
 	@$(OPS)/pr-check.ts $(if $(PR),--pr $(PR)) $(if $(BODY),--body "$(BODY)") $(foreach label,$(LABELS),--label "$(label)") $(ARGS)
