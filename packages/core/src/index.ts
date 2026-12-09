@@ -7,6 +7,7 @@ export * from './crowd.ts';
 export * from './crowd-settings.ts';
 export * from './data-report-inbox.ts';
 export * from './data-reports.ts';
+export * from './dining-events.ts';
 export * from './dish-ratings.ts';
 export * from './dish-renames.ts';
 export * from './favorite-alerts.ts';
