@@ -126,7 +126,7 @@ const SyncDataRow = () => {
   };
 
   const detail = isSyncing
-    ? 'Syncing…'
+    ? 'Refreshing…'
     : syncStatus === 'failed'
       ? 'Failed'
       : formatTimeSinceSync(timeSinceSync);
@@ -134,8 +134,8 @@ const SyncDataRow = () => {
   return (
     <LinkRow
       isFirst
-      title="Sync Data"
-      testID="settings-sync-data"
+      title="Refresh Menus"
+      testID="settings-refresh-menus"
       detailTestID="settings-sync-status"
       Icon={RefreshCcw}
       color={ICON_COLORS.green}

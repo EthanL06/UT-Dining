@@ -76,7 +76,6 @@
   },
   "apps/mobile/app/(tabs)/settings/index.tsx": {
     "color-literal": 7,
-    "copy-tech-talk": 1,
     "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/settings/qa.tsx": {
@@ -209,7 +208,7 @@
     "color-literal": 2
   },
   "apps/mobile/components/share/ShareCard.tsx": {
-    "static-inline-style": 5
+    "static-inline-style": 3
   },
   "apps/mobile/components/sheets/FiltersSheet.tsx": {
     "color-literal": 3,
