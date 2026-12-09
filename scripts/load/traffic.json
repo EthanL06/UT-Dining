@@ -2,6 +2,7 @@
   "dailyUsers": 1300,
   "appOpensPerMinute": 18,
   "menuDayShare": 0.2,
+  "tableDownloadShare": 0.1,
   "newDeviceShare": 0.02,
   "favoritesShare": 0.05,
   "votesPerMinute": 3,

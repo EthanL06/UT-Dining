@@ -1337,6 +1337,7 @@ export type Database = {
         Returns: string;
       };
       sync_dishes: { Args: Record<PropertyKey, never>; Returns: number };
+      sync_versions: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
       payment_method: 'Bevo Pay' | 'Cash' | 'Credit/Debit' | 'Dine In Dollars';

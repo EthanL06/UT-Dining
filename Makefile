@@ -144,6 +144,12 @@ help:
 	'  update-prs      Merge staging into open PRs that share files with the latest staging change. ARGS="--all --dry-run"' \
 	'  ota-check       Follow the staging OTA update for a merge until it is live. PR=<merged n> or ARGS="--sha <sha>"' \
 	'  ota-sourcemaps  Upload an OTA update'"'"'s source maps to PostHog error tracking. DIST=<dir> (default apps/mobile/dist)' \
+	'  ota-setup       One-time setup on Ethan'"'"'s Mac for the self-hosted update server: bucket, signing key, token, Worker, secrets. ENV=dev|prod' \
+	'  ota-publish     Publish the iOS JS as a signed update to the self-hosted server. CHANNEL=<channel> ARGS="--production --dry-run"' \
+	'  ota-rollback    List a channel'"'"'s updates, or republish one (--to <id>) or send phones back to the built-in code (--to embedded).' \
+	'                  ARGS="--channel <c> --runtime-version <v> [--to <id>|embedded] [--production] [--dry-run]"' \
+	'  ota-verify      Fetch a channel'"'"'s update the way a phone does and check its signature and files.' \
+	'                  ARGS="--channel <c> --runtime-version <v> [--certificate apps/mobile/certs/dev/certificate.pem]"' \
 	'  release-health  Errors per user for an App Store release or production OTA from the last 72 hours vs the previous one. ARGS="--dry-run"' \
 	'  cleanup         Merged branches (remote and local), finished worktrees, stale simulator clones. YES=1 deletes' \
 	'  data-change     Admin CLI commands as one change: backup, dry run, apply, read back.' \
@@ -388,7 +394,7 @@ stop:
 	@$(DEV)/clean.sh stop
 
 OPS := node scripts/dev/ops
-.PHONY: status alerts digest pr-ready pr-setup update-prs ota-check ota-sourcemaps release-health cleanup data-change cutover
+.PHONY: status alerts digest pr-ready pr-setup update-prs ota-check ota-sourcemaps ota-setup ota-publish ota-rollback ota-verify release-health cleanup data-change cutover
 
 status:
 	@$(OPS)/status.ts $(ARGS)
@@ -413,6 +419,18 @@ ota-check:
 
 ota-sourcemaps:
 	@scripts/dev/ota-sourcemaps.sh $(DIST)
+
+ota-setup:
+	@scripts/dev/ota-setup.sh $(ENV)
+
+ota-publish:
+	@apps/updates/scripts/publish.sh $(CHANNEL) $(ARGS)
+
+ota-rollback:
+	@node apps/updates/scripts/rollback.ts $(ARGS)
+
+ota-verify:
+	@node apps/updates/scripts/check.ts $(ARGS)
 
 release-health:
 	@node apps/cli/src/release/health-main.ts $(ARGS)

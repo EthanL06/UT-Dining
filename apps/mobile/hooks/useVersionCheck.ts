@@ -34,11 +34,13 @@ export const useVersionCheck = () => {
       const requiredVersion = appInfo?.app_version;
       const updateRequired = !!requiredVersion && isNewerVersion(currentVersion, requiredVersion);
 
-      posthog.capture('version_check_performed', {
-        current_version: currentVersion,
-        latest_version: requiredVersion ?? '',
-        update_required: updateRequired,
-      });
+      if (updateRequired) {
+        posthog.capture('version_check_performed', {
+          current_version: currentVersion,
+          latest_version: requiredVersion ?? '',
+          update_required: true,
+        });
+      }
 
       const dismissedInDev =
         isDevVariant && useChangelogStore.getState().ignoredUpdateVersion === requiredVersion;

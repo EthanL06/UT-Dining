@@ -1,4 +1,4 @@
-import type { MenuDayVersions } from '@ut-dining/core';
+import type { MenuDayVersions, SyncTableVersions } from '@ut-dining/core';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -7,12 +7,10 @@ import { zustandStorage } from './rnmmkv-storage';
 interface DataSyncState {
   lastSupabaseQueryTime: number | null;
   menuDayVersions: MenuDayVersions;
-  sharedTablesVersion: string | null;
-  dishScoresVersion: string | null;
+  tableVersions: SyncTableVersions;
   setLastSupabaseQueryTime: (timestamp: number) => void;
   setMenuDayVersions: (versions: MenuDayVersions) => void;
-  setSharedTablesVersion: (version: string | null) => void;
-  setDishScoresVersion: (version: string | null) => void;
+  setTableVersions: (versions: SyncTableVersions) => void;
 }
 
 export const useDataSyncStore = create<DataSyncState>()(
@@ -20,8 +18,7 @@ export const useDataSyncStore = create<DataSyncState>()(
     (set) => ({
       lastSupabaseQueryTime: null,
       menuDayVersions: {},
-      sharedTablesVersion: null,
-      dishScoresVersion: null,
+      tableVersions: {},
 
       setLastSupabaseQueryTime: (timestamp: number) => {
         set({ lastSupabaseQueryTime: timestamp });
@@ -31,12 +28,8 @@ export const useDataSyncStore = create<DataSyncState>()(
         set({ menuDayVersions: versions });
       },
 
-      setSharedTablesVersion: (version: string | null) => {
-        set({ sharedTablesVersion: version });
-      },
-
-      setDishScoresVersion: (version: string | null) => {
-        set({ dishScoresVersion: version });
+      setTableVersions: (versions: SyncTableVersions) => {
+        set({ tableVersions: versions });
       },
     }),
     {
