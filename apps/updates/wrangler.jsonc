@@ -1,0 +1,17 @@
+{
+  "name": "ut-dining-updates-dev",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 0.05 },
+  "routes": [{ "pattern": "updates-dev.utdining.app", "custom_domain": true }],
+  "r2_buckets": [{ "binding": "UPDATES_DEV", "bucket_name": "ut-dining-updates-dev" }],
+  "env": {
+    "production": {
+      "name": "ut-dining-updates",
+      "routes": [{ "pattern": "updates.utdining.app", "custom_domain": true }],
+      "r2_buckets": [{ "binding": "UPDATES_PROD", "bucket_name": "ut-dining-updates" }]
+    }
+  }
+}

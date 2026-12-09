@@ -10,6 +10,11 @@
       "entry": ["src/index.ts", "src/release/main.ts", "src/release/health-main.ts"],
       "project": ["src/**/*.ts"]
     },
+    "apps/updates": {
+      "entry": ["worker/index.ts", "scripts/*.ts"],
+      "project": ["src/**/*.ts", "worker/**/*.ts", "scripts/**/*.ts"],
+      "ignoreDependencies": ["@cloudflare/workers-types"]
+    },
     "apps/scraper": {
       "entry": ["src/index.ts", "src/places.ts", "src/export.ts", "src/load-env.ts"],
       "project": ["src/**/*.ts"]

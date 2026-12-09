@@ -467,6 +467,24 @@ importers:
         specifier: ^5.0.5
         version: 5.1.2(@types/node@24.19.4)(vite@8.3.5(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
+  apps/updates:
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261201.1
+        version: 5.20261203.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      '@ut-dining/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: ^5.0.5
+        version: 5.1.2(@types/node@24.19.4)(vite@8.3.5(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
   apps/website:
     dependencies:
       '@ut-dining/core':
