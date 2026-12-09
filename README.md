@@ -101,7 +101,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
   - Local: [SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/) with [Drizzle ORM](https://orm.drizzle.team/) (learn more [here](https://expo.dev/blog/modern-sqlite-for-react-native-apps))
 - **Data Fetching**: [TanStack Query](https://tanstack.com/query/latest) (React Query)
 - **Persistent Storage**: [MMKV](https://github.com/mrousavy/react-native-mmkv)
-- **Updates**: [EAS Build](https://docs.expo.dev/build/introduction/) and [EAS Update](https://docs.expo.dev/eas-update/introduction/) for over-the-air updates and per-PR previews
+- **Updates**: [EAS Build](https://docs.expo.dev/build/introduction/) for builds; [EAS Update](https://docs.expo.dev/eas-update/introduction/) for App Store updates, and our own update server (`apps/updates`, Cloudflare Workers and R2) for staging and per-PR previews
 - **Analytics**: [PostHog](https://posthog.com/) for usage analytics and crash reports
 - **Styling**: [NativeWind](https://www.nativewind.dev/) (Tailwind CSS for React Native)
 - **Icons**: [Lucide React Native](https://lucide.dev/guide/packages/lucide-react-native)
@@ -310,7 +310,7 @@ There are three Supabase databases. Nothing in development ever points at produc
 | --- | --- | --- |
 | Mobile app | App Store | EAS builds from `apps/mobile`. `release.yml` tags the version, drafts the changelog and can start the App Store build when `staging` is promoted to `main`. |
 | Mobile app updates | EAS Update | JavaScript-only changes ship over the air to the build that matches them |
-| Mobile app previews | EAS Update (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a preview that opens from the QA Menu. It makes a new development build only when native code changed. |
+| Mobile app previews | Update server at `updates-dev.utdining.app` (development build) | `mobile-preview.yml` publishes every app PR, and every push to `staging`, as a signed update that opens from the QA Menu. It makes a new development build only when native code changed. |
 | Website | [utdining.app](https://utdining.app) on a Cloudflare Worker | `website-deploy.yml` deploys `main` to the `ut-dining-website` Worker and `staging` to `ut-dining-website-staging`. The Vercel website project builds `main` only, as a rollback, until it is removed (see "Website hosting" in `.agents/runbook.md`). |
 | Menu files | `utdining.app/api/menus/v1/` on the website Worker | Written by `website-deploy.yml` on every deploy, which `scraper.yml` starts after each production scrape: `calendar.json` and one file per day in `days/`, the same JSON as the `get_menu_calendar` and `get_menu_day` functions. Static files on Workers Free are free and unlimited, so menu reads stay off Supabase. The app (`apps/mobile/services/database/menuFiles.ts`) and the website's menus page read them first and fall back to Supabase. The other tables the app keeps (places, the inbox, app settings and dish scores) stay on Supabase, but the app first asks `sync_versions` for one version per group (under 200 bytes) and downloads only the groups that changed (#447). |
 | Website PR previews | Cloudflare Workers (`ut-dining-website-preview`) | `website-preview.yml` uploads each PR as `pr-<number>` and comments the URL on the PR. |

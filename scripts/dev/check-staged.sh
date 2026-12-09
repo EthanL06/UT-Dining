@@ -9,6 +9,12 @@ failed=0
 while IFS= read -r file; do
   [[ -n "$file" ]] || continue
   name="${file##*/}"
+  case "$file" in
+    apps/mobile/certs/dev/certificate.pem | apps/mobile/certs/prod/certificate.pem)
+      grep -q 'BEGIN CERTIFICATE' "$file" || { bad "$file must be the public update certificate"; failed=1; }
+      continue
+      ;;
+  esac
   case "$name" in
     .env.example) ;;
     .env | .env.*) bad "$file is an env file; real values belong in .env.local, which is gitignored"; failed=1 ;;

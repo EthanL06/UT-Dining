@@ -89,14 +89,15 @@ const widgetsConfig = {
 };
 
 const updatesConfig = () => {
-  const url = 'https://u.expo.dev/005ee5ea-5ec3-4d96-af00-5d6203694b74';
-  if (!IS_DEV) return { url };
+  if (!IS_DEV) return { url: 'https://u.expo.dev/005ee5ea-5ec3-4d96-af00-5d6203694b74' };
   return {
-    url,
+    url: 'https://updates-dev.utdining.app',
     enabled: DEV_UPDATES_ENABLED,
     checkAutomatically: 'ON_LOAD',
     fallbackToCacheTimeout: 0,
     requestHeaders: { 'expo-channel-name': STAGING_CHANNEL },
+    codeSigningCertificate: './certs/dev/certificate.pem',
+    codeSigningMetadata: { keyid: 'main', alg: 'rsa-v1_5-sha256' },
   };
 };
 
