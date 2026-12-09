@@ -1,16 +1,24 @@
 import { posthogClient } from '~/services/analytics/posthog';
+import { currentScreen } from '~/services/analytics/screen';
+import { isDevVariant } from '~/utils/appVariant';
+import { contextText, describeError, errorProperties, toError } from '~/utils/describeError';
 
 type Context = Record<string, unknown>;
+const DEV_LOG_EVENT = 'dev_log';
+const MAX_DEV_LOGS_PER_LAUNCH = 100;
+let devLogsSent = 0;
 
-const messageOf = (value: unknown) => {
-  if (typeof value === 'object' && value !== null && 'message' in value) {
-    const { message } = value;
-    if (typeof message === 'string' && message.length > 0) return message;
-  }
-  return String(value);
+const sendDevWarning = (message: string, context?: Context) => {
+  if (!isDevVariant || !posthogClient || devLogsSent >= MAX_DEV_LOGS_PER_LAUNCH) return;
+  devLogsSent += 1;
+  posthogClient.capture(DEV_LOG_EVENT, {
+    level: 'warn',
+    message,
+    context: contextText(context) ?? null,
+    screen: currentScreen(),
+    app_variant: 'development',
+  });
 };
-
-const toError = (value: unknown) => (value instanceof Error ? value : new Error(messageOf(value)));
 
 export const log = {
   debug: (message: string, context?: Context) => {
@@ -18,9 +26,16 @@ export const log = {
   },
   warn: (message: string, context?: Context) => {
     if (__DEV__) console.warn(message, context ?? '');
+    sendDevWarning(message, context);
   },
   error: (message: string, error?: unknown, context?: Context) => {
     if (__DEV__) console.error(message, error ?? '', context ?? '');
-    posthogClient?.captureException(toError(error ?? message), { message, ...context });
+    const details = error === undefined ? undefined : describeError(error);
+    posthogClient?.captureException(toError(error ?? message), {
+      message,
+      ...(details ? errorProperties(details) : {}),
+      ...context,
+      ...(isDevVariant ? { context: contextText(context) ?? null } : {}),
+    });
   },
 };
