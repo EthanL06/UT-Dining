@@ -30,7 +30,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       HOST: ${{ github.ref_name == 'main' && 'updates.utdining.app' || 'updates-dev.utdining.app' }}
-      ENV_ARGS: ${{ github.ref_name == 'main' && '--env production' || '' }}
+      ENV_ARGS: ${{ github.ref_name == 'main' && '--env=production' || '--env=' }}
       SETUP: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
     steps:
       - name: Check the server was set up

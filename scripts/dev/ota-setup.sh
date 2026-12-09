@@ -28,7 +28,7 @@ esac
 KEYS="$KEYS_ROOT/$TARGET"
 CERT_DIR="$ROOT/apps/mobile/certs/$TARGET"
 wrangler() { (cd "$ROOT/apps/updates" && npx --yes "wrangler@$WRANGLER_VERSION" "$@"); }
-worker() { if [[ -n "$WORKER_ENV" ]]; then wrangler "$@" --env "$WORKER_ENV"; else wrangler "$@"; fi; }
+worker() { wrangler "$@" --env="$WORKER_ENV"; }
 secret() { if [[ -n "$GH_ENV" ]]; then gh secret set "$1" --env "$GH_ENV"; else gh secret set "$1"; fi; }
 
 have gh || die "gh is not installed"
@@ -87,13 +87,20 @@ tr -d '\n' <"$KEYS/publish-token" | secret "OTA_PUBLISH_TOKEN_$SECRET_SUFFIX"
 ok "OTA_PRIVATE_KEY_$SECRET_SUFFIX and OTA_PUBLISH_TOKEN_$SECRET_SUFFIX${GH_ENV:+ in the $GH_ENV environment}"
 
 step "Check"
-for _ in 1 2 3 4 5 6; do
-  if curl -fsS "https://$HOST/health" >/dev/null 2>&1; then
-    ok "https://$HOST/health answers"
+note "waiting for https://$HOST to answer (a new domain can take a minute)"
+answered=false
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  if curl -fsS --max-time 10 "https://$HOST/health" >/dev/null 2>&1; then
+    answered=true
     break
   fi
   sleep 10
 done
+if [[ "$answered" == true ]]; then
+  ok "https://$HOST/health answers"
+else
+  warn "https://$HOST/health doesn't answer yet. Try curl https://$HOST/health again in a few minutes."
+fi
 
 printf '\n%s\n' \
   "Done. Two things only you can do:" \
