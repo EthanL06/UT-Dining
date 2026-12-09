@@ -154,33 +154,6 @@ export const lineChoiceLabel = (minutes: LineMinutes): string => {
   }
 };
 
-export const comparisonLabel = (compared: CrowdComparison): string => {
-  switch (compared) {
-    case 'busier':
-      return 'Busier than usual';
-    case 'usual':
-      return 'About as busy as usual';
-    case 'quieter':
-      return 'Quieter than usual';
-  }
-};
-
-export const reportsLabel = (count: number, newestMinutes: number): string => {
-  const reports = `${count} ${count === 1 ? 'report' : 'reports'}`;
-  return `${reports} · ${newestMinutes < 1 ? 'just now' : `${newestMinutes} min ago`}`;
-};
-
-export const crowdSubtitle = (now: CrowdNow): string | null => {
-  switch (now.kind) {
-    case 'unknown':
-      return null;
-    case 'reports':
-      return reportsLabel(now.count, now.newestMinutes);
-    case 'activity':
-      return now.compared ? comparisonLabel(now.compared) : null;
-  }
-};
-
 export const popularTimes = (rows: readonly CurveRow[]): PopularTimes => {
   const days = Array.from({ length: 7 }, () => new Array<number>(24).fill(0));
   for (const row of rows) {
@@ -216,3 +189,8 @@ export const hourLabel = (hour: number): string => {
   const shown = hours % 12 === 0 ? 12 : hours % 12;
   return `${String(shown).padStart(2, '0')}:00 ${hours >= 12 ? 'PM' : 'AM'}`;
 };
+
+export const barIndexAt = (x: number, width: number, count: number): number | null =>
+  width <= 0 || count <= 0
+    ? null
+    : Math.max(0, Math.min(count - 1, Math.floor((x / width) * count)));

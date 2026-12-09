@@ -212,6 +212,30 @@ export type Database = {
           },
         ];
       };
+      crowd_hidden_places: {
+        Row: {
+          created_at: string;
+          location_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          location_id: string;
+        };
+        Update: {
+          created_at?: string;
+          location_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crowd_hidden_places_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: true;
+            referencedRelation: 'location';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       crowd_reports: {
         Row: {
           created_at: string;

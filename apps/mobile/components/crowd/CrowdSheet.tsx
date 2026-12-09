@@ -2,7 +2,6 @@ import {
   CROWD_LEVELS,
   type CrowdNow,
   crowdLevelLabel,
-  crowdSubtitle,
   LINE_CHOICES,
   lineChoiceLabel,
   lineLabel,
@@ -47,23 +46,13 @@ const LiveSummary = ({ now, isOpen }: { now: CrowdNow; isOpen: boolean }) => {
       </View>
     );
   }
-  const subtitle = crowdSubtitle(now);
   return (
-    <View testID="crowd-live" className="min-h-[48px] flex-row items-start gap-x-3">
-      <View className="flex-1">
-        <Text variant="title2" emphasized color={theme.tint}>
-          {crowdLevelLabel(now.level)}
-        </Text>
-        {subtitle && (
-          <Text variant="subheadline" tone="secondary" className="mt-0.5">
-            {subtitle}
-          </Text>
-        )}
-      </View>
+    <View testID="crowd-live" className="min-h-[48px] flex-row items-center gap-x-3">
+      <Text variant="title2" emphasized color={theme.tint} className="flex-1">
+        {crowdLevelLabel(now.level)}
+      </Text>
       {now.kind === 'reports' && now.lineMinutes !== null && (
-        <Text variant="headline" className="pt-1">
-          {lineLabel(now.lineMinutes)}
-        </Text>
+        <Text variant="headline">{lineLabel(now.lineMinutes)}</Text>
       )}
     </View>
   );
@@ -72,7 +61,9 @@ const LiveSummary = ({ now, isOpen }: { now: CrowdNow; isOpen: boolean }) => {
 const OverviewSkeleton = () => (
   <SkeletonPulse testID="crowd-loading" label="Loading how busy it is">
     <View className="gap-y-3">
-      <SkeletonBar width={120} height={28} radius={8} />
+      <View className="min-h-[48px] justify-center">
+        <SkeletonBar width={120} height={28} radius={8} />
+      </View>
       <SkeletonBar width="100%" height={32} />
       <SkeletonBar width={180} height={18} radius={6} />
       <SkeletonBar width="100%" height={112} radius={10} />

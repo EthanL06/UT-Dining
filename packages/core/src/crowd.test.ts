@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   activityLevel,
+  barIndexAt,
   compareToUsual,
   crowdNow,
-  crowdSubtitle,
   hourLabel,
   parseCrowdReports,
   popularTimes,
-  reportsLabel,
   usualLabel,
 } from './crowd.ts';
 
@@ -110,16 +109,6 @@ describe('compareToUsual and activityLevel', () => {
 });
 
 describe('labels', () => {
-  it('describes reports and comparisons', () => {
-    expect(reportsLabel(1, 0)).toBe('1 report · just now');
-    expect(reportsLabel(3, 4)).toBe('3 reports · 4 min ago');
-    expect(crowdSubtitle({ kind: 'activity', level: 2, compared: 'busier' })).toBe(
-      'Busier than usual',
-    );
-    expect(crowdSubtitle({ kind: 'activity', level: 2, compared: null })).toBeNull();
-    expect(crowdSubtitle({ kind: 'unknown' })).toBeNull();
-  });
-
   it('writes hours with leading zeros', () => {
     expect(hourLabel(6)).toBe('06:00 AM');
     expect(hourLabel(12)).toBe('12:00 PM');
@@ -156,5 +145,23 @@ describe('popularTimes', () => {
     expect(times.days[1].find((item) => item.hour === 12)?.value).toBe(1);
     expect(times.days[2].find((item) => item.hour === 12)?.value).toBe(0.5);
     expect(times.days[1].at(-1)?.hour).toBe(23);
+  });
+});
+
+describe('barIndexAt', () => {
+  it('maps a finger position to the bar under it', () => {
+    expect(barIndexAt(0, 180, 18)).toBe(0);
+    expect(barIndexAt(95, 180, 18)).toBe(9);
+    expect(barIndexAt(179, 180, 18)).toBe(17);
+  });
+
+  it('clamps when the finger leaves the chart', () => {
+    expect(barIndexAt(-40, 180, 18)).toBe(0);
+    expect(barIndexAt(400, 180, 18)).toBe(17);
+  });
+
+  it('has no bar before layout or without data', () => {
+    expect(barIndexAt(10, 0, 18)).toBeNull();
+    expect(barIndexAt(10, 180, 0)).toBeNull();
   });
 });
