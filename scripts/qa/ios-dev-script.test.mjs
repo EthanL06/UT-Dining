@@ -76,6 +76,14 @@ printf '%s' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><k
 exit 0`,
   );
 
+  writeStub(bin, 'uname', 'echo Darwin');
+
+  writeStub(
+    bin,
+    'plutil',
+    `sed -n 's:.*<key>CFBundleIdentifier</key><string>\\([^<]*\\)</string>.*:\\1:p' "\${4:-}"`,
+  );
+
   const env = {
     ...process.env,
     PATH: `${bin}:${process.env.PATH ?? ''}`,
