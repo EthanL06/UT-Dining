@@ -1,0 +1,86 @@
+name: CI logs
+
+on:
+  workflow_run:
+    workflows:
+      - 'Back up production'
+      - 'Branch cleanup'
+      - 'CI'
+      - 'CodeQL'
+      - 'Database'
+      - 'Dependency audit'
+      - 'Deploy edge functions'
+      - 'Keep dev Supabase awake'
+      - 'Label PR'
+      - 'Load test (dev)'
+      - 'Mobile E2E'
+      - 'Mobile QA'
+      - 'Mobile preview'
+      - 'Mobile screenshots'
+      - 'Ops alerts'
+      - 'Ops digest'
+      - 'PR body'
+      - 'Production update'
+      - 'Publish open data'
+      - "Refresh today's menus"
+      - 'Release'
+      - 'Release health'
+      - 'Scrape menus'
+      - 'Scrape menus (dev)'
+      - 'Size and performance'
+      - 'Status snapshot'
+      - 'Update open PRs'
+      - 'Update server deploy'
+      - 'Website deploy'
+      - 'Website preview'
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Run id to save (make ci-logs starts this when a run's logs are missing)
+        type: string
+        required: true
+  pull_request:
+    paths:
+      - .github/workflows/ci-logs.yml
+      - scripts/dev/ops/ci-logs.ts
+      - scripts/dev/ops/log-excerpt.ts
+
+permissions: {}
+
+jobs:
+  save:
+    name: Save failed job logs
+    if: >-
+      github.event_name != 'workflow_run'
+      || contains(fromJSON('["failure", "timed_out", "cancelled", "startup_failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            scripts/dev/ops
+            .node-version
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+
+      - name: Save to assets/ci-logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ -z "$RUN_ID" ]]; then
+            RUN_ID="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=$BRANCH&status=failure&per_page=1" --jq '.workflow_runs[0].id // empty')"
+          fi
+          if [[ -z "$RUN_ID" ]]; then
+            echo "No failed run to save."
+            exit 0
+          fi
+          node scripts/dev/ops/ci-logs.ts save "$RUN_ID"
