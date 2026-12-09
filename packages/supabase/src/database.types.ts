@@ -115,6 +115,7 @@ export type Database = {
           app_version: string;
           created_at: string;
           credits_contributors: Json | null;
+          crowd_settings: NonNullable<Json>;
           feature_switches: NonNullable<Json>;
           id: string;
           min_dish_ratings: number;
@@ -129,6 +130,7 @@ export type Database = {
           app_version?: string;
           created_at?: string;
           credits_contributors?: Json | null;
+          crowd_settings?: NonNullable<Json>;
           feature_switches?: NonNullable<Json>;
           id?: string;
           min_dish_ratings?: number;
@@ -142,6 +144,7 @@ export type Database = {
           app_version?: string;
           created_at?: string;
           credits_contributors?: Json | null;
+          crowd_settings?: NonNullable<Json>;
           feature_switches?: NonNullable<Json>;
           id?: string;
           min_dish_ratings?: number;
@@ -1254,6 +1257,7 @@ export type Database = {
           usual: number;
         }[];
       };
+      crowd_settings: { Args: Record<PropertyKey, never>; Returns: Json };
       crowd_sync_since: { Args: Record<PropertyKey, never>; Returns: string };
       dashboard_status: { Args: Record<PropertyKey, never>; Returns: Json };
       dish_scores: {

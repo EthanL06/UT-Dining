@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { PlatformColor } from 'react-native';
 
+import { typography } from '~/components/ui/typography';
 import { type Theme, useTheme } from '~/utils/theme';
 
 export const stackContainerProps = {
@@ -17,8 +18,14 @@ export const largeTitleHeaderOptions = (theme: Theme) => ({
   headerLargeTitleShadowVisible: false,
   headerLargeStyle: { backgroundColor: 'transparent' },
   headerTintColor: theme.tint,
-  headerTitleStyle: { color: theme.label },
-  headerLargeTitleStyle: { color: theme.label },
+  headerTitleStyle: {
+    color: theme.label,
+    fontFamily: typography({ variant: 'headline' }).fontFamily,
+  },
+  headerLargeTitleStyle: {
+    color: theme.label,
+    fontFamily: typography({ variant: 'largeTitle' }).fontFamily,
+  },
 });
 
 export const pushedScreenHeaderOptions = (theme: Theme) => ({

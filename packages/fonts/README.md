@@ -1,6 +1,14 @@
 # @ut-dining/fonts
 
-Static cuts of [Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex) (SIL Open Font License, `fonts/OFL.txt`) for the Year in Food story. The app can't set variable font axes, so each width and weight the poster style uses is its own file, Latin only:
+Static cuts of [Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex) (SIL Open Font License, `fonts/OFL.txt`). The app can't set variable font axes, so each size and weight it uses is its own file, Latin only.
+
+## App text
+
+Every `Text` in the app (`apps/mobile/components/ui/typography.ts`) uses a `RobotoFlex-<size>-<weight>.ttf` cut, with the optical size set to the font size, the way a browser sets it. Titles are 800 (700 for `title3`), labels 600, body 400. The app loads them before it hides the launch screen (`apps/mobile/hooks/useAppFonts.ts`). To add a size or weight, add it to `CUTS` in `scripts/app_cuts.py`, run it on the Google Fonts Latin `opsz,wght` file, and add the file to `apps/mobile/utils/appFonts.ts`; `typography.test.ts` fails until both exist.
+
+## Year in Food
+
+Each width and weight the poster style uses:
 
 | File | Width | Weight | Optical size | Used for |
 | --- | --- | --- | --- | --- |

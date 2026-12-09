@@ -1,7 +1,12 @@
 import {
+  CROWD_SETTING_FIELDS,
   cleanUpdateMessage,
+  crowdSettingsError,
+  DEFAULT_CROWD_SETTINGS,
   FEATURE_SWITCHES,
+  isCrowdSettingKey,
   isFeatureSwitch,
+  readCrowdSettings,
   readFeatureSwitches,
   withFeatureSwitch,
 } from '@ut-dining/core';
@@ -339,6 +344,47 @@ export const configCommands: Command[] = [
           after: value,
         },
         () => saveInfo(ctx, info, { min_dish_ratings: value }),
+      );
+    },
+  },
+  {
+    path: ['config', 'crowd'],
+    summary: 'Show the How Busy thresholds',
+    usage: 'config crowd',
+    run: async (ctx) => {
+      const info = await getInfo(ctx);
+      const settings = readCrowdSettings(info?.crowd_settings);
+      const rows = CROWD_SETTING_FIELDS.map((field) => ({
+        key: field.key,
+        setting: field.label,
+        value: settings[field.key],
+        default: DEFAULT_CROWD_SETTINGS[field.key],
+      }));
+      ctx.out.result(rows, () => table(rows));
+    },
+  },
+  {
+    path: ['config', 'set-crowd'],
+    summary: 'Change one How Busy threshold',
+    usage: 'config set-crowd <key> <value>',
+    details: `app_information.crowd_settings. Keys: ${CROWD_SETTING_FIELDS.map((field) => field.key).join(', ')}. The app picks it up within 5 minutes; crowd_now reads report_window_minutes right away. No app update needed.`,
+    write: true,
+    run: async (ctx, args) => {
+      const key = arg(args, 0, 'key');
+      if (!isCrowdSettingKey(key))
+        throw new CliError(
+          `"${key}" is not a How Busy setting. Use one of: ${CROWD_SETTING_FIELDS.map((field) => field.key).join(', ')}.`,
+        );
+      const raw = arg(args, 1, 'value');
+      const info = await getInfo(ctx);
+      const current = readCrowdSettings(info?.crowd_settings);
+      const next = { ...current, [key]: Number(raw) };
+      const problem = crowdSettingsError(next);
+      if (problem) throw new CliError(problem);
+      await commit(
+        ctx,
+        { action: `set How Busy ${key} to ${next[key]}`, before: current[key], after: next[key] },
+        () => saveInfo(ctx, info, { crowd_settings: { ...next } as unknown as NonNullable<Json> }),
       );
     },
   },
