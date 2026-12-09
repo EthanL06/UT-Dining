@@ -1,0 +1,21 @@
+{
+  "name": "@ut-dining/updates",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Self-hosted Expo update server on Cloudflare Workers and R2, plus the publish and rollback scripts",
+  "type": "module",
+  "scripts": {
+    "typecheck": "node ../../node_modules/tsgo/bin/tsc --noEmit && node ../../node_modules/tsgo/bin/tsc --noEmit -p worker",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "catalog:",
+    "@ut-dining/tsconfig": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "^5.0.5"
+  }
+}
