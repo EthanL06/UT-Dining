@@ -87,14 +87,23 @@ const PlaceRowItem = memo(
 );
 
 export const PlaceRows = ({ rows }: { rows: PlaceRow[] }) => {
-  const { enabled, rows: crowd } = useCrowdNow();
-  const crowdRows = crowd.status === 'success' ? crowd.data : [];
+  const { enabled, crowd } = useCrowdNow();
+  const snapshot = crowd.status === 'success' ? crowd.data : null;
   return rows.map((row, index) => (
     <SectionBoundary key={row.place.id} name="home-place-row">
       <PlaceRowItem
         row={row}
         isFirst={index === 0}
-        crowd={homeCrowdLevel(enabled, row.isOpen, findCrowdRow(crowdRows, row.place.id))}
+        crowd={
+          snapshot
+            ? homeCrowdLevel(
+                enabled,
+                row.isOpen,
+                findCrowdRow(snapshot.rows, row.place.id),
+                snapshot.settings,
+              )
+            : null
+        }
       />
     </SectionBoundary>
   ));
