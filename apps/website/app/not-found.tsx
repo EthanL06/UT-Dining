@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { SiteFooter } from '@/components/SiteFooter';
+import { ButtonLink } from '@/components/ui/Button';
+import { NotFoundCard } from '@/components/ui/EmptyState';
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -11,16 +12,11 @@ export default function NotFound() {
   return (
     <div className="min-h-screen">
       <main className="mx-auto max-w-290 px-6 pt-16">
-        <div className="bg-tile rounded-[28px] px-7 py-20 text-center">
-          <h1 className="text-5xl font-bold tracking-[-0.04em]">Nothing on this menu.</h1>
-          <p className="text-muted mt-4 text-[19px]">That page doesn't exist.</p>
-          <Link
-            href="/"
-            className="press bg-strong text-on-strong mt-8 inline-block rounded-2xl px-6 py-4 font-semibold hover:opacity-90"
-          >
+        <NotFoundCard body="That page doesn't exist.">
+          <ButtonLink href="/" tone="strong" size="lg" className="mt-8">
             Back to home
-          </Link>
-        </div>
+          </ButtonLink>
+        </NotFoundCard>
       </main>
       <SiteFooter />
     </div>
