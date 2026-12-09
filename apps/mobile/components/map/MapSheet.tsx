@@ -1,6 +1,5 @@
-import { Search } from 'lucide-react-native';
 import { type ReactNode, type Ref, useEffect, useImperativeHandle, useMemo, useState } from 'react';
-import { Keyboard, Pressable, useWindowDimensions, View } from 'react-native';
+import { Keyboard, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Reanimated, {
   runOnJS,
@@ -11,8 +10,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassSurface, useLiquidGlass } from '~/components/ui/Glass';
-import { CloseButton } from '~/components/ui/IconButton';
-import { Text, TextInput } from '~/components/ui/Text';
+import { SearchField } from '~/components/ui/SearchField';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
 import { LAYER_FADE_IN_MS, LAYER_FADE_OUT_MS } from './SheetLayer';
@@ -197,58 +195,29 @@ export const MapSheet = ({
               accessibilityElementsHidden={mode === 'place'}
               importantForAccessibility={mode === 'place' ? 'no-hide-descendants' : 'auto'}
             >
-              <View className="mx-4 flex-row items-center gap-x-3">
-                <View
-                  className="h-10 flex-1 flex-row items-center gap-x-2 rounded-full px-3"
-                  style={{ backgroundColor: theme.fill }}
-                >
-                  <Search size={17} color={theme.secondaryLabel} />
-                  <TextInput
-                    testID="map-search-input"
-                    variant="callout"
-                    className="flex-1"
-                    placeholder="Places, foods or buildings"
-                    autoCorrect={false}
-                    autoCapitalize="none"
-                    value={query}
-                    onChangeText={onQueryChange}
-                    onFocus={() => {
-                      snapTo('full');
-                      onFocusSearch();
-                    }}
-                    onSubmitEditing={() => {
-                      snapTo('half');
-                      onSubmitSearch();
-                    }}
-                    returnKeyType="search"
-                  />
-                  {query.length > 0 && (
-                    <CloseButton
-                      testID="map-search-clear"
-                      accessibilityLabel="Clear search"
-                      surface="plain"
-                      strokeWidth={2}
-                      onPress={() => onQueryChange('')}
-                    />
-                  )}
-                </View>
-                {mode === 'search' && (
-                  <Pressable
-                    testID="map-search-cancel"
-                    accessibilityRole="button"
-                    hitSlop={8}
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      snapTo('half');
-                      onCancelSearch();
-                    }}
-                  >
-                    <Text variant="callout" tone="tint">
-                      Cancel
-                    </Text>
-                  </Pressable>
-                )}
-              </View>
+              <SearchField
+                className="mx-4"
+                testID="map-search-input"
+                clearTestID="map-search-clear"
+                cancelTestID="map-search-cancel"
+                size="callout"
+                placeholder="Places, foods or buildings"
+                query={query}
+                onQueryChange={onQueryChange}
+                onFocus={() => {
+                  snapTo('full');
+                  onFocusSearch();
+                }}
+                onSubmit={() => {
+                  snapTo('half');
+                  onSubmitSearch();
+                }}
+                showCancel={mode === 'search'}
+                onCancel={() => {
+                  snapTo('half');
+                  onCancelSearch();
+                }}
+              />
             </Reanimated.View>
           </View>
           <View style={{ flex: 1 }}>{children}</View>
