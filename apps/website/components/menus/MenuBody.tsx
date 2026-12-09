@@ -3,6 +3,8 @@
 import type { MenuFood, MenuPaneView, MenuSection, SearchHit } from '@ut-dining/core';
 import { CalendarX2, Heart, SearchX } from 'lucide-react';
 import type { Place } from '@/lib/menus';
+import { Button } from '../ui/Button';
+import { EmptyState } from '../ui/EmptyState';
 import { FoodBadges } from './FoodBadges';
 import { macroLine } from './format';
 
@@ -98,29 +100,6 @@ export function MenuSkeleton() {
   );
 }
 
-function Message({
-  icon,
-  title,
-  body,
-  children,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="bg-tile flex flex-col items-center gap-3 rounded-[28px] px-8 py-16 text-center">
-      <span className="text-muted/60">{icon}</span>
-      <h2 className="text-2xl font-bold">{title}</h2>
-      <p className="text-muted max-w-sm">{body}</p>
-      {children && <div className="mt-1 flex flex-wrap justify-center gap-2">{children}</div>}
-    </div>
-  );
-}
-
-const pill = 'press h-10 rounded-full px-4 font-semibold flex items-center';
-
 type BodyProps = {
   view: MenuPaneView;
   dayText: string;
@@ -142,61 +121,48 @@ export function MenuBody(props: BodyProps) {
       return <MenuSkeleton />;
     case 'error':
       return (
-        <Message
+        <EmptyState
           icon={<CalendarX2 size={56} strokeWidth={1.5} aria-hidden />}
           title="We couldn't get this menu"
           body="Check your connection and try again."
         >
-          <button type="button" onClick={props.onRetry} className={`bg-accent text-white ${pill}`}>
+          <Button onClick={props.onRetry} tone="accent" size="pill">
             Try Again
-          </button>
-        </Message>
+          </Button>
+        </EmptyState>
       );
     case 'no-menu': {
       const others = props.places.filter((place) => view.placesWithMenus.includes(place.id));
       return (
-        <Message
+        <EmptyState
           icon={<CalendarX2 size={56} strokeWidth={1.5} aria-hidden />}
           title={`No menu on ${props.dayText}`}
           body="UT hasn't posted a menu here for this day."
         >
           {!props.isToday && (
-            <button
-              type="button"
-              onClick={props.onToday}
-              className={`bg-accent text-white ${pill}`}
-            >
+            <Button onClick={props.onToday} tone="accent" size="pill">
               Back to Today
-            </button>
+            </Button>
           )}
           {others.slice(0, 2).map((place) => (
-            <button
-              key={place.id}
-              type="button"
-              onClick={() => props.onPlace(place.id)}
-              className={`bg-bg ${pill}`}
-            >
+            <Button key={place.id} onClick={() => props.onPlace(place.id)} tone="bg" size="pill">
               See {place.shortName}
-            </button>
+            </Button>
           ))}
-        </Message>
+        </EmptyState>
       );
     }
     case 'no-matches':
       return (
-        <Message
+        <EmptyState
           icon={<SearchX size={56} strokeWidth={1.5} aria-hidden />}
           title="Nothing matches"
           body={`Your filters hide all ${view.hidden} foods on this menu.`}
         >
-          <button
-            type="button"
-            onClick={props.onClearFilters}
-            className={`bg-accent text-white ${pill}`}
-          >
+          <Button onClick={props.onClearFilters} tone="accent" size="pill">
             Clear Filters
-          </button>
-        </Message>
+          </Button>
+        </EmptyState>
       );
     case 'ready':
       return (
@@ -230,7 +196,7 @@ export function SearchResults({
   if (hits === null) return <MenuSkeleton />;
   if (hits.length === 0) {
     return (
-      <Message
+      <EmptyState
         icon={<SearchX size={56} strokeWidth={1.5} aria-hidden />}
         title={`No "${query}" on this day`}
         body="Try another word, or pick another day."
