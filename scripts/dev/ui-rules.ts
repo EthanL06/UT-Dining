@@ -8,7 +8,8 @@ type Rule =
   | 'static-inline-style'
   | 'icon-button-label'
   | 'locale-time'
-  | 'weekday-array';
+  | 'weekday-array'
+  | 'dashboard-empty-state';
 
 interface Finding {
   file: string;
@@ -32,6 +33,8 @@ const MESSAGES: Record<Rule, string> = {
   'locale-time': 'toLocaleTimeString. Use formatCentral or formatHhmm from @ut-dining/core',
   'weekday-array':
     'hardcoded weekday names. Use the weekday helpers in @ut-dining/core (toCentralTime, formatCentral)',
+  'dashboard-empty-state':
+    'hand-written empty message. Use EmptyState from components/dashboard/empty-state',
 };
 
 const UI_FILE =
@@ -178,6 +181,14 @@ const checkFile = (file: string): Finding[] => {
         node.initializer.text !== '0'
       ) {
         add(node, 'spacing-literal');
+      }
+      if (
+        file.startsWith('apps/dashboard/') &&
+        !file.endsWith('components/dashboard/empty-state.tsx') &&
+        ts.isJsxText(node) &&
+        /^No\b[^.]*\byet\b/.test(node.text.trim())
+      ) {
+        add(node, 'dashboard-empty-state');
       }
       if (
         ts.isJsxAttribute(node) &&

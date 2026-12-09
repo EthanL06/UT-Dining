@@ -104,7 +104,7 @@ export interface PullRequest {
   body: string | null;
   html_url: string;
   updated_at: string;
-  user: { login: string };
+  user: { login: string; type?: string };
   assignees: { login: string }[];
   requested_reviewers: { login: string }[];
   labels: { name: string }[];
