@@ -7,6 +7,7 @@ import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { MenuScore, menuScoreLabel } from '~/components/ratings/MenuScore';
 import { Image } from '~/components/ui/Image';
+import { RowSeparator } from '~/components/ui/Separator';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useAllergenConflict } from '~/hooks/useAllergenConflict';
@@ -141,18 +142,7 @@ const FoodComponent = ({
       className="min-h-[60px] flex-row items-center gap-x-3 px-4 py-2.5"
       style={{ backgroundColor: pressed ? theme.fill : theme.card }}
     >
-      {!isFirstRow && (
-        <View
-          style={{
-            position: 'absolute',
-            top: 0,
-            right: 0,
-            left: selection?.selecting ? 52 : 16,
-            height: 0.5,
-            backgroundColor: theme.separator,
-          }}
-        />
-      )}
+      {!isFirstRow && <RowSeparator inset={selection?.selecting ? 52 : 16} />}
       {selection?.selecting && (
         <View
           className="size-6 items-center justify-center rounded-full"

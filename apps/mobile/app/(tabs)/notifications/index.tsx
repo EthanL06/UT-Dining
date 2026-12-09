@@ -16,6 +16,7 @@ import { TabSwipe } from '~/components/TabSwipe';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { GroupedSection } from '~/components/ui/Grouped';
 import { OverflowScrollView } from '~/components/ui/OverflowScrollView';
+import { RowSeparator } from '~/components/ui/Separator';
 import { Text } from '~/components/ui/Text';
 import { useNotificationRows } from '~/hooks/useNotificationRows';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
@@ -77,18 +78,7 @@ const NotificationRow = ({
     <Pressable disabled={!notification.redirect_url} onPress={() => onPress(notification)}>
       {({ pressed }) => (
         <View style={{ backgroundColor: pressed ? theme.fill : 'transparent' }}>
-          {!isFirst && (
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                left: 68,
-                height: 0.5,
-                backgroundColor: theme.separator,
-              }}
-            />
-          )}
+          {!isFirst && <RowSeparator inset={68} />}
           <View className="flex-row items-start gap-x-3 py-3.5 pr-4 pl-5">
             {!notification.isRead && (
               <View
