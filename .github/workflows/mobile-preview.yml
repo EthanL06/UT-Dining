@@ -86,7 +86,7 @@ jobs:
           cache: pnpm
 
       - if: steps.secrets.outputs.ready == 'true'
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline --filter @ut-dining/mobile... --filter @ut-dining/updates...
 
       - name: Check whether the app changed
         id: affected

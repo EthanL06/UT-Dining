@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   printf '%s\n' \
-    'Usage: apps/updates/scripts/publish.sh <channel> [--production] [--message <text>] [--dist <dir>] [--dry-run]' \
+    'Usage: apps/updates/scripts/publish.sh <channel> [--production] [--message <text>] [--dist <dir>] [--config <file>] [--runtime-version <ver>] [--sourcemaps] [--dry-run]' \
     '' \
     'Exports the iOS JS bundle with the matching EAS environment, signs the manifest and' \
     'uploads it to the update server (updates.utdining.app, or OTA_URL).' \
@@ -27,12 +27,18 @@ channel=""
 production=false
 message=""
 dist=""
+config_file=""
+runtime_override=""
+sourcemaps=false
 dry_run=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --production) production=true ;;
+    --production) production=true; sourcemaps=true ;;
     --message) message="${2:-}"; shift ;;
     --dist) dist="${2:-}"; shift ;;
+    --config) config_file="${2:-}"; shift ;;
+    --runtime-version) runtime_override="${2:-}"; shift ;;
+    --sourcemaps) sourcemaps=true ;;
     --dry-run) dry_run=--dry-run ;;
     -h | --help) usage; exit 0 ;;
     -*) usage >&2; exit 2 ;;
@@ -62,14 +68,25 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 dist="${dist:-$work/dist}"
 
-npx expo config --json --type public >"$work/config.json"
+if [[ -n "$config_file" ]]; then
+  cp "$config_file" "$work/config.json"
+else
+  npx expo config --json --type public >"$work/config.json"
+fi
 bundle="$(jq -r '.ios.bundleIdentifier' "$work/config.json")"
 [[ "$bundle" == "$expected_bundle" ]] || die "$channel resolved to bundle $bundle, expected $expected_bundle"
-runtime="$(npx expo-updates runtimeversion:resolve --platform ios | jq -r '.runtimeVersion')"
+if [[ -n "$runtime_override" ]]; then
+  runtime="$runtime_override"
+else
+  runtime="$(npx expo-updates runtimeversion:resolve --platform ios | jq -r '.runtimeVersion')"
+fi
 [[ -n "$runtime" && "$runtime" != null ]] || die "could not resolve the iOS runtime version"
 echo "Channel $channel, runtime $runtime" >&2
 
-export_cmd="npx expo export --platform ios --output-dir $(printf '%q' "$dist") --dump-sourcemap"
+export_cmd="npx expo export --platform ios --output-dir $(printf '%q' "$dist")"
+if [[ "$sourcemaps" == true ]]; then
+  export_cmd="$export_cmd --dump-sourcemap"
+fi
 if [[ -n "${EXPO_TOKEN:-}" ]] && command -v eas >/dev/null; then
   eas env:exec "$environment" "$export_cmd" --non-interactive >&2
 else

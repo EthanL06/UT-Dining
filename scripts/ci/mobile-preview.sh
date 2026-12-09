@@ -58,7 +58,10 @@ cd "$ROOT/apps/mobile"
 export APP_VARIANT=preview
 export DEV_UPDATES=1
 
-config="$(npx expo config --json --type public)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+npx expo config --json --type public >"$work/config.json"
+config="$(cat "$work/config.json")"
 bundle="$(jq -r '.ios.bundleIdentifier' <<<"$config")"
 policy="$(jq -r '.runtimeVersion.policy // empty' <<<"$config")"
 [[ "$bundle" == com.ethanl06.ut-dining.dev ]] || die "preview resolved to bundle $bundle, expected the dev bundle"
@@ -69,6 +72,10 @@ sha="$(git rev-parse --short HEAD)"
 fingerprint="$(npx expo-updates fingerprint:generate --platform ios | jq -r '.hash')"
 [[ -n "$fingerprint" && "$fingerprint" != null ]] || die "could not compute the iOS fingerprint"
 echo "iOS fingerprint: $fingerprint"
+
+update_message="${pr:+PR #$pr: }$(git log -1 --format=%s | cut -c1-80) ($sha)"
+"$ROOT/apps/updates/scripts/publish.sh" "$channel" --message "$update_message" --config "$work/config.json" --runtime-version "$fingerprint" >"$work/published.json" &
+publish_pid=$!
 
 builds="$(eas build:list --platform ios --build-profile "$PROFILE" --fingerprint-hash "$fingerprint" --limit 20 --json --non-interactive)"
 build="$(jq -c '[.[] | select(.status == "FINISHED" or .status == "IN_PROGRESS" or .status == "IN_QUEUE" or .status == "NEW")] | sort_by(.status != "FINISHED") | first // empty' <<<"$builds")"
@@ -100,8 +107,8 @@ build_id="$(jq -r '.id // empty' <<<"${build:-{\}}")"
 build_status="$(jq -r '.status // empty' <<<"${build:-{\}}")"
 build_url="${build_id:+$ACCOUNT_URL/builds/$build_id}"
 
-update_message="${pr:+PR #$pr: }$(git log -1 --format=%s | cut -c1-80) ($sha)"
-published="$("$ROOT/apps/updates/scripts/publish.sh" "$channel" --message "$update_message")"
+wait "$publish_pid" || die "OTA publish failed"
+published="$(cat "$work/published.json")"
 runtime="$(jq -r '.runtimeVersion' <<<"$published")"
 [[ "$runtime" == "$fingerprint" ]] || die "update runtime $runtime does not match fingerprint $fingerprint"
 echo "Published update $(jq -r '.id' <<<"$published") ($(jq -r '.uploaded' <<<"$published") new files)"

@@ -23,7 +23,7 @@ BUCKET="${PREVIEW_INDEX_BUCKET:-qa-previews}"
 INDEX=previews.json
 ENTRIES=entries
 MAX_ATTEMPTS="${PREVIEW_INDEX_ATTEMPTS:-6}"
-SETTLE_SECONDS="${PREVIEW_INDEX_SETTLE_SECONDS:-4}"
+SETTLE_SECONDS="${PREVIEW_INDEX_SETTLE_SECONDS:-1}"
 PROD_REF=yrmylgizphirqqkzgbth
 
 die() {
@@ -106,9 +106,11 @@ qr_url=""
 
 if [[ "$mode" == add ]]; then
   qr_path="qr/pr-$pr.png"
-  npx --yes qrcode@1.5.4 -o "$work/qr.png" -w 360 "ut-dining-dev://preview/$pr" >/dev/null
-  upload "$qr_path" image/png "$work/qr.png"
   qr_url="$url/storage/v1/object/public/$BUCKET/$qr_path"
+  if ! curl -sfI "$qr_url" >/dev/null 2>&1; then
+    npx --yes qrcode@1.5.4 -o "$work/qr.png" -w 360 "ut-dining-dev://preview/$pr" >/dev/null
+    upload "$qr_path" image/png "$work/qr.png"
+  fi
 
   jq -n --argjson pr "$pr" \
     --arg title "${PREVIEW_TITLE:-PR #$pr}" \
@@ -140,11 +142,21 @@ if [[ -n "${GH_TOKEN:-}" ]] &&
 fi
 
 build_index() {
-  local out="$1" name
+  local out="$1" name pids=() dir="$work/entries-fetch"
+  rm -rf "$dir"
+  mkdir -p "$dir"
   : >"$work/entries.ndjson"
   for name in $(list_entries); do
-    if fetch "$ENTRIES/$name" "$work/one.json" && jq -e '.pr | type == "number"' "$work/one.json" >/dev/null 2>&1; then
-      jq -c . "$work/one.json" >>"$work/entries.ndjson"
+    fetch "$ENTRIES/$name" "$dir/$name" &
+    pids+=("$!")
+  done
+  for pid in ${pids[@]+"${pids[@]}"}; do
+    wait "$pid" || true
+  done
+  for name in "$dir"/*.json; do
+    [[ -f "$name" ]] || continue
+    if jq -e '.pr | type == "number"' "$name" >/dev/null 2>&1; then
+      jq -c . "$name" >>"$work/entries.ndjson"
     fi
   done
   jq -s --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -160,7 +172,7 @@ attempt=1
 while :; do
   build_index "$work/next.json"
   upload "$INDEX" application/json "$work/next.json"
-  sleep "$((SETTLE_SECONDS + RANDOM % 3))"
+  sleep "$((SETTLE_SECONDS + RANDOM % 2))"
   build_index "$work/expected.json"
   read_index "$work/live.json"
   if same_prs "$work/expected.json" "$work/live.json"; then
