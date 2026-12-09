@@ -38,6 +38,7 @@ export const config = {
   days: positiveInt(process.env.DAYS_TO_SCRAPE, 1),
   concurrency: positiveInt(process.env.CONCURRENCY, 32),
   upload: process.env.ENABLE_SUPABASE === 'true',
+  saveRawPages: process.env.SAVE_RAW_PAGES === 'true',
   startDate: process.env.START_DATE,
   retentionDays: optionalPositiveInt(process.env.MENU_RETENTION_DAYS),
   locations: selectLocations(process.env.ONLY_LOCATION),
