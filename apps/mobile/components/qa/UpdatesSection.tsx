@@ -4,7 +4,7 @@ import * as Updates from 'expo-updates';
 import { CloudDownload, GitPullRequest, Hash, RefreshCcw, Undo2 } from 'lucide-react-native';
 import { Alert, Linking } from 'react-native';
 
-import { GroupedSection } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { fetchPrPreviews, PR_PREVIEWS_QUERY_KEY } from '~/services/qa/previews';
 import { type LoadResult, loadLatestUpdate, switchUpdateChannel } from '~/services/qa/updates';
 import { haptics } from '~/utils/haptics';
@@ -15,7 +15,7 @@ import {
   parsePrNumber,
   pullRequestUrl,
 } from '~/utils/previews';
-import { ActionRow, COLORS, InfoRow, share, useActionStatus } from './shared';
+import { COLORS, InfoRow, share, useActionStatus } from './shared';
 
 const alertIfUpToDate = (result: LoadResult) => {
   if (result === 'up-to-date') {
@@ -125,7 +125,7 @@ export const UpdatesSection = () => {
           value={Updates.runtimeVersion?.slice(0, 12) ?? 'unknown'}
           onPress={Updates.runtimeVersion ? () => share(Updates.runtimeVersion ?? '') : undefined}
         />
-        <ActionRow
+        <IconRow
           testID="qa-check-update"
           title="Check for Update"
           subtitle="Downloads and restarts if there is one"
@@ -138,7 +138,7 @@ export const UpdatesSection = () => {
           }}
         />
         {onPrChannel && (
-          <ActionRow
+          <IconRow
             testID="qa-back-to-staging"
             title="Back to Staging"
             Icon={Undo2}
@@ -153,7 +153,7 @@ export const UpdatesSection = () => {
           const compatible = isCompatiblePreview(preview, Updates.runtimeVersion);
           const key = `pr-${preview.pr}`;
           return (
-            <ActionRow
+            <IconRow
               key={key}
               isFirst={index === 0}
               testID={`qa-preview-${preview.pr}`}
@@ -167,7 +167,7 @@ export const UpdatesSection = () => {
             />
           );
         })}
-        <ActionRow
+        <IconRow
           isFirst={(previews ?? []).length === 0}
           testID="qa-refresh-previews"
           title={isFetching ? 'Loading Previews…' : 'Refresh List'}
@@ -176,7 +176,7 @@ export const UpdatesSection = () => {
           color={COLORS.blue}
           onPress={() => refetch()}
         />
-        <ActionRow
+        <IconRow
           testID="qa-load-pr-preview"
           title="Enter PR Number"
           Icon={Hash}

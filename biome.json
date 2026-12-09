@@ -78,6 +78,14 @@
       "includes": ["apps/mobile/**/*.ts", "apps/mobile/**/*.tsx"]
     },
     {
+      "path": "./biome-plugins/website-shared-ui.grit",
+      "includes": [
+        "apps/website/app/**/*.tsx",
+        "apps/website/components/**/*.tsx",
+        "!apps/website/components/ui/**"
+      ]
+    },
+    {
       "path": "./biome-plugins/website-runtime.grit",
       "includes": [
         "apps/website/**/*.ts",

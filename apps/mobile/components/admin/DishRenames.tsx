@@ -9,6 +9,7 @@ import { ThumbsUp } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Button } from '~/components/ui/Button';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
+import { Divider } from '~/components/ui/Separator';
 import { Text } from '~/components/ui/Text';
 import { useTheme } from '~/utils/theme';
 
@@ -28,9 +29,7 @@ const RenameCard = ({
   const theme = useTheme();
   return (
     <View testID={`admin-rename-${candidate.dish_id}`}>
-      {!isFirst && (
-        <View className="ml-4" style={{ height: 0.5, backgroundColor: theme.separator }} />
-      )}
+      {!isFirst && <Divider className="ml-4" />}
       <View className="gap-y-3 p-4">
         <View className="gap-y-1">
           <Text variant="body">
