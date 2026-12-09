@@ -59,12 +59,16 @@ const PlaceRow = ({
 }) => {
   const useColloquialNames = useSettingsStore((state) => state.useColloquialNames);
   const name = useLocationName(place.name, useColloquialNames);
-  const { enabled, rows } = useCrowdNow();
-  const crowd = homeCrowdLevel(
-    enabled,
-    isToday,
-    findCrowdRow(rows.status === 'success' ? rows.data : [], place.id),
-  );
+  const { enabled, crowd: snapshot } = useCrowdNow();
+  const crowd =
+    snapshot.status === 'success'
+      ? homeCrowdLevel(
+          enabled,
+          isToday,
+          findCrowdRow(snapshot.data.rows, place.id),
+          snapshot.data.settings,
+        )
+      : null;
   return (
     <GroupedRow
       testID="event-place-row"
