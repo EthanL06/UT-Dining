@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -79,10 +79,14 @@ const walkFiles = (root, dir, filter) => {
 
 const hashFilesList = (hash, root, files) => {
   for (const rel of files) {
-    const abs = join(root, rel);
-    if (!existsSync(abs) || !statSync(abs).isFile()) continue;
+    let contents;
+    try {
+      contents = readFileSync(join(root, rel));
+    } catch {
+      continue;
+    }
     hash.update(`file:${rel}\0`);
-    hash.update(readFileSync(abs));
+    hash.update(contents);
     hash.update('\0');
   }
 };
