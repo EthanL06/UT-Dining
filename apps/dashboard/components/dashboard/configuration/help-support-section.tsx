@@ -5,6 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { IconDeviceFloppy, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 import { updateHelpSupportConfig } from '@/app/(private)/dashboard/configuration/action';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import { log } from '@/lib/log';
 import type { HelpSupportConfig, HelpSupportLink } from '@/types/config';
 
@@ -134,9 +135,7 @@ export function HelpSupportSection({ initialConfig }: HelpSupportSectionProps) {
             </Group>
 
             {config.links.length === 0 ? (
-              <Text size="sm" c="dimmed" ta="center" py="md">
-                No links yet. Click the + button to add one or reset to defaults.
-              </Text>
+              <EmptyState title="No links yet. Click the + button to add one or reset to defaults." />
             ) : (
               <Stack gap="sm">
                 {config.links.map((link) => (
