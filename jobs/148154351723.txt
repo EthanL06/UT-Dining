@@ -1,0 +1,189 @@
+CI logs / Save failed job logs: failure
+Step: Save to assets/ci-logs
+Run: https://github.com/EthanL06/UT-Dining/actions/runs/48260934617/job/148154351723
+Branch claude/project-thread-a5plhd-gh-builds at dc3bb54, PR #471
+… 1 lines …
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {1f3e9c31-5ca8-4cfa-99ec-73314a448b86}
+Region: centralus
+Cloud: Azure
+Ubuntu
+26.04.1
+LTS
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Actions: read
+Contents: write
+Metadata: read
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Download action repository 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+Complete job name: Save failed job logs
+with:
+  sparse-checkout: scripts/dev/ops
+.node-version
+  repository: EthanL06/UT-Dining
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+Syncing repository: EthanL06/UT-Dining
+Working directory is '/home/runner/work/UT-Dining/UT-Dining'
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/c3e925db-0a44-4255-93d1-92766548c9b7' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/UT-Dining/UT-Dining
+Deleting the contents of '/home/runner/work/UT-Dining/UT-Dining'
+[command]/usr/bin/git init /home/runner/work/UT-Dining/UT-Dining
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/UT-Dining/UT-Dining/.git/
+[command]/usr/bin/git remote add origin https://github.com/EthanL06/UT-Dining
+[command]/usr/bin/git config --local gc.auto 0
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git.path /home/runner/work/_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +1489d5477b7da943dd22041c0ce73e2aa2b4e7e4:refs/remotes/pull/471/merge
+From https://github.com/EthanL06/UT-Dining
+ * [new ref]         1489d5477b7da943dd22041c0ce73e2aa2b4e7e4 -> pull/471/merge
+[command]/usr/bin/git sparse-checkout set scripts/dev/ops .node-version
+[command]/usr/bin/git checkout --progress --force refs/remotes/pull/471/merge
+Note: switching to 'refs/remotes/pull/471/merge'.
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+  git switch -c <new-branch-name>
+Or undo this operation with:
+  git switch -
+Turn off this advice by setting config variable advice.detachedHead to false
+HEAD is now at 1489d54 Merge dc3bb54b060569a3a948df95cf47ed5030a700d6 into 8ab277f09018c7b402d6de5f30271c55814ca72b
+[command]/usr/bin/git log -1 --format=%H
+1489d5477b7da943dd22041c0ce73e2aa2b4e7e4
+with:
+  node-version-file: .node-version
+  check-latest: false
+  allow-alpha: false
+  token: ***
+  package-manager-cache: true
+Node version file is not TOML file
+Resolved .node-version as 24
+Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+node: v24.22.3
+npm: 11.19.1
+yarn: 1.22.22
+[36;1mif [[ -z "$RUN_ID" ]]; then[0m
+[36;1m  RUN_ID="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=$BRANCH&status=failure&per_page=1" --jq '.workflow_runs[0].id // empty')"[0m
+[36;1mfi[0m
+[36;1mif [[ -z "$RUN_ID" ]]; then[0m
+[36;1m  echo "No failed run to save."[0m
+[36;1m  exit 0[0m
+[36;1mfi[0m
+[36;1mnode scripts/dev/ops/ci-logs.ts save "$RUN_ID"[0m
+shell: /usr/bin/bash -e {0}
+env:
+  GH_TOKEN: ***
+  RUN_ID:
+  BRANCH: claude/project-thread-a5plhd-gh-builds
+node:internal/errors:986
+  const err = new Error(message);
+              ^
+Error: Command failed: git -c core.hooksPath=/dev/null -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m chore: logs of CI run 48260045571
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:943:11)
+    at execFileSync (node:child_process:979:15)
+    at git (file:///home/runner/work/UT-Dining/UT-Dining/scripts/dev/ops/ci-logs.ts:111:7)
+    at save (file:///home/runner/work/UT-Dining/UT-Dining/scripts/dev/ops/ci-logs.ts:137:7)
+    at file:///home/runner/work/UT-Dining/UT-Dining/scripts/dev/ops/ci-logs.ts:232:40
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    'HEAD detached at FETCH_HEAD\nnothing to commit, working tree clean\n',
+    ''
+  ],
+  pid: 2280,
+  stdout: 'HEAD detached at FETCH_HEAD\nnothing to commit, working tree clean\n',
+  stderr: ''
+}
+Node.js v24.22.3
+##[error]Process completed with exit code 1.
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/2f4134e7-15f6-4771-9507-1e3ae83eb6dd' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/UT-Dining/UT-Dining
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git.path
+includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git.path
+/home/runner/work/_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-ecbfa918\-76dc\-45fe\-8dce\-eaaec4401834\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git/worktrees/*.path
+/home/runner/work/_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/UT-Dining/UT-Dining/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-ecbfa918\-76dc\-45fe\-8dce\-eaaec4401834\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-ecbfa918\-76dc\-45fe\-8dce\-eaaec4401834\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-ecbfa918\-76dc\-45fe\-8dce\-eaaec4401834\.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '/home/runner/work/_temp/git-credentials-ecbfa918-76dc-45fe-8dce-eaaec4401834.config'
+Cleaning up orphan processes

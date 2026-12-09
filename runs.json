@@ -1,5 +1,25 @@
 [
   {
+    "id": 48260934617,
+    "workflow": "CI logs",
+    "branch": "claude/project-thread-a5plhd-gh-builds",
+    "sha": "dc3bb54b060569a3a948df95cf47ed5030a700d6",
+    "prs": [
+      471
+    ],
+    "conclusion": "failure",
+    "url": "https://github.com/EthanL06/UT-Dining/actions/runs/48260934617",
+    "createdAt": "2026-12-09T08:27:01Z",
+    "jobs": [
+      {
+        "id": 148154351723,
+        "name": "Save failed job logs",
+        "conclusion": "failure",
+        "failedStep": "Save to assets/ci-logs"
+      }
+    ]
+  },
+  {
     "id": 48260045571,
     "workflow": "CI",
     "branch": "claude/project-thread-a5plhd-gh-builds",
