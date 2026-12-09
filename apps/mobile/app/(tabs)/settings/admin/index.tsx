@@ -6,6 +6,7 @@ import {
   LogOut,
   MapPin,
   RefreshCw,
+  SlidersHorizontal,
   ThumbsUp,
   TrendingUp,
   Users,
@@ -70,6 +71,14 @@ const AdminHomeScreen = () => {
               Icon={ThumbsUp}
               color={COLORS.yellow}
               onPress={() => router.push('/settings/admin/ratings')}
+            />
+            <ActionRow
+              testID="admin-server"
+              title="Server Settings"
+              subtitle="Features, rating votes and the update message"
+              Icon={SlidersHorizontal}
+              color={COLORS.gray}
+              onPress={() => router.push('/settings/admin/server')}
             />
             <ActionRow
               testID="admin-health"
