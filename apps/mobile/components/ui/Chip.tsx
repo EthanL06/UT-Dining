@@ -44,7 +44,6 @@ type ChipProps = {
   testID?: string;
   accessibilityLabel?: string;
   hitSlop?: number;
-  grow?: boolean;
 };
 
 export const Chip = ({
@@ -63,15 +62,11 @@ export const Chip = ({
   testID,
   accessibilityLabel,
   hitSlop,
-  grow = false,
 }: ChipProps) => {
   const colors = useChipColors(selected, surface);
-  const padding = grow
-    ? 'flex-1 justify-center px-1'
-    : size === 'xs'
-      ? 'px-3'
-      : `pr-3.5 ${leading && leadingCircle ? 'pl-1.5' : 'pl-3.5'}`;
-  const className = `flex-row items-center gap-x-1.5 rounded-full ${padding}`;
+  const className = `flex-row items-center gap-x-1.5 rounded-full ${
+    size === 'xs' ? 'px-3' : `pr-3.5 ${leading && leadingCircle ? 'pl-1.5' : 'pl-3.5'}`
+  }`;
   const style = {
     height: HEIGHT[size],
     backgroundColor: colors.background,

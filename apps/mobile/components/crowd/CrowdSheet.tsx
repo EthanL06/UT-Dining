@@ -39,34 +39,49 @@ const LiveSummary = ({ now, isOpen }: { now: CrowdNow; isOpen: boolean }) => {
   const theme = useTheme();
   if (now.kind === 'unknown') {
     return (
-      <View testID="crowd-live" className="min-h-[48px] justify-center">
-        <Text variant="title3" tone="secondary">
+      <View testID="crowd-live" className="h-[32px] justify-center">
+        <Text variant="title3" emphasized tone="secondary">
           {isOpen ? 'No one has said yet' : 'Closed now'}
         </Text>
       </View>
     );
   }
   return (
-    <View testID="crowd-live" className="min-h-[48px] flex-row items-center gap-x-3">
-      <Text variant="title2" emphasized color={theme.tint} className="flex-1">
+    <View testID="crowd-live" className="h-[32px] flex-row items-center gap-x-2.5">
+      <CrowdBars level={now.level} />
+      <Text variant="title3" emphasized color={theme.tint} className="flex-1">
         {crowdLevelLabel(now.level)}
       </Text>
       {now.kind === 'reports' && now.lineMinutes !== null && (
-        <Text variant="headline">{lineLabel(now.lineMinutes)}</Text>
+        <Text variant="subheadline" emphasized tone="secondary">
+          {lineLabel(now.lineMinutes)}
+        </Text>
       )}
     </View>
   );
 };
 
+const PopularTimesHeading = () => (
+  <Text variant="headline" className="-mb-1">
+    Popular Times
+  </Text>
+);
+
+const Divider = () => {
+  const theme = useTheme();
+  return <View className="h-px" style={{ backgroundColor: theme.separator }} />;
+};
+
 const OverviewSkeleton = () => (
   <SkeletonPulse testID="crowd-loading" label="Loading how busy it is">
-    <View className="gap-y-3">
-      <View className="min-h-[48px] justify-center">
-        <SkeletonBar width={120} height={28} radius={8} />
+    <View className="gap-y-4">
+      <View className="h-[32px] justify-center">
+        <SkeletonBar width={140} height={24} radius={8} />
       </View>
+      <Divider />
+      <PopularTimesHeading />
       <SkeletonBar width="100%" height={32} />
-      <SkeletonBar width={180} height={18} radius={6} />
-      <SkeletonBar width="100%" height={112} radius={10} />
+      <SkeletonBar width="100%" height={170} radius={10} />
     </View>
   </SkeletonPulse>
 );
@@ -218,6 +233,8 @@ export const CrowdSheet = ({ location }: { location: string }) => {
               return (
                 <>
                   <LiveSummary now={view.now} isOpen={isOpen} />
+                  <Divider />
+                  <PopularTimesHeading />
                   {view.times.kind === 'ready' ? (
                     <PopularTimesChart
                       days={view.times.days}
@@ -234,7 +251,7 @@ export const CrowdSheet = ({ location }: { location: string }) => {
           }
         })()}
       </View>
-      <View className="px-4 pt-5 pb-6">
+      <View className="px-4 pt-4 pb-2">
         {view.kind === 'ready' && view.canReport && (
           <Button
             testID="crowd-report-button"

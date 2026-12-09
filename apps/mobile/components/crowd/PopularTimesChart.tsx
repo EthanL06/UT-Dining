@@ -1,13 +1,18 @@
 import { barIndexAt, hourLabel, type PopularHour, usualLabel, WEEKDAYS } from '@ut-dining/core';
 import { useState } from 'react';
 import { type AccessibilityActionEvent, type GestureResponderEvent, View } from 'react-native';
-import { Chip } from '~/components/ui/Chip';
+import { SegmentedControl } from '~/components/ui/SegmentedControl';
 import { Text } from '~/components/ui/Text';
 import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
 
-const CHART_HEIGHT = 112;
-const DAY_NAMES = WEEKDAYS.map((day) => `${day.slice(0, 1).toUpperCase()}${day.slice(1, 3)}`);
+const CHART_HEIGHT = 120;
+const CALLOUT_WIDTH = 76;
+const DAYS = WEEKDAYS.map((day, index) => ({
+  id: String(index),
+  title: `${day.slice(0, 1).toUpperCase()}${day.slice(1, 3)}`,
+}));
+const TICK_HOURS = [6, 12, 18, 23];
 
 export const PopularTimesChart = ({
   days,
@@ -23,16 +28,19 @@ export const PopularTimesChart = ({
   const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const hours = days[day] ?? [];
-  const inRange = hours.some((item) => item.hour === currentHour);
+  const nowHour =
+    day === today && hours.some((item) => item.hour === currentHour) ? currentHour : null;
   const busiest = hours.reduce<PopularHour | null>(
     (best, item) => (best === null || item.value > best.value ? item : best),
     null,
   );
-  const shownHour = picked ?? (day === today && inRange ? currentHour : (busiest?.hour ?? null));
+  const shownHour = picked ?? nowHour ?? busiest?.hour ?? null;
   const shownIndex = hours.findIndex((item) => item.hour === shownHour);
   const shown = hours[shownIndex] ?? null;
-  const ticks = [hours[0], hours[Math.floor(hours.length / 2)], hours.at(-1)].filter(
-    (item): item is PopularHour => item !== undefined,
+  const slot = hours.length > 0 ? width / hours.length : 0;
+  const calloutLeft = Math.max(
+    0,
+    Math.min(width - CALLOUT_WIDTH, (shownIndex + 0.5) * slot - CALLOUT_WIDTH / 2),
   );
 
   const pick = (index: number | null) => {
@@ -55,68 +63,91 @@ export const PopularTimesChart = ({
     );
 
   return (
-    <View className="gap-y-3">
-      <View className="flex-row gap-x-1" accessibilityRole="radiogroup">
-        {DAY_NAMES.map((name, index) => (
-          <Chip
-            key={name}
-            testID={`crowd-day-${index}`}
-            label={name}
-            size="xs"
-            role="radio"
-            surface="fill"
-            grow
-            selected={index === day}
-            onPress={() => {
-              setDay(index);
-              setPicked(null);
-            }}
-          />
-        ))}
+    <View className="gap-y-4">
+      <View className="flex-row">
+        <SegmentedControl
+          testID="crowd-days"
+          items={DAYS}
+          selectedId={String(day)}
+          onSelect={(id) => {
+            haptics.selection();
+            setDay(Number(id));
+            setPicked(null);
+          }}
+        />
       </View>
 
-      <Text variant="subheadline" emphasized testID="crowd-hour-label">
-        {shown ? hourLabel(shown.hour) : ''}
-      </Text>
-
-      <View
-        testID="crowd-chart"
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel="Popular times"
-        accessibilityValue={{
-          text: shown ? `${hourLabel(shown.hour)}, ${usualLabel(shown.value)}` : '',
-        }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={step}
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        onResponderTerminationRequest={() => false}
-        onResponderGrant={scrub}
-        onResponderMove={scrub}
-        style={{ height: CHART_HEIGHT, borderBottomWidth: 1, borderColor: theme.separator }}
-      >
-        <View pointerEvents="none" className="flex-1 flex-row items-end gap-x-[3px]">
-          {hours.map((item) => (
+      <View>
+        <View className="h-[28px]" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+          {shown && width > 0 && (
             <View
-              key={item.hour}
-              className="flex-1 rounded-t-[3px]"
-              style={{
-                height: Math.max(3, Math.round(item.value * (CHART_HEIGHT - 4))),
-                backgroundColor: item.hour === shownHour ? theme.tint : theme.tintSoft,
-              }}
-            />
-          ))}
+              testID="crowd-hour-label"
+              className="absolute h-[24px] items-center justify-center rounded-full"
+              style={{ left: calloutLeft, width: CALLOUT_WIDTH, backgroundColor: theme.tint }}
+            >
+              <Text variant="caption" emphasized color={theme.onTint}>
+                {shown.hour === nowHour ? 'Now' : hourLabel(shown.hour)}
+              </Text>
+            </View>
+          )}
         </View>
-      </View>
 
-      <View className="-mt-1 flex-row justify-between">
-        {ticks.map((item) => (
-          <Text key={item.hour} variant="caption" tone="secondary">
-            {hourLabel(item.hour)}
-          </Text>
-        ))}
+        <View
+          testID="crowd-chart"
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel="Popular times"
+          accessibilityValue={{
+            text: shown ? `${hourLabel(shown.hour)}, ${usualLabel(shown.value)}` : '',
+          }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={step}
+          onStartShouldSetResponder={() => true}
+          onMoveShouldSetResponder={() => true}
+          onResponderTerminationRequest={() => false}
+          onResponderGrant={scrub}
+          onResponderMove={scrub}
+          style={{ height: CHART_HEIGHT, borderBottomWidth: 1, borderColor: theme.separator }}
+        >
+          <View pointerEvents="none" className="flex-1 flex-row items-end gap-x-[3px]">
+            {hours.map((item) => {
+              const isShown = item.hour === shownHour;
+              const isNow = item.hour === nowHour;
+              return (
+                <View
+                  key={item.hour}
+                  className="flex-1 rounded-t-[4px]"
+                  style={{
+                    height: Math.max(4, Math.round(item.value * (CHART_HEIGHT - 6))),
+                    backgroundColor: isShown ? theme.tint : isNow ? theme.tint : theme.tintSoft,
+                    opacity: isShown ? 1 : isNow ? 0.45 : 1,
+                  }}
+                />
+              );
+            })}
+          </View>
+        </View>
+
+        <View className="mt-1.5 h-[16px]">
+          {width > 0 &&
+            TICK_HOURS.map((hour) => {
+              const index = hours.findIndex((item) => item.hour === hour);
+              if (index === -1) return null;
+              const center = (index + 0.5) * slot;
+              const isLast = index === hours.length - 1;
+              return (
+                <Text
+                  key={hour}
+                  variant="caption2"
+                  tone="secondary"
+                  className="absolute"
+                  style={isLast ? { right: 0 } : { left: index === 0 ? 0 : center - 20 }}
+                >
+                  {hourLabel(hour).replace(':00', '')}
+                </Text>
+              );
+            })}
+        </View>
       </View>
     </View>
   );
