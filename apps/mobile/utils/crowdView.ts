@@ -52,7 +52,7 @@ export const crowdChipView = ({
       return { kind: 'ask' };
     case 'reports':
     case 'activity':
-      return { kind: 'level', level: now.level, label: `${crowdLevelLabel(now.level)} now` };
+      return { kind: 'level', level: now.level, label: crowdLevelLabel(now.level) };
   }
 };
 

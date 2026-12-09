@@ -36,7 +36,7 @@ describe('crowdChipView', () => {
     expect(crowdChipView({ enabled: true, isOpen: true, locationId: 'j2', rows })).toEqual({
       kind: 'level',
       level: 2,
-      label: 'Busy now',
+      label: 'Busy',
     });
   });
 });
