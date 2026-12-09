@@ -157,7 +157,7 @@ export const ChangelogModal = ({ onUpdate, onIgnore, onDismissWhatsNew }: Change
             <View className="mt-[22px] flex-row gap-x-2.5">
               <Button
                 testID="changelog-ignore-button"
-                label="Not now"
+                label="Not Now"
                 size="xl"
                 variant="muted"
                 fullWidth

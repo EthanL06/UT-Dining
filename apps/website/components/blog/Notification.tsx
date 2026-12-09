@@ -18,7 +18,7 @@ export function Notification({ title, body }: Alert) {
       <div className="min-w-0 flex-1 text-[15px] leading-snug">
         <div className="flex items-start justify-between gap-2">
           <p className="font-semibold">{title}</p>
-          <span className="text-muted shrink-0 text-[13px]">8:05 AM</span>
+          <span className="text-muted shrink-0 text-[13px]">08:05 AM</span>
         </div>
         <p>{body}</p>
       </div>
