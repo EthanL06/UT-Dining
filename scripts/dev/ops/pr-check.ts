@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { checkPullRequest, type PullRequest } from '../../ci/pr-body.ts';
 import { getPr, OWNER, prFiles, say, tryGh } from './github.ts';
@@ -67,6 +67,7 @@ const branchPr = (): number | null => {
 const target = (): { pr: PullRequest; url: string } | null => {
   if (values.pr) return fromPr(Number(values.pr));
   if (values.body) {
+    if (!existsSync(values.body)) say.die(`no body file at ${values.body}`, 2);
     return {
       url: values.body,
       pr: {
