@@ -92,8 +92,10 @@ jobs:
         id: build
         env:
           FINGERPRINT: ${{ inputs.fingerprint }}
-          BUILD_MESSAGE: ${{ format('{0} on GitHub run {1}', inputs.pr && format('PR #{0}', inputs.pr) || github.event.pull_request.number && format('PR #{0}', github.event.pull_request.number) || inputs.ref || github.ref_name, github.run_id) }}
-        run: scripts/ci/ios-build.sh preview
+          WHAT: ${{ inputs.ref || github.head_ref || github.ref_name }}
+        run: |
+          export BUILD_MESSAGE="${PR:+PR $PR, }$WHAT on GitHub run $GITHUB_RUN_ID"
+          scripts/ci/ios-build.sh preview
 
       - name: Report the install link
         env:
@@ -153,8 +155,10 @@ jobs:
         id: build
         env:
           SUBMIT: ${{ inputs.submit && '1' || '0' }}
-          BUILD_MESSAGE: ${{ format('{0} on GitHub run {1}', inputs.ref || github.ref_name, github.run_id) }}
-        run: scripts/ci/ios-build.sh production
+          WHAT: ${{ inputs.ref || github.ref_name }}
+        run: |
+          export BUILD_MESSAGE="$WHAT on GitHub run $GITHUB_RUN_ID"
+          scripts/ci/ios-build.sh production
 
       - name: Summary
         env:
