@@ -44,20 +44,49 @@ jobs:
       contents: read
       actions: read
     outputs:
-      app: ${{ steps.diff.outputs.app }}
+      app: ${{ steps.affected.outputs.app }}
       key: ${{ steps.diff.outputs.key }}
       reused: ${{ steps.reuse.outputs.run }}
       reuse-from: ${{ steps.diff.outputs.reuse-from }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout scope scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
+          sparse-checkout: scripts/ci
 
-      - id: diff
+      - name: Check whether the app or E2E changed
+        id: affected
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DIFF_BASE="$BASE"
+          if [[ "$EVENT" == push ]]; then
+            DIFF_BASE="$BEFORE"
+          fi
+          AFFECTED="$(node scripts/ci/mobile-affected.mjs --mode e2e --base "$DIFF_BASE" --head "$HEAD" --repo "$GITHUB_REPOSITORY")"
+          if [[ "$AFFECTED" == false ]]; then
+            echo "No app or E2E files changed, so the iOS build and Maestro flows are skipped."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "app=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.affected.outputs.app == 'true'
+        with:
+          fetch-depth: 1
+
+      - id: diff
+        if: steps.affected.outputs.app == 'true'
+        env:
           REUSE_FROM: ${{ github.event_name == 'pull_request' && 'staging' || inputs.reuse_from }}
         run: |
           APP_PATHS=(
@@ -69,27 +98,10 @@ jobs:
           echo "Key of the app and test files: $KEY"
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
           echo "reuse-from=$REUSE_FROM" >> "$GITHUB_OUTPUT"
-          if [[ "$EVENT" == workflow_dispatch ]]; then
-            echo "app=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          DIFF_BASE="$BASE"
-          if [[ "$EVENT" == push ]]; then
-            DIFF_BASE="$BEFORE"
-          fi
-          if [[ -n "$DIFF_BASE" && ! "$DIFF_BASE" =~ ^0+$ ]]; then
-            AFFECTED="$(node scripts/qa/ios-cache-keys.mjs affected "$DIFF_BASE" --mode e2e)"
-            if [[ "$AFFECTED" == false ]]; then
-              echo "No iOS app or E2E files changed, so the iOS build and Maestro flows are skipped."
-              echo "app=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          fi
-          echo "app=true" >> "$GITHUB_OUTPUT"
 
       - name: Look for a green run of the same files
         id: reuse
-        if: steps.diff.outputs.app == 'true' && steps.diff.outputs.reuse-from != ''
+        if: steps.affected.outputs.app == 'true' && steps.diff.outputs.reuse-from != ''
         env:
           GH_TOKEN: ${{ github.token }}
           KEY: ${{ steps.diff.outputs.key }}
