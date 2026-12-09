@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Download, Filter, Heart, Inbox, Palette, RefreshCcw, Trash2 } from 'lucide-react-native';
 
-import { GroupedSection } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { useFavoriteActions } from '~/hooks/useFavorites';
 import { forceMenuSync } from '~/hooks/useMenuSync';
 import { useDataSyncStore } from '~/store/useDataSyncStore';
@@ -9,7 +9,7 @@ import { useFiltersStore } from '~/store/useFiltersStore';
 import { useMealPlanStore } from '~/store/useMealPlanStore';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
-import { ActionRow, COLORS, confirm, useActionStatus } from './shared';
+import { COLORS, confirm, useActionStatus } from './shared';
 
 export const DataSection = () => {
   const favoriteActions = useFavoriteActions();
@@ -57,7 +57,7 @@ export const DataSection = () => {
 
   return (
     <GroupedSection header="Data">
-      <ActionRow
+      <IconRow
         isFirst
         testID="qa-force-sync"
         title="Force Menu Sync"
@@ -67,7 +67,7 @@ export const DataSection = () => {
         detail={detail('sync')}
         onPress={syncNow}
       />
-      <ActionRow
+      <IconRow
         testID="qa-redownload-menus"
         title="Re-download All Menus"
         subtitle="Forgets cached versions, then syncs"
@@ -76,7 +76,7 @@ export const DataSection = () => {
         detail={detail('redownload')}
         onPress={redownload}
       />
-      <ActionRow
+      <IconRow
         testID="qa-clear-favorites"
         title="Clear Favorites"
         Icon={Heart}
@@ -84,7 +84,7 @@ export const DataSection = () => {
         detail={detail('favorites')}
         onPress={clearFavorites}
       />
-      <ActionRow
+      <IconRow
         testID="qa-clear-meal-plans"
         title="Clear All Meal Plans"
         Icon={Trash2}
@@ -92,7 +92,7 @@ export const DataSection = () => {
         detail={detail('mealPlans')}
         onPress={clearMealPlans}
       />
-      <ActionRow
+      <IconRow
         testID="qa-reset-filters"
         title="Reset Filters"
         Icon={Filter}
@@ -100,7 +100,7 @@ export const DataSection = () => {
         detail={detail('filters')}
         onPress={() => run('filters', resetFilters)}
       />
-      <ActionRow
+      <IconRow
         testID="qa-reset-display"
         title="Reset Display Settings"
         subtitle="Colorblind and colloquial names off"
@@ -109,7 +109,7 @@ export const DataSection = () => {
         detail={detail('display')}
         onPress={resetDisplay}
       />
-      <ActionRow
+      <IconRow
         testID="qa-mark-notifications-unread"
         title="Mark Notifications Unread"
         subtitle="Brings the tab badge back"

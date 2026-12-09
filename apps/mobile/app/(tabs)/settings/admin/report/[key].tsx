@@ -10,8 +10,8 @@ import { Check, RotateCcw, X } from 'lucide-react-native';
 import { Alert, View } from 'react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { AdminError, AdminLoading } from '~/components/admin/AdminStates';
-import { ActionRow, COLORS } from '~/components/qa/shared';
-import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
+import { COLORS } from '~/components/qa/shared';
+import { GroupedRow, GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { useAdminPlace, useAdminReports, useSetAdminReportStatus } from '~/hooks/useAdmin';
 import { findReportGroup, peopleLabel } from '~/utils/adminReports';
 import { formatAgo, toQueryView } from '~/utils/adminView';
@@ -83,7 +83,7 @@ const GroupDetail = ({ group, status }: { group: ReportGroup; status: ReportStat
       <GroupedSection footer="This changes every report in this group.">
         {status === 'open' ? (
           <>
-            <ActionRow
+            <IconRow
               isFirst
               testID="admin-report-resolve"
               title="Mark as Fixed"
@@ -91,7 +91,7 @@ const GroupDetail = ({ group, status }: { group: ReportGroup; status: ReportStat
               color={COLORS.green}
               onPress={() => move('resolved')}
             />
-            <ActionRow
+            <IconRow
               testID="admin-report-dismiss"
               title="Dismiss"
               Icon={X}
@@ -100,7 +100,7 @@ const GroupDetail = ({ group, status }: { group: ReportGroup; status: ReportStat
             />
           </>
         ) : (
-          <ActionRow
+          <IconRow
             isFirst
             testID="admin-report-reopen"
             title="Reopen"

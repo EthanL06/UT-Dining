@@ -17,6 +17,7 @@ import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
 import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
 import { Notice } from '~/components/ui/Notice';
+import { Divider } from '~/components/ui/Separator';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import { Text } from '~/components/ui/Text';
 import { useCrowdCurve, useCrowdNow, useRefreshCrowdNow } from '~/hooks/useCrowd';
@@ -67,18 +68,13 @@ const PopularTimesHeading = () => (
   </Text>
 );
 
-const Divider = () => {
-  const theme = useTheme();
-  return <View className="h-px" style={{ backgroundColor: theme.separator }} />;
-};
-
 const OverviewSkeleton = () => (
   <SkeletonPulse testID="crowd-loading" label="Loading how busy it is">
     <View className="gap-y-4">
       <View className="h-[32px] justify-center">
         <SkeletonBar width={140} height={24} radius={8} />
       </View>
-      <Divider />
+      <Divider thickness={1} />
       <PopularTimesHeading />
       <SkeletonBar width="100%" height={32} />
       <SkeletonBar width="100%" height={170} radius={10} />
@@ -233,7 +229,7 @@ export const CrowdSheet = ({ location }: { location: string }) => {
               return (
                 <>
                   <LiveSummary now={view.now} isOpen={isOpen} />
-                  <Divider />
+                  <Divider thickness={1} />
                   <PopularTimesHeading />
                   {view.times.kind === 'ready' ? (
                     <PopularTimesChart
