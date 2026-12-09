@@ -9,6 +9,7 @@ Admin dashboard (Next.js 16 App Router, Mantine, Supabase SSR auth) on Vercel. R
 - `app/(private)/dashboard/error.tsx` (`components/dashboard/section-error.tsx`) catches a page that fails to render and shows Try again inside the page, so the navbar keeps working.
 - `make dashboard` runs it on :3000. CI builds it with placeholder Supabase env vars, so a build that reads env at import time breaks CI.
 - Drag-to-reorder rows (locations, credits) wrap their content in `SortableItem` from `components/dashboard/sortable-item.tsx`, which waits for the client before calling dnd-kit and hands the render function a `static` or `sortable` binding (node ref, style, handle ref, attributes and listeners).
+- Empty lists and pages use `EmptyState` from `components/dashboard/empty-state.tsx`: `inline` (a dimmed centered line inside a card) or `card` (bordered, with an optional icon, body and action). `make check-ui` flags a hand-written "No ... yet" message.
 - `next dev` keeps the block below up to date. Commit it when it changes.
 
 <!-- BEGIN:nextjs-agent-rules -->
