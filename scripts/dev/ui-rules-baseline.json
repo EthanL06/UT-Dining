@@ -62,8 +62,10 @@
     "static-inline-style": 2
   },
   "apps/mobile/app/(tabs)/(home)/index.tsx": {
+    "copy-punctuation": 1,
     "spacing-literal": 2,
-    "static-inline-style": 2
+    "static-inline-style": 2,
+    "title-case": 1
   },
   "apps/mobile/app/(tabs)/_layout.tsx": {
     "static-inline-style": 1
@@ -80,6 +82,7 @@
   },
   "apps/mobile/app/(tabs)/settings/index.tsx": {
     "color-literal": 7,
+    "copy-tech-talk": 1,
     "spacing-literal": 2
   },
   "apps/mobile/app/(tabs)/settings/qa.tsx": {

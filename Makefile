@@ -83,7 +83,7 @@ help:
 	'  check-size      Fail on any source file over 500 lines (MAX_LINES=n to try another cap)' \
 	'  check-state     Fail on implicit state machines (2+ boolean useState in one function, string-typed status)' \
 	'  check-ui        Fail on new raw colors, spacing numbers, fixed inline styles, unlabeled icon buttons' \
-	'                  and hand-rolled dates in UI code. ARGS=--update rewrites the baseline' \
+	'                  hand-rolled dates, copy (tech words, dashes, hours, Title Case), close icons and image sizes. ARGS=--update rewrites the baseline' \
 	'  check-repo      Fail on unpinned Actions, jobs without timeouts, floating JSR pins, stale paths or make' \
 	'                  targets in agent docs, a root AGENTS.md over budget, and moved App Store website paths' \
 	'  check-unused    Fail on unused files, exports and dependencies (knip, config in knip.json)' \

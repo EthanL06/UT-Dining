@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import ts from 'typescript';
+import { COPY_MESSAGES, type CopyRule, copyFindings } from './ui-copy-rules.ts';
 
 type Rule =
+  | CopyRule
   | 'color-literal'
   | 'spacing-literal'
   | 'static-inline-style'
@@ -21,6 +23,7 @@ type Baseline = Record<string, Partial<Record<Rule, number>>>;
 const BASELINE_PATH = 'scripts/dev/ui-rules-baseline.json';
 
 const MESSAGES: Record<Rule, string> = {
+  ...COPY_MESSAGES,
   'color-literal':
     'raw color. Use a theme token (useTheme in the app, a CSS variable or Tailwind token on the web) or BRAND_COLORS from @ut-dining/core',
   'spacing-literal':
@@ -163,6 +166,7 @@ const checkFile = (file: string): Finding[] => {
 
   const visit = (node: ts.Node) => {
     if (ui) {
+      copyFindings(file, node, add);
       if (
         (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
         COLOR.test(node.text.trim()) &&
