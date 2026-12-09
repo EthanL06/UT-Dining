@@ -10,7 +10,8 @@ type Rule =
   | 'locale-time'
   | 'weekday-array'
   | 'hand-rolled-loading'
-  | 'hand-built-search-field';
+  | 'hand-built-search-field'
+  | 'dashboard-empty-state';
 
 interface Finding {
   file: string;
@@ -38,6 +39,8 @@ const MESSAGES: Record<Rule, string> = {
     'spinner or hand-rolled pulse. Loading is a skeleton: SkeletonPulse and SkeletonBar from ~/components/ui/Skeleton, or a Button with loading',
   'hand-built-search-field':
     'search icon next to a TextInput. Use SearchField from ~/components/ui/SearchField',
+  'dashboard-empty-state':
+    'hand-written empty message. Use EmptyState from components/dashboard/empty-state',
 };
 
 const UI_FILE =
@@ -193,6 +196,14 @@ const checkFile = (file: string): Finding[] => {
             ['withRepeat', 'Animated.loop'].includes(node.expression.getText(source))))
       ) {
         add(node, 'hand-rolled-loading');
+      }
+      if (
+        file.startsWith('apps/dashboard/') &&
+        !file.endsWith('components/dashboard/empty-state.tsx') &&
+        ts.isJsxText(node) &&
+        /^No\b[^.]*\byet\b/.test(node.text.trim())
+      ) {
+        add(node, 'dashboard-empty-state');
       }
       if (
         ts.isJsxAttribute(node) &&

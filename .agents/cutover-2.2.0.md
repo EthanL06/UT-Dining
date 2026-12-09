@@ -26,7 +26,7 @@ Prod state below was read on 2026-12-08 (read-only queries). Read it again on th
 
 ## 2. Database migrations (**prod**)
 
-Six, in this order. All add things; shipped 2.0 and 2.1 apps keep working.
+Nine, in this order. All add things; shipped 2.0 and 2.1 apps keep working.
 
 | Migration | What it does | Undo |
 | --- | --- | --- |
@@ -36,9 +36,12 @@ Six, in this order. All add things; shipped 2.0 and 2.1 apps keep working.
 | `20261207230000_feature_switches` | Feature switches and the update message. Missing switch = on, except `year_in_food`, which stays off. | Leave it; switches default to on. |
 | `20261208020000_stable_dish_ids` | Dish IDs and rename review; backfills from menus, keeps every vote. Replaces the scraper's upload function, so it must go in before the merge. | Restore the old functions from `rollback.sql`. |
 | `20261209050000_sync_versions` | One version per table group, so 2.2 apps download places, the inbox and scores only when they changed (#447). Read-only. | `drop function public.sync_versions();` (apps fall back to downloading everything). |
+| `20261209060000_crowd_levels` | How Busy (#115): menu-open buckets, usual curves, one-tap reports, the `crowd-sync` cron job (reuses the Favorite Alerts Vault URL and key). | Turn the `crowd_levels` switch off; `select cron.unschedule('crowd-sync');`. |
+| `20261209070000_crowd_hidden_places` | Hides How Busy for Jester City Market. | Delete its row from `crowd_hidden_places`. |
+| `20261209110000_crowd_settings` | How Busy thresholds as server settings (`app_information.crowd_settings`, `crowd_settings()`); empty means today's defaults. | Leave it; empty settings use the defaults. |
 
 - [ ] Before: note the number of rows from `select count(*) from dish_scores()` and `select count(*) from dish_ratings` (548 votes on 2026-12-08, 460 of them the vote top-up).
-- [ ] Ethan, in the staging worktree: `pnpm exec supabase link --project-ref yrmylgizphirqqkzgbth` (prod account login), `pnpm exec supabase db push --dry-run`. It must list exactly the six above. Show it, wait for go.
+- [ ] Ethan, in the staging worktree: `pnpm exec supabase link --project-ref yrmylgizphirqqkzgbth` (prod account login), `pnpm exec supabase db push --dry-run`. It must list exactly the nine above. Show it, wait for go.
 - [ ] `pnpm exec supabase db push`, then link back to dev: `pnpm exec supabase link --project-ref bdnlfwyfgvaployvrivk`.
 - [ ] After (agent, read-only): `dish_scores()` and `dish_ratings` counts unchanged; `dishes` filled; cron jobs `push-worker` and `push-messages-cleanup` present; trigger `check_user_device` present; `select public.sync_versions()` returns four versions; `app_information.feature_switches` has no `year_in_food: true`; `min_dish_ratings` still 1.
 - [ ] The app opens, scores show on the prod app, the dashboard Ratings and Configuration pages load.
@@ -51,7 +54,7 @@ Six, in this order. All add things; shipped 2.0 and 2.1 apps keep working.
 
 ## 4. Right after the merge (**prod**)
 
-- [ ] Actions > Deploy edge functions > Run workflow on `main` with `push-worker manual-push-notification scheduled-push-notification favorite-alerts admin-tools`. Leave `qa-test-push` off prod.
+- [ ] Actions > Deploy edge functions > Run workflow on `main` with `push-worker manual-push-notification scheduled-push-notification favorite-alerts admin-tools crowd-sync`. Leave `qa-test-push` off prod.
 - [ ] Push check, one phone only: `pnpm -s admin notifications send ... --device <Ethan's device id> --send --prod` (Ethan approves the title and body). Never a broadcast test. `select * from push_jobs order by created_at desc limit 1` shows it done.
 - [ ] Website deploys from `main` by itself (`website-deploy.yml`). Check [utdining.app](https://utdining.app/), [a place page](https://utdining.app/place/j2-dining/), the [privacy policy](https://utdining.app/privacy-policy/) and `/.well-known/apple-app-site-association` (200). Year in Food pages stay hidden (their blog post is `draft: true`).
 - [ ] Dashboard production on Vercel: Ratings (Possible Renames), Traffic, Configuration (Feature Switches) load.

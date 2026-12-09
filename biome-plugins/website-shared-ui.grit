@@ -1,0 +1,24 @@
+language js
+
+or {
+  JsxAttribute() as $attribute where {
+    $attribute <: r"(?s)className=\"[^\"]*\"",
+    $attribute <: r"(?s).*\bpress\b.*",
+    $attribute <: r"(?s).*\brounded-full\b.*",
+    $attribute <: r"(?s).*\bbg-(?:accent|accent-soft|strong|tile|bg)[\s\"].*",
+    register_diagnostic(span=$attribute, message="A filled rounded pill is a button. Use Button, ButtonLink or IconButton from components/ui (or ToggleChip, Segmented, LinkPill).", severity="error")
+  },
+  JsxAttribute() as $attribute where {
+    $attribute <: r"(?s)className=\"[^\"]*\"",
+    $attribute <: r"(?s).*\bdivide-y\b.*",
+    $attribute <: r"(?s).*rounded-\[22px\].*",
+    register_diagnostic(span=$attribute, message="A rounded divided list is GroupedList from components/ui/GroupedList.", severity="error")
+  },
+  JsxAttribute() as $attribute where {
+    $attribute <: r"(?s)className=\"[^\"]*\"",
+    $attribute <: r"(?s).*\bbg-tile\b.*",
+    $attribute <: r"(?s).*rounded-\[28px\].*",
+    $attribute <: r"(?s).*\btext-center\b.*",
+    register_diagnostic(span=$attribute, message="A centered message card is EmptyState (or NotFoundCard) from components/ui/EmptyState.", severity="error")
+  }
+}

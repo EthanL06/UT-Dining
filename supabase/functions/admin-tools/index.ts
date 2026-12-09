@@ -11,6 +11,7 @@ import {
   toScraperRuns,
 } from '../_shared/admin-tools.ts';
 import { appStoreToken, countDownloads, reportPeriods } from '../_shared/app-store.ts';
+import { appUsersQueries, withPostHogVersions } from '../_shared/app-users.ts';
 import {
   expoErrorDetail,
   type InsightsSummary,
@@ -24,7 +25,7 @@ import {
 import { log } from '../_shared/log.ts';
 import { json } from '../_shared/push.ts';
 import { fetchLive } from './live.ts';
-import { fetchTraffic } from './traffic.ts';
+import { fetchTraffic, runHog } from './traffic.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL');
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -246,6 +247,22 @@ const expoQuery = async (token: string, query: string, variables: Record<string,
   return body;
 };
 
+const withNewVersions = async (summary: InsightsSummary, now: number) => {
+  const { key, project } = posthog;
+  if (!key || !project) return summary;
+  try {
+    const queries = appUsersQueries(now);
+    const [versions, daily] = await Promise.all([
+      runHog(posthog, key, project, queries.versions),
+      runHog(posthog, key, project, queries.daily),
+    ]);
+    return withPostHogVersions(summary, versions, daily);
+  } catch (error) {
+    log.warn('PostHog app users failed', error);
+    return summary;
+  }
+};
+
 const fetchInsights = async (): Promise<Insights> => {
   const token = expo.token;
   if (!token) return { status: 'not_configured', missing: ['ADMIN_EXPO_TOKEN'] };
@@ -274,9 +291,12 @@ const fetchInsights = async (): Promise<Insights> => {
         ),
       ),
     ]);
-    const summary = toInsightsSummary(
-      runtimes.map((version, index) => ({ version, body: bodies[index] })),
-      launches,
+    const summary = await withNewVersions(
+      toInsightsSummary(
+        runtimes.map((version, index) => ({ version, body: bodies[index] })),
+        launches,
+        now,
+      ),
       now,
     );
     await service

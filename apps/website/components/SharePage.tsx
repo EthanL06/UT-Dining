@@ -2,6 +2,8 @@ import { placeShareTarget, sharePath } from '@ut-dining/core';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AppStoreButton } from '@/components/AppStoreButton';
+import { ButtonLink } from '@/components/ui/Button';
+import { GroupedList } from '@/components/ui/GroupedList';
 import { HoursText } from '@/components/ui/HoursText';
 import {
   type Dish,
@@ -54,13 +56,13 @@ export const MenuBody = ({
     {categories.map((category) => (
       <section key={category.title}>
         <Heading className="mb-2 text-[20px] font-bold">{category.title}</Heading>
-        <ul className="bg-tile divide-line divide-y rounded-[22px]">
+        <GroupedList as="ul">
           {category.dishes.map((dish) => (
             <li key={dish} className="px-4 py-3 text-[16px]">
               {dish}
             </li>
           ))}
-        </ul>
+        </GroupedList>
       </section>
     ))}
   </div>
@@ -69,7 +71,7 @@ export const MenuBody = ({
 const PlaceBody = ({ place, note }: { place: Place; note: string | null }) => (
   <div className="flex flex-col gap-3">
     {note && <p className="bg-accent-soft rounded-[18px] px-4 py-3 text-[15px]">{note}</p>}
-    <div className="bg-tile divide-line divide-y rounded-[22px]">
+    <GroupedList>
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <span className="text-[16px]">Today</span>
         <span className="text-muted text-right text-[15px]">
@@ -80,7 +82,7 @@ const PlaceBody = ({ place, note }: { place: Place; note: string | null }) => (
         <span className="text-[16px]">Address</span>
         <span className="text-muted text-right text-[15px]">{place.address}</span>
       </div>
-    </div>
+    </GroupedList>
   </div>
 );
 
@@ -146,14 +148,7 @@ export function SharePage({
         {view.kind === 'dish' && <DishBody dish={view.dish} />}
         {view.kind === 'menu' && <MenuBody categories={view.categories} />}
         {view.kind === 'place' && <PlaceBody place={view.place} note={view.note} />}
-        {menuLink && (
-          <Link
-            href={menuLink.href}
-            className="press bg-accent self-start rounded-full px-5 py-2.5 text-[16px] font-semibold text-white"
-          >
-            {menuLink.label}
-          </Link>
-        )}
+        {menuLink && <ButtonLink href={menuLink.href}>{menuLink.label}</ButtonLink>}
         {view.kind !== 'place' && (
           <Link
             href={sharePath(placeShareTarget(view.place.name))}

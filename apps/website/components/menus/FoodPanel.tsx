@@ -10,6 +10,7 @@ import {
 } from '@ut-dining/core';
 import { Flame, Heart, X } from 'lucide-react';
 import { useState } from 'react';
+import { IconButton } from '../ui/IconButton';
 import { FoodBadges } from './FoodBadges';
 import { MealPlanIcon } from './MealPlanIcon';
 
@@ -71,13 +72,11 @@ export function FoodPanel({
           <p className="text-muted mt-1 text-[13px]">{where}</p>
         </div>
         <div className="flex shrink-0 gap-1.5">
-          <button
-            type="button"
-            aria-label={favoriteLabel}
+          <IconButton
+            label={favoriteLabel}
             title={favoriteLabel}
             aria-pressed={favorite}
             onClick={onFavorite}
-            className="press bg-bg flex size-10 items-center justify-center rounded-full"
           >
             <Heart
               key={String(favorite)}
@@ -85,14 +84,14 @@ export function FoodPanel({
               className={favorite ? 'fill-accent text-accent animate-heart-pop' : 'text-ink'}
               aria-hidden
             />
-          </button>
-          <button
-            type="button"
-            aria-label={mealPlanLabel}
+          </IconButton>
+          <IconButton
+            label={mealPlanLabel}
             title={mealPlanLabel}
+            tone="accent"
             aria-pressed={inMealPlan}
             onClick={onMealPlan}
-            className="press bg-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-text flex size-10 items-center justify-center rounded-full text-white"
+            className="aria-pressed:bg-accent-soft aria-pressed:text-accent-text"
           >
             <MealPlanIcon
               key={String(inMealPlan)}
@@ -100,15 +99,10 @@ export function FoodPanel({
               filled={inMealPlan}
               className={inMealPlan ? 'animate-pop-in' : undefined}
             />
-          </button>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="press bg-bg flex size-10 items-center justify-center rounded-full"
-          >
+          </IconButton>
+          <IconButton label="Close" onClick={onClose}>
             <X size={16} aria-hidden />
-          </button>
+          </IconButton>
         </div>
       </div>
 
