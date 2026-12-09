@@ -4780,7 +4780,8 @@
       "app_version": "1.2.1",
       "min_dish_ratings": 1,
       "feature_switches": {},
-      "update_message": null
+      "update_message": null,
+      "crowd_settings": {}
     }
   ],
   "notifications": [

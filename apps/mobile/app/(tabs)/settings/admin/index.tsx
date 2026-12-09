@@ -75,7 +75,7 @@ const AdminHomeScreen = () => {
             <ActionRow
               testID="admin-server"
               title="Server Settings"
-              subtitle="Features, rating votes and the update message"
+              subtitle="Features, ratings, How Busy and the update message"
               Icon={SlidersHorizontal}
               color={COLORS.gray}
               onPress={() => router.push('/settings/admin/server')}

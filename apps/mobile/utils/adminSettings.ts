@@ -1,8 +1,13 @@
 import {
+  CROWD_SETTING_FIELDS,
+  type CrowdSettingKey,
+  type CrowdSettings,
   cleanUpdateMessage,
+  crowdSettingsError,
   FEATURE_SWITCHES,
   type FeatureSwitch,
   type FeatureSwitches,
+  readCrowdSettings,
   readFeatureSwitches,
   withFeatureSwitch,
 } from '@ut-dining/core';
@@ -14,6 +19,7 @@ export type ServerSettings = {
   updateMessage: string | null;
   minRatings: number;
   requiredVersion: string;
+  crowd: CrowdSettings;
 };
 
 export type SettingsRow = {
@@ -22,18 +28,21 @@ export type SettingsRow = {
   update_message: string | null;
   min_dish_ratings: number;
   app_version: string;
+  crowd_settings: unknown;
 };
 
 export type SettingsChanges = {
   feature_switches?: Record<string, unknown>;
   update_message?: string | null;
   min_dish_ratings?: number;
+  crowd_settings?: CrowdSettings;
 };
 
 export type SettingsDraft = {
   switches: FeatureSwitches;
   updateMessage: string;
   minRatings: string;
+  crowd: Record<CrowdSettingKey, string>;
 };
 
 export type DraftCheck =
@@ -50,13 +59,27 @@ export const toServerSettings = (row: SettingsRow): ServerSettings => ({
   updateMessage: row.update_message,
   minRatings: row.min_dish_ratings,
   requiredVersion: row.app_version,
+  crowd: readCrowdSettings(row.crowd_settings),
 });
 
 export const toDraft = (settings: ServerSettings): SettingsDraft => ({
   switches: settings.switches,
   updateMessage: settings.updateMessage ?? '',
   minRatings: String(settings.minRatings),
+  crowd: Object.fromEntries(
+    CROWD_SETTING_FIELDS.map(({ key }) => [key, String(settings.crowd[key])]),
+  ) as Record<CrowdSettingKey, string>,
 });
+
+const parseCrowd = (draft: SettingsDraft['crowd']): CrowdSettings | string => {
+  const parsed = {} as CrowdSettings;
+  for (const field of CROWD_SETTING_FIELDS) {
+    const text = draft[field.key].trim();
+    const value = /^\d*\.?\d+$/.test(text) ? Number(text) : Number.NaN;
+    parsed[field.key] = value;
+  }
+  return crowdSettingsError(parsed) ?? parsed;
+};
 
 const parseMinRatings = (text: string): number | null => {
   const trimmed = text.trim();
@@ -74,6 +97,9 @@ export const checkDraft = (settings: ServerSettings, draft: SettingsDraft): Draf
     };
   }
 
+  const crowd = parseCrowd(draft.crowd);
+  if (typeof crowd === 'string') return { kind: 'invalid', message: crowd };
+
   const changes: SettingsChanges = {};
   const changedSwitches = FEATURE_SWITCHES.map(({ key }): FeatureSwitch => key).filter(
     (key) => draft.switches[key] !== settings.switches[key],
@@ -87,6 +113,9 @@ export const checkDraft = (settings: ServerSettings, draft: SettingsDraft): Draf
   const message = cleanUpdateMessage(draft.updateMessage);
   if (message !== settings.updateMessage) changes.update_message = message;
   if (minRatings !== settings.minRatings) changes.min_dish_ratings = minRatings;
+  if (CROWD_SETTING_FIELDS.some(({ key }) => crowd[key] !== settings.crowd[key])) {
+    changes.crowd_settings = crowd;
+  }
 
   return Object.keys(changes).length === 0 ? { kind: 'unchanged' } : { kind: 'ok', changes };
 };

@@ -1,4 +1,4 @@
-import { FEATURE_DEFAULTS } from '@ut-dining/core';
+import { DEFAULT_CROWD_SETTINGS, FEATURE_DEFAULTS } from '@ut-dining/core';
 import { describe, expect, it } from 'vitest';
 import {
   changedSwitchLabels,
@@ -14,6 +14,7 @@ const settings: ServerSettings = toServerSettings({
   update_message: null,
   min_dish_ratings: 3,
   app_version: '2.1.0',
+  crowd_settings: { busy_from: 0.4 },
 });
 
 describe('toServerSettings', () => {
@@ -23,6 +24,14 @@ describe('toServerSettings', () => {
       switches: settings.switches,
       updateMessage: '',
       minRatings: '3',
+      crowd: {
+        report_window_minutes: '20',
+        report_busy_from: '1.5',
+        report_packed_from: '2.5',
+        busy_from: '0.4',
+        packed_from: '0.65',
+        min_peak_sessions: '8',
+      },
     });
   });
 });
@@ -74,6 +83,36 @@ describe('checkDraft', () => {
 
   it.each(['0', '', '2.5', '-1', 'ten', '1001'])('rejects %j as a minimum', (minRatings) => {
     expect(checkDraft(settings, { ...toDraft(settings), minRatings }).kind).toBe('invalid');
+  });
+});
+
+describe('checkDraft crowd levels', () => {
+  const withCrowd = (crowd: Partial<ReturnType<typeof toDraft>['crowd']>) => {
+    const draft = toDraft(settings);
+    return { ...draft, crowd: { ...draft.crowd, ...crowd } };
+  };
+
+  it('saves the whole crowd object when one value changes', () => {
+    expect(checkDraft(settings, withCrowd({ packed_from: '.7' }))).toEqual({
+      kind: 'ok',
+      changes: { crowd_settings: { ...DEFAULT_CROWD_SETTINGS, busy_from: 0.4, packed_from: 0.7 } },
+    });
+  });
+
+  it('rejects a Packed cutoff at or below Busy', () => {
+    expect(checkDraft(settings, withCrowd({ packed_from: '0.4' }))).toEqual({
+      kind: 'invalid',
+      message: 'Menu opens: Packed from must be above Busy from.',
+    });
+  });
+
+  it.each([
+    ['report_window_minutes', '2'],
+    ['report_window_minutes', '7.5'],
+    ['busy_from', ''],
+    ['busy_from', '-0.1'],
+  ] as const)('rejects %s = %j', (key, value) => {
+    expect(checkDraft(settings, withCrowd({ [key]: value })).kind).toBe('invalid');
   });
 });
 

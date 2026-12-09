@@ -2,7 +2,8 @@ import type { Json } from '@ut-dining/supabase';
 import { type ServerSettings, type SettingsChanges, toServerSettings } from '~/utils/adminSettings';
 import { adminClient } from './client';
 
-const COLUMNS = 'id, feature_switches, update_message, min_dish_ratings, app_version';
+const COLUMNS =
+  'id, feature_switches, update_message, min_dish_ratings, app_version, crowd_settings';
 
 export const fetchServerSettings = async (): Promise<ServerSettings> => {
   const { data, error } = await adminClient
@@ -19,7 +20,7 @@ export const saveServerSettings = async (
   id: string,
   changes: SettingsChanges,
 ): Promise<ServerSettings> => {
-  const { feature_switches, ...rest } = changes;
+  const { feature_switches, crowd_settings, ...rest } = changes;
   const { data, error } = await adminClient
     .from('app_information')
     .update({

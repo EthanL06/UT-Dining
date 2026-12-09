@@ -1,4 +1,10 @@
-import { FEATURE_SWITCHES, type FeatureSwitch, UPDATE_MESSAGE_MAX } from '@ut-dining/core';
+import {
+  CROWD_SETTING_FIELDS,
+  type CrowdSettingKey,
+  FEATURE_SWITCHES,
+  type FeatureSwitch,
+  UPDATE_MESSAGE_MAX,
+} from '@ut-dining/core';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -31,6 +37,9 @@ const Editor = ({ settings }: { settings: ServerSettings }) => {
   const setSwitch = (key: FeatureSwitch, enabled: boolean) => {
     setDraft((current) => ({ ...current, switches: { ...current.switches, [key]: enabled } }));
   };
+
+  const setCrowd = (key: CrowdSettingKey, text: string) =>
+    setDraft((current) => ({ ...current, crowd: { ...current.crowd, [key]: text } }));
 
   const commit = (changes: SettingsChanges) =>
     save.mutate(changes, {
@@ -126,6 +135,32 @@ const Editor = ({ settings }: { settings: ServerSettings }) => {
             />
           }
         />
+      </GroupedSection>
+      <GroupedSection
+        header="How Busy"
+        footer="Reports decide the level when there are any. Otherwise it comes from how many people open the menu."
+      >
+        {CROWD_SETTING_FIELDS.map((field, index) => (
+          <GroupedRow
+            key={field.key}
+            isFirst={index === 0}
+            title={field.label}
+            subtitle={field.description}
+            multilineSubtitle
+            trailing={
+              <TextInput
+                testID={`admin-crowd-${field.key}`}
+                accessibilityLabel={field.label}
+                value={draft.crowd[field.key]}
+                onChangeText={(text) => setCrowd(field.key, text)}
+                keyboardType={field.integer ? 'number-pad' : 'decimal-pad'}
+                maxLength={5}
+                selectTextOnFocus
+                className="min-w-[56px] py-1 text-right"
+              />
+            }
+          />
+        ))}
       </GroupedSection>
       <GroupedSection
         header="Update Message"
