@@ -1,14 +1,17 @@
 import { Skeleton, Stack, Title } from '@mantine/core';
+import type { CrowdSettings } from '@ut-dining/core';
 import React from 'react';
 import {
   AboutSection,
   CreditsSection,
+  CrowdSettingsSection,
   FeatureSwitchesSection,
   HelpSupportSection,
   UpdateMessageSection,
 } from '@/components/dashboard/configuration';
 import type { AppConfig, CreditsConfig, HelpSupportConfig } from '@/types/config';
 import { getAppConfig, getCreditsConfig, getHelpSupportConfig } from './action';
+import { getCrowdSettings } from './crowd-action';
 import { getSwitchSettings, type SwitchSettings } from './switches-action';
 
 function ConfigurationContent() {
@@ -16,6 +19,7 @@ function ConfigurationContent() {
   const creditsConfigPromise = getCreditsConfig();
   const helpSupportConfigPromise = getHelpSupportConfig();
   const switchSettingsPromise = getSwitchSettings();
+  const crowdSettingsPromise = getCrowdSettings();
 
   return (
     <React.Suspense
@@ -27,6 +31,7 @@ function ConfigurationContent() {
           <Skeleton height={400} />
           <Skeleton height={340} />
           <Skeleton height={240} />
+          <Skeleton height={420} />
         </Stack>
       }
     >
@@ -35,6 +40,7 @@ function ConfigurationContent() {
         creditsConfigPromise={creditsConfigPromise}
         helpSupportConfigPromise={helpSupportConfigPromise}
         switchSettingsPromise={switchSettingsPromise}
+        crowdSettingsPromise={crowdSettingsPromise}
       />
     </React.Suspense>
   );
@@ -45,18 +51,22 @@ async function ConfigurationSections({
   creditsConfigPromise,
   helpSupportConfigPromise,
   switchSettingsPromise,
+  crowdSettingsPromise,
 }: {
   appConfigPromise: Promise<AppConfig>;
   creditsConfigPromise: Promise<CreditsConfig>;
   helpSupportConfigPromise: Promise<HelpSupportConfig>;
   switchSettingsPromise: Promise<SwitchSettings>;
+  crowdSettingsPromise: Promise<CrowdSettings>;
 }) {
-  const [appConfig, creditsConfig, helpSupportConfig, switchSettings] = await Promise.all([
-    appConfigPromise,
-    creditsConfigPromise,
-    helpSupportConfigPromise,
-    switchSettingsPromise,
-  ]);
+  const [appConfig, creditsConfig, helpSupportConfig, switchSettings, crowdSettings] =
+    await Promise.all([
+      appConfigPromise,
+      creditsConfigPromise,
+      helpSupportConfigPromise,
+      switchSettingsPromise,
+      crowdSettingsPromise,
+    ]);
 
   return (
     <Stack gap="xl">
@@ -70,6 +80,7 @@ async function ConfigurationSections({
         initialMessage={switchSettings.updateMessage}
         requiredVersion={switchSettings.requiredVersion}
       />
+      <CrowdSettingsSection initialSettings={crowdSettings} />
     </Stack>
   );
 }

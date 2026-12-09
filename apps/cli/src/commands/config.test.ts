@@ -56,6 +56,32 @@ describe('config commands', () => {
     expect(saved(fake).min_dish_ratings).toBe(3);
   });
 
+  it('changes one How Busy threshold and keeps the rest', async () => {
+    const fake = seed();
+    await run(fake, 'config', 'set-crowd', 'report_window_minutes', '30');
+    expect(saved(fake).crowd_settings).toMatchObject({
+      report_window_minutes: 30,
+      busy_from: 0.3,
+    });
+    const { data } = await run(fake, 'config', 'crowd');
+    expect(data).toContainEqual(
+      expect.objectContaining({ key: 'report_window_minutes', value: 30, default: 20 }),
+    );
+  });
+
+  it('refuses unknown How Busy keys and bad numbers', async () => {
+    const fake = seed();
+    expect(await failure(run(fake, 'config', 'set-crowd', 'nope', '1'))).toContain(
+      'not a How Busy setting',
+    );
+    expect(await failure(run(fake, 'config', 'set-crowd', 'busy_from', '0.9'))).toContain(
+      'above Busy from',
+    );
+    expect(await failure(run(fake, 'config', 'set-crowd', 'min_peak_sessions', 'x'))).toContain(
+      'needs a number',
+    );
+  });
+
   it('turns a feature off and back on, keeping the other switches', async () => {
     const fake = seed();
     await run(fake, 'config', 'set-switch', 'sharing', 'off');

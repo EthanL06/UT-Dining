@@ -95,11 +95,11 @@ export const CrowdSheet = ({ location }: { location: string }) => {
   const withMenus = useLocationIdsWithMenus(getTodayInCentralTime());
   const isOpen = locationData ? isLocationOpenNow(locationData, withMenus, clock) : false;
   const locationId = locationData?.id ?? null;
-  const { rows } = useCrowdNow();
+  const { crowd } = useCrowdNow();
   const curve = useCrowdCurve(locationId);
   const refresh = useRefreshCrowdNow();
   const [step, dispatch] = useReducer(crowdSheetReducer, initialCrowdStep);
-  const view = crowdSheetView({ isOpen, locationId, rows, curve });
+  const view = crowdSheetView({ isOpen, locationId, crowd, curve });
   const central = toCentralTime(clock);
   const today = WEEKDAYS.indexOf(central.day);
   const currentHour = Math.floor(central.time / 100);
