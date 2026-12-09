@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -121,9 +121,7 @@ const save = async (runId: number) => {
       if (fetched.status === 0) git('checkout', '-q', 'FETCH_HEAD');
       else git('checkout', '-q', '--orphan', 'ci-logs');
       const indexPath = join(work, 'runs.json');
-      const before = existsSync(indexPath)
-        ? (JSON.parse(readFileSync(indexPath, 'utf8')) as SavedRun[])
-        : [];
+      const before = readIndex(indexPath);
       const runs = pruneRuns(
         [entry, ...before.filter((saved) => saved.id !== entry.id)],
         new Date(),
@@ -233,4 +231,13 @@ const read = async () => {
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (positionals[0] === 'save') await save(runIdOf(positionals[1] ?? ''));
   else await read();
+}
+
+function readIndex(path: string): SavedRun[] {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as SavedRun[];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
 }
