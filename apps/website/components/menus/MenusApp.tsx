@@ -16,6 +16,7 @@ import {
 import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { EmptyState } from '@/components/ui/EmptyState';
 import type { MenuSource, Place } from '@/lib/menus';
 import { placePath } from '@/lib/place-page';
 import { DayStrip } from './DayStrip';
@@ -58,10 +59,11 @@ function writeUrl(place: Place, date: string, today: string, meal: string | null
 function Unavailable() {
   return (
     <main className="mx-auto max-w-360 px-6 pb-16">
-      <div className="bg-tile flex flex-col items-center gap-3 rounded-[28px] px-8 py-16 text-center">
-        <h1 className="text-2xl font-bold">Menus aren't available right now</h1>
-        <p className="text-muted max-w-sm">Try again in a few minutes, or open the app.</p>
-      </div>
+      <EmptyState
+        heading="h1"
+        title="Menus aren't available right now"
+        body="Try again in a few minutes, or open the app."
+      />
     </main>
   );
 }

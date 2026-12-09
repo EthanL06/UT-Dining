@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { type ReactNode, useEffect, useState } from 'react';
 import { SharePage } from '@/components/SharePage';
+import { ButtonLink } from '@/components/ui/Button';
+import { NotFoundCard } from '@/components/ui/EmptyState';
 import { type EmbeddedShare, readShareView, SHARE_VIEW_ELEMENT_ID } from '@/lib/share-embed';
 
 type ShellState = { status: 'loading' } | EmbeddedShare;
@@ -27,16 +28,11 @@ const Skeleton = () => (
 const Missing = ({ footer }: { footer: ReactNode }) => (
   <div className="min-h-screen">
     <main className="mx-auto max-w-290 px-6 pt-16">
-      <div className="bg-tile rounded-[28px] px-7 py-20 text-center">
-        <h1 className="text-5xl font-bold tracking-[-0.04em]">Nothing on this menu.</h1>
-        <p className="text-muted mt-4 text-[19px]">That link doesn't point to anything anymore.</p>
-        <Link
-          href="/menus/"
-          className="press bg-strong text-on-strong mt-8 inline-block rounded-2xl px-6 py-4 font-semibold hover:opacity-90"
-        >
+      <NotFoundCard body="That link doesn't point to anything anymore.">
+        <ButtonLink href="/menus/" tone="strong" size="lg" className="mt-8">
           See today's menus
-        </Link>
-      </div>
+        </ButtonLink>
+      </NotFoundCard>
     </main>
     {footer}
   </div>

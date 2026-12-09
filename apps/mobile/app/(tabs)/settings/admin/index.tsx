@@ -12,8 +12,8 @@ import {
 } from 'lucide-react-native';
 import { Linking } from 'react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
-import { ActionRow, COLORS } from '~/components/qa/shared';
-import { GroupedRow, GroupedSection } from '~/components/ui/Grouped';
+import { COLORS } from '~/components/qa/shared';
+import { GroupedRow, GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { useAdminSignOut } from '~/hooks/useAdmin';
 import { dashboardLink } from '~/utils/backend';
 import { haptics } from '~/utils/haptics';
@@ -38,7 +38,7 @@ const AdminHomeScreen = () => {
             header="Tools"
             footer="Changes here go live for everyone the next time their app refreshes."
           >
-            <ActionRow
+            <IconRow
               isFirst
               testID="admin-menus"
               title="Refresh Menus"
@@ -47,7 +47,7 @@ const AdminHomeScreen = () => {
               color={COLORS.orange}
               onPress={() => router.push('/settings/admin/menus')}
             />
-            <ActionRow
+            <IconRow
               testID="admin-places"
               title="Edit Places"
               subtitle="Hours, photo and description"
@@ -55,7 +55,7 @@ const AdminHomeScreen = () => {
               color={COLORS.blue}
               onPress={() => router.push('/settings/admin/places')}
             />
-            <ActionRow
+            <IconRow
               testID="admin-reports"
               title="Reports"
               subtitle="Wrong hours, menus and places people sent"
@@ -63,7 +63,7 @@ const AdminHomeScreen = () => {
               color={COLORS.red}
               onPress={() => router.push('/settings/admin/reports')}
             />
-            <ActionRow
+            <IconRow
               testID="admin-ratings"
               title="Dish Ratings"
               subtitle="Most and least liked, and sudden swings"
@@ -71,7 +71,7 @@ const AdminHomeScreen = () => {
               color={COLORS.yellow}
               onPress={() => router.push('/settings/admin/ratings')}
             />
-            <ActionRow
+            <IconRow
               testID="admin-health"
               title="Health"
               subtitle="Menus, favorite alerts, crashes and status"
@@ -79,7 +79,7 @@ const AdminHomeScreen = () => {
               color={COLORS.green}
               onPress={() => router.push('/settings/admin/health')}
             />
-            <ActionRow
+            <IconRow
               testID="admin-users"
               title="App Users"
               subtitle="People using each app version"
@@ -87,7 +87,7 @@ const AdminHomeScreen = () => {
               color={COLORS.purple}
               onPress={() => router.push('/settings/admin/users')}
             />
-            <ActionRow
+            <IconRow
               testID="admin-traffic"
               title="Traffic"
               subtitle="When people use the app and website"
@@ -97,7 +97,7 @@ const AdminHomeScreen = () => {
             />
           </GroupedSection>
           <GroupedSection header="Web">
-            <ActionRow
+            <IconRow
               isFirst
               testID="admin-web-dashboard"
               title="Open Web Dashboard"
