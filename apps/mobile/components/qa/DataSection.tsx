@@ -15,7 +15,7 @@ export const DataSection = () => {
   const favoriteActions = useFavoriteActions();
   const queryClient = useQueryClient();
   const setMenuDayVersions = useDataSyncStore((state) => state.setMenuDayVersions);
-  const setSharedTablesVersion = useDataSyncStore((state) => state.setSharedTablesVersion);
+  const setTableVersions = useDataSyncStore((state) => state.setTableVersions);
   const resetFilters = useFiltersStore((state) => state.resetFilters);
   const setLastVisited = useNotificationsStore((state) => state.setLastVisited);
   const { run, detail, isRunning } = useActionStatus();
@@ -32,7 +32,7 @@ export const DataSection = () => {
     if (isRunning('redownload')) return;
     void run('redownload', async () => {
       setMenuDayVersions({});
-      setSharedTablesVersion(null);
+      setTableVersions({});
       await forceMenuSync(queryClient);
     });
   };

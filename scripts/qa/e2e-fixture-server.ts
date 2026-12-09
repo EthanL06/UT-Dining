@@ -49,6 +49,18 @@ const dishScores = () => {
   return DISH_SCORES[data].map((score) => ({ location_id: j2.id, ...score }));
 };
 
+const versionOf = (value: unknown) => createHash('md5').update(JSON.stringify(value)).digest('hex');
+
+const syncVersions = () => {
+  const rows = currentTables();
+  return {
+    places: versionOf([rows.location, rows.location_type]),
+    app_information: versionOf(rows.app_information),
+    inbox: versionOf([rows.notifications, rows.notification_types]),
+    dish_scores: versionOf(dishScores()),
+  };
+};
+
 const parseList = (value: string) =>
   value
     .replace(/^\(|\)$/g, '')
@@ -189,6 +201,7 @@ const server = createServer((req, res) => {
     return send(res, 200, { status: 'operational', label: 'Operational', components: [] });
   }
   if (url.pathname === '/rest/v1/rpc/dish_scores') return send(res, 200, dishScores());
+  if (url.pathname === '/rest/v1/rpc/sync_versions') return send(res, 200, syncVersions());
   if (url.pathname === '/rest/v1/rpc/get_menu_calendar') return send(res, 200, menuCalendar());
   if (url.pathname === '/rest/v1/rpc/get_menu_day') {
     readJsonBody(req)

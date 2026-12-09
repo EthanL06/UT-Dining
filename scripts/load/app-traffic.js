@@ -243,14 +243,20 @@ export function appOpen(data) {
   const started = Date.now();
   appOpens.add(1);
 
+  const downloadTables = !MENU_FILES || Math.random() < traffic.tableDownloadShare;
   const shared = http
     .batch([
-      get('location?select=*&order=id', 'sync location', deviceId),
-      get('location_type?select=*&order=id', 'sync location_type', deviceId),
-      get('app_information?select=*&order=id', 'sync app_information', deviceId),
-      get('notifications?select=*&order=id', 'sync notifications', deviceId),
-      get('notification_types?select=*&order=id', 'sync notification_types', deviceId),
-      rpc('dish_scores', {}, 'sync dish_scores', deviceId),
+      ...(MENU_FILES ? [rpc('sync_versions', {}, 'sync table versions', deviceId)] : []),
+      ...(downloadTables
+        ? [
+            get('location?select=*&order=id', 'sync location', deviceId),
+            get('location_type?select=*&order=id', 'sync location_type', deviceId),
+            get('app_information?select=*&order=id', 'sync app_information', deviceId),
+            get('notifications?select=*&order=id', 'sync notifications', deviceId),
+            get('notification_types?select=*&order=id', 'sync notification_types', deviceId),
+            rpc('dish_scores', {}, 'sync dish_scores', deviceId),
+          ]
+        : []),
       menuCalendarRequest('menu calendar', deviceId),
     ])
     .map(note);
