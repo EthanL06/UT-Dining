@@ -12,16 +12,16 @@ import {
   weekdayPlural,
 } from '@ut-dining/core';
 import { useState } from 'react';
-import { type GestureResponderEvent, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { AdminScreen } from '~/components/admin/AdminScreen';
 import { AdminError, AdminLoading } from '~/components/admin/AdminStates';
 import { InfoRow } from '~/components/qa/shared';
+import { BarChart } from '~/components/ui/BarChart';
 import { Chip } from '~/components/ui/Chip';
 import { GroupedSection } from '~/components/ui/Grouped';
 import { SkeletonBar, SkeletonPulse } from '~/components/ui/Skeleton';
 import { Text } from '~/components/ui/Text';
 import { useAdminPlaces, useAdminTraffic } from '~/hooks/useAdmin';
-import { haptics } from '~/utils/haptics';
 import { useTheme } from '~/utils/theme';
 
 const BAR_HEIGHT = 170;
@@ -37,24 +37,11 @@ const WEEKDAY_INDEX: Record<string, number> = {
 
 const HourBars = ({ cells, weekday }: { cells: number[][]; weekday: number }) => {
   const theme = useTheme();
-  const [width, setWidth] = useState(0);
   const [index, setIndex] = useState<number | null>(null);
   const bars = rushHourBars(cells, weekday);
   const peak = Math.max(1, ...bars.map((bar) => bar.value));
   const busiest = busiestHourOn(cells, weekday);
   const picked = index === null ? null : bars[index];
-
-  const scrub = (event: GestureResponderEvent) => {
-    if (width === 0) return;
-    const next = Math.max(
-      0,
-      Math.min(bars.length - 1, Math.floor((event.nativeEvent.locationX / width) * bars.length)),
-    );
-    if (next !== index) {
-      haptics.selection();
-      setIndex(next);
-    }
-  };
 
   return (
     <View className="p-4">
@@ -68,35 +55,22 @@ const HourBars = ({ cells, weekday }: { cells: number[][]; weekday: number }) =>
           ? `About ${formatTrafficCount(picked.value)}`
           : (busiest?.label ?? 'Not enough data')}
       </Text>
-      <View
+      <BarChart
         testID="admin-rush-bars"
-        accessible
         accessibilityLabel={bars
           .map((bar) => `${trafficHourLabel(bar.hour)}: ${formatTrafficCount(bar.value)}`)
           .join(', ')}
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        onResponderTerminationRequest={() => false}
-        onResponderGrant={scrub}
-        onResponderMove={scrub}
-        onResponderRelease={() => setIndex(null)}
-        onResponderTerminate={() => setIndex(null)}
-        className="mt-3 flex-row items-end gap-x-[3px]"
-        style={{ height: BAR_HEIGHT }}
-      >
-        {bars.map((bar, barIndex) => (
-          <View
-            key={bar.hour}
-            className="flex-1 rounded-t"
-            style={{
-              height: Math.max(3, Math.round((bar.value / peak) * BAR_HEIGHT)),
-              backgroundColor:
-                barIndex === index || bar.value / peak > 0.7 ? theme.tint : theme.tintSoft,
-            }}
-          />
-        ))}
-      </View>
+        onScrub={setIndex}
+        onScrubEnd={() => setIndex(null)}
+        height={BAR_HEIGHT}
+        minBarHeight={3}
+        className="mt-3"
+        bars={bars.map((bar, barIndex) => ({
+          key: bar.hour,
+          fraction: bar.value / peak,
+          color: barIndex === index || bar.value / peak > 0.7 ? theme.tint : theme.tintSoft,
+        }))}
+      />
       <View className="mt-1.5 flex-row justify-between">
         {['06 AM', '12 PM', '06 PM', '11 PM'].map((label) => (
           <Text key={label} variant="caption2" tone="secondary">
