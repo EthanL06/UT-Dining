@@ -2,7 +2,7 @@
   "name": "@ut-dining/fonts",
   "version": "0.0.0",
   "private": true,
-  "description": "Roboto Flex cuts for the Year in Food story, shared by the app and the website",
+  "description": "Roboto Flex cuts for the app's text and the Year in Food story, shared by the app and the website",
   "license": "OFL-1.1",
   "exports": {
     "./*": "./fonts/*"
