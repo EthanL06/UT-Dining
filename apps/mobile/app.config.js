@@ -126,7 +126,7 @@ export default {
   expo: {
     name: IS_DEV ? 'UT Dining (Dev)' : 'UT Dining',
     slug: 'ut-dining',
-    version: '2.2.0',
+    version: '2.2.1',
     scheme: IS_DEV ? ['ut-dining', 'ut-dining-dev'] : 'ut-dining',
     web: {
       bundler: 'metro',

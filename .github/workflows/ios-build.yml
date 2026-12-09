@@ -1,0 +1,174 @@
+name: iOS build
+
+run-name: >-
+  iOS ${{ inputs.profile || 'preview' }} build
+  ${{ inputs.fingerprint && format('runtime {0}', inputs.fingerprint) || '' }}
+  ${{ inputs.pr && format('for PR #{0}', inputs.pr) || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: preview (UT Dining (Dev)) or production (App Store, waits for approval in the app-store environment)
+        type: choice
+        options: [preview, production]
+        default: preview
+      ref:
+        description: Commit or branch to build (default the branch this runs on)
+        type: string
+        default: ''
+      fingerprint:
+        description: Preview only. Runtime the build must have (mobile-preview.sh passes the one it publishes for)
+        type: string
+        default: ''
+      pr:
+        description: PR number to comment the install link on
+        type: string
+        default: ''
+      submit:
+        description: Production only. Send the build to App Store Connect
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      profile:
+        type: string
+        default: preview
+      ref:
+        type: string
+        default: ''
+      fingerprint:
+        type: string
+        default: ''
+      pr:
+        type: string
+        default: ''
+      submit:
+        type: boolean
+        default: false
+    outputs:
+      runtime:
+        value: ${{ jobs.production.outputs.runtime }}
+      build-number:
+        value: ${{ jobs.production.outputs.build-number }}
+
+concurrency:
+  group: ios-build-${{ inputs.profile || 'preview' }}-${{ inputs.fingerprint || inputs.ref || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+env:
+  EAS_CLI_VERSION: 27.11.0
+
+permissions: {}
+
+jobs:
+  preview:
+    name: Dev build on GitHub
+    if: (inputs.profile || 'preview') == 'preview' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: macos-26
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.pr || github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref || github.event.pull_request.head.sha || github.sha }}
+
+      - uses: ./.github/actions/ios-build-tools
+        with:
+          eas-cli-version: ${{ env.EAS_CLI_VERSION }}
+
+      - name: Build and upload
+        id: build
+        env:
+          FINGERPRINT: ${{ inputs.fingerprint }}
+          WHAT: ${{ inputs.ref || github.head_ref || github.ref_name }}
+        run: |
+          export BUILD_MESSAGE="${PR:+PR $PR, }$WHAT on GitHub run $GITHUB_RUN_ID"
+          scripts/ci/ios-build.sh preview
+
+      - name: Report the install link
+        env:
+          URL: ${{ steps.build.outputs.build-url }}
+          RUNTIME: ${{ steps.build.outputs.runtime }}
+          NUMBER: ${{ steps.build.outputs.build-number }}
+        run: |
+          body="**Dev build ${NUMBER} is ready** (built on GitHub, not counted against EAS builds). Open the [install page]($URL) on your iPhone to install **UT Dining (Dev)**. Runtime \`${RUNTIME:0:12}\`."
+          echo "$body" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$PR" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null
+          fi
+
+      - name: Keep the IPA for a week
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ut-dining-dev-${{ steps.build.outputs.build-number }}
+          path: ${{ steps.build.outputs.ipa }}
+          retention-days: 7
+
+  production:
+    name: App Store build on GitHub
+    if: inputs.profile == 'production'
+    runs-on: macos-26
+    timeout-minutes: 150
+    environment:
+      name: app-store
+      url: https://appstoreconnect.apple.com/apps
+    permissions:
+      contents: read
+    outputs:
+      runtime: ${{ steps.build.outputs.runtime }}
+      build-number: ${{ steps.build.outputs.build-number }}
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      HOG_PERSONAL_API_KEY: ${{ secrets.HOG_PERSONAL_API_KEY }}
+      HOG_PROJECT_ID: ${{ vars.HOG_PROJECT_ID || '193923' }}
+    steps:
+      - name: Build only from main or a release tag
+        env:
+          REF: ${{ inputs.ref || github.ref }}
+        run: |
+          case "$REF" in
+            main | refs/heads/main | v* | refs/tags/v*) ;;
+            *) echo "::error::App Store builds come from main or a v* tag, not $REF." && exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: ./.github/actions/ios-build-tools
+        with:
+          eas-cli-version: ${{ env.EAS_CLI_VERSION }}
+
+      - name: Build
+        id: build
+        env:
+          SUBMIT: ${{ inputs.submit && '1' || '0' }}
+          WHAT: ${{ inputs.ref || github.ref_name }}
+        run: |
+          export BUILD_MESSAGE="$WHAT on GitHub run $GITHUB_RUN_ID"
+          scripts/ci/ios-build.sh production
+
+      - name: Summary
+        env:
+          NUMBER: ${{ steps.build.outputs.build-number }}
+          SUBMITTED: ${{ steps.build.outputs.submitted }}
+        run: |
+          if [[ "$SUBMITTED" == true ]]; then
+            echo "App Store build $NUMBER sent to App Store Connect." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "App Store build $NUMBER is in the ut-dining-app-store artifact; run again with submit to send it to App Store Connect." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep the IPA for 30 days
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ut-dining-app-store-${{ steps.build.outputs.build-number }}
+          path: ${{ steps.build.outputs.ipa }}
+          retention-days: 30
