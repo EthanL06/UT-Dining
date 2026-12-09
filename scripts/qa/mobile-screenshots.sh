@@ -70,6 +70,33 @@ YAML
   echo "- runFlow: $ALERTS"
 }
 
+screen_steps() {
+  local name="$1" theme="$2" path="$3" wait="$4"
+  echo "- stopApp"
+  open_app false
+  cat <<YAML
+- extendedWaitUntil:
+    visible:
+      id: home-scroll
+    timeout: 60000
+YAML
+  if [[ -n "$path" ]]; then
+    echo "- openLink: ut-dining://$path"
+  fi
+  if [[ -n "$wait" ]]; then
+    cat <<YAML
+- extendedWaitUntil:
+    visible: '$wait'
+    timeout: 20000
+YAML
+  fi
+  cat <<YAML
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: $name-$theme
+YAML
+}
+
 theme_steps() {
   local theme="$1" name path wait
   cat <<YAML
@@ -83,29 +110,15 @@ theme_steps() {
 YAML
   while read -r name path wait; do
     [[ -z "$name" || "$name" == \#* ]] && continue
-    echo "- stopApp"
-    open_app false
-    cat <<YAML
-- extendedWaitUntil:
-    visible:
-      id: home-scroll
-    timeout: 60000
-YAML
-    if [[ -n "${path:-}" ]]; then
-      echo "- openLink: ut-dining://$path"
-    fi
-    if [[ -n "${wait:-}" ]]; then
+    screen_steps "$name" "$theme" "${path:-}" "${wait:-}" | sed 's/^/    /' | {
       cat <<YAML
-- extendedWaitUntil:
-    visible: '$wait'
-    timeout: 20000
+- runFlow:
+    label: Screen $name ($theme)
+    optional: true
+    commands:
 YAML
-    fi
-    cat <<YAML
-- waitForAnimationToEnd:
-    timeout: 8000
-- takeScreenshot: $name-$theme
-YAML
+      cat
+    }
   done < "$LIST"
 }
 
@@ -126,7 +139,9 @@ else
 fi
 
 RUN_DIR="$ROOT/.context/maestro/screenshots-$(date +%Y%m%d-%H%M%S)-$$"
-E2E_OUT="$RUN_DIR" "$ROOT/scripts/qa/mobile-e2e.sh" --status-bar ${PASS[@]+"${PASS[@]}"} "$FLOWS"
+status=0
+E2E_OUT="$RUN_DIR" "$ROOT/scripts/qa/mobile-e2e.sh" --status-bar ${PASS[@]+"${PASS[@]}"} "$FLOWS" || status=$?
+mkdir -p "$RUN_DIR"
 TAKEN="$RUN_DIR/taken.txt"
 : >"$TAKEN"
 find "$RUN_DIR" -name '*.png' | while read -r png; do
@@ -135,8 +150,22 @@ find "$RUN_DIR" -name '*.png' | while read -r png; do
     case "$base" in *-"$theme".png) cp "$png" "$OUT/$base"; echo "$OUT/$base" >>"$TAKEN" ;; esac
   done
 done
-if [[ -s "$TAKEN" ]]; then
-  xargs node "$ROOT/scripts/qa/screenshot-splash-check.ts" <"$TAKEN"
-fi
+while read -r png; do
+  node "$ROOT/scripts/qa/screenshot-splash-check.ts" "$png" || { rm -f "$png"; status=1; }
+done <"$TAKEN"
+MISSING="$OUT/missing.txt"
+: >"$MISSING"
+while read -r name _rest; do
+  [[ -z "$name" || "$name" == \#* ]] && continue
+  for theme in $THEMES; do
+    [[ -f "$OUT/$name-$theme.png" ]] || echo "$name-$theme" >>"$MISSING"
+  done
+done < "$LIST"
 echo "Screenshots: $OUT"
-ls "$OUT"/*.png
+ls "$OUT"/*.png 2>/dev/null || true
+if [[ -s "$MISSING" ]]; then
+  echo "mobile-screenshots: not taken (the screen never showed its wait text, the run stopped, or the shot showed only the splash): $(tr '\n' ' ' <"$MISSING")" >&2
+  [[ -n "${GITHUB_ACTIONS:-}" ]] && echo "::warning::Screenshots not taken: $(tr '\n' ' ' <"$MISSING")"
+  exit 1
+fi
+exit "$status"
