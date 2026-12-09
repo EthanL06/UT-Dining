@@ -1,10 +1,10 @@
 import { Check, CircleOff, Gauge, TriangleAlert, WifiOff } from 'lucide-react-native';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { useStatusToastStore } from '~/store/useStatusToastStore';
 import { haptics } from '~/utils/haptics';
 import type { StatusToastPreview } from '~/utils/serviceStatus';
 import { useTheme } from '~/utils/theme';
-import { COLORS, ROW_INSET } from './shared';
+import { COLORS } from './shared';
 
 const OPTIONS: {
   preview: StatusToastPreview;
@@ -34,12 +34,12 @@ export const StatusToastSection = () => {
       footer="Shows the status toast above the tab bar as if UT Dining had this problem. Live Status uses the real status page."
     >
       {OPTIONS.map((option, index) => (
-        <GroupedRow
+        <IconRow
           key={option.preview}
           isFirst={index === 0}
-          separatorInset={ROW_INSET}
           testID={`qa-status-toast-${option.preview}`}
-          leading={<IconSquare Icon={option.Icon} color={option.color} />}
+          Icon={option.Icon}
+          color={option.color}
           title={option.title}
           selected={preview === option.preview}
           trailing={preview === option.preview ? <Check size={18} color={theme.tint} /> : null}

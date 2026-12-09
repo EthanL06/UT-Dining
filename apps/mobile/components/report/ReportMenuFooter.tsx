@@ -1,7 +1,7 @@
 import { Flag } from 'lucide-react-native';
 import { View } from 'react-native';
 import { openReport } from '~/components/report/openReport';
-import { GroupedRow, GroupedSection, IconSquare } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { withSectionBoundary } from '~/components/ui/SectionBoundary';
 import { useTheme } from '~/utils/theme';
 
@@ -19,11 +19,12 @@ const ReportMenuFooterContent = ({
   return (
     <View className="pt-6">
       <GroupedSection>
-        <GroupedRow
+        <IconRow
           isFirst
           testID="report-menu-button"
           separatorInset={58}
-          leading={<IconSquare Icon={Flag} color={theme.tint} />}
+          Icon={Flag}
+          color={theme.tint}
           title="Report Wrong Menu"
           showChevron
           onPress={() => {

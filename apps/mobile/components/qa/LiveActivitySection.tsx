@@ -1,6 +1,6 @@
 import { Timer, TimerOff } from 'lucide-react-native';
 import { Alert } from 'react-native';
-import { GroupedSection } from '~/components/ui/Grouped';
+import { GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { placeLink } from '~/hooks/useClosingActivity';
 import {
   endClosingActivities,
@@ -8,7 +8,7 @@ import {
 } from '~/services/liveActivity/closingActivity';
 import { useClosingActivityStore } from '~/store/useClosingActivityStore';
 import { qaClosingActivityProps } from '~/utils/closingActivity';
-import { ActionRow, COLORS, useActionStatus } from './shared';
+import { COLORS, useActionStatus } from './shared';
 
 const PLACE = 'J2 Dining';
 
@@ -37,7 +37,7 @@ export const LiveActivitySection = () => {
       header="Live Activity"
       footer="Starts the closing countdown for J2 Dining on the real clock, whatever its hours. Lock the phone to see it, and wait for it to switch to Closed."
     >
-      <ActionRow
+      <IconRow
         isFirst
         testID="qa-live-activity-2"
         title="Closes in 2 Minutes"
@@ -46,7 +46,7 @@ export const LiveActivitySection = () => {
         detail={detail('closes-2')}
         onPress={() => void start(2)}
       />
-      <ActionRow
+      <IconRow
         testID="qa-live-activity-75"
         title="Closes in 75 Minutes"
         Icon={Timer}
@@ -54,7 +54,7 @@ export const LiveActivitySection = () => {
         detail={detail('closes-75')}
         onPress={() => void start(75)}
       />
-      <ActionRow
+      <IconRow
         testID="qa-live-activity-stop"
         title="Stop Countdown"
         Icon={TimerOff}
