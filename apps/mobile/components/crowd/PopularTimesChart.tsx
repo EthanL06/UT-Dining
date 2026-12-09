@@ -1,6 +1,7 @@
-import { barIndexAt, hourLabel, type PopularHour, usualLabel, WEEKDAYS } from '@ut-dining/core';
+import { hourLabel, type PopularHour, usualLabel, WEEKDAYS } from '@ut-dining/core';
 import { useState } from 'react';
-import { type AccessibilityActionEvent, type GestureResponderEvent, View } from 'react-native';
+import { type AccessibilityActionEvent, View } from 'react-native';
+import { BarChart } from '~/components/ui/BarChart';
 import { SegmentedControl } from '~/components/ui/SegmentedControl';
 import { Text } from '~/components/ui/Text';
 import { haptics } from '~/utils/haptics';
@@ -43,24 +44,16 @@ export const PopularTimesChart = ({
     Math.min(width - CALLOUT_WIDTH, (shownIndex + 0.5) * slot - CALLOUT_WIDTH / 2),
   );
 
-  const pick = (index: number | null) => {
-    const next = index === null ? undefined : hours[index];
-    if (!next || next.hour === shownHour) return;
-    haptics.selection();
+  const pick = (index: number) => {
+    const next = hours[index];
+    if (!next || next.hour === shownHour) return false;
     setPicked(next.hour);
+    return true;
   };
-  const scrub = (event: GestureResponderEvent) =>
-    pick(barIndexAt(event.nativeEvent.locationX, width, hours.length));
-  const step = (event: AccessibilityActionEvent) =>
-    pick(
-      Math.max(
-        0,
-        Math.min(
-          hours.length - 1,
-          shownIndex + (event.nativeEvent.actionName === 'increment' ? 1 : -1),
-        ),
-      ),
-    );
+  const step = (event: AccessibilityActionEvent) => {
+    const delta = event.nativeEvent.actionName === 'increment' ? 1 : -1;
+    if (pick(Math.max(0, Math.min(hours.length - 1, shownIndex + delta)))) haptics.selection();
+  };
 
   return (
     <View className="gap-y-4">
@@ -92,41 +85,29 @@ export const PopularTimesChart = ({
           )}
         </View>
 
-        <View
+        <BarChart
           testID="crowd-chart"
-          accessible
-          accessibilityRole="adjustable"
           accessibilityLabel="Popular times"
           accessibilityValue={{
             text: shown ? `${hourLabel(shown.hour)}, ${usualLabel(shown.value)}` : '',
           }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={step}
-          onStartShouldSetResponder={() => true}
-          onMoveShouldSetResponder={() => true}
-          onResponderTerminationRequest={() => false}
-          onResponderGrant={scrub}
-          onResponderMove={scrub}
-          style={{ height: CHART_HEIGHT, borderBottomWidth: 1, borderColor: theme.separator }}
-        >
-          <View pointerEvents="none" className="flex-1 flex-row items-end gap-x-[3px]">
-            {hours.map((item) => {
-              const isShown = item.hour === shownHour;
-              const isNow = item.hour === nowHour;
-              return (
-                <View
-                  key={item.hour}
-                  className="flex-1 rounded-t-[4px]"
-                  style={{
-                    height: Math.max(4, Math.round(item.value * (CHART_HEIGHT - 6))),
-                    backgroundColor: isShown ? theme.tint : isNow ? theme.tint : theme.tintSoft,
-                    opacity: isShown ? 1 : isNow ? 0.45 : 1,
-                  }}
-                />
-              );
-            })}
-          </View>
-        </View>
+          onScrub={pick}
+          height={CHART_HEIGHT}
+          topInset={6}
+          style={{ borderBottomWidth: 1, borderColor: theme.separator }}
+          bars={hours.map((item) => {
+            const isShown = item.hour === shownHour;
+            const isNow = item.hour === nowHour;
+            return {
+              key: item.hour,
+              fraction: item.value,
+              color: isShown || isNow ? theme.tint : theme.tintSoft,
+              opacity: !isShown && isNow ? 0.45 : 1,
+            };
+          })}
+        />
 
         <View className="mt-1.5 h-[16px]">
           {width > 0 &&

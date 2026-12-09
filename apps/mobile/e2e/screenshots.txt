@@ -32,3 +32,5 @@ event e2e-setup?events=sample&open=event%3Fkey%3Dsample-conchas .*Add to Calenda
 events-empty e2e-setup?open=events .*No Events Coming Up.*
 settings-events e2e-setup?events=sample&open=settings .*Quick Links.*
 j2-dining-events e2e-setup?events=sample&open=location/J2%20Dining .*Search this menu.*
+admin e2e-setup?adminAccessToken=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMGFkMDEiLCJlbWFpbCI6ImFkbWluQGZpeHR1cmUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.fixture&adminRefreshToken=fixture&open=settings/admin .*Server Settings.*
+admin-server e2e-setup?adminAccessToken=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMGFkMDEiLCJlbWFpbCI6ImFkbWluQGZpeHR1cmUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.fixture&adminRefreshToken=fixture&open=settings/admin/server .*Votes to Show a Score.*

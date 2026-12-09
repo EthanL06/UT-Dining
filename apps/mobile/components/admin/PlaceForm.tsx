@@ -135,9 +135,17 @@ export const PlaceForm = ({ form }: { form: Form }) => {
   );
 };
 
-export const SaveButton = ({ disabled, onPress }: { disabled: boolean; onPress: () => void }) => (
+export const SaveButton = ({
+  disabled,
+  onPress,
+  testID = 'admin-place-save',
+}: {
+  disabled: boolean;
+  onPress: () => void;
+  testID?: string;
+}) => (
   <Pressable
-    testID="admin-place-save"
+    testID={testID}
     accessibilityRole="button"
     disabled={disabled}
     onPress={onPress}
