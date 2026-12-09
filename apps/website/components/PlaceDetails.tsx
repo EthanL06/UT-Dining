@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JsonLd } from '@/components/JsonLd';
 import { GetTheApp, MenuBody, menusHref } from '@/components/SharePage';
+import { ButtonLink } from '@/components/ui/Button';
+import { GroupedList } from '@/components/ui/GroupedList';
 import { HoursText } from '@/components/ui/HoursText';
 import { type PlacePage, placeDay, placePath, placeStructuredData } from '@/lib/place-page';
 import { absoluteUrl } from '@/lib/site';
@@ -82,25 +84,20 @@ export function PlaceDetails({
           )}
         </div>
 
-        <div className="bg-tile divide-line divide-y rounded-[22px]">
+        <GroupedList>
           <Row label="Today" value={<HoursText hours={page.todayHours} stacked />} strong />
           {page.address && <Row label="Address" value={page.address} />}
-        </div>
+        </GroupedList>
 
         {page.hasMenus && (
           <Section title="Today's Menu">
             <TodayMenu page={page} />
-            <Link
-              href={menusHref(page)}
-              className="press bg-accent self-start rounded-full px-5 py-2.5 text-[16px] font-semibold text-white"
-            >
-              See Nutrition and Allergens
-            </Link>
+            <ButtonLink href={menusHref(page)}>See Nutrition and Allergens</ButtonLink>
           </Section>
         )}
 
         <Section title="Hours">
-          <div className="bg-tile divide-line divide-y rounded-[22px]">
+          <GroupedList>
             {page.week.map((day) => (
               <Row
                 key={day.day}
@@ -109,22 +106,22 @@ export function PlaceDetails({
                 strong={day.today}
               />
             ))}
-          </div>
+          </GroupedList>
         </Section>
 
         {page.mealTimes.length > 0 && (
           <Section title="Meal Times">
-            <div className="bg-tile divide-line divide-y rounded-[22px]">
+            <GroupedList>
               {page.mealTimes.map((meal) => (
                 <Row key={meal.name} label={meal.name} value={meal.hours} />
               ))}
-            </div>
+            </GroupedList>
           </Section>
         )}
 
         {nearby.length > 0 && (
           <Section title="Nearby">
-            <ul className="bg-tile divide-line divide-y rounded-[22px]">
+            <GroupedList as="ul">
               {nearby.map((place) => (
                 <li key={place.slug} className="flex flex-col px-4 py-3">
                   <Link
@@ -138,7 +135,7 @@ export function PlaceDetails({
                   </span>
                 </li>
               ))}
-            </ul>
+            </GroupedList>
           </Section>
         )}
 
