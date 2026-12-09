@@ -76,6 +76,3 @@ export const refreshChangelog = () => {
   }
   return refreshInFlight;
 };
-
-export const getChangelogEntry = (version: string | null | undefined) =>
-  useChangelogStore.getState().entries.find((entry) => entry.version === version);
