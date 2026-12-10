@@ -256,7 +256,7 @@ export const readerCheck = (
       '',
       ...lines,
       '',
-      'Check the token or secret named in the error. The job keeps checking every day and closes this issue once all of them answer.',
+      'A busy or down service (HTTP 5xx or 429) needs nothing from you. For any other error, check the token or secret it names. The job keeps checking every day and closes this issue once all of them answer.',
     ].join('\n'),
     notes: [
       {
