@@ -21,21 +21,21 @@ export const createClient = ({
   const limit = pLimit(concurrency);
   const stats: HttpStats = { requests: 0, retries: 0, bytes: 0 };
 
-  const attempt = async (url: string) => {
+  const attempt = async (url: string, headers: Record<string, string>) => {
     const response = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT },
+      headers: { 'User-Agent': USER_AGENT, ...headers },
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
     return response.text();
   };
 
-  const get = (url: string) =>
+  const get = (url: string, headers: Record<string, string> = {}) =>
     limit(async () => {
       for (let i = 0; ; i++) {
         stats.requests++;
         try {
-          const html = await attempt(url);
+          const html = await attempt(url, headers);
           stats.bytes += html.length;
           return html;
         } catch (error) {
