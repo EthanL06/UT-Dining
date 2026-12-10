@@ -1,23 +1,96 @@
 name: iOS build tools
-description: Node, pnpm dependencies, eas-cli, fastlane and CocoaPods for scripts/ci/ios-build.sh on a GitHub macOS runner.
+description: Node, pnpm dependencies, eas-cli, device shell cache reuse and Xcode build caches for scripts/ci/ios-build.sh on a GitHub macOS runner.
 
 inputs:
   eas-cli-version:
     description: eas-cli version to install
     required: true
+  profile:
+    description: preview or production
+    default: preview
+  reuse-from:
+    description: Branch whose ios-build.yml runs may have uploaded a matching unsigned native device shell
+    default: ''
+  github-token:
+    description: Token that can read repository Actions artifacts, needed with reuse-from
+    default: ''
+  build-mode:
+    description: fast or eas-local
+    default: fast
+  force-native:
+    description: Skip restoring the cached unsigned native device shell and run xcodebuild with warm caches
+    default: 'false'
+
+outputs:
+  shell-key:
+    description: Full cache and artifact name for the unsigned native device shell
+    value: ${{ steps.keys.outputs.shell }}
+  shell-raw-key:
+    description: Short hash of the unsigned native device shell
+    value: ${{ steps.keys.outputs.shell-raw }}
+  shell-dir:
+    description: Directory holding the unsigned native device shell
+    value: .context/ios-device-shell/${{ inputs.profile }}/${{ steps.keys.outputs.shell-raw }}
+  shell-hit:
+    description: true when an unsigned native device shell was restored from cache or another branch
+    value: ${{ steps.shell-plan.outputs.hit }}
+  deps-key:
+    description: Native dependency hash used for DerivedData, SPM, ccache and JSI caches
+    value: ${{ steps.keys.outputs.deps }}
+  metro-key:
+    description: Primary cache key for the Metro transform cache
+    value: ${{ steps.metro.outputs.cache-primary-key }}
+  metro-hit:
+    description: true when the exact Metro cache key hit
+    value: ${{ steps.metro.outputs.cache-hit }}
+  ccache-key:
+    description: Primary cache key for ccache
+    value: ${{ steps.ccache.outputs.cache-primary-key }}
+  dd-key:
+    description: Primary cache key for Xcode DerivedData
+    value: ${{ steps.dd.outputs.cache-primary-key }}
+  spm-key:
+    description: Primary cache key for SwiftPM SourcePackages
+    value: ${{ steps.spm.outputs.cache-primary-key }}
+  spm-hit:
+    description: true when the exact SwiftPM cache key hit
+    value: ${{ steps.spm.outputs.cache-hit }}
+  jsi-key:
+    description: Primary cache key for ExpoModulesJSI.xcframework
+    value: ${{ steps.jsi.outputs.cache-primary-key }}
+  jsi-hit:
+    description: true when the exact ExpoModulesJSI cache key hit
+    value: ${{ steps.jsi.outputs.cache-hit }}
 
 runs:
   using: composite
   steps:
+    - name: Compute lock key
+      id: lock
+      shell: bash
+      run: echo "key=$(node scripts/qa/ios-cache-keys.mjs lock-key)" >> "$GITHUB_OUTPUT"
+
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version-file: .node-version
-        cache: pnpm
 
-    - shell: bash
-      run: pnpm install --frozen-lockfile --filter @ut-dining/mobile...
+    - name: Resolve pnpm store path
+      id: pnpm-store
+      shell: bash
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore pnpm store
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ${{ steps.pnpm-store.outputs.path }}
+        key: pnpm-mobile-${{ runner.os }}-${{ runner.arch }}-${{ steps.lock.outputs.key }}
+        restore-keys: pnpm-mobile-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Install mobile dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile --prefer-offline --filter @ut-dining/mobile...
 
     - name: Restore eas-cli
       id: eas-cache
@@ -33,10 +106,143 @@ runs:
         VERSION: ${{ inputs.eas-cli-version }}
       run: npm install --prefix ~/.eas-cli --no-audit --no-fund "eas-cli@$VERSION"
 
-    - name: Put eas, fastlane and CocoaPods on the path
+    - name: Put eas on the path and compute device cache keys
+      id: keys
       shell: bash
+      env:
+        PROFILE: ${{ inputs.profile }}
       run: |
         echo "$HOME/.eas-cli/node_modules/.bin" >> "$GITHUB_PATH"
-        command -v fastlane >/dev/null || brew install fastlane
-        command -v pod >/dev/null || brew install cocoapods
         xcodebuild -version
+        shell_raw="$(node scripts/ci/ios-device-cache-keys.mjs shell-key --profile "$PROFILE")"
+        deps="$(node scripts/ci/ios-device-cache-keys.mjs deps-key --profile "$PROFILE")"
+        echo "shell-raw=$shell_raw" >> "$GITHUB_OUTPUT"
+        echo "shell=ios-device-shell-$PROFILE-$shell_raw" >> "$GITHUB_OUTPUT"
+        echo "deps=$deps" >> "$GITHUB_OUTPUT"
+
+    - name: Restore unsigned native device shell
+      id: shell
+      if: inputs.build-mode == 'fast' && inputs.force-native != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: .context/ios-device-shell/${{ inputs.profile }}/${{ steps.keys.outputs.shell-raw }}
+        key: ${{ steps.keys.outputs.shell }}
+
+    - name: Look for this native device shell on another branch
+      id: shell-artifact
+      if: inputs.build-mode == 'fast' && inputs.force-native != 'true' && steps.shell.outputs.cache-hit != 'true' && inputs.reuse-from != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        NAME: ${{ steps.keys.outputs.shell }}
+        BRANCH: ${{ inputs.reuse-from }}
+        PROFILE: ${{ inputs.profile }}
+        SHELL_RAW: ${{ steps.keys.outputs.shell-raw }}
+      run: |
+        FOUND="$(scripts/ci/find-artifact.sh "$NAME" "$BRANCH" .github/workflows/ios-build.yml || true)"
+        if [[ -z "$FOUND" && "$PROFILE" == production ]]; then
+          FOUND="$(scripts/ci/find-artifact.sh "$NAME" "$BRANCH" .github/workflows/release.yml || true)"
+        fi
+        if [[ -z "$FOUND" ]]; then
+          echo "No $NAME uploaded from $BRANCH, so Xcode builds the native device shell here."
+          exit 0
+        fi
+        read -r ID RUN <<<"$FOUND"
+        echo "Reusing the unsigned native device shell from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/device-shell.zip"
+        rm -rf "$RUNNER_TEMP/device-shell-artifact" ".context/ios-device-shell/$PROFILE/$SHELL_RAW"
+        unzip -q "$RUNNER_TEMP/device-shell.zip" -d "$RUNNER_TEMP/device-shell-artifact"
+        mkdir -p ".context/ios-device-shell/$PROFILE"
+        tar -xzf "$RUNNER_TEMP/device-shell-artifact/device-shell.tar.gz" -C ".context/ios-device-shell/$PROFILE"
+        if ls -d ".context/ios-device-shell/$PROFILE/$SHELL_RAW"/*.app >/dev/null 2>&1 && [[ -x ".context/ios-device-shell/$PROFILE/$SHELL_RAW/hermesc" ]]; then
+          echo "found=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "Downloaded device shell archive was incomplete; falling back to a native build."
+          rm -rf ".context/ios-device-shell/$PROFILE/$SHELL_RAW"
+        fi
+
+    - name: Decide whether native compilation is needed
+      id: shell-plan
+      shell: bash
+      env:
+        MODE: ${{ inputs.build-mode }}
+        CACHE_HIT: ${{ steps.shell.outputs.cache-hit }}
+        ARTIFACT_HIT: ${{ steps.shell-artifact.outputs.found }}
+      run: |
+        if [[ "$MODE" == fast && ("$CACHE_HIT" == true || "$ARTIFACT_HIT" == true) ]]; then
+          echo "hit=true" >> "$GITHUB_OUTPUT"
+          echo "Native device shell hit: skipping CocoaPods and Xcode."
+        else
+          echo "hit=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Restore Metro transform cache
+      id: metro
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: .context/metro-cache
+        key: ios-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
+        restore-keys: |
+          ios-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
+          ios-metro-
+
+    - name: Ensure CocoaPods, ccache and fallback tools
+      if: steps.shell-plan.outputs.hit != 'true'
+      shell: bash
+      env:
+        MODE: ${{ inputs.build-mode }}
+      run: |
+        command -v pod >/dev/null || brew install cocoapods
+        command -v ccache >/dev/null || brew install ccache
+        if [[ "$MODE" == eas-local ]]; then
+          command -v fastlane >/dev/null || brew install fastlane
+        fi
+        echo "CCACHE_DIR=$HOME/.ccache" >> "$GITHUB_ENV"
+        echo "CCACHE_MAXSIZE=3G" >> "$GITHUB_ENV"
+        echo "USE_CCACHE=1" >> "$GITHUB_ENV"
+
+    - name: Restore ccache
+      id: ccache
+      if: steps.shell-plan.outputs.hit != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.ccache
+        key: ios-device-ccache-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}-${{ github.sha }}
+        restore-keys: |
+          ios-device-ccache-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}-
+          ios-device-ccache-${{ inputs.profile }}-
+
+    - name: Restore CocoaPods cache
+      if: steps.shell-plan.outputs.hit != 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/Library/Caches/CocoaPods
+        key: ios-pods-${{ steps.lock.outputs.key }}
+        restore-keys: ios-pods-
+
+    - name: Restore Xcode DerivedData
+      id: dd
+      if: inputs.build-mode == 'fast' && steps.shell-plan.outputs.hit != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: .context/ios-device-derived-data/${{ inputs.profile }}
+        key: ios-device-dd-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}-${{ github.sha }}
+        restore-keys: |
+          ios-device-dd-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}-
+
+    - name: Restore SwiftPM SourcePackages
+      id: spm
+      if: inputs.build-mode == 'fast' && steps.shell-plan.outputs.hit != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: .context/ios-device-spm
+        key: ios-device-spm-${{ steps.keys.outputs.deps }}
+        restore-keys: ios-device-spm-
+
+    - name: Restore ExpoModulesJSI xcframework cache
+      id: jsi
+      if: inputs.build-mode == 'fast' && steps.shell-plan.outputs.hit != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: .context/ios-device-jsi
+        key: ios-device-jsi-${{ steps.keys.outputs.deps }}

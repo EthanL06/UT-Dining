@@ -51,7 +51,7 @@ const isTestOrDocFile = (relPath) =>
 
 const isMobileEnvFile = (relPath) => /(?:^|\/)\.env(?:\.|$)/.test(relPath);
 
-const walkFiles = (root, dir, filter) => {
+export const walkFiles = (root, dir, filter) => {
   const absDir = join(root, dir);
   if (!existsSync(absDir)) return [];
   const results = [];
@@ -77,7 +77,7 @@ const walkFiles = (root, dir, filter) => {
   return results.sort();
 };
 
-const hashFilesList = (hash, root, files) => {
+export const hashFilesList = (hash, root, files) => {
   for (const rel of files) {
     let contents;
     try {
@@ -182,6 +182,29 @@ export const readXcodeVersion = (override) => {
   }
 };
 
+export const collectNativePackages = (root) => {
+  const closure = mobileLockClosure(root);
+  const pnpmIndex = indexPnpmStoreDirs(root);
+  const nativeEntries = new Set();
+  for (const item of closure) {
+    const name = snapshotPackageName(item);
+    if (!name) continue;
+    if (ALWAYS_NATIVE_PACKAGES.has(name)) {
+      nativeEntries.add(normalizedNativeVersion(item));
+      continue;
+    }
+    if (!pnpmIndex) {
+      nativeEntries.add(normalizedNativeVersion(item));
+      continue;
+    }
+    const dir = resolveSnapshotPackageDir(root, pnpmIndex, name, item);
+    if (dir && packageDirHasNativeCode(dir)) {
+      nativeEntries.add(normalizedNativeVersion(item));
+    }
+  }
+  return [...nativeEntries].sort();
+};
+
 export const computeNativeKey = ({
   root,
   env = process.env,
@@ -206,26 +229,7 @@ export const computeNativeKey = ({
   ];
   hashFilesList(hash, root, files);
 
-  const closure = mobileLockClosure(root);
-  const pnpmIndex = indexPnpmStoreDirs(root);
-  const nativeEntries = new Set();
-  for (const item of closure) {
-    const name = snapshotPackageName(item);
-    if (!name) continue;
-    if (ALWAYS_NATIVE_PACKAGES.has(name)) {
-      nativeEntries.add(normalizedNativeVersion(item));
-      continue;
-    }
-    if (!pnpmIndex) {
-      nativeEntries.add(normalizedNativeVersion(item));
-      continue;
-    }
-    const dir = resolveSnapshotPackageDir(root, pnpmIndex, name, item);
-    if (dir && packageDirHasNativeCode(dir)) {
-      nativeEntries.add(normalizedNativeVersion(item));
-    }
-  }
-  for (const entry of [...nativeEntries].sort()) {
+  for (const entry of collectNativePackages(root)) {
     hash.update(`nativePkg:${entry}\0`);
   }
 

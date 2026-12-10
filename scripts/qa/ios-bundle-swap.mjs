@@ -1,9 +1,9 @@
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
@@ -48,13 +48,118 @@ const buildUpdatesManifest = (assets) => {
   return manifest;
 };
 
+const parseArgs = (argv) => {
+  const positional = [];
+  const flags = {
+    minify: false,
+    envFile: '',
+    fingerprint: '',
+    runtimeVersion: '',
+    shortVersion: '',
+    buildNumber: '',
+    sourcemapOut: '',
+  };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--minify') {
+      flags.minify = true;
+    } else if (arg === '--env-file') {
+      flags.envFile = argv[i + 1] ?? '';
+      i += 1;
+    } else if (arg === '--fingerprint') {
+      flags.fingerprint = argv[i + 1] ?? '';
+      i += 1;
+    } else if (arg === '--runtime-version') {
+      flags.runtimeVersion = argv[i + 1] ?? '';
+      i += 1;
+    } else if (arg === '--short-version') {
+      flags.shortVersion = argv[i + 1] ?? '';
+      i += 1;
+    } else if (arg === '--build-number') {
+      flags.buildNumber = argv[i + 1] ?? '';
+      i += 1;
+    } else if (arg === '--sourcemap-out') {
+      flags.sourcemapOut = argv[i + 1] ?? '';
+      i += 1;
+    } else {
+      positional.push(arg);
+    }
+  }
+  return { positional, flags };
+};
+
+const replacePlistString = (plistPath, key, value) => {
+  execFileSync('plutil', ['-replace', key, '-string', String(value), plistPath], {
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+};
+
+const readPlistString = (plistPath, key) => {
+  try {
+    return execFileSync('plutil', ['-extract', key, 'raw', plistPath], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return '';
+  }
+};
+
+const updateBundleMetadataPlists = ({
+  appDir,
+  updatesDir,
+  fingerprint,
+  runtimeVersion,
+  shortVersion,
+  buildNumber,
+}) => {
+  if (fingerprint) {
+    writeFileSync(join(updatesDir, 'fingerprint'), fingerprint);
+  }
+  const expoPlist = join(appDir, 'Expo.plist');
+  if (runtimeVersion && existsSync(expoPlist)) {
+    const current = readPlistString(expoPlist, 'EXUpdatesRuntimeVersion');
+    if (current && !current.startsWith('file:')) {
+      replacePlistString(expoPlist, 'EXUpdatesRuntimeVersion', runtimeVersion);
+    }
+  }
+  const plistTargets = [
+    join(appDir, 'Info.plist'),
+    join(appDir, 'PlugIns', 'ExpoWidgetsTarget.appex', 'Info.plist'),
+  ].filter((p) => existsSync(p));
+  for (const plistPath of plistTargets) {
+    if (shortVersion) {
+      replacePlistString(plistPath, 'CFBundleShortVersionString', shortVersion);
+    }
+    if (buildNumber) {
+      replacePlistString(plistPath, 'CFBundleVersion', buildNumber);
+    }
+  }
+};
+
 const main = async () => {
-  const [projectRoot, appDir, hermescPath, optFlag = '-Og'] = process.argv.slice(2);
-  if (!projectRoot || !appDir || !hermescPath) {
+  const { positional, flags } = parseArgs(process.argv.slice(2));
+  const [projectRootArg, appDirArg, hermescPathArg, optFlag = '-Og'] = positional;
+  if (!projectRootArg || !appDirArg || !hermescPathArg) {
     process.stderr.write(
-      'Usage: node scripts/qa/ios-bundle-swap.mjs <mobile-dir> <app-dir> <hermesc-path> [hermesc-opt]\n',
+      'Usage: node scripts/qa/ios-bundle-swap.mjs <mobile-dir> <app-dir> <hermesc-path> [hermesc-opt] [--minify] [--env-file <json>] [--fingerprint <hash>] [--runtime-version <ver>] [--short-version <ver>] [--build-number <n>] [--sourcemap-out <dir>]\n',
     );
     process.exit(2);
+  }
+
+  const projectRoot = resolve(projectRootArg);
+  const appDir = resolve(appDirArg);
+  const hermescPath = resolve(hermescPathArg);
+  const envFile = flags.envFile ? resolve(flags.envFile) : '';
+  const sourcemapOut = flags.sourcemapOut ? resolve(flags.sourcemapOut) : '';
+
+  if (envFile && existsSync(envFile)) {
+    const injected = JSON.parse(readFileSync(envFile, 'utf8'));
+    for (const [key, value] of Object.entries(injected)) {
+      if (typeof value === 'string') {
+        process.env[key] = value;
+      }
+    }
   }
 
   const startedAt = Date.now();
@@ -91,19 +196,22 @@ const main = async () => {
 
   rmSync(join(appDir, 'assets'), { recursive: true, force: true });
   rmSync(join(appDir, 'main.jsbundle'), { force: true });
+  rmSync(join(appDir, 'main.jsbundle.map'), { force: true });
   const updatesDir = join(appDir, 'EXUpdates.bundle');
   const constantsDir = join(appDir, 'EXConstants.bundle');
   mkdirSync(updatesDir, { recursive: true });
   mkdirSync(constantsDir, { recursive: true });
 
+  const wantSourcemap = Boolean(sourcemapOut);
   const tMetro = Date.now();
   const { bundle, assets, files } = await exportEmbedBundleAndAssetsAsync(projectRoot, {
     platform: 'ios',
     entryFile,
     dev: false,
-    minify: false,
+    minify: flags.minify,
     resetCache: false,
     sourcemapUseAbsolutePath: false,
+    sourcemapOutput: wantSourcemap ? join(appDir, 'main.jsbundle.map') : undefined,
     assetsDest: appDir,
     bundleOutput: join(appDir, 'main.jsbundle'),
     bytecode: false,
@@ -118,18 +226,26 @@ const main = async () => {
   try {
     const tmpJs = join(tmpDir, 'main.jsbundle');
     writeFileSync(tmpJs, bundle.code);
+    const tmpMetroMap = join(tmpDir, 'metro.map');
+    if (wantSourcemap && typeof bundle.map === 'string') {
+      writeFileSync(tmpMetroMap, bundle.map);
+    }
+
+    const hermesOut = join(appDir, 'main.jsbundle');
+    const hermesArgs = [
+      '-emit-binary',
+      '-max-diagnostic-width=80',
+      optFlag,
+      ...(wantSourcemap ? ['-output-source-map'] : []),
+      '-out',
+      hermesOut,
+      tmpJs,
+    ];
 
     const hasDomComponents = files.size > 0;
     const tPost = Date.now();
     await Promise.all([
-      execFileAsync(hermescPath, [
-        '-emit-binary',
-        '-max-diagnostic-width=80',
-        optFlag,
-        '-out',
-        join(appDir, 'main.jsbundle'),
-        tmpJs,
-      ]),
+      execFileAsync(hermescPath, hermesArgs),
       persistMetroAssetsAsync(projectRoot, assets, {
         platform: 'ios',
         outputDirectory: appDir,
@@ -149,8 +265,33 @@ const main = async () => {
           skipSDKVersionRequirement: true,
         });
         writeFileSync(join(constantsDir, 'app.config'), JSON.stringify(exp));
+        updateBundleMetadataPlists({
+          appDir,
+          updatesDir,
+          fingerprint: flags.fingerprint,
+          runtimeVersion: flags.runtimeVersion,
+          shortVersion: flags.shortVersion,
+          buildNumber: flags.buildNumber,
+        });
       }),
     ]);
+
+    if (wantSourcemap) {
+      const compilerMap = `${hermesOut}.map`;
+      if (existsSync(tmpMetroMap) && existsSync(compilerMap)) {
+        mkdirSync(sourcemapOut, { recursive: true });
+        const rnDir = dirname(mobileRequire.resolve('react-native/package.json'));
+        const composeScript = join(rnDir, 'scripts', 'compose-source-maps.js');
+        await execFileAsync(process.execPath, [
+          composeScript,
+          tmpMetroMap,
+          compilerMap,
+          '-o',
+          join(sourcemapOut, 'main.jsbundle.hbc.map'),
+        ]);
+      }
+      rmSync(compilerMap, { force: true });
+    }
 
     const postSec = ((Date.now() - tPost) / 1000).toFixed(2);
     const totalSec = ((Date.now() - startedAt) / 1000).toFixed(2);
