@@ -118,7 +118,9 @@ jobs:
           metro-key: ${{ steps.tools.outputs.metro-key }}
           metro-hit: ${{ steps.tools.outputs.metro-hit }}
           ccache-key: ${{ steps.tools.outputs.ccache-key }}
+          ccache-hit: ${{ steps.tools.outputs.ccache-hit }}
           dd-key: ${{ steps.tools.outputs.dd-key }}
+          dd-hit: ${{ steps.tools.outputs.dd-hit }}
           spm-key: ${{ steps.tools.outputs.spm-key }}
           spm-hit: ${{ steps.tools.outputs.spm-hit }}
           jsi-key: ${{ steps.tools.outputs.jsi-key }}
@@ -170,16 +172,23 @@ jobs:
       build-number: ${{ steps.build.outputs.build-number }}
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      HOG_PERSONAL_API_KEY: ${{ secrets.HOG_PERSONAL_API_KEY }}
+      HOG_PERSONAL_API_KEY: ${{ !contains(fromJSON('["staging","refs/heads/staging"]'), inputs.ref || github.ref) && secrets.HOG_PERSONAL_API_KEY || '' }}
       HOG_PROJECT_ID: ${{ vars.HOG_PROJECT_ID || '193923' }}
       IOS_BUILD_MODE: ${{ vars.IOS_BUILD_MODE || 'fast' }}
     steps:
-      - name: Build only from main or a release tag
+      - name: Build only from main or a release tag, or a staging test build
         env:
           REF: ${{ inputs.ref || github.ref }}
+          SUBMIT: ${{ inputs.submit && 'true' || 'false' }}
         run: |
           case "$REF" in
             main | refs/heads/main | v* | refs/tags/v*) ;;
+            staging | refs/heads/staging)
+              if [[ "$SUBMIT" == true ]]; then
+                echo "::error::A staging App Store build is a test build and can't be sent to App Store Connect." && exit 1
+              fi
+              echo "Test App Store build from staging: not sent to App Store Connect, no PostHog symbol uploads." >> "$GITHUB_STEP_SUMMARY"
+              ;;
             *) echo "::error::App Store builds come from main or a v* tag, not $REF." && exit 1 ;;
           esac
 
@@ -220,7 +229,9 @@ jobs:
           metro-key: ${{ steps.tools.outputs.metro-key }}
           metro-hit: ${{ steps.tools.outputs.metro-hit }}
           ccache-key: ${{ steps.tools.outputs.ccache-key }}
+          ccache-hit: ${{ steps.tools.outputs.ccache-hit }}
           dd-key: ${{ steps.tools.outputs.dd-key }}
+          dd-hit: ${{ steps.tools.outputs.dd-hit }}
           spm-key: ${{ steps.tools.outputs.spm-key }}
           spm-hit: ${{ steps.tools.outputs.spm-hit }}
           jsi-key: ${{ steps.tools.outputs.jsi-key }}

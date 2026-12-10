@@ -46,9 +46,15 @@ outputs:
   ccache-key:
     description: Primary cache key for ccache
     value: ${{ steps.ccache.outputs.cache-primary-key }}
+  ccache-hit:
+    description: true when the exact ccache key hit
+    value: ${{ steps.ccache.outputs.cache-hit }}
   dd-key:
     description: Primary cache key for Xcode DerivedData
     value: ${{ steps.dd.outputs.cache-primary-key }}
+  dd-hit:
+    description: true when the exact DerivedData key hit
+    value: ${{ steps.dd.outputs.cache-hit }}
   spm-key:
     description: Primary cache key for SwiftPM SourcePackages
     value: ${{ steps.spm.outputs.cache-primary-key }}
@@ -181,10 +187,8 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/metro-cache
-        key: ios-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
-        restore-keys: |
-          ios-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
-          ios-metro-
+        key: ios-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}
+        restore-keys: ios-metro-
 
     - name: Ensure CocoaPods, ccache and fallback tools
       if: steps.shell-plan.outputs.hit != 'true'
@@ -207,10 +211,8 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.ccache
-        key: ios-device-ccache-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}-${{ github.sha }}
-        restore-keys: |
-          ios-device-ccache-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}-
-          ios-device-ccache-${{ inputs.profile }}-
+        key: ios-device-ccache-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}
+        restore-keys: ios-device-ccache-${{ inputs.profile }}-
 
     - name: Restore CocoaPods cache
       if: steps.shell-plan.outputs.hit != 'true'
@@ -226,9 +228,7 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/ios-device-derived-data/${{ inputs.profile }}
-        key: ios-device-dd-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}-${{ github.sha }}
-        restore-keys: |
-          ios-device-dd-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}-
+        key: ios-device-dd-${{ inputs.profile }}-${{ steps.keys.outputs.deps }}
 
     - name: Restore SwiftPM SourcePackages
       id: spm
