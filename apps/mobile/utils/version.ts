@@ -18,6 +18,9 @@ const minorRelease = (version: string) => {
   return `${major}.${minor}.0`;
 };
 
+export const isNewerRelease = (currentVersion: string, candidateVersion: string): boolean =>
+  isNewerVersion(minorRelease(currentVersion), minorRelease(candidateVersion));
+
 export const whatsNewVersion = (
   currentVersion: string,
   lastSeenVersion: string | null,

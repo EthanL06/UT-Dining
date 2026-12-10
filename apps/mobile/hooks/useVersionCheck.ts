@@ -12,7 +12,7 @@ import {
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { isDevVariant } from '~/utils/appVariant';
 import { log } from '~/utils/log';
-import { isNewerVersion, whatsNewVersion } from '~/utils/version';
+import { isNewerRelease, isNewerVersion, whatsNewVersion } from '~/utils/version';
 import { useDatabase } from './useDatabase';
 
 const PRODUCTION_BUNDLE_ID = 'com.ethanl06.ut-dining';
@@ -66,7 +66,7 @@ export const useVersionCheck = () => {
 
     try {
       const release = await fetchAppStoreRelease();
-      if (!release || !isNewerVersion(currentVersion, release.version)) return false;
+      if (!release || !isNewerRelease(currentVersion, release.version)) return false;
       if (useChangelogStore.getState().ignoredUpdateVersion === release.version) return false;
 
       useChangelogPromptStore.getState().showPrompt({
