@@ -89,6 +89,11 @@ describe('usageCheck', () => {
       ['spike-2026-12-04'],
     );
   });
+
+  it('stays quiet on a spike far under the free limit', () => {
+    const daily = week([0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.2, 0.02], '2026-12-05');
+    assert.equal(usageCheck(egress(1, daily), '2026-12-05', false).state, 'clear');
+  });
 });
 
 describe('findSpike', () => {
