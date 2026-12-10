@@ -115,6 +115,18 @@ const main = async () => {
     log.info(`Dry run: ${plan.updates.length} places would change (set ENABLE_SUPABASE=true)`);
   }
 
+  if (config.upload) {
+    const result = await withRetry(() =>
+      createSupabase().from('place_sync_status').upsert({
+        id: 'places',
+        checked_at: new Date().toISOString(),
+        synced: plan.synced,
+        unchecked_places: plan.unchecked,
+      }),
+    );
+    if (result.error) log.warn(`Could not save the places check: ${result.error.message}`);
+  }
+
   const report = buildPlacesReport({
     today,
     synced: plan.synced,
