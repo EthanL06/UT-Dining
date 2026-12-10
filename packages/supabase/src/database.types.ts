@@ -1050,6 +1050,28 @@ export type Database = {
           },
         ];
       };
+      place_sync_status: {
+        Row: {
+          checked_at: string;
+          id: string;
+          synced: number;
+          unchecked_places: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_at?: string;
+          id?: string;
+          synced?: number;
+          unchecked_places?: string[];
+        };
+        Update: {
+          checked_at?: string;
+          id?: string;
+          synced?: number;
+          unchecked_places?: string[];
+        };
+        Relationships: [];
+      };
       push_jobs: {
         Row: {
           accepted: number;

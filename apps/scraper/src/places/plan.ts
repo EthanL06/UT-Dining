@@ -33,6 +33,7 @@ export interface PlacePlan {
   changes: PlaceChange[];
   problems: PlaceProblem[];
   synced: number;
+  unchecked: string[];
   preview: { location: string; hours: ServiceHours; payment?: PaymentMethod[]; from: string[] }[];
 }
 
@@ -138,6 +139,8 @@ export const planPlaces = ({
   const changes: PlaceChange[] = [];
   const preview: PlacePlan['preview'] = [];
   let synced = 0;
+  const unchecked: string[] = [];
+  const hoursPageRead = Boolean(hoursHtml) && hoursPage.periods.length > 0;
 
   for (const source of sources) {
     const row = byName.get(normalizeName(source.location)) ?? null;
@@ -210,6 +213,14 @@ export const planPlaces = ({
       continue;
     }
     synced++;
+    const hoursRead = source.vendor
+      ? vendorWeek !== undefined
+      : source.hoursRow
+        ? hoursPageRead
+        : source.unionsTruck
+          ? truckWeek !== null
+          : true;
+    if (!hoursRead) unchecked.push(source.location);
 
     const update: PlaceUpdate = { id: row.id, location: source.location };
     const detail: string[] = [];
@@ -240,5 +251,5 @@ export const planPlaces = ({
     }
   }
 
-  return { updates, changes, problems, synced, preview };
+  return { updates, changes, problems, synced, unchecked, preview };
 };
