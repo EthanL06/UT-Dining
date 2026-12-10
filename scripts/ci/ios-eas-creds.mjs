@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { maskCommands, missingAppEnvVars } from './ios-app-env.mjs';
 import { decodeProvisioningProfile, mergeEntitlementsFiles } from './ios-entitlements.mjs';
 
 const EXPO_GRAPHQL_URL = 'https://api.expo.dev/graphql';
@@ -256,6 +257,15 @@ export const fetchEasBuildContext = async ({
       .filter((item) => item?.name && typeof item?.value === 'string' && item.value.length > 0)
       .map((item) => [item.name, item.value]),
   );
+  const secretValues = rawEnvVars
+    .filter(
+      (item) =>
+        item?.visibility &&
+        item.visibility !== 'PUBLIC' &&
+        typeof item?.value === 'string' &&
+        item.value.length > 0,
+    )
+    .map((item) => item.value);
 
   const [mainCreds, widgetCreds] = await Promise.all([
     lookupBuildCredentials({
@@ -280,6 +290,7 @@ export const fetchEasBuildContext = async ({
 
   return {
     envVars,
+    secretValues,
     certificate: {
       p12Base64: mainCreds.distributionCertificate.certificateP12,
       password: mainCreds.distributionCertificate.certificatePassword ?? '',
@@ -391,6 +402,16 @@ const runCli = async () => {
       widgetBundleId: flags['widget-bundle'] || undefined,
     });
 
+    if (readEnv('GITHUB_ACTIONS') === 'true') {
+      process.stdout.write(maskCommands([...ctx.secretValues, ctx.certificate.password]));
+    }
+    const missing = missingAppEnvVars(ctx.envVars);
+    if (missing.length > 0) {
+      process.stderr.write(
+        `EAS ${profile} environment is missing ${missing.join(', ')}. Add them on expo.dev (Project > Environment variables > ${profile}) and run the build again.\n`,
+      );
+      process.exit(1);
+    }
     writeFileSync(join(outDir, 'env.json'), JSON.stringify(ctx.envVars), { mode: 0o600 });
     writeFileSync(join(outDir, 'dist.p12'), Buffer.from(ctx.certificate.p12Base64, 'base64'), {
       mode: 0o600,

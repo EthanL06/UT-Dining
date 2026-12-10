@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { maskCommands, missingAppEnvVars } from './ios-app-env.mjs';
 import {
   fetchEasBuildContext,
   graphqlRequest,
@@ -78,8 +79,17 @@ describe('fetchEasBuildContext', () => {
               byId: {
                 id: variables.appId,
                 environmentVariablesIncludingSensitive: [
-                  { name: 'EXPO_PUBLIC_SUPABASE_URL', value: 'https://dev.supabase.co' },
-                  { name: 'EMPTY_VAR', value: '' },
+                  {
+                    name: 'EXPO_PUBLIC_SUPABASE_URL',
+                    value: 'https://dev.supabase.co',
+                    visibility: 'PUBLIC',
+                  },
+                  {
+                    name: 'EXPO_PUBLIC_SUPABASE_PROXY_URL',
+                    value: 'https://proxy.example.com',
+                    visibility: 'SENSITIVE',
+                  },
+                  { name: 'EMPTY_VAR', value: '', visibility: 'SECRET' },
                 ],
               },
             },
@@ -155,7 +165,11 @@ describe('fetchEasBuildContext', () => {
       fetchImpl,
     });
 
-    assert.deepEqual(ctx.envVars, { EXPO_PUBLIC_SUPABASE_URL: 'https://dev.supabase.co' });
+    assert.deepEqual(ctx.envVars, {
+      EXPO_PUBLIC_SUPABASE_URL: 'https://dev.supabase.co',
+      EXPO_PUBLIC_SUPABASE_PROXY_URL: 'https://proxy.example.com',
+    });
+    assert.deepEqual(ctx.secretValues, ['https://proxy.example.com']);
     assert.deepEqual(seenDistributionTypes, ['AD_HOC', 'AD_HOC']);
     assert.equal(ctx.certificate.password, 'pw');
     assert.equal(
@@ -165,6 +179,33 @@ describe('fetchEasBuildContext', () => {
     assert.equal(
       Buffer.from(ctx.profiles.widgets.base64, 'base64').toString('utf8'),
       'profile-id-com.ethanl06.ut-dining.dev.widgets',
+    );
+  });
+});
+
+describe('app env checks', () => {
+  it('names every required app setting that is missing or empty', () => {
+    assert.deepEqual(
+      missingAppEnvVars({
+        EXPO_PUBLIC_SUPABASE_URL: 'https://x.supabase.co',
+        EXPO_PUBLIC_POSTHOG_API_KEY: '',
+      }),
+      ['EXPO_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_POSTHOG_API_KEY'],
+    );
+    assert.deepEqual(
+      missingAppEnvVars({
+        EXPO_PUBLIC_SUPABASE_URL: 'u',
+        EXPO_PUBLIC_SUPABASE_ANON_KEY: 'a',
+        EXPO_PUBLIC_POSTHOG_API_KEY: 'p',
+      }),
+      [],
+    );
+  });
+
+  it('masks every non-empty line of each secret value', () => {
+    assert.equal(
+      maskCommands(['one', 'two\nthree\r\n', '', '  ']),
+      '::add-mask::one\n::add-mask::two\n::add-mask::three\n',
     );
   });
 });
