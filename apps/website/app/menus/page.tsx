@@ -37,6 +37,7 @@ export default async function MenusPage() {
           )}
         />
       )}
+      <h1 className="text-muted mx-auto max-w-360 px-6 pb-4 text-[15px] font-semibold">{TITLE}</h1>
       <MenusApp places={places} source={source} />
       <PlaceIndex places={placePages} />
       <SiteFooter />

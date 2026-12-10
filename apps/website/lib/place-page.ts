@@ -271,3 +271,13 @@ export const menusStructuredData = (
     })),
   },
 });
+
+export type MealPreview = { meal: string; dishes: string[]; more: number };
+
+export const mealPreviews = (page: Pick<PlacePage, 'meals'>, count = 4): MealPreview[] =>
+  page.meals.map((meal) => {
+    const all = [...new Set(meal.categories.flatMap((category) => category.dishes))];
+    const firsts = [...new Set(meal.categories.map((category) => category.dishes[0]))];
+    const dishes = [...new Set([...firsts, ...all])].slice(0, count);
+    return { meal: meal.name, dishes, more: all.length - dishes.length };
+  });

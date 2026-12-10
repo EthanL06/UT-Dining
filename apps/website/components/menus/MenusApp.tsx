@@ -60,7 +60,6 @@ function Unavailable() {
   return (
     <main className="mx-auto max-w-360 px-6 pb-16">
       <EmptyState
-        heading="h1"
         title="Menus aren't available right now"
         body="Try again in a few minutes, or open the app."
       />
@@ -194,9 +193,9 @@ export function MenusApp({ places, source }: { places: Place[]; source: MenuSour
       <section className="flex w-full min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[clamp(32px,4vw,44px)] leading-[1.05] font-extrabold tracking-[-0.02em]">
+            <h2 className="text-[clamp(32px,4vw,44px)] leading-[1.05] font-extrabold tracking-[-0.02em]">
               {place.name}
-            </h1>
+            </h2>
             <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
               <PlaceStatusLine place={place} now={now} />
               <Link

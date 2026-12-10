@@ -3,6 +3,7 @@ import {
   buildPlacePage,
   buildPlacePages,
   hourRanges,
+  mealPreviews,
   menusStructuredData,
   nearbyPlaces,
   type PlaceRow,
@@ -186,6 +187,26 @@ describe('menusStructuredData', () => {
         ],
       },
     });
+  });
+});
+
+describe('mealPreviews', () => {
+  it('leads with one dish from each station and counts the rest', () => {
+    const meals = [
+      {
+        name: 'Lunch',
+        categories: [
+          { title: 'Grill', dishes: ['Burger', 'Fries', 'Hot Dog'] },
+          { title: 'Pasta', dishes: ['Penne', 'Fries'] },
+          { title: 'Salad', dishes: ['Caesar'] },
+        ],
+      },
+      { name: 'Dinner', categories: [{ title: 'Grill', dishes: ['Burger'] }] },
+    ];
+    expect(mealPreviews({ meals }, 4)).toEqual([
+      { meal: 'Lunch', dishes: ['Burger', 'Penne', 'Caesar', 'Fries'], more: 1 },
+      { meal: 'Dinner', dishes: ['Burger'], more: 0 },
+    ]);
   });
 });
 
