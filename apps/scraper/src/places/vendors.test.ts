@@ -93,5 +93,6 @@ describe('vendor places in the plan', () => {
       "vendor: O's Campus Café — LBJ: No hours on the page",
     );
     expect(plan.updates.some((update) => update.id === 'lbj')).toBe(false);
+    expect(plan.unchecked).toEqual(["O's Campus Café — LBJ"]);
   });
 });

@@ -3,6 +3,8 @@ import {
   buildPlacePage,
   buildPlacePages,
   hourRanges,
+  mealPreviews,
+  menusStructuredData,
   nearbyPlaces,
   type PlaceRow,
   placeDescription,
@@ -152,6 +154,59 @@ describe('placeStructuredData', () => {
         { '@type': 'ListItem', position: 2, name: 'J2 Dining', item: url },
       ],
     });
+  });
+});
+
+describe('menusStructuredData', () => {
+  it('lists every place page in order', () => {
+    const pages = buildPlacePages(
+      [j2, { ...j2, id: 'cafe', name: 'Cafe', has_menus: false }],
+      menus,
+      now,
+    );
+    const data = menusStructuredData(
+      pages,
+      'https://utdining.app/menus/',
+      'Menus',
+      'Every menu',
+      (page) => `https://utdining.app/place/${page.slug}/`,
+    );
+    expect(data).toMatchObject({
+      '@type': 'CollectionPage',
+      url: 'https://utdining.app/menus/',
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: 2,
+        itemListElement: [
+          {
+            position: 1,
+            name: 'J2 Dining Menu Today & Hours',
+            url: 'https://utdining.app/place/j2-dining/',
+          },
+          { position: 2, name: 'Cafe Hours', url: 'https://utdining.app/place/cafe/' },
+        ],
+      },
+    });
+  });
+});
+
+describe('mealPreviews', () => {
+  it('leads with one dish from each station and counts the rest', () => {
+    const meals = [
+      {
+        name: 'Lunch',
+        categories: [
+          { title: 'Grill', dishes: ['Burger', 'Fries', 'Hot Dog'] },
+          { title: 'Pasta', dishes: ['Penne', 'Fries'] },
+          { title: 'Salad', dishes: ['Caesar'] },
+        ],
+      },
+      { name: 'Dinner', categories: [{ title: 'Grill', dishes: ['Burger'] }] },
+    ];
+    expect(mealPreviews({ meals }, 4)).toEqual([
+      { meal: 'Lunch', dishes: ['Burger', 'Penne', 'Caesar', 'Fries'], more: 1 },
+      { meal: 'Dinner', dishes: ['Burger'], more: 0 },
+    ]);
   });
 });
 

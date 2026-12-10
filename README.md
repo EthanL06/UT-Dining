@@ -336,7 +336,7 @@ Vercel only builds an app when its files, a workspace package it uses or a root 
 
 ## Status and Monitoring
 
-- **[status.utdining.app](https://status.utdining.app)**: the public status page, served by the dashboard app. It shows menus, the app service and the website. The same data is available as JSON at [`/api/status`](https://status.utdining.app/api/status), which the website footer reads.
+- **[status.utdining.app](https://status.utdining.app)**: the public status page, served by the dashboard app. It shows menus, restaurant and food truck hours (from the places sync's last check, in the `place_sync_status` table), the app service and the website. The same data is available as JSON at [`/api/status`](https://status.utdining.app/api/status), which the website footer reads.
 - **Admin status**: `/dashboard/status` in the dashboard has the detailed view, including recent GitHub Actions runs.
 - **Uptime monitoring**: [EthanL06/ut-dining-uptime](https://github.com/EthanL06/ut-dining-uptime) runs [Upptime](https://upptime.js.org) on GitHub Actions. Every 5 minutes it checks the website, the dashboard, the status page, the status API and the production Supabase gateway from outside our own hosting. When a check fails it opens an issue in that repo, and it closes the issue on recovery. History and response times are at [ethanl06.github.io/ut-dining-uptime](https://ethanl06.github.io/ut-dining-uptime/).
 - **App screenshots**: after every app change merged into `staging`, CI takes a full set of light and dark screenshots on the `assets/staging` branch.

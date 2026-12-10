@@ -1,0 +1,4 @@
+# Rate limits
+
+- Most people use the app on UT Wi-Fi, which reaches us from a few shared public addresses, so never limit, block or count by IP. Limit per device ID or per account: `submit_data_report` (5 an hour, 20 a day per device), `rate_dish` (60 an hour, 200 a day per anonymous account), `report_crowd` (one per place every 15 minutes, a newer one replacing it, 6 an hour and 20 a day per anonymous account), `set_device_favorites` (one list per device), and the `user_devices` trigger (`check_user_device`: valid device ID and Expo push token, server-set timestamps, at most 100 new devices a minute across the app).
+- The only per-IP limits are Supabase Auth's, set per project in Authentication > Rate Limits. Prod is anonymous sign-ins 1,000 an hour and token refreshes 1,500 per 5 minutes (Ethan, 2026-12-05); the defaults (30 and 150) would block a dorm. Dish votes wait in the app and resend when one trips. Changing them is a prod change and needs Ethan's OK.

@@ -41,7 +41,7 @@ help:
 	'Run' \
 	'  dev             Local Supabase (if the apps use it), then dashboard, website and Metro together' \
 	'  mobile          Metro for the development build. ARGS=--tunnel for a phone on another network' \
-	'  ios             Build and install the development build on a simulator. SIM=<name or UDID>' \
+	'  ios             Build and install the development build on a simulator (skips Xcode when native code is unchanged). SIM=<name or UDID> FORCE=1' \
 	'  android         Build and install the development build on Android' \
 	'  dashboard       Dashboard on http://localhost:3000' \
 	'  website         Website on http://localhost:3001' \
@@ -182,7 +182,7 @@ mobile:
 	@pnpm --filter @ut-dining/mobile start $(ARGS)
 
 ios:
-	@LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pnpm --filter @ut-dining/mobile ios $(if $(SIM),--device "$(SIM)") $(ARGS)
+	@$(DEV)/ios.sh $(if $(SIM),--device "$(SIM)") $(ARGS)
 
 android:
 	@pnpm --filter @ut-dining/mobile android $(ARGS)

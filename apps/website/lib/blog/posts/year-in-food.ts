@@ -7,8 +7,7 @@ export const yearInFood: Post = {
     '175,612 dishes at UT Austin dining halls in 2026: the busiest hour of the week, the most dependable dish, and the dishes served only once.',
   dek: 'What the dining halls served this year, and when everyone checked.',
   category: 'Data',
-  date: '2026-12-15',
-  draft: true,
+  date: '2026-12-09',
   cover: {
     kind: 'year',
     tone: 'accent',

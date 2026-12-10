@@ -8,6 +8,7 @@ on:
     paths:
       - apps/mobile/**
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - patches/**
       - package.json
@@ -43,24 +44,53 @@ jobs:
       contents: read
       actions: read
     outputs:
-      app: ${{ steps.diff.outputs.app }}
+      app: ${{ steps.affected.outputs.app }}
       key: ${{ steps.diff.outputs.key }}
       reused: ${{ steps.reuse.outputs.run }}
       reuse-from: ${{ steps.diff.outputs.reuse-from }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout scope scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
+          sparse-checkout: scripts/ci
 
-      - id: diff
+      - name: Check whether the app or E2E changed
+        id: affected
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DIFF_BASE="$BASE"
+          if [[ "$EVENT" == push ]]; then
+            DIFF_BASE="$BEFORE"
+          fi
+          AFFECTED="$(node scripts/ci/mobile-affected.mjs --mode e2e --base "$DIFF_BASE" --head "$HEAD" --repo "$GITHUB_REPOSITORY")"
+          if [[ "$AFFECTED" == false ]]; then
+            echo "No app or E2E files changed, so the iOS build and Maestro flows are skipped."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "app=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.affected.outputs.app == 'true'
+        with:
+          fetch-depth: 1
+
+      - id: diff
+        if: steps.affected.outputs.app == 'true'
+        env:
           REUSE_FROM: ${{ github.event_name == 'pull_request' && 'staging' || inputs.reuse_from }}
         run: |
           APP_PATHS=(
-            apps/mobile packages/core packages/food-icons patches package.json pnpm-lock.yaml
+            apps/mobile packages/core packages/fonts packages/food-icons patches package.json pnpm-lock.yaml
             pnpm-workspace.yaml .node-version scripts/qa scripts/dev/sample scripts/ci/find-artifact.sh
             .github/workflows/mobile-e2e.yml .github/actions/ios-sim-app
           )
@@ -68,22 +98,10 @@ jobs:
           echo "Key of the app and test files: $KEY"
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
           echo "reuse-from=$REUSE_FROM" >> "$GITHUB_OUTPUT"
-          if [[ "$EVENT" != pull_request ]]; then
-            echo "app=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          CHANGED="$(git diff --name-only "$BASE...$HEAD" -- "${APP_PATHS[@]}")"
-          if [[ -n "$CHANGED" ]]; then
-            printf 'App files changed:\n%s\n' "$CHANGED"
-            echo "app=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No app files changed, so the iOS build and Maestro flows are skipped."
-            echo "app=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Look for a green run of the same files
         id: reuse
-        if: steps.diff.outputs.app == 'true' && steps.diff.outputs.reuse-from != ''
+        if: steps.affected.outputs.app == 'true' && steps.diff.outputs.reuse-from != ''
         env:
           GH_TOKEN: ${{ github.token }}
           KEY: ${{ steps.diff.outputs.key }}
@@ -143,6 +161,36 @@ jobs:
         with:
           name: ${{ steps.app.outputs.key }}
           path: ${{ runner.temp }}/app.tar.gz
+          retention-days: 30
+          compression-level: 0
+
+      - name: Check whether this native shell is already uploaded
+        id: shell-upload
+        if: github.event_name != 'pull_request' && steps.app.outputs.native-key != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.app.outputs.native-key }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [[ ! -d .context/ios-shell ]]; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          FOUND="$(scripts/ci/find-artifact.sh "$NAME" "$BRANCH" .github/workflows/mobile-e2e.yml || true)"
+          if [[ -n "$FOUND" ]]; then
+            echo "Native shell $NAME is already uploaded on $BRANCH."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tar -czf "$RUNNER_TEMP/shell.tar.gz" -C .context ios-shell
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the native shell for PR runs
+        if: github.event_name != 'pull_request' && steps.shell-upload.outputs.needed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.app.outputs.native-key }}
+          path: ${{ runner.temp }}/shell.tar.gz
           retention-days: 30
           compression-level: 0
 

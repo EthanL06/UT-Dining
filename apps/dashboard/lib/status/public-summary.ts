@@ -4,6 +4,7 @@ import { describeTodayMenus, todayMenusNote } from './menu-copy';
 import type { Health } from './menu-health';
 import { worstHealth } from './menu-health';
 import { getMenuStatus, type MenuStatus } from './menu-status';
+import { describePlaceHours, getPlaceHoursCheck } from './place-hours';
 import { probeSupabase, probeWebsite } from './probes';
 import { getLatestWorkflowRun, SCRAPER_WORKFLOW } from './workflows';
 
@@ -12,7 +13,7 @@ const WEBSITE_URL = process.env.STATUS_WEBSITE_URL ?? 'https://utdining.app';
 export const STATUS_LABEL: Record<Health, string> = PUBLIC_STATUS_LABELS;
 
 export interface PublicComponent {
-  id: 'menus' | 'app' | 'website';
+  id: 'menus' | 'places' | 'app' | 'website';
   name: string;
   description: string;
   note?: string | null;
@@ -34,11 +35,14 @@ const describeMenus = (menus: MenuStatus) => {
 
 export const getPublicSummary = async (): Promise<PublicSummary> => {
   const scraper = await getLatestWorkflowRun(SCRAPER_WORKFLOW, 'Scraper');
-  const [menus, backend, website] = await Promise.all([
-    getMenuStatus(createAnonClient(), scraper.startedAt ? scraper : null, 'dining-halls'),
+  const supabase = createAnonClient();
+  const [menus, placeCheck, backend, website] = await Promise.all([
+    getMenuStatus(supabase, scraper.startedAt ? scraper : null, 'dining-halls'),
+    getPlaceHoursCheck(supabase),
     probeSupabase(),
     probeWebsite(WEBSITE_URL),
   ]);
+  const places = describePlaceHours(placeCheck, Date.now());
 
   const menuHealth: Health = menus.ok
     ? menus.freshness
@@ -53,6 +57,12 @@ export const getPublicSummary = async (): Promise<PublicSummary> => {
       description: describeMenus(menus),
       note: menus.ok && !menus.freshnessDetail ? todayMenusNote(menus.todayHealth) : null,
       health: menuHealth,
+    },
+    {
+      id: 'places',
+      name: 'Place Hours',
+      description: places.description,
+      health: places.health,
     },
     {
       id: 'app',

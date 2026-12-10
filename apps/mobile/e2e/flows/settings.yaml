@@ -26,10 +26,10 @@ tags:
     checked: false
 - scrollUntilVisible:
     element:
-      id: settings-sync-data
+      id: settings-refresh-menus
     direction: DOWN
 - tapOn:
-    id: settings-sync-data
+    id: settings-refresh-menus
 - extendedWaitUntil:
     visible:
       id: settings-sync-status

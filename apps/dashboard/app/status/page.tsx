@@ -10,7 +10,7 @@ import { STATUS_SITE_URL } from '@/lib/status/site';
 export const revalidate = 120;
 
 const STATUS_DESCRIPTION =
-  'Live status of UT Dining: whether menus for UT Austin dining halls are posted and up to date, and whether the UT Dining app and website are working right now.';
+  'Live status of UT Dining: whether menus for UT Austin dining halls are posted and up to date, whether restaurant and food truck hours are current, and whether the UT Dining app and website are working right now.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(STATUS_SITE_URL),

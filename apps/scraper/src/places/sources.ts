@@ -1,3 +1,4 @@
+import { googlePlaceUrl } from './google-places.ts';
 import { ATT_HOTEL_URL, LUCKY_LAB_URL, RECSPORTS_VENDORS_URL, type VendorPage } from './vendors.ts';
 
 export interface PlaceSource {
@@ -23,6 +24,12 @@ const luckyLab = (building: string): VendorPage => ({
 const osCafe = (slug: string): VendorPage => ({
   kind: 'os-cafe',
   url: `https://www.oscampuscafe.com/locations/${slug}/`,
+});
+
+const googlePlace = (placeId: string): VendorPage => ({
+  kind: 'google-places',
+  url: googlePlaceUrl(placeId),
+  openOnBreaks: true,
 });
 
 const attHotel = (logo: string): VendorPage => ({
@@ -187,6 +194,10 @@ export const PLACE_SOURCES: PlaceSource[] = [
     location: 'Under the Oaks Café',
     vendor: { kind: 'open-sentence', url: 'https://thompsoncenter.utexas.edu/cafe' },
   },
+  { location: 'Pinch', vendor: googlePlace('ChIJVc9UGXi1RIYRbLbCcAAKCow') },
+  { location: 'Gyro Delicious', vendor: googlePlace('ChIJn6zpuWe1RIYRDVkm0BUJuME') },
+  { location: 'Pastissimo Pastatruck', vendor: googlePlace('ChIJQbw1bgC1RIYRgJhu5Ix7QWI') },
+  { location: 'Tikka House Express', vendor: googlePlace('ChIJF1yebwC1RIYR43AeSW0KPeM') },
   {
     location: 'Commons Cafe',
     vendor: { kind: 'open-sentence', url: 'https://commons.utexas.edu/cafe' },

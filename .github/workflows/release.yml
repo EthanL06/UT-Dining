@@ -174,11 +174,30 @@ jobs:
           echo "::error::Nothing was released because the app version is not newer than the App Store's. Bump it and push to main again."
           exit 1
 
+  build-github:
+    name: Build for the App Store on GitHub
+    needs: prepare
+    if: >-
+      needs.prepare.outputs.released == 'true' &&
+      (vars.RELEASE_BUILDER || 'github') == 'github' &&
+      (vars.RELEASE_EAS_BUILD == 'true' || (github.event_name == 'workflow_dispatch' && inputs.build))
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/ios-build.yml
+    with:
+      profile: production
+      ref: ${{ needs.prepare.outputs.tag }}
+      submit: ${{ vars.RELEASE_APP_STORE_SUBMIT == 'true' }}
+    secrets: inherit
+
   build:
     name: Build for the App Store
     needs: prepare
     if: >-
       needs.prepare.outputs.released == 'true' &&
+      vars.RELEASE_BUILDER == 'eas' &&
       (vars.RELEASE_EAS_BUILD == 'true' || (github.event_name == 'workflow_dispatch' && inputs.build))
     runs-on: ubuntu-latest
     timeout-minutes: 120

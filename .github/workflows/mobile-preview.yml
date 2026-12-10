@@ -7,6 +7,7 @@ on:
       - apps/mobile/**
       - '!apps/mobile/e2e/**'
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - packages/supabase/**
       - package.json
@@ -20,6 +21,7 @@ on:
       - apps/mobile/**
       - '!apps/mobile/e2e/**'
       - packages/core/**
+      - packages/fonts/**
       - packages/food-icons/**
       - packages/supabase/**
       - package.json
@@ -51,11 +53,15 @@ jobs:
       && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      published: ${{ steps.affected.outputs.mobile }}
     permissions:
       contents: read
       pull-requests: write
+      actions: write
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      IOS_BUILDER: ${{ vars.IOS_BUILDER || 'github' }}
       OTA_PUBLISH_TOKEN_DEV: ${{ secrets.OTA_PUBLISH_TOKEN_DEV }}
       OTA_PRIVATE_KEY_DEV: ${{ secrets.OTA_PRIVATE_KEY_DEV }}
       EXPO_METRO_CACHE_OUTPUT_DIR: ${{ github.workspace }}/.context/metro-cache
@@ -70,23 +76,12 @@ jobs:
             echo "::notice::EXPO_TOKEN is not set, so no mobile preview was published."
           fi
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout scope scripts
         if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-        if: steps.secrets.outputs.ready == 'true'
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: steps.secrets.outputs.ready == 'true'
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - if: steps.secrets.outputs.ready == 'true'
-        run: pnpm install --frozen-lockfile
+          sparse-checkout: scripts/ci
 
       - name: Check whether the app changed
         id: affected
@@ -95,61 +90,79 @@ jobs:
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          TURBO_TELEMETRY_DISABLED: '1'
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$EVENT" != pull_request ] || [ "$ACTION" = labeled ]; then
+          if [ "$EVENT" = workflow_dispatch ] || [ "$ACTION" = labeled ]; then
             echo "mobile=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if ! base="$(git merge-base "$BASE_SHA" HEAD)"; then
-            echo "mobile=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          DIFF_BASE="$BASE_SHA"
+          if [ "$EVENT" = push ]; then
+            DIFF_BASE="$BEFORE_SHA"
           fi
-          if git diff --name-only "$base" HEAD | grep -qxE 'scripts/ci/mobile-preview.sh|\.github/workflows/mobile-preview.yml'; then
-            echo "mobile=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$(node scripts/ci/deps-scope.mjs "$base" apps/mobile)" = false ]; then
+          AFFECTED="$(node scripts/ci/mobile-affected.mjs --mode preview --base "$DIFF_BASE" --head "$HEAD_SHA" --repo "$GITHUB_REPOSITORY")"
+          if [ "$AFFECTED" = false ]; then
             echo "mobile=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::This PR doesn't change the app or anything it installs, so no mobile preview was published."
+            echo "::notice::This change doesn't affect the mobile app runtime, so no mobile preview was published."
             exit 0
           fi
-          affected="$(TURBO_SCM_BASE="$base" pnpm exec turbo ls --affected --output=json)"
-          if jq -e '.packages.items[] | select(.name == "@ut-dining/mobile")' <<<"$affected" >/dev/null; then
-            echo "mobile=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "mobile=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::This PR doesn't change the app or anything it depends on, so no mobile preview was published."
-          fi
+          echo "mobile=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+
+      - name: Compute the lockfile key
+        id: lock
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
+        run: echo "key=$(node scripts/qa/ios-cache-keys.mjs lock-key)" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
+        run: pnpm install --frozen-lockfile --prefer-offline --filter @ut-dining/mobile... --filter @ut-dining/updates...
 
       - name: Restore eas-cli
         id: eas-cache
-        if: steps.secrets.outputs.ready == 'true'
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.eas-cli
           key: eas-cli-${{ runner.os }}-${{ env.EAS_CLI_VERSION }}-${{ hashFiles('.node-version') }}
 
       - name: Install eas-cli
-        if: steps.secrets.outputs.ready == 'true' && steps.eas-cache.outputs.cache-hit != 'true'
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true' && steps.eas-cache.outputs.cache-hit != 'true'
         run: npm install --prefix ~/.eas-cli --no-audit --no-fund "eas-cli@$EAS_CLI_VERSION"
 
-      - if: steps.secrets.outputs.ready == 'true'
+      - if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
         run: echo "$HOME/.eas-cli/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Restore the Metro cache
         id: metro
-        if: steps.secrets.outputs.ready == 'true'
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .context/metro-cache
-          key: ota-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
+          key: ota-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-${{ github.sha }}
           restore-keys: |
-            ota-metro-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
+            ota-metro-${{ steps.lock.outputs.key }}-${{ hashFiles('apps/mobile/babel.config.*', 'apps/mobile/metro.config.cjs', 'apps/mobile/babel-plugin-*') }}-
             ota-metro-
 
       - name: Publish to staging
-        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request'
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: scripts/ci/mobile-preview.sh staging
 
       - name: Publish PR preview
@@ -169,7 +182,7 @@ jobs:
         run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/${{ github.event.pull_request.number }}/labels/dev-build" || true
 
       - name: Save the Metro cache
-        if: steps.secrets.outputs.ready == 'true' && github.event_name != 'pull_request' && steps.metro.outputs.cache-hit != 'true'
+        if: steps.secrets.outputs.ready == 'true' && steps.affected.outputs.mobile == 'true' && github.event_name != 'pull_request' && steps.metro.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .context/metro-cache
@@ -178,7 +191,7 @@ jobs:
   snapshot:
     name: Refresh the status snapshot
     needs: preview
-    if: always() && github.event.action != 'closed' && needs.preview.result != 'skipped'
+    if: always() && github.event.action != 'closed' && needs.preview.result != 'skipped' && needs.preview.outputs.published == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
