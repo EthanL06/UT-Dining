@@ -29,6 +29,10 @@ on:
         description: Production only. Send the build to App Store Connect
         type: boolean
         default: false
+      force_native:
+        description: Skip the cached native device shell and run xcodebuild with warm caches
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       profile:
@@ -89,6 +93,7 @@ jobs:
           reuse-from: staging
           github-token: ${{ github.token }}
           build-mode: ${{ env.IOS_BUILD_MODE }}
+          force-native: ${{ inputs.force_native && 'true' || 'false' }}
 
       - name: Build and upload
         id: build
@@ -190,6 +195,7 @@ jobs:
           reuse-from: main
           github-token: ${{ github.token }}
           build-mode: ${{ env.IOS_BUILD_MODE }}
+          force-native: ${{ inputs.force_native && 'true' || 'false' }}
 
       - name: Build
         id: build

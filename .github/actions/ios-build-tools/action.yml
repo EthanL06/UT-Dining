@@ -17,6 +17,9 @@ inputs:
   build-mode:
     description: fast or eas-local
     default: fast
+  force-native:
+    description: Skip restoring the cached unsigned native device shell and run xcodebuild with warm caches
+    default: 'false'
 
 outputs:
   shell-key:
@@ -119,7 +122,7 @@ runs:
 
     - name: Restore unsigned native device shell
       id: shell
-      if: inputs.build-mode == 'fast'
+      if: inputs.build-mode == 'fast' && inputs.force-native != 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .context/ios-device-shell/${{ inputs.profile }}/${{ steps.keys.outputs.shell-raw }}
@@ -127,7 +130,7 @@ runs:
 
     - name: Look for this native device shell on another branch
       id: shell-artifact
-      if: inputs.build-mode == 'fast' && steps.shell.outputs.cache-hit != 'true' && inputs.reuse-from != ''
+      if: inputs.build-mode == 'fast' && inputs.force-native != 'true' && steps.shell.outputs.cache-hit != 'true' && inputs.reuse-from != ''
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token }}
