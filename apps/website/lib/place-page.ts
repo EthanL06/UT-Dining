@@ -245,3 +245,29 @@ export const placeStructuredData = (
     },
   ],
 });
+
+export const menusStructuredData = (
+  places: PlacePage[],
+  url: string,
+  name: string,
+  description: string,
+  placeUrl: (page: PlacePage) => string,
+) => ({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${url}#page`,
+  name,
+  description,
+  url,
+  inLanguage: 'en-US',
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: places.length,
+    itemListElement: places.map((page, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: placeTitle(page),
+      url: placeUrl(page),
+    })),
+  },
+});

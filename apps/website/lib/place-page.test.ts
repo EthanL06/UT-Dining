@@ -3,6 +3,7 @@ import {
   buildPlacePage,
   buildPlacePages,
   hourRanges,
+  menusStructuredData,
   nearbyPlaces,
   type PlaceRow,
   placeDescription,
@@ -151,6 +152,39 @@ describe('placeStructuredData', () => {
         { '@type': 'ListItem', position: 1, name: 'Menus', item: 'https://utdining.app/menus/' },
         { '@type': 'ListItem', position: 2, name: 'J2 Dining', item: url },
       ],
+    });
+  });
+});
+
+describe('menusStructuredData', () => {
+  it('lists every place page in order', () => {
+    const pages = buildPlacePages(
+      [j2, { ...j2, id: 'cafe', name: 'Cafe', has_menus: false }],
+      menus,
+      now,
+    );
+    const data = menusStructuredData(
+      pages,
+      'https://utdining.app/menus/',
+      'Menus',
+      'Every menu',
+      (page) => `https://utdining.app/place/${page.slug}/`,
+    );
+    expect(data).toMatchObject({
+      '@type': 'CollectionPage',
+      url: 'https://utdining.app/menus/',
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: 2,
+        itemListElement: [
+          {
+            position: 1,
+            name: 'J2 Dining Menu Today & Hours',
+            url: 'https://utdining.app/place/j2-dining/',
+          },
+          { position: 2, name: 'Cafe Hours', url: 'https://utdining.app/place/cafe/' },
+        ],
+      },
     });
   });
 });
