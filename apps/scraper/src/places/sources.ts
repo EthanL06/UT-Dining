@@ -197,6 +197,7 @@ export const PLACE_SOURCES: PlaceSource[] = [
   { location: 'Pinch', vendor: googlePlace('ChIJVc9UGXi1RIYRbLbCcAAKCow') },
   { location: 'Gyro Delicious', vendor: googlePlace('ChIJn6zpuWe1RIYRDVkm0BUJuME') },
   { location: 'Pastissimo Pastatruck', vendor: googlePlace('ChIJQbw1bgC1RIYRgJhu5Ix7QWI') },
+  { location: 'Tikka House Express', vendor: googlePlace('ChIJF1yebwC1RIYR43AeSW0KPeM') },
   {
     location: 'Commons Cafe',
     vendor: { kind: 'open-sentence', url: 'https://commons.utexas.edu/cafe' },
