@@ -10,7 +10,7 @@ import {
   walkFiles,
 } from '../qa/ios-cache-keys.mjs';
 
-const DEVICE_KEY_VERSION = 'v1';
+const DEVICE_KEY_VERSION = 'v2';
 
 export const normalizeAppConfigForDeviceShell = (source) =>
   source.replace(/^(\s*version\s*:\s*)(['"])[^'"]*\2/m, "$1'__VERSION__'");
