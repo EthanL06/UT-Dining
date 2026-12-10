@@ -3,6 +3,7 @@ export const WARN_PERCENT = 70;
 export const CRITICAL_PERCENT = 90;
 export const CLEAR_PERCENT = 60;
 export const SPIKE_RATIO = 3;
+const SPIKE_MIN_PERCENT = 25;
 const SPIKE_HISTORY_DAYS = 7;
 const SPIKE_MIN_HISTORY_DAYS = 4;
 
@@ -190,7 +191,10 @@ export const describeMetric = (metric: Metric, spike: Spike | null) => {
 
 export const usageCheck = (metric: Metric, today: string, open: boolean): Check => {
   const percent = percentOf(metric);
-  const spike = findSpike(metric.daily, today);
+  const spike =
+    Number.isFinite(metric.limit) && percent < SPIKE_MIN_PERCENT
+      ? null
+      : findSpike(metric.daily, today);
   const rounded = Math.round(percent);
   if (percent >= WARN_PERCENT || spike) {
     const title =
