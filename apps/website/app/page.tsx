@@ -80,9 +80,12 @@ export default async function Home() {
               <span className="truncate font-bold">{announcement.text}</span>
             </LinkPill>
           </div>
-          <h1 className="max-w-225 text-[clamp(44px,8vw,80px)] leading-[0.98] font-bold tracking-[-0.045em]">
-            Hungry? Here's everything open on campus.
+          <h1 className="text-accent-text mb-3 text-[15px] font-semibold">
+            UT Austin Dining Menus &amp; Hours
           </h1>
+          <p className="max-w-225 text-[clamp(44px,8vw,80px)] leading-[0.98] font-bold tracking-[-0.045em]">
+            Hungry? Here's everything open on campus.
+          </p>
           <div className="mt-7 flex flex-wrap items-end justify-between gap-6">
             <p className="text-muted max-w-120 text-[19px] leading-normal">
               Your companion for dining at UT Austin. Browse menus, check hours, and find your next

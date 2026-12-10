@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { HoursText } from '@/components/ui/HoursText';
-import { type PlacePage, placePath } from '@/lib/place-page';
+import { mealPreviews, type PlacePage, placePath } from '@/lib/place-page';
 
 const GROUPS = [
   { kind: 'dining-hall', title: 'Dining Halls' },
@@ -32,6 +32,14 @@ export function PlaceIndex({ places }: { places: PlacePage[] }) {
                   <span className="text-muted text-[14px]">
                     Today: <HoursText hours={place.todayHours} />
                   </span>
+                  {place.kind === 'dining-hall' &&
+                    mealPreviews(place).map((preview) => (
+                      <p key={preview.meal} className="text-muted mt-1 text-[14px]">
+                        <span className="text-ink font-semibold">{preview.meal}:</span>{' '}
+                        {preview.dishes.join(', ')}
+                        {preview.more > 0 && ` and ${preview.more} more`}
+                      </p>
+                    ))}
                 </li>
               ))}
             </ul>
