@@ -114,6 +114,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           ENABLE_SUPABASE: 'true'
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
           TZ: America/Chicago
         run: pnpm --filter @ut-dining/scraper places
 

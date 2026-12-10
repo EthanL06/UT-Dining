@@ -10,6 +10,7 @@ import type { Json } from '@ut-dining/supabase';
 import { config } from './config.ts';
 import { createClient } from './http.ts';
 import { log } from './log.ts';
+import { googlePlaceHeaders, isGooglePlaceUrl } from './places/google-places.ts';
 import { type LocationRow, type Pages, pageUrls, planPlaces } from './places/plan.ts';
 import { buildPlacesReport, formatPlacesReport } from './places/report.ts';
 import { PLACE_SOURCES } from './places/sources.ts';
@@ -47,11 +48,17 @@ const main = async () => {
   const today = config.startDate ?? toCentralTime().date;
   const http = createClient({ concurrency: 4 });
   const urls = [...new Set(pageUrls(PLACE_SOURCES))];
+  const googleKey = process.env.GOOGLE_PLACES_API_KEY;
+  const fetchPage = (url: string) => {
+    if (!isGooglePlaceUrl(url)) return http.get(url);
+    if (!googleKey) return Promise.reject(new Error('No GOOGLE_PLACES_API_KEY'));
+    return http.get(url, googlePlaceHeaders(googleKey));
+  };
   const pages: Pages = new Map(
     await Promise.all(
       urls.map(async (url) => {
         try {
-          return [url, await http.get(url)] as [string, string | Error];
+          return [url, await fetchPage(url)] as [string, string | Error];
         } catch (error) {
           return [url, error instanceof Error ? error : new Error(String(error))] as [
             string,

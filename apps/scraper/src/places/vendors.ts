@@ -1,5 +1,6 @@
 import { WEEKDAYS, type Weekday } from '@ut-dining/core';
 import { load } from 'cheerio';
+import { parseGooglePlaceHours } from './google-places.ts';
 import { parseDaySpec } from './pages.ts';
 import { END_OF_DAY, parseRange, parseRanges } from './time.ts';
 import type { WeekRanges } from './uhd-hours.ts';
@@ -10,7 +11,8 @@ export type VendorKind =
   | 'att-hotel'
   | 'wendys'
   | 'recsports'
-  | 'open-sentence';
+  | 'open-sentence'
+  | 'google-places';
 
 export interface VendorPage {
   kind: VendorKind;
@@ -204,5 +206,7 @@ export const parseVendorHours = (vendor: VendorPage, html: string): VendorResult
       return parseRecSportsHours(html, vendor.section ?? '');
     case 'open-sentence':
       return parseOpenSentenceHours(html);
+    case 'google-places':
+      return parseGooglePlaceHours(html);
   }
 };
