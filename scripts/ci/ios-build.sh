@@ -204,6 +204,10 @@ else
       CODE_SIGN_IDENTITY="" \
       PROVISIONING_PROFILE_SPECIFIER="" \
       CLANG_ENABLE_EXPLICIT_MODULES=NO \
+      ENABLE_DEBUG_DYLIB=NO \
+      ENABLE_PREVIEWS=NO \
+      DEPLOYMENT_POSTPROCESSING=YES \
+      STRIP_INSTALLED_PRODUCT=YES \
       ${cc_args[@]+"${cc_args[@]}"} \
       >"$build_log" 2>&1 || {
         grep -nE "error:|Error:|@build-script-error|BUILD FAILED" -A8 "$build_log" | head -150
@@ -331,6 +335,9 @@ fi
 bundle="$(plutil -extract CFBundleIdentifier raw "$plist"/Payload/*.app/Info.plist)"
 build_number="$(plutil -extract CFBundleVersion raw "$plist"/Payload/*.app/Info.plist)"
 echo "Bundle $bundle, build $build_number, runtime $runtime"
+
+debug_dylibs="$(unzip -Z1 "$ipa" | grep -E '(\.debug\.dylib|/__preview\.dylib)$' || true)"
+[[ -z "$debug_dylibs" ]] || die "the IPA has Xcode preview debug libraries, which only Debug builds should have: $debug_dylibs"
 
 widget_plist="$(echo "$plist"/Payload/*.app/PlugIns/ExpoWidgetsTarget.appex/Info.plist)"
 if [[ -f "$widget_plist" ]]; then
