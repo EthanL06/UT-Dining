@@ -1,0 +1,27 @@
+appId: com.ethanl06.ut-dining.dev
+name: Events page scrolls down and back up
+---
+- runFlow: ../subflows/start.yaml
+- openLink: ut-dining://e2e-setup?events=sample&open=events
+- extendedWaitUntil:
+    visible: 'Conchas.*'
+    timeout: 20000
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 25%
+      - waitForAnimationToEnd
+- repeat:
+    while:
+      notVisible: 'Conchas.*'
+    times: 4
+    commands:
+      - swipe:
+          start: 50%, 30%
+          end: 50%, 85%
+      - waitForAnimationToEnd
+- assertVisible: 'Conchas.*'
+- assertVisible:
+    id: events-screen

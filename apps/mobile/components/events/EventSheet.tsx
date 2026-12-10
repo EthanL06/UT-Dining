@@ -8,11 +8,11 @@ import {
 } from '@ut-dining/core';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { CalendarDays, CalendarPlus, Share } from 'lucide-react-native';
+import { CalendarDays, Share } from 'lucide-react-native';
 import { Linking, View } from 'react-native';
 import { SheetManager, SheetProvider } from 'react-native-actions-sheet';
 import { CrowdBars } from '~/components/crowd/CrowdBars';
-import { SheetHeader, SheetTextButton } from '~/components/sheets/SheetParts';
+import { SheetHeader } from '~/components/sheets/SheetParts';
 import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
 import { EmptyState } from '~/components/ui/EmptyState';
@@ -35,7 +35,7 @@ import { log } from '~/utils/log';
 import { eventShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
 
-const PHOTO_HEIGHT = 200;
+const PHOTO_HEIGHT = 210;
 
 const close = () => router.back();
 
@@ -164,11 +164,11 @@ const Ready = ({ item, now }: { item: EventOccurrence; now: Date }) => {
           onPress={close}
         />
       </View>
-      <View className="gap-y-1 px-5 pt-4 pb-4" style={{ paddingRight: hasPhoto ? 20 : 124 }}>
-        <Text variant="title2" accessibilityRole="header" testID="event-title">
+      <View className="gap-y-1 px-5 pt-[18px] pb-3.5" style={{ paddingRight: hasPhoto ? 20 : 124 }}>
+        <Text variant="title1" accessibilityRole="header" testID="event-title">
           {item.event.title}
         </Text>
-        <Text variant="subheadline" tone="secondary" testID="event-when">
+        <Text variant="callout" tone="secondary" testID="event-when">
           {when}
         </Text>
       </View>
@@ -191,24 +191,27 @@ const Ready = ({ item, now }: { item: EventOccurrence; now: Date }) => {
         )
       )}
       {item.event.description && (
-        <Text variant="callout" paragraph className="mx-5 mb-5">
+        <Text variant="callout" paragraph tone="secondary" className="mx-5 mb-3.5">
           {item.event.description}
         </Text>
       )}
-      <View className="items-center gap-y-2 px-4 pb-6">
+      <View className="gap-y-1 px-4 pb-6">
         {item.event.calendar_url && (
           <Button
             testID="event-add-to-calendar"
             label="Add to Calendar"
-            icon={CalendarPlus}
             size="xl"
             fullWidth
             onPress={() => addToCalendar(item.event.calendar_url ?? '')}
           />
         )}
-        <SheetTextButton
+        <Button
           testID="event-more-details"
-          label="More Details"
+          label="View on UT Housing and Dining"
+          variant="plain"
+          size="md"
+          emphasized={false}
+          fullWidth
           onPress={() => moreDetails(item.event.source_url)}
         />
       </View>

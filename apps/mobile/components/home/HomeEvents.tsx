@@ -1,42 +1,43 @@
+import { formatEventToday } from '@ut-dining/core';
 import { router } from 'expo-router';
-import { EventRow } from '~/components/events/EventRow';
-import { EventsCard } from '~/components/events/EventsCard';
-import { GroupedRow } from '~/components/ui/Grouped';
+import { View } from 'react-native';
+import { EventCard } from '~/components/events/EventCard';
+import { Button } from '~/components/ui/Button';
 import { useDiningEvents } from '~/hooks/useDiningEvents';
 import { useNow } from '~/hooks/useNow';
-import { homeEventsView } from '~/utils/eventsView';
+import { homeEventsView, shortEventPlace } from '~/utils/eventsView';
 import { haptics } from '~/utils/haptics';
-import { useTheme } from '~/utils/theme';
 
 export const HomeEvents = () => {
-  const theme = useTheme();
   const now = useNow(60_000);
   const { enabled, events } = useDiningEvents();
   const view = homeEventsView({ enabled, events, now });
   if (view.kind === 'hidden') return null;
   return (
-    <EventsCard testID="home-events" className="mx-4 mb-3">
-      {view.items.map((item, index) => (
-        <EventRow
+    <View testID="home-events" className="mx-4 mb-3 gap-y-2">
+      {view.items.map((item) => (
+        <EventCard
           key={item.key}
           testID="home-event-row"
           item={item}
-          now={now}
-          isFirst={index === 0}
+          radius={23}
+          detail={[formatEventToday(item, now), shortEventPlace(item.event.location_text)]
+            .filter(Boolean)
+            .join(' · ')}
         />
       ))}
-      <GroupedRow
-        testID="home-events-all"
-        separatorInset={16}
-        title="All Events"
-        titleColor={theme.tint}
-        detail={view.more > 0 ? `${view.more} more today` : undefined}
-        showChevron
-        onPress={() => {
-          haptics.tap();
-          router.push('/events');
-        }}
-      />
-    </EventsCard>
+      {view.more > 0 && (
+        <Button
+          testID="home-events-all"
+          label={`${view.more} More Today`}
+          variant="plain"
+          size="sm"
+          onPress={() => {
+            haptics.tap();
+            router.push('/events');
+          }}
+        />
+      )}
+    </View>
   );
 };

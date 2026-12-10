@@ -6,6 +6,7 @@ import {
   eventsTodayDetail,
   hallEventsView,
   homeEventsView,
+  shortEventPlace,
 } from './eventsView';
 
 const row = (slug: string, starts: string, ends: string): DiningEventRow => ({
@@ -166,5 +167,13 @@ describe('hallEventsView', () => {
     expect(
       hallEventsView({ enabled: true, events, locationId: null, date: '2026-12-08', now: NOW }),
     ).toEqual({ kind: 'hidden' });
+  });
+});
+
+describe('shortEventPlace', () => {
+  it('drops a trailing Dining', () => {
+    expect(shortEventPlace('J2 and Kins Dining')).toBe('J2 and Kins');
+    expect(shortEventPlace('Cypress Bend Cafe')).toBe('Cypress Bend Cafe');
+    expect(shortEventPlace(null)).toBeNull();
   });
 });

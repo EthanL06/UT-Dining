@@ -114,3 +114,6 @@ export const hallEventsView = ({
   const items = eventsOnDate(upcomingEventOccurrences(events.data, now), date, locationId);
   return items.length === 0 ? { kind: 'hidden' } : { kind: 'ready', items };
 };
+
+export const shortEventPlace = (place: string | null): string | null =>
+  place ? place.replace(/ Dining$/, '') : null;

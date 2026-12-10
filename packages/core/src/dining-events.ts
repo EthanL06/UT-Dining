@@ -119,6 +119,37 @@ export const formatEventStatus = (item: EventOccurrence, now: Date = new Date())
   return formatEventTimes(item.times);
 };
 
+const meridiem = (time: Hhmm): 'AM' | 'PM' => (Math.floor(time / 100) >= 12 ? 'PM' : 'AM');
+
+export const formatEventRange = (times: EventTimes): string => {
+  if (times.kind === 'all-day') return 'All Day';
+  const end = displayEnd(times.end);
+  const start = formatClock(times.start);
+  return meridiem(times.start) === meridiem(end)
+    ? `${start.slice(0, -3)} – ${formatClock(end)}`
+    : `${start} – ${formatClock(end)}`;
+};
+
+export const formatEventEyebrow = (item: EventOccurrence, now: Date = new Date()): string => {
+  if (item.times.kind === 'timed' && isEventLive(item, now)) {
+    return `Now · Until ${formatClock(displayEnd(item.times.end))}`;
+  }
+  return formatEventRange(item.times);
+};
+
+const EVENING: Hhmm = 1700;
+
+export const formatEventToday = (
+  item: EventOccurrence,
+  now: Date = new Date(),
+  { showEnd }: { showEnd: boolean } = { showEnd: false },
+): string => {
+  if (item.times.kind === 'all-day') return 'All Day';
+  if (isEventLive(item, now)) return formatEventStatus(item, now);
+  const day = item.times.start >= EVENING ? 'Tonight' : 'Today';
+  return `${day} · ${showEnd ? formatEventTimes(item.times) : formatClock(item.times.start)}`;
+};
+
 export const eventDayLabel = (date: string, today: string): string => {
   const days = daysBetweenDateKeys(today, date);
   if (days === 0) return 'Today';
