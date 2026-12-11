@@ -5,6 +5,7 @@ notifications notifications .*Read All.*
 settings settings .*Dark Mode.*
 favorites favorites .*No Favorites Yet.*
 meal-plan meal-plan .*Empty Meal Plan.*
+meal-plan-servings e2e-setup?mealPlan=sample&open=meal-plan .*Total for the day.*
 changelog changelog .*Changelog.*
 j2-dining location/J2%20Dining .*Search this menu.*
 food-details food/Maestro%20Veggie%20Burger?location=J2%20Dining&menu=Lunch&category=Maestro%20Grill .*Nutrition Facts.*

@@ -2,7 +2,7 @@ import { conflictText } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { formatGrams, formatNumber } from '~/components/mealPlan/format';
 import { CountUpText } from '~/components/motion/CountUpText';
@@ -15,6 +15,7 @@ import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { type MealPlanItem, useMealPlanStore } from '~/store/useMealPlanStore';
 import { haptics } from '~/utils/haptics';
+import { MAX_SERVINGS, parseServings, servingsLabel } from '~/utils/servings';
 import { useTheme } from '~/utils/theme';
 
 const STEPPER_HEIGHT = 36;
@@ -24,7 +25,8 @@ const STEPPER_BUTTON = {
   alignItems: 'center',
   justifyContent: 'center',
 } as const;
-const STEPPER_WIDTH = 44 * 2 + 30 + 2;
+const STEPPER_VALUE_WIDTH = 38;
+const STEPPER_WIDTH = 44 * 2 + STEPPER_VALUE_WIDTH + 2;
 const STEPPER_SLOP = { top: 4, bottom: 4, left: 0, right: 0 };
 
 type NutrientKey = 'calories' | 'protein' | 'total_carbohydrates' | 'total_fat';
@@ -35,13 +37,11 @@ const amount = (item: MealPlanItem, key: NutrientKey) =>
 export const PlanRow = ({
   item,
   date,
-  editable,
   isFirst,
   onRemove,
 }: {
   item: MealPlanItem;
   date: string;
-  editable: boolean;
   isFirst: boolean;
   onRemove: (item: MealPlanItem) => void;
 }) => {
@@ -59,8 +59,42 @@ export const PlanRow = ({
       return;
     }
     haptics.tap();
-    updateQuantity(item.id, Math.min(next, 99), date);
+    updateQuantity(item.id, Math.min(next, MAX_SERVINGS), date);
   };
+
+  const applyServings = (text: string) => {
+    const entry = parseServings(text);
+    switch (entry.kind) {
+      case 'keep':
+        return;
+      case 'remove':
+        onRemove(item);
+        return;
+      case 'set':
+        if (entry.quantity !== quantity) {
+          haptics.tap();
+          updateQuantity(item.id, entry.quantity, date);
+        }
+        return;
+    }
+  };
+
+  const typeServings = () =>
+    Alert.prompt(
+      'Servings',
+      undefined,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Save',
+          isPreferred: true,
+          onPress: (value?: string) => applyServings(value ?? ''),
+        },
+      ],
+      'plain-text',
+      String(quantity),
+      'decimal-pad',
+    );
 
   const href = {
     pathname: '/food/[food]' as const,
@@ -77,7 +111,7 @@ export const PlanRow = ({
   const label = [
     item.name,
     `${formatNumber(amount(item, 'calories'))} kcal`,
-    quantity !== 1 ? `${quantity} servings` : null,
+    quantity !== 1 ? servingsLabel(quantity) : null,
     conflictText(conflict),
   ]
     .filter(Boolean)
@@ -91,13 +125,9 @@ export const PlanRow = ({
         accessibilityLabel={label}
         accessibilityActions={[
           { name: 'activate' },
-          ...(editable
-            ? [
-                { name: 'increment', label: 'Add one serving' },
-                { name: 'decrement', label: 'Remove one serving' },
-                { name: 'remove', label: 'Remove from Meal Plan' },
-              ]
-            : []),
+          { name: 'increment', label: 'Add one serving' },
+          { name: 'decrement', label: 'Remove one serving' },
+          { name: 'remove', label: 'Remove from Meal Plan' },
         ]}
         onAccessibilityAction={({ nativeEvent }) => {
           if (nativeEvent.actionName === 'activate') router.push(href);
@@ -155,29 +185,21 @@ export const PlanRow = ({
                       value={amount(item, 'calories')}
                       format={formatNumber}
                     />
-                    {editable ? (
-                      <View style={{ width: STEPPER_WIDTH, height: STEPPER_HEIGHT }} />
-                    ) : (
-                      <Text variant="footnote" tone="secondary" testID="meal-plan-quantity">
-                        {quantity === 1 ? '1 serving' : `${quantity} servings`}
-                      </Text>
-                    )}
+                    <View style={{ width: STEPPER_WIDTH, height: STEPPER_HEIGHT }} />
                   </View>
                 </View>
               )}
             </Pressable>
           </Link.Trigger>
           <Link.Preview />
-          {editable && (
-            <Link.Menu>
-              <Link.MenuAction icon="trash" destructive onPress={() => onRemove(item)}>
-                Remove from Meal Plan
-              </Link.MenuAction>
-            </Link.Menu>
-          )}
+          <Link.Menu>
+            <Link.MenuAction icon="trash" destructive onPress={() => onRemove(item)}>
+              Remove from Meal Plan
+            </Link.MenuAction>
+          </Link.Menu>
         </Link>
       </View>
-      {editable && stepperAt && (
+      {stepperAt && (
         <View
           testID="meal-plan-stepper"
           style={{
@@ -204,13 +226,26 @@ export const PlanRow = ({
             <Minus size={16} color={theme.label} />
           </PressableScale>
           <Divider vertical thickness={1} length={18} />
-          <RollingNumber
-            value={quantity}
-            variant="subheadline"
-            emphasized
-            testID="meal-plan-quantity"
-            style={{ minWidth: 30, textAlign: 'center' }}
-          />
+          <PressableScale
+            testID="meal-plan-quantity-button"
+            accessibilityRole="button"
+            accessibilityLabel={`${servingsLabel(quantity)}, set servings`}
+            hitSlop={STEPPER_SLOP}
+            onPress={typeServings}
+            style={{
+              width: STEPPER_VALUE_WIDTH,
+              height: STEPPER_HEIGHT,
+              justifyContent: 'center',
+            }}
+          >
+            <RollingNumber
+              value={quantity}
+              variant="subheadline"
+              emphasized
+              testID="meal-plan-quantity"
+              style={{ textAlign: 'center' }}
+            />
+          </PressableScale>
           <Divider vertical thickness={1} length={18} />
           <PressableScale
             testID="meal-plan-increment"

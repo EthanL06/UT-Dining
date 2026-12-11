@@ -73,6 +73,7 @@ name: Meal plan items can be added and removed
 - tapOn:
     text: Remove from Meal Plan
     waitToSettleTimeoutMs: 500
+- takeScreenshot: meal-plan-undo-toast
 - tapOn:
     id: meal-plan-undo-button
     waitToSettleTimeoutMs: 500
@@ -86,6 +87,20 @@ name: Meal plan items can be added and removed
 - tapOn: Remove from Meal Plan
 - extendedWaitUntil:
     notVisible: 'Maestro Veggie Burger(,.*)?'
+    timeout: 5000
+- tapOn:
+    id: meal-plan-quantity-button
+- extendedWaitUntil:
+    visible: Servings
+    timeout: 5000
+- eraseText
+- inputText: '0.5'
+- takeScreenshot: meal-plan-servings-prompt
+- tapOn: Save
+- extendedWaitUntil:
+    visible:
+      id: meal-plan-quantity
+      text: '0.5'
     timeout: 5000
 - tapOn:
     id: meal-plan-decrement

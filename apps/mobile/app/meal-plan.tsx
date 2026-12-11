@@ -313,7 +313,6 @@ const MealPlan = () => {
                           key={`${selectedDate}-${item.id}`}
                           item={item}
                           date={selectedDate}
-                          editable
                           isFirst={index === 0}
                           onRemove={removeFromPlan}
                         />
