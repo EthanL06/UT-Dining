@@ -12,9 +12,9 @@ export default function NotFound() {
   return (
     <div className="min-h-screen">
       <main className="mx-auto max-w-290 px-6 pt-16">
-        <NotFoundCard body="That page doesn't exist.">
+        <NotFoundCard body="Oops! Looks like this page took a coffee break. Let's get you back on track!">
           <ButtonLink href="/" tone="strong" size="lg" className="mt-8">
-            Back to home
+            Click here to navigate back to the homepage
           </ButtonLink>
         </NotFoundCard>
       </main>
