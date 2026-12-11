@@ -38,7 +38,15 @@ const bench = async (fn: () => unknown, n = 9) => {
 
 const settle = async (quiet = 1500) => {
   await sleep(300);
-  while (hooks.queryClient.isFetching() > 0) await sleep(50);
+  const until = now() + 15000;
+  while (hooks.queryClient.isFetching() > 0 && now() < until) await sleep(50);
+  if (hooks.queryClient.isFetching() > 0) {
+    const keys = hooks.queryClient
+      .getQueryCache()
+      .findAll({ fetchStatus: 'fetching' })
+      .map((q: any) => JSON.stringify(q.queryKey).slice(0, 120));
+    mark('settle.stuck', { keys });
+  }
   await sleep(quiet);
 };
 
