@@ -32,7 +32,9 @@
     "FIXTURE_PORT",
     "UP",
     "OUT",
-    "IMG_HOSTS"
+    "IMG_HOSTS",
+    "ANTHROPIC_API_KEY",
+    "GITHUB_STEP_SUMMARY"
   ],
   "tasks": {
     "typecheck": {

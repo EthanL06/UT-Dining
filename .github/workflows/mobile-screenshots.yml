@@ -187,6 +187,16 @@ jobs:
             ${{ runner.temp }}/screenshots
           if-no-files-found: ignore
 
+      - name: Compare with the staging screenshots
+        if: always() && steps.app.outcome == 'success' && env.TOPIC != 'staging'
+        continue-on-error: true
+        run: |
+          compgen -G "$RUNNER_TEMP/screenshots/*.png" >/dev/null || exit 0
+          git fetch -q --depth 1 origin assets/staging || exit 0
+          mkdir -p "$RUNNER_TEMP/staging-shots"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/staging-shots"
+          node scripts/qa/screenshot-diff.ts "$RUNNER_TEMP/staging-shots" "$RUNNER_TEMP/screenshots"
+
       - name: Push the screenshots to assets/${{ env.TOPIC }}
         if: always() && steps.app.outcome == 'success'
         env:

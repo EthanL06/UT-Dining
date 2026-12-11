@@ -59,7 +59,7 @@ const SMALL_WORDS = new Set([
   'vs',
   'with',
 ]);
-const INTERNAL = [
+export const INTERNAL_COPY = [
   /^apps\/dashboard\//,
   /^apps\/mobile\/app\/\(tabs\)\/settings\/(admin\/|qa\.tsx)/,
   /^apps\/mobile\/components\/(admin|qa)\//,
@@ -87,7 +87,7 @@ const elementOf = (node: ts.JsxAttribute) => {
     : '';
 };
 
-const copyText = (node: ts.Node): string | null => {
+export const copyText = (node: ts.Node): string | null => {
   if (ts.isJsxText(node)) {
     const text = node.text.trim();
     return text.length > 0 ? text : null;
@@ -120,7 +120,7 @@ export const copyFindings = (
   add: (node: ts.Node, rule: CopyRule) => void,
 ) => {
   const text = copyText(node);
-  const internal = INTERNAL.some((pattern) => pattern.test(file));
+  const internal = INTERNAL_COPY.some((pattern) => pattern.test(file));
   if (text !== null) {
     if (!internal && TECH_WORDS.test(text)) add(node, 'copy-tech-talk');
     if (PUNCTUATION.test(text) || (text.includes('!') && ERROR_WORDS.test(text))) {

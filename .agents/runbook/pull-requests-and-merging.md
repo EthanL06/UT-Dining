@@ -13,3 +13,4 @@
 
 - Only Ethan promotes, with a merge commit (the one exception to squash). Each promotion's ordered steps live in a GitHub checklist issue, never a file in the repo; copy the last one. Every prod step needs his OK.
 - Before opening it, the newest "Mobile E2E" push run on `staging` must be green: the promotion's required "Maestro on iOS" check reuses it when the app files match, otherwise it runs the suite itself (20 to 25 minutes). New paths that change what the flows see go in the workflow's `APP_PATHS` and `push.paths`.
+- The Copy review workflow sends new app and website strings with the App copy rules in `AGENTS.md` to Claude and leaves warnings on the PR. It never blocks a merge. It needs the repo secret `ANTHROPIC_API_KEY`; without it the run says so and passes.
