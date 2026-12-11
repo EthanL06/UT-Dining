@@ -13,7 +13,6 @@ interface FoodItemRowProps {
   date: string;
   isFavorite: boolean;
   dishScore: DishScore | undefined;
-  canMealPlan: boolean;
   selecting: boolean;
   selected: boolean;
   onToggleSelect: (id: string) => void;
@@ -27,7 +26,6 @@ const FoodItemRow = ({
   date,
   isFavorite,
   dishScore,
-  canMealPlan,
   selecting,
   selected,
   onToggleSelect,
@@ -63,7 +61,6 @@ const FoodItemRow = ({
       location={location}
       date={date}
       position={item.position}
-      canMealPlan={canMealPlan}
       selection={selection}
       onFavorite={handleFavorite}
       isFavorite={isFavorite}
