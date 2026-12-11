@@ -191,7 +191,15 @@ const review = (strings: CopyString[], prompt: string): Finding[] => {
     },
   );
   if (run.error) throw run.error;
-  if (run.status !== 0) throw new Error(`claude exited with ${run.status}: ${plain(run.stderr)}`);
+  if (run.status !== 0) {
+    let detail = plain(run.stderr) || plain(run.stdout);
+    try {
+      parseCliOutput(run.stdout);
+    } catch (error) {
+      if (error instanceof Error) detail = error.message;
+    }
+    throw new Error(`claude exited with ${run.status}: ${detail}`);
+  }
   return parseCliOutput(run.stdout);
 };
 
