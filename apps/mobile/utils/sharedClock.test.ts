@@ -78,6 +78,18 @@ describe('createSharedClock', () => {
     expect(app.count()).toBe(0);
   });
 
+  it('reads the current time when the clock jumps, without waiting for the next tick', () => {
+    const app = foreground();
+    const clock = createSharedClock(60_000, app.listen);
+    clock.subscribe(() => {});
+    vi.setSystemTime(new Date('2026-12-03T23:59:00-06:00'));
+
+    const first = clock.getSnapshot();
+
+    expect(first.toISOString()).toBe('2026-12-04T05:59:00.000Z');
+    expect(clock.getSnapshot()).toBe(first);
+  });
+
   it('catches up when it starts again after a long pause', () => {
     const app = foreground();
     const clock = createSharedClock(60_000, app.listen);

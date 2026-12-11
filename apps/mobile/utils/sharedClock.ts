@@ -1,5 +1,7 @@
 type Listener = () => void;
 
+const FRESH_MS = 1000;
+
 export type ForegroundListener = (onForeground: Listener) => { remove: () => void };
 
 export interface SharedClock {
@@ -42,6 +44,9 @@ export const createSharedClock = (
         }
       };
     },
-    getSnapshot: () => now,
+    getSnapshot: () => {
+      if (Math.abs(Date.now() - now.getTime()) >= FRESH_MS) now = new Date();
+      return now;
+    },
   };
 };
