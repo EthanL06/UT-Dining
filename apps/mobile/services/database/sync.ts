@@ -397,7 +397,13 @@ export const downloadMenuDay = async (
     try {
       const tree = await fetchMenuDayTree(date);
       entry.tree = tree;
-      for (const listener of entry.listeners) listener(tree);
+      for (const listener of entry.listeners) {
+        try {
+          listener(tree);
+        } catch (error) {
+          log.warn('Showing a downloaded menu day failed', { date, error });
+        }
+      }
       entry.listeners.clear();
       const rows = flattenMenuTree(tree);
       await runStatements(writerDb, menuDayStatements(writerDb, date, rows));

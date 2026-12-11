@@ -21,6 +21,14 @@ export const prefetchOrder = (days: readonly string[], current: string): string[
     .map(({ day }) => day);
 };
 
+export const nearbyCachedDays = (
+  targetDate: string,
+  cachedDates: ReadonlySet<string> | null | undefined,
+): string[] => {
+  const around = prefetchOrder(menuDays(targetDate), targetDate);
+  return cachedDates ? around.filter((day) => cachedDates.has(day)) : around;
+};
+
 export const MENU_STRIP_DAYS_BACK = 120;
 
 export type MenuStrip = {

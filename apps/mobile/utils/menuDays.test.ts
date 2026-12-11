@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { adjacentUncachedDays, menuDays, menuStripDays, prefetchOrder } from './menuDays';
+import {
+  adjacentUncachedDays,
+  menuDays,
+  menuStripDays,
+  nearbyCachedDays,
+  prefetchOrder,
+} from './menuDays';
 
 describe('menuDays', () => {
   it('lists two days back through three days ahead', () => {
@@ -33,6 +39,36 @@ describe('prefetchOrder', () => {
 
   it('skips the current day when it is outside the strip', () => {
     expect(prefetchOrder(days, '2026-11-01')).toEqual(days);
+  });
+});
+
+describe('nearbyCachedDays', () => {
+  it('keeps only saved days around the open day, nearest first', () => {
+    const cached = new Set([
+      '2026-11-20',
+      '2026-11-29',
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-04',
+      '2026-12-20',
+    ]);
+    expect(nearbyCachedDays('2026-12-01', cached)).toEqual([
+      '2026-12-02',
+      '2026-11-30',
+      '2026-11-29',
+      '2026-12-04',
+    ]);
+  });
+
+  it('uses the whole window before the saved days are known', () => {
+    expect(nearbyCachedDays('2026-12-01', null)).toEqual([
+      '2026-12-02',
+      '2026-11-30',
+      '2026-12-03',
+      '2026-11-29',
+      '2026-12-04',
+    ]);
   });
 });
 

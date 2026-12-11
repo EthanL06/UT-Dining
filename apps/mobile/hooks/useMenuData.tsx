@@ -16,7 +16,7 @@ import { useMenuCalendarStore } from '~/store/useMenuCalendarStore';
 import { useForcedSkeletons } from '~/store/useQaSkeletonStore';
 import { getTodayInCentralTime } from '~/utils/date';
 import { useMealTimes } from '~/utils/locations';
-import { adjacentUncachedDays, menuDays, prefetchOrder } from '~/utils/menuDays';
+import { adjacentUncachedDays, nearbyCachedDays } from '~/utils/menuDays';
 import { menuDayStatus } from '~/utils/menuList';
 import { useDatabase } from './useDatabase';
 import { useLocationDetails } from './useLocationDetails';
@@ -45,7 +45,7 @@ const pickDefaultMenu = (
   return menuNames.find((name) => name === meal) ?? menuNames[0];
 };
 
-const CACHED_DAYS_PREFETCH_DELAY_MS = 30;
+const CACHED_DAYS_PREFETCH_DELAY_MS = 300;
 const REMOTE_DAYS_PREFETCH_DELAY_MS = 250;
 const STALE_MS = Number.POSITIVE_INFINITY;
 const GC_MS = 30 * 60 * 1000;
@@ -135,10 +135,7 @@ export function useMenuData(location: string, date?: string, initialMenu?: strin
     let cancelled = false;
     const timer = setTimeout(() => {
       void (async () => {
-        const candidates = cachedDates
-          ? [...cachedDates].filter((day) => day !== targetDate)
-          : prefetchOrder(menuDays(getTodayInCentralTime()), targetDate);
-        const missing = candidates.filter((day) => {
+        const missing = nearbyCachedDays(targetDate, cachedDates).filter((day) => {
           const state = queryClient.getQueryState(['menuNames', location, day]);
           return !state || state.isInvalidated || state.data === undefined;
         });

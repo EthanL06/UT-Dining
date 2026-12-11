@@ -257,6 +257,14 @@ describe('downloadMenuDay', () => {
     expect(cachedFoods('2026-12-04')).toEqual(['Curry', 'Ramen']);
     expect(count('food_item')).toBe(2);
   });
+
+  it('still saves the day when showing it on screen fails', async () => {
+    await downloadMenuDay('2026-12-04', () => {
+      throw new Error('screen update failed');
+    });
+
+    expect(cachedFoods('2026-12-04')).toEqual(['Curry', 'Ramen']);
+  });
 });
 
 describe('getLocationMenuData', () => {
