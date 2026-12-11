@@ -1,0 +1,5 @@
+language js
+
+`createClient()` as $call where {
+  register_diagnostic(span=$call, message="Server actions get their client from createAdminClient() in lib/supabase/server.ts, which checks is_dashboard_admin() first. Don't rely on RLS alone.", severity="error")
+}

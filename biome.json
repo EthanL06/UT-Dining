@@ -46,6 +46,10 @@
       ]
     },
     {
+      "path": "./biome-plugins/dashboard-admin-actions.grit",
+      "includes": ["apps/dashboard/app/**/action.ts"]
+    },
+    {
       "path": "./biome-plugins/use-sortable-item.grit",
       "includes": [
         "apps/dashboard/**/*.tsx",
