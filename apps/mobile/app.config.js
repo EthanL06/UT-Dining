@@ -152,10 +152,10 @@ export default {
           image: './assets/icons/splash-icon.png',
           imageWidth: 200,
           resizeMode: 'contain',
-          backgroundColor: '#F2F2F7',
+          backgroundColor: '#BF5700',
           dark: {
             image: './assets/icons/splash-icon.png',
-            backgroundColor: '#000000',
+            backgroundColor: '#BF5700',
           },
         },
       ],
