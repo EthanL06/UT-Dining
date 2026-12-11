@@ -6,7 +6,6 @@ import * as schema from './schema';
 
 const { DatabaseSync } = await import('node:sqlite');
 
-type Row = Record<string, unknown>;
 type Result = { data: unknown; error: { message: string } | null };
 
 export const state = {
@@ -116,7 +115,8 @@ export const connectionModule = (() => {
           statement.run(...bound);
           return { rows: [] };
         }
-        const rows = statement.all(...bound).map((row) => Object.values(row as Row));
+        statement.setReturnArrays(true);
+        const rows = statement.all(...bound) as unknown as unknown[][];
         return { rows: method === 'get' ? (rows[0] ?? []) : rows };
       },
       { schema },

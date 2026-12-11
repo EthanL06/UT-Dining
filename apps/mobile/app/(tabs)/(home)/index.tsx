@@ -68,6 +68,9 @@ const MEAL_MESSAGE = {
   evening: 'Dinner is served.',
 };
 
+const EMPTY_LOCATIONS: NonNullable<ReturnType<typeof useCachedMenuData>['data']>['locations'] = [];
+const EMPTY_TYPES: NonNullable<ReturnType<typeof useCachedMenuData>['data']>['locationTypes'] = [];
+
 const greeting = (time: Date) => {
   const hour = Math.floor(toCentralTime(time).time / 100);
   if (hour < 12) return 'Good Morning!';
@@ -103,8 +106,8 @@ export default function Home() {
   const { data } = menuData;
   const menuSync = useMenuSync();
   const freshnessInput = useFreshnessInput();
-  const locations = data?.locations || [];
-  const locationTypes = data?.locationTypes || [];
+  const locations = data?.locations ?? EMPTY_LOCATIONS;
+  const locationTypes = data?.locationTypes ?? EMPTY_TYPES;
   const forceSkeletons = useForcedSkeletons();
   const view = homeView({
     cache: menuData.status,
@@ -113,6 +116,33 @@ export default function Home() {
     forceSkeletons,
   });
   const freshnessNote = homeFreshnessNote(menuFreshness(freshnessInput), freshnessInput.now);
+
+  const { open, closed } = useMemo(() => {
+    const targetType =
+      selectedFilter === 'all'
+        ? undefined
+        : locationTypes.find((type) => type.name === selectedFilter);
+    return buildHomeRows({
+      places: targetType
+        ? locations.filter((location) => location.type_id === targetType.id)
+        : locations,
+      isOpen: (location) => isLocationOpenNow(location, locationIdsWithMenus, currentTime),
+      servesToday: (location) => !location.has_menus || locationIdsWithMenus.has(location.id),
+      statusText: (location, isOpen) => getLocationStatusText(location, isOpen, currentTime),
+      now: toCentralTime(currentTime),
+      view: nearest,
+    });
+  }, [selectedFilter, locationTypes, locations, locationIdsWithMenus, currentTime, nearest]);
+
+  const filters = useMemo(
+    () => [
+      { id: 'all', title: 'All' },
+      ...[...locationTypes]
+        .sort((a, b) => a.display_order - b.display_order)
+        .map((type) => ({ id: type.name, title: type.name })),
+    ],
+    [locationTypes],
+  );
 
   const syncNow = useRetryMenuSync();
 
@@ -175,20 +205,6 @@ export default function Home() {
     );
   }
 
-  const targetType =
-    selectedFilter === 'all'
-      ? undefined
-      : locationTypes.find((type) => type.name === selectedFilter);
-  const { open, closed } = buildHomeRows({
-    places: targetType
-      ? locations.filter((location) => location.type_id === targetType.id)
-      : locations,
-    isOpen: (location) => isLocationOpenNow(location, locationIdsWithMenus, currentTime),
-    servesToday: (location) => !location.has_menus || locationIdsWithMenus.has(location.id),
-    statusText: (location, isOpen) => getLocationStatusText(location, isOpen, currentTime),
-    now: toCentralTime(currentTime),
-    view: nearest,
-  });
   const allowLocation = () => {
     if (nearest.kind === 'ask' && !nearest.canAsk) {
       void Linking.openSettings();
@@ -196,12 +212,6 @@ export default function Home() {
     }
     void locationPermission.request();
   };
-  const filters = [
-    { id: 'all', title: 'All' },
-    ...[...locationTypes]
-      .sort((a, b) => a.display_order - b.display_order)
-      .map((type) => ({ id: type.name, title: type.name })),
-  ];
 
   return (
     <TabSwipe tab="(home)" blockedBy={swipeBlockers}>

@@ -44,7 +44,7 @@ export const getLocationMenuData = async (
   try {
     const targetDate = date || getTodayInCentralTime();
 
-    const data = await db
+    const locationRows = await db
       .select({
         location_id: schema.location.id,
         location_name: schema.location.name,
@@ -65,74 +65,89 @@ export const getLocationMenuData = async (
         location_display_order: schema.location.display_order,
         location_latitude: schema.location.latitude,
         location_longitude: schema.location.longitude,
-        menu_id: schema.menu.id,
-        menu_name: schema.menu.name,
-        category_id: schema.menu_category.id,
-        category_title: schema.menu_category.title,
-        food_id: schema.food_item.id,
-        food_name: schema.food_item.name,
-        food_link: schema.food_item.link,
         type: schema.location_type.name,
-        allergens: {
-          id: schema.allergens.id,
-          beef: schema.allergens.beef,
-          egg: schema.allergens.egg,
-          fish: schema.allergens.fish,
-          peanuts: schema.allergens.peanuts,
-          pork: schema.allergens.pork,
-          shellfish: schema.allergens.shellfish,
-          soy: schema.allergens.soy,
-          tree_nuts: schema.allergens.tree_nuts,
-          wheat: schema.allergens.wheat,
-          sesame_seeds: schema.allergens.sesame_seeds,
-          vegan: schema.allergens.vegan,
-          vegetarian: schema.allergens.vegetarian,
-          halal: schema.allergens.halal,
-          milk: schema.allergens.milk,
-        },
-        nutrition: {
-          id: schema.nutrition.id,
-          calories: schema.nutrition.calories,
-          total_fat: schema.nutrition.total_fat,
-          total_carbohydrates: schema.nutrition.total_carbohydrates,
-          protein: schema.nutrition.protein,
-        },
       })
       .from(schema.location)
-      .leftJoin(schema.menu, eq(schema.menu.location_id, schema.location.id))
-      .leftJoin(schema.menu_category, eq(schema.menu_category.menu_id, schema.menu.id))
-      .leftJoin(schema.food_item, eq(schema.food_item.menu_category_id, schema.menu_category.id))
-      .leftJoin(schema.allergens, eq(schema.allergens.id, schema.food_item.allergens_id))
-      .leftJoin(schema.nutrition, eq(schema.nutrition.id, schema.food_item.nutrition_id))
-      .leftJoin(schema.location_type, eq(schema.location_type.id, schema.location.type_id))
-      .where(
-        sql`${schema.location.name} = ${locationName} AND ${schema.menu.name} = ${menuName} AND ${schema.menu.date} = ${targetDate}`,
-      )
+      .leftJoin(schema.location_type, eq(schema.location.type_id, schema.location_type.id))
+      .where(eq(schema.location.name, locationName))
+      .limit(1)
       .execute();
 
+    const place = locationRows[0];
+    const data = place
+      ? await db
+          .select({
+            category_title: schema.menu_category.title,
+            food_name: schema.food_item.name,
+            food_link: schema.food_item.link,
+            allergens: {
+              id: schema.allergens.id,
+              beef: schema.allergens.beef,
+              egg: schema.allergens.egg,
+              fish: schema.allergens.fish,
+              peanuts: schema.allergens.peanuts,
+              pork: schema.allergens.pork,
+              shellfish: schema.allergens.shellfish,
+              soy: schema.allergens.soy,
+              tree_nuts: schema.allergens.tree_nuts,
+              wheat: schema.allergens.wheat,
+              sesame_seeds: schema.allergens.sesame_seeds,
+              vegan: schema.allergens.vegan,
+              vegetarian: schema.allergens.vegetarian,
+              halal: schema.allergens.halal,
+              milk: schema.allergens.milk,
+            },
+            nutrition: {
+              id: schema.nutrition.id,
+              calories: schema.nutrition.calories,
+              total_fat: schema.nutrition.total_fat,
+              total_carbohydrates: schema.nutrition.total_carbohydrates,
+              protein: schema.nutrition.protein,
+            },
+          })
+          .from(schema.menu)
+          .leftJoin(schema.menu_category, eq(schema.menu_category.menu_id, schema.menu.id))
+          .leftJoin(
+            schema.food_item,
+            eq(schema.food_item.menu_category_id, schema.menu_category.id),
+          )
+          .leftJoin(schema.allergens, eq(schema.allergens.id, schema.food_item.allergens_id))
+          .leftJoin(schema.nutrition, eq(schema.nutrition.id, schema.food_item.nutrition_id))
+          .where(
+            and(
+              eq(schema.menu.location_id, place.location_id),
+              eq(schema.menu.name, menuName),
+              eq(schema.menu.date, targetDate),
+            ),
+          )
+          .execute()
+      : [];
+
+    const hasMenuRows = data.length > 0;
+    const header = hasMenuRows ? place : undefined;
     const structuredData: Location = {
       location_name: locationName,
       menus: [],
-      type: data[0]?.type || '',
-      id: data[0]?.location_id || '',
-      name: data[0]?.location_name || null,
-      colloquial_name: data[0]?.location_colloquial_name || null,
-      description: data[0]?.location_description || '',
-      address: data[0]?.location_address || '',
-      type_id: data[0]?.location_type_id || '',
-      created_at: data[0]?.location_created_at || null,
-      updated_at: data[0]?.location_updated_at || null,
-      regular_service_hours: data[0]?.location_regular_service_hours || undefined,
-      methods_of_payment: data[0]?.location_methods_of_payment || undefined,
-      meal_times: data[0]?.location_meal_times || undefined,
-      google_maps_link: data[0]?.location_google_maps_link || '',
-      apple_maps_link: data[0]?.location_apple_maps_link || '',
-      image: data[0]?.location_image || null,
-      force_close: data[0]?.location_force_close || false,
-      has_menus: data[0]?.location_has_menus || false,
-      display_order: data[0]?.location_display_order || 1000,
-      latitude: data[0]?.location_latitude || null,
-      longitude: data[0]?.location_longitude || null,
+      type: header?.type || '',
+      id: header?.location_id || '',
+      name: header?.location_name || null,
+      colloquial_name: header?.location_colloquial_name || null,
+      description: header?.location_description || '',
+      address: header?.location_address || '',
+      type_id: header?.location_type_id || '',
+      created_at: header?.location_created_at || null,
+      updated_at: header?.location_updated_at || null,
+      regular_service_hours: header?.location_regular_service_hours || undefined,
+      methods_of_payment: header?.location_methods_of_payment || undefined,
+      meal_times: header?.location_meal_times || undefined,
+      google_maps_link: header?.location_google_maps_link || '',
+      apple_maps_link: header?.location_apple_maps_link || '',
+      image: header?.location_image || null,
+      force_close: header?.location_force_close || false,
+      has_menus: header?.location_has_menus || false,
+      display_order: header?.location_display_order || 1000,
+      latitude: header?.location_latitude || null,
+      longitude: header?.location_longitude || null,
     };
 
     const menuEntry: Menu = {
@@ -141,38 +156,32 @@ export const getLocationMenuData = async (
     };
     structuredData.menus.push(menuEntry);
 
-    const categoryMap = new Map<string, FoodItem[]>();
+    const categoryMap = new Map<string, { items: FoodItem[]; seen: Set<string> }>();
 
     for (const row of data) {
       if (!row.category_title) continue;
 
-      if (!categoryMap.has(row.category_title)) {
-        categoryMap.set(row.category_title, []);
+      let bucket = categoryMap.get(row.category_title);
+      if (!bucket) {
+        bucket = { items: [], seen: new Set() };
+        categoryMap.set(row.category_title, bucket);
       }
 
-      if (row.food_name) {
-        const foodItems = categoryMap.get(row.category_title);
-
-        if (!foodItems) {
-          throw new Error(`Food items array not found for category: ${row.category_title}`);
-        }
-
-        const existingItem = foodItems.find((item) => item.name === row.food_name);
-        if (!existingItem) {
-          foodItems.push({
-            name: row.food_name,
-            link: row.food_link,
-            allergens: row.allergens as unknown as schema.Allergens,
-            nutrition: row.nutrition as unknown as schema.Nutrition,
-          });
-        }
+      if (row.food_name && !bucket.seen.has(row.food_name)) {
+        bucket.seen.add(row.food_name);
+        bucket.items.push({
+          name: row.food_name,
+          link: row.food_link,
+          allergens: row.allergens as unknown as schema.Allergens,
+          nutrition: row.nutrition as unknown as schema.Nutrition,
+        });
       }
     }
 
-    for (const [categoryTitle, foodItems] of categoryMap.entries()) {
+    for (const [categoryTitle, bucket] of categoryMap.entries()) {
       menuEntry.menu_categories.push({
         category_title: categoryTitle,
-        food_items: foodItems,
+        food_items: bucket.items,
       });
     }
 

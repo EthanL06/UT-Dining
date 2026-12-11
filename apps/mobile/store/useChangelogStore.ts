@@ -57,13 +57,29 @@ export const useChangelogPromptStore = create<ChangelogPromptState>()((set) => (
   hidePrompt: () => set({ prompt: null }),
 }));
 
-let refreshInFlight: Promise<boolean> | null = null;
+const CHANGELOG_REFRESH_COOLDOWN_MS = 30 * 60_000;
 
-export const refreshChangelog = () => {
+let refreshInFlight: Promise<boolean> | null = null;
+let lastFetchedAt = 0;
+
+export const refreshChangelog = (force = false) => {
+  const store = useChangelogStore.getState();
+  if (
+    !force &&
+    lastFetchedAt > 0 &&
+    store.entries.length > 0 &&
+    Date.now() - lastFetchedAt < CHANGELOG_REFRESH_COOLDOWN_MS
+  ) {
+    return Promise.resolve(true);
+  }
   if (!refreshInFlight) {
     refreshInFlight = fetchChangelog()
       .then((entries) => {
-        useChangelogStore.getState().setEntries(entries);
+        lastFetchedAt = Date.now();
+        const prev = useChangelogStore.getState().entries;
+        if (JSON.stringify(prev) !== JSON.stringify(entries)) {
+          useChangelogStore.getState().setEntries(entries);
+        }
         return true;
       })
       .catch((error) => {

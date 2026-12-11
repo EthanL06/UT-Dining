@@ -1,7 +1,10 @@
 import type { MenuDayVersions } from '@ut-dining/core';
+import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as schema from './schema';
 import {
   cachedFoods,
+  connectionModule,
   count,
   hall,
   menuDay,
@@ -22,6 +25,7 @@ beforeEach(resetSyncState);
 afterEach(restoreSyncGlobals);
 
 const { downloadMenuDay, syncCacheWithSupabase } = await import('./sync');
+const { getLocationMenuData } = await import('./menus');
 
 describe('syncCacheWithSupabase', () => {
   it('fills an empty cache with the places and every menu day', async () => {
@@ -231,5 +235,34 @@ describe('downloadMenuDay', () => {
 
     expect(cachedFoods('2026-12-04')).toEqual(['Curry', 'Ramen']);
     expect(count('food_item')).toBe(2);
+  });
+});
+
+describe('getLocationMenuData', () => {
+  const db = () => connectionModule.writerDb as unknown as ExpoSQLiteDatabase<typeof schema>;
+
+  it('returns location metadata and deduplicates dishes in order', async () => {
+    state.remote.menus = [menuDay('2026-12-03', 'j2', ['Pasta', 'Tacos', 'Pasta', 'Salad'])];
+    await sync();
+
+    const data = await getLocationMenuData(db(), 'J2 Dining', 'Lunch', '2026-12-03');
+
+    expect(data?.id).toBe('j2');
+    expect(data?.type).toBe('Dining Hall');
+    expect(data?.menus[0]?.menu_categories[0]?.category_title).toBe('Entrees');
+    expect(data?.menus[0]?.menu_categories[0]?.food_items.map((item) => item.name)).toEqual([
+      'Pasta',
+      'Tacos',
+      'Salad',
+    ]);
+  });
+
+  it('returns an empty shell when the menu is missing for that date', async () => {
+    await sync();
+
+    const data = await getLocationMenuData(db(), 'J2 Dining', 'Dinner', '2026-12-03');
+
+    expect(data?.id).toBe('');
+    expect(data?.menus[0]?.menu_categories).toEqual([]);
   });
 });

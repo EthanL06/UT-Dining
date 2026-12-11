@@ -1,6 +1,7 @@
 import { canRateDish, conflictText, type MenuScoreView } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
 import { Check, Heart } from 'lucide-react-native';
+import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { AllergyWarning } from '~/components/allergies/AllergyWarning';
@@ -310,4 +311,4 @@ const FoodComponent = ({
   );
 };
 
-export default FoodComponent;
+export default memo(FoodComponent);

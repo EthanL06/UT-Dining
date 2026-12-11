@@ -244,11 +244,11 @@ const OPTIONAL_GROUPS: readonly SyncTableGroup[] = ['app_information', 'inbox'];
 function* menuDayStatements(db: DrizzleDB, date: string, rows: ReturnType<typeof flattenMenuTree>) {
   yield* deleteMenuDaysStatements([date]);
   yield* insertStatements(db, [
-    [menu, rows.menu as Record<string, unknown>[], 150],
-    [menu_category, rows.menu_category as Record<string, unknown>[], 200],
-    [nutrition, rows.nutrition as Record<string, unknown>[], 60],
-    [allergens, rows.allergens as Record<string, unknown>[], 60],
-    [food_item, rows.food_item as Record<string, unknown>[], 150],
+    [menu, rows.menu as Record<string, unknown>[], 300],
+    [menu_category, rows.menu_category as Record<string, unknown>[], 400],
+    [nutrition, rows.nutrition as Record<string, unknown>[], 300],
+    [allergens, rows.allergens as Record<string, unknown>[], 300],
+    [food_item, rows.food_item as Record<string, unknown>[], 400],
   ]);
 }
 
@@ -336,13 +336,33 @@ export const syncCacheWithSupabase = async (options: MenuSyncOptions): Promise<b
     await onCacheChange();
   }
 
-  for (const date of plan.fetch) {
-    const rows = await fetchMenuDay(date);
-    await runStatements(db, menuDayStatements(db, date, rows));
-    versions = { ...versions, [date]: remote[date] };
-    onVersionsChange(versions);
-    changed = true;
-    await onCacheChange();
+  if (plan.fetch.length > 0) {
+    const pending = plan.fetch.map((date) => ({
+      date,
+      result: fetchMenuDay(date).then(
+        (rows) => ({ ok: true as const, rows }),
+        (error: unknown) => ({ ok: false as const, error }),
+      ),
+    }));
+    let pendingNotify = false;
+    for (let i = 0; i < pending.length; i += 1) {
+      const { date, result } = pending[i];
+      const settled = await result;
+      if (!settled.ok) {
+        if (pendingNotify) await onCacheChange();
+        throw settled.error;
+      }
+      await runStatements(db, menuDayStatements(db, date, settled.rows));
+      versions = { ...versions, [date]: remote[date] };
+      onVersionsChange(versions);
+      changed = true;
+      if (i === 0) {
+        await onCacheChange();
+      } else {
+        pendingNotify = true;
+      }
+    }
+    if (pendingNotify) await onCacheChange();
   }
 
   onCachedDates(await readCachedMenuDates(db));

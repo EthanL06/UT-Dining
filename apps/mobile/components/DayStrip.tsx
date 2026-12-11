@@ -136,6 +136,14 @@ type DayCellProps = {
   onCircleLayout: (circle: Circle) => void;
 };
 
+const DAY_LABEL_OPTIONS: Intl.DateTimeFormatOptions = {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+};
+const WEEKDAY_NARROW_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'narrow' };
+const DAY_NUMBER_OPTIONS: Intl.DateTimeFormatOptions = { day: 'numeric' };
+
 const DayCell = memo(
   ({
     value,
@@ -160,11 +168,7 @@ const DayCell = memo(
         testID={testID}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        accessibilityLabel={formatCentralDateKey(value, {
-          weekday: 'long',
-          month: 'long',
-          day: 'numeric',
-        })}
+        accessibilityLabel={formatCentralDateKey(value, DAY_LABEL_OPTIONS)}
         onLayout={
           onDayLayout === null
             ? undefined
@@ -175,7 +179,7 @@ const DayCell = memo(
         style={{ width }}
       >
         <Text variant="caption" tone="secondary">
-          {formatCentralDateKey(value, { weekday: 'narrow' })}
+          {formatCentralDateKey(value, WEEKDAY_NARROW_OPTIONS)}
         </Text>
         <View
           onLayout={
@@ -194,7 +198,7 @@ const DayCell = memo(
           }}
         >
           <DayNumber
-            label={formatCentralDateKey(value, { day: 'numeric' })}
+            label={formatCentralDateKey(value, DAY_NUMBER_OPTIONS)}
             color={isToday ? theme.tint : muted ? theme.tertiaryLabel : theme.label}
             circleLeft={circleLeft}
             indicatorLeft={indicatorLeft}

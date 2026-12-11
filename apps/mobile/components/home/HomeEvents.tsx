@@ -1,5 +1,6 @@
 import { formatEventToday } from '@ut-dining/core';
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 import { EventCard } from '~/components/events/EventCard';
 import { Button } from '~/components/ui/Button';
@@ -11,7 +12,7 @@ import { haptics } from '~/utils/haptics';
 export const HomeEvents = () => {
   const now = useNow(60_000);
   const { enabled, events } = useDiningEvents();
-  const view = homeEventsView({ enabled, events, now });
+  const view = useMemo(() => homeEventsView({ enabled, events, now }), [enabled, events, now]);
   if (view.kind === 'hidden') return null;
   return (
     <View testID="home-events" className="mx-4 mb-3 gap-y-2">
