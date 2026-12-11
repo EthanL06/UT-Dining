@@ -65,7 +65,7 @@ export const apiRequestsByDay = (rows: unknown[]): DailyValue[] => {
 };
 
 const DATABASE_ADVICE =
-  'Check the biggest tables and the menu retention days (runbook: Database size and menu retention). Past 100% the database goes read-only.';
+  'Check the biggest tables and the menu retention days (.agents/runbook/database.md). Past 100% the database goes read-only.';
 
 export const readSupabase = async (now: Date): Promise<SourceResult<Metric[]>> => {
   const absent = missing(['SUPABASE_ACCESS_TOKEN']);

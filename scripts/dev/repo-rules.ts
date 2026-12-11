@@ -1,14 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { AGENT_TEXT, checkDocs } from './docs-rules.ts';
 
 interface Finding {
   file: string;
   line: number;
   message: string;
 }
-
-const ROOT_AGENTS_BUDGET = 12_000;
 
 const findings: Finding[] = [];
 const report = (file: string, line: number, message: string) =>
@@ -147,11 +146,7 @@ const MAKE_TARGETS = new Set(
     .filter((target): target is string => Boolean(target)),
 );
 
-const AGENT_DOCS = [
-  'AGENTS.md',
-  ...['mobile', 'dashboard', 'website', 'scraper', 'cli'].map((app) => `apps/${app}/AGENTS.md`),
-  ...listFiles('.agents', (p) => p.endsWith('.md')),
-].filter((file) => existsSync(file));
+const AGENT_DOCS = AGENT_TEXT;
 
 const ROOTS = /^(apps|packages|scripts|supabase|biome-plugins|\.agents|\.github)\//;
 
@@ -191,14 +186,6 @@ const checkAgentDocs = () => {
         if (!resolvePath(doc, token)) report(doc, index + 1, `${token} does not exist`);
       }
     });
-  }
-  const size = statSync('AGENTS.md').size;
-  if (size > ROOT_AGENTS_BUDGET) {
-    report(
-      'AGENTS.md',
-      1,
-      `root AGENTS.md is ${size} bytes, over its ${ROOT_AGENTS_BUDGET} byte budget. Turn the new rule into a lint, test or script check instead of prose`,
-    );
   }
 };
 
@@ -246,6 +233,7 @@ checkViewFunctions();
 checkEdgeFunctionPins();
 checkAgentDocs();
 checkWebsitePaths();
+checkDocs(report);
 
 for (const finding of findings) {
   process.stderr.write(`${finding.file}:${finding.line}: ${finding.message}\n`);
