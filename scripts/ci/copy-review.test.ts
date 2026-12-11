@@ -53,3 +53,24 @@ describe('copy review output', () => {
     assert.deepEqual(validFindings(null), []);
   });
 });
+
+describe('Claude Code output', () => {
+  it('reads structured output, or JSON inside the result text', async () => {
+    const { parseCliOutput } = await import('./copy-review.ts');
+    const finding = { id: 2, rule: 'Tech talk', suggestion: 'Getting your menus' };
+    assert.deepEqual(
+      parseCliOutput(JSON.stringify({ structured_output: { findings: [finding] } })),
+      [finding],
+    );
+    assert.deepEqual(
+      parseCliOutput(
+        JSON.stringify({ result: `Here you go: ${JSON.stringify({ findings: [finding] })}` }),
+      ),
+      [finding],
+    );
+    assert.throws(
+      () => parseCliOutput(JSON.stringify({ is_error: true, result: 'Not logged in' })),
+      /Not logged in/,
+    );
+  });
+});

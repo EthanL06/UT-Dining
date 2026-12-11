@@ -1,9 +1,10 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import ts from 'typescript';
 import { copyText, INTERNAL_COPY } from '../dev/ui-copy-rules.ts';
 
-export const MODEL = 'claude-opus-5-5';
+export const MODEL = 'opus';
 const MAX_STRINGS = 200;
 const COPY_FILE = /^apps\/(mobile\/(app|components|widgets)|website\/(app|components))\/.*\.tsx$/;
 
@@ -131,36 +132,51 @@ const FINDINGS_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-interface MessageResponse {
-  stop_reason: string | null;
-  content: { type: string; text?: string }[];
+interface CliResult {
+  is_error?: boolean;
+  result?: string;
+  structured_output?: unknown;
 }
 
-const review = async (strings: CopyString[], rules: string, apiKey: string): Promise<Finding[]> => {
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2026-10-21',
-      'anthropic-beta': 'server-side-fallback-2026-07-01',
+export const parseCliOutput = (stdout: string): Finding[] => {
+  const output = JSON.parse(stdout) as CliResult;
+  if (output.is_error) throw new Error(plain(output.result ?? 'Claude Code reported an error'));
+  if (output.structured_output !== undefined) return validFindings(output.structured_output);
+  const text = output.result ?? '';
+  const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
+  return validFindings(json ? JSON.parse(json) : null);
+};
+
+const review = (strings: CopyString[], rules: string): Finding[] => {
+  const run = spawnSync(
+    'claude',
+    [
+      '-p',
+      '--model',
+      MODEL,
+      '--output-format',
+      'json',
+      '--json-schema',
+      JSON.stringify(FINDINGS_SCHEMA),
+      '--system-prompt',
+      systemPrompt(rules),
+      '--tools',
+      '',
+      '--strict-mcp-config',
+      '--disable-slash-commands',
+      '--no-session-persistence',
+    ],
+    {
+      cwd: tmpdir(),
+      input: userPrompt(strings),
+      encoding: 'utf8',
+      maxBuffer: 1 << 26,
+      timeout: 10 * 60 * 1000,
     },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 16000,
-      fallbacks: 'default',
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: FINDINGS_SCHEMA } },
-      system: systemPrompt(rules),
-      messages: [{ role: 'user', content: userPrompt(strings) }],
-    }),
-  });
-  if (!response.ok) throw new Error(`the API answered ${response.status}`);
-  const message = (await response.json()) as MessageResponse;
-  const text = message.content.find((block) => block.type === 'text')?.text;
-  if (message.stop_reason === 'refusal' || text === undefined) {
-    throw new Error(`no review came back (stop reason ${message.stop_reason})`);
-  }
-  return validFindings(JSON.parse(text));
+  );
+  if (run.error) throw run.error;
+  if (run.status !== 0) throw new Error(`claude exited with ${run.status}: ${plain(run.stderr)}`);
+  return parseCliOutput(run.stdout);
 };
 
 const git = (...args: string[]) =>
@@ -183,27 +199,37 @@ const summary = (line: string) => {
   if (file) appendFileSync(file, `${line}\n`);
 };
 
-const main = async () => {
+const output = (name: string, value: string) => {
+  const file = process.env.GITHUB_OUTPUT;
+  if (file) appendFileSync(file, `${name}=${value}\n`);
+};
+
+const main = () => {
   const base = process.argv[2] ?? 'origin/staging';
+  const countOnly = process.argv.includes('--count');
   const mergeBase = git('merge-base', base, 'HEAD').trim();
   const files = git('diff', '--name-only', '--diff-filter=AM', mergeBase, 'HEAD')
     .split('\n')
     .filter(isCopyFile)
     .map((file) => ({ file, before: show(mergeBase, file), after: readFileSync(file, 'utf8') }));
   const strings = newStrings(files);
+  output('strings', String(strings.length));
   if (strings.length === 0) {
-    process.stdout.write('No new app or website copy to review.\n');
+    process.stdout.write('No new or changed app or website copy, so nothing to review.\n');
     return;
   }
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
+  if (countOnly) {
+    process.stdout.write(`${strings.length} new or changed string(s) to review.\n`);
+    return;
+  }
+  if (!process.env.CLAUDE_CODE_OAUTH_TOKEN) {
     process.stdout.write(
-      `::notice title=Copy review::${strings.length} new string(s), but ANTHROPIC_API_KEY is not set, so the review was skipped.\n`,
+      `::notice title=Copy review::${strings.length} new string(s), but CLAUDE_CODE_OAUTH_TOKEN is not set, so the review was skipped.\n`,
     );
     return;
   }
   try {
-    const findings = await review(strings, copyRules(readFileSync('AGENTS.md', 'utf8')), apiKey);
+    const findings = review(strings, copyRules(readFileSync('AGENTS.md', 'utf8')));
     const byId = new Map(strings.map((entry) => [entry.id, entry]));
     summary(`## Copy review\n\n${strings.length} new string(s), ${findings.length} flagged.\n`);
     for (const finding of findings) {
@@ -221,4 +247,4 @@ const main = async () => {
   }
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) void main();
+if (import.meta.url === `file://${process.argv[1]}`) main();

@@ -33,8 +33,9 @@
     "UP",
     "OUT",
     "IMG_HOSTS",
-    "ANTHROPIC_API_KEY",
-    "GITHUB_STEP_SUMMARY"
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "GITHUB_STEP_SUMMARY",
+    "GITHUB_OUTPUT"
   ],
   "tasks": {
     "typecheck": {
