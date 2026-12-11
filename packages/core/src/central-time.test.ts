@@ -85,6 +85,10 @@ describe('formatCentral', () => {
       'Nov 26',
     );
   });
+
+  it('shows Invalid Date for a bad value instead of throwing', () => {
+    expect(formatCentral('not a date')).toBe('Invalid Date');
+  });
 });
 
 describe('formatCentralDateKey', () => {

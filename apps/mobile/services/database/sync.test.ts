@@ -42,6 +42,24 @@ describe('syncCacheWithSupabase', () => {
     expect(result.tables.places).toMatch(/^2:/);
   });
 
+  it('downloads at most two menu days at once and keeps every day', async () => {
+    state.remote.menus = ['03', '04', '05', '06', '07'].map((day) =>
+      menuDay(`2026-12-${day}`, 'j2', [`Dish ${day}`]),
+    );
+
+    const result = await sync();
+
+    expect(state.maxMenuDaysInFlight).toBe(2);
+    expect([...result.cachedDates].sort()).toEqual([
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
+      '2026-12-07',
+    ]);
+    expect(cachedFoods('2026-12-07')).toEqual(['Dish 07']);
+  });
+
   it('keeps the JSON and boolean columns readable', async () => {
     await sync();
 

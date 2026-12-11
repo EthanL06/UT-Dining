@@ -113,6 +113,8 @@ const parseMenuDayTree = (value: unknown) => {
   return flattenMenuTree(value as MenuTree[]);
 };
 
+const MENU_DAY_FETCH_CONCURRENCY = 2;
+
 const fetchMenuDay = (date: string) =>
   fromMenuFile(menuDayFilePath(date), parseMenuDayTree, async () => {
     const { data, error } = await supabase.rpc('get_menu_day', { arg_date: date });
@@ -337,17 +339,18 @@ export const syncCacheWithSupabase = async (options: MenuSyncOptions): Promise<b
   }
 
   if (plan.fetch.length > 0) {
-    const pending = plan.fetch.map((date) => ({
-      date,
-      result: fetchMenuDay(date).then(
+    const settle = (date: string) =>
+      fetchMenuDay(date).then(
         (rows) => ({ ok: true as const, rows }),
         (error: unknown) => ({ ok: false as const, error }),
-      ),
-    }));
+      );
+    const pending = plan.fetch.slice(0, MENU_DAY_FETCH_CONCURRENCY).map(settle);
     let pendingNotify = false;
-    for (let i = 0; i < pending.length; i += 1) {
-      const { date, result } = pending[i];
-      const settled = await result;
+    for (let i = 0; i < plan.fetch.length; i += 1) {
+      const date = plan.fetch[i];
+      const settled = await pending[i];
+      const next = plan.fetch[i + MENU_DAY_FETCH_CONCURRENCY];
+      if (next !== undefined) pending.push(settle(next));
       if (!settled.ok) {
         if (pendingNotify) await onCacheChange();
         throw settled.error;

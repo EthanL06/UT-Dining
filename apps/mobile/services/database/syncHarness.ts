@@ -22,6 +22,8 @@ export const state = {
     notifications: [] as Record<string, unknown>[],
   },
   menuDayRequests: [] as string[],
+  menuDaysInFlight: 0,
+  maxMenuDaysInFlight: 0,
 };
 
 const toResult = (data: unknown, error: string | null = null): Result => ({
@@ -85,6 +87,10 @@ export const supabaseModule = {
       if (name === 'dish_scores') return toResult([]);
       if (name !== 'get_menu_day' || !args) return toResult(null, `unknown function ${name}`);
       state.menuDayRequests.push(args.arg_date);
+      state.menuDaysInFlight += 1;
+      state.maxMenuDaysInFlight = Math.max(state.maxMenuDaysInFlight, state.menuDaysInFlight);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      state.menuDaysInFlight -= 1;
       if (state.remote.failDates.has(args.arg_date)) {
         return toResult(null, `timeout for ${args.arg_date}`);
       }
@@ -272,6 +278,8 @@ export const resetSyncState = () => {
   nextId = 1;
   sqlite.exec(clearCacheSql);
   state.menuDayRequests = [];
+  state.menuDaysInFlight = 0;
+  state.maxMenuDaysInFlight = 0;
   state.fileRequests = [];
   state.tableRequests = [];
   state.tableVersions = 'served';

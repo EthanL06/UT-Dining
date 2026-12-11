@@ -30,12 +30,12 @@ export const PromptsSection = () => {
   const { data: appInformation } = useAppInformation();
 
   const showWhatsNew = async () => {
-    await refreshChangelog();
+    await refreshChangelog(true);
     showPrompt({ kind: 'whats-new', version: latestVersion(), preview: true });
   };
 
   const showUpdate = async (required: boolean) => {
-    await refreshChangelog();
+    await refreshChangelog(true);
     showPrompt({
       kind: 'update',
       version: latestVersion(),

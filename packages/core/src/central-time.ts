@@ -205,7 +205,10 @@ const DEFAULT_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
 export const formatCentral = (
   instant: Date | string | number,
   options: Intl.DateTimeFormatOptions = DEFAULT_FORMAT_OPTIONS,
-): string => getCentralFormatter(options).format(new Date(instant));
+): string => {
+  const date = new Date(instant);
+  return Number.isNaN(date.getTime()) ? 'Invalid Date' : getCentralFormatter(options).format(date);
+};
 
 const dateKeyResultCache = new Map<string, string>();
 

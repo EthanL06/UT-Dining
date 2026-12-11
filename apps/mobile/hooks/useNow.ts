@@ -1,52 +1,23 @@
 import { useSyncExternalStore } from 'react';
-import { AppState, type NativeEventSubscription } from 'react-native';
+import { AppState } from 'react-native';
+import { createSharedClock, type SharedClock } from '~/utils/sharedClock';
 
-interface ClockBucket {
-  now: Date;
-  listeners: Set<() => void>;
-  timer: ReturnType<typeof setInterval> | null;
-  appStateSub: NativeEventSubscription | null;
-}
+const clocks = new Map<number, SharedClock>();
 
-const buckets = new Map<number, ClockBucket>();
-
-const getBucket = (intervalMs: number): ClockBucket => {
-  let bucket = buckets.get(intervalMs);
-  if (!bucket) {
-    bucket = { now: new Date(), listeners: new Set(), timer: null, appStateSub: null };
-    buckets.set(intervalMs, bucket);
+const clockFor = (intervalMs: number) => {
+  let clock = clocks.get(intervalMs);
+  if (!clock) {
+    clock = createSharedClock(intervalMs, (onForeground) =>
+      AppState.addEventListener('change', (state) => {
+        if (state === 'active') onForeground();
+      }),
+    );
+    clocks.set(intervalMs, clock);
   }
-  return bucket;
+  return clock;
 };
 
-const emit = (bucket: ClockBucket) => {
-  bucket.now = new Date();
-  for (const listener of bucket.listeners) listener();
+export const useNow = (intervalMs = 60_000) => {
+  const clock = clockFor(intervalMs);
+  return useSyncExternalStore(clock.subscribe, clock.getSnapshot);
 };
-
-const subscribe = (intervalMs: number, listener: () => void) => {
-  const bucket = getBucket(intervalMs);
-  if (bucket.listeners.size === 0) {
-    bucket.now = new Date();
-    bucket.timer = setInterval(() => emit(bucket), intervalMs);
-    bucket.appStateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') emit(bucket);
-    });
-  }
-  bucket.listeners.add(listener);
-  return () => {
-    bucket.listeners.delete(listener);
-    if (bucket.listeners.size === 0) {
-      if (bucket.timer !== null) clearInterval(bucket.timer);
-      bucket.timer = null;
-      bucket.appStateSub?.remove();
-      bucket.appStateSub = null;
-    }
-  };
-};
-
-export const useNow = (intervalMs = 60_000) =>
-  useSyncExternalStore(
-    (listener) => subscribe(intervalMs, listener),
-    () => getBucket(intervalMs).now,
-  );
