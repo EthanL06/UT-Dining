@@ -25,7 +25,10 @@ beforeEach(resetSyncState);
 afterEach(restoreSyncGlobals);
 
 const { downloadMenuDay, syncCacheWithSupabase } = await import('./sync');
-const { getLocationMenuData } = await import('./menus');
+const { getCachedMenuDatesForLocation, getLocationMenuData, getLocationMenusByDates } =
+  await import('./menus');
+const { getLocationDetails } = await import('./locations');
+const { buildLocationDayMenusFromTree } = await import('./menuDayHydrate');
 
 describe('syncCacheWithSupabase', () => {
   it('fills an empty cache with the places and every menu day', async () => {
@@ -282,5 +285,46 @@ describe('getLocationMenuData', () => {
 
     expect(data?.id).toBe('');
     expect(data?.menus[0]?.menu_categories).toEqual([]);
+  });
+
+  it('bulk-loads dates identically to single-day queries and lists cached dates', async () => {
+    await sync();
+
+    const cachedDates = await getCachedMenuDatesForLocation(db(), 'j2');
+    expect(cachedDates.sort()).toEqual(['2026-12-03', '2026-12-04']);
+
+    const bulk = await getLocationMenusByDates(db(), 'J2 Dining', ['2026-12-03', '2026-12-04']);
+    const single03 = await getLocationMenuData(db(), 'J2 Dining', 'Lunch', '2026-12-03');
+    const single04 = await getLocationMenuData(db(), 'J2 Dining', 'Lunch', '2026-12-04');
+
+    expect(bulk.get('2026-12-03')?.names).toEqual(['Lunch']);
+    expect(bulk.get('2026-12-03')?.menus.get('Lunch')).toEqual(single03);
+    expect(bulk.get('2026-12-04')?.menus.get('Lunch')).toEqual(single04);
+  });
+
+  it('hydrates downloaded day trees identically to SQLite and deduplicates in-flight fetches', async () => {
+    await sync();
+    const place = await getLocationDetails(db(), 'J2 Dining');
+    expect(place).not.toBeNull();
+    if (!place) return;
+
+    state.menuDayRequests = [];
+    const hydrated: ReturnType<typeof buildLocationDayMenusFromTree>[] = [];
+
+    await Promise.all([
+      downloadMenuDay('2026-12-04', (tree) => {
+        hydrated.push(buildLocationDayMenusFromTree(place, 'J2 Dining', tree));
+      }),
+      downloadMenuDay('2026-12-04', (tree) => {
+        hydrated.push(buildLocationDayMenusFromTree(place, 'J2 Dining', tree));
+      }),
+    ]);
+
+    expect(state.menuDayRequests).toEqual(['2026-12-04']);
+    const sqlData = await getLocationMenuData(db(), 'J2 Dining', 'Lunch', '2026-12-04');
+    expect(hydrated).toHaveLength(2);
+    expect(hydrated[0]?.names).toEqual(['Lunch']);
+    expect(hydrated[0]?.menus.get('Lunch')).toEqual(sqlData);
+    expect(hydrated[1]?.menus.get('Lunch')).toEqual(sqlData);
   });
 });

@@ -53,7 +53,7 @@ export const getLocationName = (
   }
 };
 
-export const getMealTimes = (
+const getMealTimes = (
   db: ExpoSQLiteDatabase<typeof schema>,
   locationName: string,
 ): MealTimes | null => {

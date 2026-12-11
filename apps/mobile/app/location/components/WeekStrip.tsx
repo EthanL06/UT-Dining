@@ -1,5 +1,5 @@
 import { daysBetweenDateKeys } from '@ut-dining/core';
-import { useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { DayStrip } from '~/components/DayStrip';
 import { Chip } from '~/components/ui/Chip';
 import { useMenuCalendar } from '~/hooks/useMenuCalendar';
@@ -12,19 +12,40 @@ interface WeekStripProps {
   onDateChange: (date: string) => void;
 }
 
-const WeekStrip = ({ locationId, selectedDate, onDateChange }: WeekStripProps) => {
+const WeekStrip = memo(({ locationId, selectedDate, onDateChange }: WeekStripProps) => {
   const today = getTodayInCentralTime();
   const calendar = useMenuCalendar();
-  const strip = useMemo(
+  const baseStrip = useMemo(
     () =>
       menuStripDays({
         today,
-        selectedDate,
+        selectedDate: today,
         calendar,
         locationId,
         daysBack: MENU_STRIP_DAYS_BACK,
       }),
-    [today, selectedDate, calendar, locationId],
+    [today, calendar, locationId],
+  );
+  const inBase =
+    baseStrip.dates.length > 0 &&
+    selectedDate >= baseStrip.dates[0] &&
+    selectedDate <= baseStrip.dates[baseStrip.dates.length - 1];
+  const strip = useMemo(
+    () =>
+      inBase
+        ? baseStrip
+        : menuStripDays({
+            today,
+            selectedDate,
+            calendar,
+            locationId,
+            daysBack: MENU_STRIP_DAYS_BACK,
+          }),
+    [inBase, baseStrip, today, selectedDate, calendar, locationId],
+  );
+  const dayTestID = useCallback(
+    (date: string) => `menu-day-${daysBetweenDateKeys(today, date)}`,
+    [today],
   );
 
   return (
@@ -48,12 +69,12 @@ const WeekStrip = ({ locationId, selectedDate, onDateChange }: WeekStripProps) =
           />
         )
       }
-      dayTestID={(date) => `menu-day-${daysBetweenDateKeys(today, date)}`}
+      dayTestID={dayTestID}
       mutedDates={strip.muted}
       scrollable
       bleed={16}
     />
   );
-};
+});
 
 export default WeekStrip;

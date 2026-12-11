@@ -23,6 +23,7 @@ import { getTodayInCentralTime } from '~/utils/date';
 import { log } from '~/utils/log';
 import { supabase } from '~/utils/supabase';
 import { writerDb } from './connection';
+import type { DownloadedMenuTree } from './menuDayHydrate';
 import { fromMenuFile } from './menuFiles';
 import * as schema from './schema';
 import { allergens, food_item, location, menu, menu_category, nutrition } from './schema';
@@ -99,28 +100,21 @@ export const refreshDishScores = async (): Promise<boolean> => {
   return true;
 };
 
-type TreeRow = Record<string, unknown> & { id: number };
-type MenuTree = TreeRow & {
-  menu_category:
-    | (TreeRow & {
-        food_item: (TreeRow & { nutrition: TreeRow | null; allergens: TreeRow | null })[] | null;
-      })[]
-    | null;
-};
-
-const parseMenuDayTree = (value: unknown) => {
+const parseMenuDayTreeList = (value: unknown): DownloadedMenuTree[] => {
   if (!Array.isArray(value)) throw new Error('Menu day is not a list');
-  return flattenMenuTree(value as MenuTree[]);
+  return value as DownloadedMenuTree[];
 };
 
 const MENU_DAY_FETCH_CONCURRENCY = 2;
 
-const fetchMenuDay = (date: string) =>
-  fromMenuFile(menuDayFilePath(date), parseMenuDayTree, async () => {
+const fetchMenuDayTree = (date: string) =>
+  fromMenuFile(menuDayFilePath(date), parseMenuDayTreeList, async () => {
     const { data, error } = await supabase.rpc('get_menu_day', { arg_date: date });
     if (error) throw new Error(error.message);
-    return parseMenuDayTree(data);
+    return parseMenuDayTreeList(data);
   });
+
+const fetchMenuDay = async (date: string) => flattenMenuTree(await fetchMenuDayTree(date));
 
 export const fetchMenuCalendar = (): Promise<MenuCalendarDay[]> =>
   fromMenuFile(menuCalendarFilePath(), parseMenuCalendar, async () => {
@@ -372,7 +366,46 @@ export const syncCacheWithSupabase = async (options: MenuSyncOptions): Promise<b
   return changed;
 };
 
-export const downloadMenuDay = async (date: string) => {
-  const rows = await fetchMenuDay(date);
-  await runStatements(writerDb, menuDayStatements(writerDb, date, rows));
+interface InFlightDayDownload {
+  tree: DownloadedMenuTree[] | null;
+  listeners: Set<(tree: DownloadedMenuTree[]) => void>;
+  promise: Promise<void>;
+}
+
+const inFlightDayDownloads = new Map<string, InFlightDayDownload>();
+
+export const downloadMenuDay = async (
+  date: string,
+  onDownloaded?: (tree: DownloadedMenuTree[]) => void,
+) => {
+  const existing = inFlightDayDownloads.get(date);
+  if (existing) {
+    if (onDownloaded) {
+      if (existing.tree) onDownloaded(existing.tree);
+      else existing.listeners.add(onDownloaded);
+    }
+    return existing.promise;
+  }
+
+  const entry: InFlightDayDownload = {
+    tree: null,
+    listeners: new Set(onDownloaded ? [onDownloaded] : []),
+    promise: Promise.resolve(),
+  };
+
+  entry.promise = (async () => {
+    try {
+      const tree = await fetchMenuDayTree(date);
+      entry.tree = tree;
+      for (const listener of entry.listeners) listener(tree);
+      entry.listeners.clear();
+      const rows = flattenMenuTree(tree);
+      await runStatements(writerDb, menuDayStatements(writerDb, date, rows));
+    } finally {
+      inFlightDayDownloads.delete(date);
+    }
+  })();
+
+  inFlightDayDownloads.set(date, entry);
+  return entry.promise;
 };

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { Location } from '~/services/database/database';
+import type { Location, MenuCategory } from '~/services/database/database';
 import { type MenuRow, type MenuSource, type RowCache, toMenuSource } from '~/utils/menuRows';
 
 export type ListItem =
@@ -9,6 +9,20 @@ export type ListItem =
   | { type: 'skeleton_item'; id: string };
 
 const EMPTY_SOURCE: MenuSource = [];
+const EMPTY_CACHE: RowCache = new Map();
+
+const sourceCache = new WeakMap<readonly MenuCategory[], { source: MenuSource; cache: RowCache }>();
+
+const getOrCreateSource = (categories: readonly MenuCategory[]) => {
+  const cached = sourceCache.get(categories);
+  if (cached) return cached;
+  const entry = {
+    source: toMenuSource(categories),
+    cache: new Map() as RowCache,
+  };
+  sourceCache.set(categories, entry);
+  return entry;
+};
 
 export function useCategoryExpansion(data: Location | null) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
@@ -28,10 +42,8 @@ export function useCategoryExpansion(data: Location | null) {
 
   const categories = data?.menus?.[0]?.menu_categories;
   const { source, cache } = useMemo(
-    () => ({
-      source: categories ? toMenuSource(categories) : EMPTY_SOURCE,
-      cache: new Map() as RowCache,
-    }),
+    () =>
+      categories ? getOrCreateSource(categories) : { source: EMPTY_SOURCE, cache: EMPTY_CACHE },
     [categories],
   );
 
