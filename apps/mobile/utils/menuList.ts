@@ -54,8 +54,17 @@ export const menuEmptyState = ({
 
 export const FIRST_PAINT_ROWS = 12;
 
-export const rowsToShow = <T>(rows: T[], shownKey: string, currentKey: string): T[] =>
-  shownKey === currentKey ? rows : rows.slice(0, FIRST_PAINT_ROWS);
+export const rowsToShow = <T>(
+  rows: T[],
+  drawn: { key: string; rows: readonly T[] },
+  currentKey: string,
+): T[] =>
+  drawn.key === currentKey || rows.length <= FIRST_PAINT_ROWS
+    ? rows
+    : [...rows.slice(0, FIRST_PAINT_ROWS), ...drawn.rows.slice(FIRST_PAINT_ROWS, rows.length)];
+
+export const menuRowKey = (item: { type: string; id: string }, index: number) =>
+  item.type === 'skeleton_header' || item.type === 'skeleton_item' ? item.id : `row-${index}`;
 
 export type MenuDayDownloadState = 'ready' | 'downloading' | 'failed' | 'no-menu';
 

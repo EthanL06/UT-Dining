@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { FIRST_PAINT_ROWS, menuDayStatus, menuEmptyState, rowsToShow } from './menuList';
+import {
+  FIRST_PAINT_ROWS,
+  menuDayStatus,
+  menuEmptyState,
+  menuRowKey,
+  rowsToShow,
+} from './menuList';
 
 const base = { menu: 'ready' as const, syncing: false, searching: false, filtering: false };
 
@@ -46,16 +52,34 @@ describe('menuEmptyState', () => {
 });
 
 describe('rowsToShow', () => {
-  const rows = Array.from({ length: 30 }, (_, index) => index);
+  const rows = Array.from({ length: 30 }, (_, index) => `new ${index}`);
+  const before = Array.from({ length: 40 }, (_, index) => `old ${index}`);
 
-  it('shows only the first rows while a new day or menu is drawn', () => {
-    expect(rowsToShow(rows, 'Lunch|2026-12-01', 'Lunch|2026-12-02')).toEqual(
-      rows.slice(0, FIRST_PAINT_ROWS),
-    );
+  it('draws the first rows of a new day and keeps the rows below for one frame', () => {
+    const shown = rowsToShow(rows, { key: 'Lunch|2026-12-01', rows: before }, 'Lunch|2026-12-02');
+    expect(shown).toHaveLength(30);
+    expect(shown.slice(0, FIRST_PAINT_ROWS)).toEqual(rows.slice(0, FIRST_PAINT_ROWS));
+    expect(shown[FIRST_PAINT_ROWS]).toBe(`old ${FIRST_PAINT_ROWS}`);
   });
 
-  it('shows every row once that day is drawn', () => {
-    expect(rowsToShow(rows, 'Lunch|2026-12-02', 'Lunch|2026-12-02')).toBe(rows);
+  it('never shows more rows than the new day has', () => {
+    const shown = rowsToShow(rows.slice(0, 20), { key: 'a', rows: before }, 'b');
+    expect(shown).toHaveLength(20);
+  });
+
+  it('shows short days and drawn days whole', () => {
+    expect(rowsToShow(rows.slice(0, 5), { key: 'a', rows: before }, 'b')).toEqual(rows.slice(0, 5));
+    expect(rowsToShow(rows, { key: 'b', rows: before }, 'b')).toBe(rows);
+  });
+});
+
+describe('menuRowKey', () => {
+  it('keys menu rows by position so a new day reuses the rows on screen', () => {
+    expect(menuRowKey({ type: 'food_item', id: 'Entrees-Pasta-0' }, 3)).toBe('row-3');
+    expect(menuRowKey({ type: 'category_header', id: 'Entrees' }, 3)).toBe('row-3');
+    expect(menuRowKey({ type: 'skeleton_item', id: 'skeleton-item-0-1-middle' }, 3)).toBe(
+      'skeleton-item-0-1-middle',
+    );
   });
 });
 
