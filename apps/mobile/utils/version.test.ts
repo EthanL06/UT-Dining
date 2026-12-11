@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isNewerVersion, whatsNewVersion } from './version';
+import { isNewerRelease, isNewerVersion, whatsNewVersion } from './version';
 
 describe('isNewerVersion', () => {
   it.each([
@@ -41,5 +41,23 @@ describe('whatsNewVersion', () => {
   it('shows nothing when the release has no entry', () => {
     expect(whatsNewVersion('2.3.0', '2.2.0', entries)).toBeNull();
     expect(whatsNewVersion('2.3.1', '2.2.0', entries)).toBeNull();
+  });
+});
+
+describe('isNewerRelease', () => {
+  it('ignores patch-only updates', () => {
+    expect(isNewerRelease('2.2.0', '2.2.1')).toBe(false);
+    expect(isNewerRelease('2.2.1', '2.2.9')).toBe(false);
+  });
+
+  it('offers minor and major updates', () => {
+    expect(isNewerRelease('2.2.1', '2.3.0')).toBe(true);
+    expect(isNewerRelease('2.2.0', '3.0.0')).toBe(true);
+    expect(isNewerRelease('2.9.4', '2.10.0')).toBe(true);
+  });
+
+  it('never offers an older or equal release', () => {
+    expect(isNewerRelease('2.3.0', '2.2.1')).toBe(false);
+    expect(isNewerRelease('2.2.0', '2.2.0')).toBe(false);
   });
 });
