@@ -83,8 +83,32 @@ export const systemPrompt = (rules: string) =>
 export const userPrompt = (strings: CopyString[]) =>
   strings.map((entry) => `${entry.id}. (${entry.file}) ${JSON.stringify(entry.text)}`).join('\n');
 
+export const plain = (text: unknown, max = 300): string =>
+  String(text)
+    .replace(/[\p{Cc}`|<>]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+
+export const validFindings = (value: unknown): Finding[] => {
+  const findings = (value as { findings?: unknown } | null)?.findings;
+  if (!Array.isArray(findings)) return [];
+  return findings
+    .filter(
+      (finding): finding is Finding =>
+        typeof finding?.id === 'number' &&
+        typeof finding?.rule === 'string' &&
+        typeof finding?.suggestion === 'string',
+    )
+    .map((finding) => ({
+      id: finding.id,
+      rule: plain(finding.rule, 120),
+      suggestion: plain(finding.suggestion),
+    }));
+};
+
 export const annotation = (entry: CopyString, finding: Finding) =>
-  `::warning file=${entry.file},line=${entry.line},title=Copy review::${finding.rule.replace(/[\r\n]+/g, ' ')}. Try: ${finding.suggestion.replace(/[\r\n]+/g, ' ')}`;
+  `::warning file=${entry.file},line=${entry.line},title=Copy review::${plain(finding.rule, 120)}. Try: ${plain(finding.suggestion)}`;
 
 const FINDINGS_SCHEMA = {
   type: 'object',
@@ -136,7 +160,7 @@ const review = async (strings: CopyString[], rules: string, apiKey: string): Pro
   if (message.stop_reason === 'refusal' || text === undefined) {
     throw new Error(`no review came back (stop reason ${message.stop_reason})`);
   }
-  return (JSON.parse(text) as { findings: Finding[] }).findings;
+  return validFindings(JSON.parse(text));
 };
 
 const git = (...args: string[]) =>
@@ -187,7 +211,7 @@ const main = async () => {
       if (!entry) continue;
       process.stdout.write(`${annotation(entry, finding)}\n`);
       summary(
-        `- \`${entry.file}:${entry.line}\` "${entry.text}": ${finding.rule}. Try: "${finding.suggestion}"`,
+        `- ${entry.file}:${entry.line} "${plain(entry.text)}": ${finding.rule}. Try: "${finding.suggestion}"`,
       );
     }
     process.stdout.write(`Reviewed ${strings.length} string(s), ${findings.length} flagged.\n`);

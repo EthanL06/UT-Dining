@@ -37,3 +37,19 @@ describe('copy review', () => {
     assert.match(line, /^::warning file=apps\/mobile\/components\/A\.tsx,line=4,/);
   });
 });
+
+describe('copy review output', () => {
+  it('keeps only well-formed findings and strips markup from them', async () => {
+    const { validFindings } = await import('./copy-review.ts');
+    assert.deepEqual(
+      validFindings({
+        findings: [
+          { id: 1, rule: 'Tech `talk`\n| x', suggestion: '<b>Getting your menus</b>' },
+          { id: 'two', rule: 'x', suggestion: 'y' },
+        ],
+      }),
+      [{ id: 1, rule: 'Tech talk x', suggestion: 'b Getting your menus /b' }],
+    );
+    assert.deepEqual(validFindings(null), []);
+  });
+});
