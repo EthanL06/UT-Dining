@@ -122,7 +122,6 @@ const MealPlan = () => {
     () => planStripDates(today, range, [...planDates, selectedDate]),
     [today, range, planDates, selectedDate],
   );
-  const editable = selectedDate >= today;
   const now = useNow();
   const mealTimes = useMealTimes();
   const dismissedCheckins = useDishVotesStore((state) => state.dismissedCheckins);
@@ -179,7 +178,7 @@ const MealPlan = () => {
           ...pushedScreenHeaderOptions(theme),
           ...headerGlassBackOptions,
           headerRight:
-            editable && items.length > 0
+            items.length > 0
               ? () => (
                   <Pressable
                     testID="meal-plan-reset-button"
@@ -244,11 +243,11 @@ const MealPlan = () => {
           {items.length === 0 ? (
             <EmptyState
               icon={ChefHat}
-              title={editable ? 'Empty Meal Plan!' : 'Nothing logged'}
+              title="Empty Meal Plan!"
               body={
-                editable
+                selectedDate === today
                   ? 'Press and hold a food on any menu to add it here.'
-                  : 'You had nothing in your meal plan this day.'
+                  : 'Pick this day on any menu, then press and hold a food to add it here.'
               }
             />
           ) : (
@@ -318,7 +317,7 @@ const MealPlan = () => {
                           key={`${selectedDate}-${item.id}`}
                           item={item}
                           date={selectedDate}
-                          editable={editable}
+                          editable
                           isFirst={index === 0}
                           onRemove={removeFromPlan}
                         />
