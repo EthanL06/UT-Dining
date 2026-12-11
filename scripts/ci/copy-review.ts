@@ -184,6 +184,10 @@ const review = (strings: CopyString[], prompt: string): Finding[] => {
     ],
     {
       cwd: tmpdir(),
+      env: {
+        ...process.env,
+        CLAUDE_CODE_OAUTH_TOKEN: (process.env.CLAUDE_CODE_OAUTH_TOKEN ?? '').replace(/\s+/g, ''),
+      },
       input: userPrompt(strings),
       encoding: 'utf8',
       maxBuffer: 1 << 26,
