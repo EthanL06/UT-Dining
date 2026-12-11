@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { annotation, copyRules, isCopyFile, newStrings } from './copy-review.ts';
+import { readMarker } from './copy-examples.ts';
+import {
+  annotation,
+  commentBody,
+  copyRules,
+  isCopyFile,
+  newStrings,
+  systemPrompt,
+} from './copy-review.ts';
 
 describe('copy review', () => {
   it('picks app and website screens, not admin, QA or dashboard', () => {
@@ -72,5 +80,21 @@ describe('Claude Code output', () => {
       () => parseCliOutput(JSON.stringify({ is_error: true, result: 'Not logged in' })),
       /Not logged in/,
     );
+  });
+
+  it("puts the rules and Ethan's edits in the prompt", () => {
+    const prompt = systemPrompt('## App copy\n\nRules here.', {
+      rewrites: [{ before: 'Sync Data', after: 'Refresh Menus', why: 'Name the result' }],
+      accepted: [],
+    });
+    assert.match(prompt, /Rules here\./);
+    assert.match(prompt, /"Sync Data" -> "Refresh Menus": Name the result/);
+  });
+
+  it('marks review comments so replies can teach the reviewer', () => {
+    const entry = { id: 1, file: 'apps/mobile/app/a.tsx', line: 3, text: 'Sync Data' };
+    const body = commentBody(entry, { id: 1, rule: 'Tech words', suggestion: 'Refresh Menus' });
+    assert.match(body, /Try: "Refresh Menus"/);
+    assert.deepEqual(readMarker(body), { text: 'Sync Data', rule: 'Tech words' });
   });
 });

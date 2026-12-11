@@ -3,6 +3,14 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import ts from 'typescript';
 import { copyText, INTERNAL_COPY } from '../dev/ui-copy-rules.ts';
+import {
+  type Examples,
+  examplesPrompt,
+  loadExamples,
+  marker,
+  clean as plain,
+  readMarker,
+} from './copy-examples.ts';
 
 export const MODEL = 'opus';
 const MAX_STRINGS = 200;
@@ -71,25 +79,21 @@ export const copyRules = (agents: string): string => {
   return next === -1 ? rest : rest.slice(0, next);
 };
 
-export const systemPrompt = (rules: string) =>
+export const systemPrompt = (rules: string, examples: Examples) =>
   [
     'You review new user-facing strings in UT Dining, an iOS app and website that show UT Austin students dining hall menus.',
     'Judge each string only against the rules below. Flag a string only when it clearly breaks one; most strings are fine, and an empty list is a good answer.',
     'Strings come from code, so a fragment like a single row label or button word is normal. Product names (Nearby Menus, Meal Plan, Year in Food) and place names are fine.',
     'For each flag, name the rule in a few words and give a rewrite that follows every rule.',
+    'When a string looks like one Ethan approved before, leave it alone.',
     '',
     rules,
+    '',
+    examplesPrompt(examples),
   ].join('\n');
 
 export const userPrompt = (strings: CopyString[]) =>
   strings.map((entry) => `${entry.id}. (${entry.file}) ${JSON.stringify(entry.text)}`).join('\n');
-
-export const plain = (text: unknown, max = 300): string =>
-  String(text)
-    .replace(/[\p{Cc}`|<>]+/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, max);
 
 export const validFindings = (value: unknown): Finding[] => {
   const findings = (value as { findings?: unknown } | null)?.findings;
@@ -107,6 +111,18 @@ export const validFindings = (value: unknown): Finding[] => {
       suggestion: plain(finding.suggestion),
     }));
 };
+
+export const commentBody = (entry: CopyString, finding: Finding) =>
+  [
+    `**Copy review:** ${plain(finding.rule, 120)}.`,
+    '',
+    `Try: "${plain(finding.suggestion)}"`,
+    '',
+    'Reply `ok` if the current copy is fine and the reviewer will stop flagging copy like it. Reply with a suggestion block to teach it your wording.',
+    marker({ text: entry.text, rule: finding.rule }),
+  ].join('\n');
+
+export const commentKey = (path: string, text: string) => `${path}\n${plain(text)}`;
 
 export const annotation = (entry: CopyString, finding: Finding) =>
   `::warning file=${entry.file},line=${entry.line},title=Copy review::${plain(finding.rule, 120)}. Try: ${plain(finding.suggestion)}`;
@@ -147,7 +163,7 @@ export const parseCliOutput = (stdout: string): Finding[] => {
   return validFindings(json ? JSON.parse(json) : null);
 };
 
-const review = (strings: CopyString[], rules: string): Finding[] => {
+const review = (strings: CopyString[], prompt: string): Finding[] => {
   const run = spawnSync(
     'claude',
     [
@@ -159,7 +175,7 @@ const review = (strings: CopyString[], rules: string): Finding[] => {
       '--json-schema',
       JSON.stringify(FINDINGS_SCHEMA),
       '--system-prompt',
-      systemPrompt(rules),
+      prompt,
       '--tools',
       '',
       '--strict-mcp-config',
@@ -204,7 +220,80 @@ const output = (name: string, value: string) => {
   if (file) appendFileSync(file, `${name}=${value}\n`);
 };
 
-const main = () => {
+interface PullRequest {
+  repo: string;
+  number: string;
+  head: string;
+  token: string;
+}
+
+const pullRequest = (): PullRequest | null => {
+  const { GITHUB_REPOSITORY, PR_NUMBER, HEAD_SHA, GITHUB_TOKEN } = process.env;
+  if (!GITHUB_REPOSITORY || !PR_NUMBER || !HEAD_SHA || !GITHUB_TOKEN) return null;
+  return { repo: GITHUB_REPOSITORY, number: PR_NUMBER, head: HEAD_SHA, token: GITHUB_TOKEN };
+};
+
+const github = async (pr: PullRequest, path: string, init: RequestInit = {}) => {
+  const response = await fetch(`https://api.github.com/repos/${pr.repo}/${path}`, {
+    ...init,
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${pr.token}`,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...init.headers,
+    },
+  });
+  if (!response.ok) throw new Error(`GitHub ${response.status}`);
+  return response.json() as Promise<unknown>;
+};
+
+const postedKeys = async (pr: PullRequest) => {
+  const keys = new Set<string>();
+  for (let page = 1; page <= 10; page++) {
+    const comments = (await github(
+      pr,
+      `pulls/${pr.number}/comments?per_page=100&page=${page}`,
+    )) as { path: string; body: string }[];
+    for (const comment of comments) {
+      const flag = readMarker(comment.body);
+      if (flag) keys.add(commentKey(comment.path, flag.text));
+    }
+    if (comments.length < 100) break;
+  }
+  return keys;
+};
+
+const report = async (strings: CopyString[], findings: Finding[]) => {
+  const byId = new Map(strings.map((entry) => [entry.id, entry]));
+  const pr = pullRequest();
+  const posted = pr ? await postedKeys(pr).catch(() => null) : null;
+  summary(`## Copy review\n\n${strings.length} new string(s), ${findings.length} flagged.\n`);
+  for (const finding of findings) {
+    const entry = byId.get(finding.id);
+    if (!entry) continue;
+    summary(
+      `- ${entry.file}:${entry.line} "${plain(entry.text)}": ${finding.rule}. Try: "${finding.suggestion}"`,
+    );
+    if (posted?.has(commentKey(entry.file, entry.text))) continue;
+    try {
+      if (!pr || !posted) throw new Error('no pull request to comment on');
+      await github(pr, `pulls/${pr.number}/comments`, {
+        method: 'POST',
+        body: JSON.stringify({
+          body: commentBody(entry, finding),
+          commit_id: pr.head,
+          path: entry.file,
+          line: entry.line,
+          side: 'RIGHT',
+        }),
+      });
+    } catch {
+      process.stdout.write(`${annotation(entry, finding)}\n`);
+    }
+  }
+};
+
+const main = async () => {
   const base = process.argv[2] ?? 'origin/staging';
   const countOnly = process.argv.includes('--count');
   const mergeBase = git('merge-base', base, 'HEAD').trim();
@@ -229,17 +318,9 @@ const main = () => {
     return;
   }
   try {
-    const findings = review(strings, copyRules(readFileSync('AGENTS.md', 'utf8')));
-    const byId = new Map(strings.map((entry) => [entry.id, entry]));
-    summary(`## Copy review\n\n${strings.length} new string(s), ${findings.length} flagged.\n`);
-    for (const finding of findings) {
-      const entry = byId.get(finding.id);
-      if (!entry) continue;
-      process.stdout.write(`${annotation(entry, finding)}\n`);
-      summary(
-        `- ${entry.file}:${entry.line} "${plain(entry.text)}": ${finding.rule}. Try: "${finding.suggestion}"`,
-      );
-    }
+    const prompt = systemPrompt(copyRules(readFileSync('AGENTS.md', 'utf8')), loadExamples());
+    const findings = review(strings, prompt);
+    await report(strings, findings);
     process.stdout.write(`Reviewed ${strings.length} string(s), ${findings.length} flagged.\n`);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -247,4 +328,4 @@ const main = () => {
   }
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (import.meta.url === `file://${process.argv[1]}`) await main();

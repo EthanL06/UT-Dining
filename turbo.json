@@ -35,7 +35,13 @@
     "IMG_HOSTS",
     "CLAUDE_CODE_OAUTH_TOKEN",
     "GITHUB_STEP_SUMMARY",
-    "GITHUB_OUTPUT"
+    "GITHUB_OUTPUT",
+    "GITHUB_TOKEN",
+    "GITHUB_REPOSITORY",
+    "GITHUB_EVENT_PATH",
+    "PR_NUMBER",
+    "HEAD_SHA",
+    "COPY_LEARN_TOKEN"
   ],
   "tasks": {
     "typecheck": {

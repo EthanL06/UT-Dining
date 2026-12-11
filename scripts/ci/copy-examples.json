@@ -1,0 +1,254 @@
+{
+  "rewrites": [
+    {
+      "before": "Sync Data",
+      "after": "Refresh Menus",
+      "why": "Name what the user gets, not the mechanism"
+    },
+    {
+      "before": "Not now",
+      "after": "Not Now",
+      "why": "Buttons are Title Case"
+    },
+    {
+      "before": "8:05 AM",
+      "after": "08:05 AM",
+      "why": "Hours keep the leading zero"
+    },
+    {
+      "before": "Failed to load data!",
+      "after": "Couldn't load menus",
+      "why": "Say what happened in plain words, calmly, and name the thing"
+    },
+    {
+      "before": "If you just updated the app, close and reopen the app.",
+      "after": "If you just updated the app, close and reopen it.",
+      "why": "Say it once"
+    },
+    {
+      "before": "Each day keeps its own plan, so you can look back on what you ate.",
+      "after": "",
+      "why": "No explanatory subtitles"
+    },
+    {
+      "before": "Click a day to start a range, then another to end it.",
+      "after": "",
+      "why": "No explanatory helper text for a control"
+    },
+    {
+      "before": "Saved in this browser.",
+      "after": "",
+      "why": "No helper copy about where data is kept"
+    },
+    {
+      "before": "Your list stays on your phone.",
+      "after": "",
+      "why": "No helper copy about where data is kept"
+    },
+    {
+      "before": "It is worked out on your phone.",
+      "after": "",
+      "why": "Never explain how or where something is worked out"
+    },
+    {
+      "before": "Every update to UT Dining, newest first.",
+      "after": "Every update to UT Dining.",
+      "why": "Cut words the layout already shows"
+    },
+    {
+      "before": "Development (only visible in dev mode)",
+      "after": "Developer",
+      "why": "Section headers are short names, no asides"
+    },
+    {
+      "before": "Reset the rating prompt to test it again",
+      "after": "Replay prompts, reset data, test pushes",
+      "why": "Row subtitles are short fragments with no period"
+    },
+    {
+      "before": "Swipe left on a favorite to remove it.",
+      "after": "Press and hold a favorite to remove it.",
+      "why": "Rows have no swipe gestures; describe press and hold"
+    },
+    {
+      "before": "Looks like this page took a coffee break. Let's get you back on track!",
+      "after": "That page doesn't exist.",
+      "why": "Calm and plain, no jokes or exclamation marks in errors"
+    },
+    {
+      "before": "Oops! Page Not Found",
+      "after": "That page doesn't exist.",
+      "why": "Calm and plain, no \"Oops!\""
+    },
+    {
+      "before": "The Ultimate Dining Experience for UT Students",
+      "after": "Hungry? Here's everything open on campus.",
+      "why": "No hype; lead with what the user gets"
+    },
+    {
+      "before": "Discover, rate, and explore dining options across campus. Join thousands of Longhorns making informed dining choices.",
+      "after": "Your companion for dining at UT Austin. Browse menus, check hours, and find your next meal.",
+      "why": "Concrete actions instead of marketing filler"
+    },
+    {
+      "before": "Comprehensive features designed to enhance your campus dining experience",
+      "after": "",
+      "why": "Marketing filler says nothing; cut it"
+    },
+    {
+      "before": "Go to home screen!",
+      "after": "Go to Home",
+      "why": "Buttons are short, Title Case, no exclamation mark"
+    },
+    {
+      "before": "Thanks for setting things up — now it's time to find your next meal",
+      "after": "Thanks for setting things up. Now it's time to find your next meal.",
+      "why": "No em dashes; full sentences end with a period"
+    },
+    {
+      "before": "Before we get started...",
+      "after": "Before we get started",
+      "why": "No trailing ellipsis in titles"
+    },
+    {
+      "before": "What are you hoping to get out of UT Dining?",
+      "after": "What do you want from UT Dining? Pick all that apply.",
+      "why": "Short, direct question plus what to do"
+    },
+    {
+      "before": "Keep track of your favorites and plan your meals ahead of time",
+      "after": "Press and hold any food to save it, or add it to the meal plan for that day.",
+      "why": "Say what the user does and gets, not an abstract benefit"
+    },
+    {
+      "before": "Discover 50+ locations — dining halls, food trucks, coffee shops, and more across campus.",
+      "after": "Every dining hall, food truck and coffee shop on one map, with hours and walking times.",
+      "why": "Concrete and specific, no em dash, no \"and more\""
+    },
+    {
+      "before": "To enable permissions, please go to your device settings.",
+      "after": "To turn on permissions, go to your device settings.",
+      "why": "Plain verbs (\"turn on\"), no \"please\""
+    },
+    {
+      "before": "We just need a few permissions to make your experience better",
+      "after": "Two optional permissions make UT Dining more useful.",
+      "why": "Say what the user gets; no \"we just need\""
+    },
+    {
+      "before": "See your location on the interactive campus map",
+      "after": "Shows where you are on the campus map",
+      "why": "Row subtitle fragment; drop filler like \"interactive\""
+    },
+    {
+      "before": "Get notified for menu updates, hours changes, and more",
+      "after": "Menu updates, hours changes and more",
+      "why": "Row subtitles are fragments"
+    },
+    {
+      "before": "These settings are completely optional and can be changed at any time.",
+      "after": "You can change these at any time in Settings.",
+      "why": "Use \"you\"; say where to change it"
+    },
+    {
+      "before": "Select the option that best fits.",
+      "after": "Pick the option that fits best.",
+      "why": "Plain everyday words"
+    },
+    {
+      "before": "Explore menus, hours, locations, and more—right at your fingertips",
+      "after": "",
+      "why": "Cliche filler; cut it"
+    },
+    {
+      "before": "Your favorite campus dishes are saved here! Look for the heart icon in menus. Swipe left to remove.",
+      "after": "Press and hold a food on any menu to save it here.",
+      "why": "Empty state: one sentence on how to fill it"
+    },
+    {
+      "before": "Loading...",
+      "after": "",
+      "why": "Loading is a skeleton, never text"
+    },
+    {
+      "before": "TEMPORARILY CLOSED",
+      "after": "Temporarily closed",
+      "why": "No all caps"
+    },
+    {
+      "before": "Exclude items that contain these allergens",
+      "after": "Hide foods with",
+      "why": "Short everyday words; \"foods\", not \"items\""
+    },
+    {
+      "before": "Show only items that match these dietary preferences",
+      "after": "Only show",
+      "why": "Short label; the chips say the rest"
+    },
+    {
+      "before": "Note: Allergen and dietary data comes directly from the University Housing and Dining and may not always be accurate. Use discretion when making dietary choices",
+      "after": "Allergen and dietary data comes from University Housing and Dining and may not always be accurate. Use discretion when making dietary choices.",
+      "why": "No \"Note:\" prefix; end sentences with a period"
+    },
+    {
+      "before": "Search for food name...",
+      "after": "Search this menu",
+      "why": "Placeholders are short and say the scope"
+    },
+    {
+      "before": "Foods containing these allergens are labeled",
+      "after": "Foods that contain these allergens show this icon.",
+      "why": "Say what the user sees"
+    },
+    {
+      "before": "Location Permission Denied Enable location services to see your position on the map.",
+      "after": "Show my location",
+      "why": "Offer the action instead of reporting a denial"
+    },
+    {
+      "before": "Search campus dining",
+      "after": "Places, foods or buildings",
+      "why": "Placeholders name what you can search"
+    },
+    {
+      "before": "Allow background location",
+      "after": "See what's cooking when you walk in",
+      "why": "Lead with what the user gets, not the permission"
+    },
+    {
+      "before": "iOS needs Always access to monitor geofence regions.",
+      "after": "Set location to Always and we'll show the menu when you arrive at a dining hall.",
+      "why": "No iOS internals; say what happens for the user"
+    }
+  ],
+  "accepted": [
+    {
+      "text": "Empty Meal Plan!",
+      "why": "A warm empty-state title; the exclamation mark is fine here"
+    },
+    {
+      "text": "Hungry? Here's everything open on campus.",
+      "why": "Friendly headline that leads with what the user gets"
+    },
+    {
+      "text": "Refresh Menus",
+      "why": "Names the result"
+    },
+    {
+      "text": "Getting today's menus…",
+      "why": "Progress copy from the user side"
+    },
+    {
+      "text": "Your location never leaves your phone.",
+      "why": "Privacy as a plain fact"
+    },
+    {
+      "text": "View on UT Housing and Dining",
+      "why": "Names where the link goes"
+    },
+    {
+      "text": "UT hasn't posted a menu here for this day.",
+      "why": "Says why the screen is empty"
+    }
+  ]
+}
