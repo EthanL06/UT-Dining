@@ -10,7 +10,7 @@ const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclud
   .split('\n')
   .filter((path) => path && existsSync(path));
 
-const read = (file: string) => readFileSync(file, 'utf8');
+const read = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8') : '');
 
 const NEXT_BLOCK = /<!-- BEGIN:nextjs-[\w-]+ -->[\s\S]*?<!-- END:nextjs-[\w-]+ -->/g;
 const ownBytes = (file: string) => Buffer.byteLength(read(file).replace(NEXT_BLOCK, ''));

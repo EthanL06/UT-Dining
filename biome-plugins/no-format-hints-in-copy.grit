@@ -10,7 +10,9 @@ or {
     r".*YYYY.*",
     r".*MM/DD.*",
     r".*DD/MM.*",
-    r".*HH:MM.*"
+    r".*HH:MM.*",
+    r"(?s).*[A-Za-z].*\b[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}\b.*",
+    r"(?s).*[A-Za-z].*\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\b.*"
   },
-  register_diagnostic(span=$copy, message="Copy shows a format pattern to the user. Use a date or time picker, or show an example date in words (\"Jan 20\"), not YYYY or MM/DD.", severity="error")
+  register_diagnostic(span=$copy, message="Copy shows a date format to the user. Use a date picker, or write an example date in words like Jan 20, never YYYY, MM/DD or a typed date like 08/26/2026.", severity="error")
 }
