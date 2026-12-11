@@ -7,10 +7,12 @@ import { AppState, Platform } from 'react-native';
 import { useDatabase } from '~/hooks/useDatabase';
 import { getOrCreateDeviceId } from '~/services/device/deviceId';
 import { muteNearbyZone, NEARBY_MUTE_ACTION } from '~/services/nearby/nearbyAlerts';
+import { miscStorage } from '~/store/misc-storage';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { usePushNotificationsStore } from '~/store/usePushNotificationsStore';
 import { inboxDestination } from '~/utils/inbox';
 import { log } from '~/utils/log';
+import { parsePushTokenSync, pushTokenSyncDue } from '~/utils/pushTokenSync';
 import { supabase } from '~/utils/supabase';
 import {
   type DrizzleDB,
@@ -83,24 +85,33 @@ const saveDeliveredNotifications = async (db: DrizzleDB) => {
   }
 };
 
+const PUSH_TOKEN_SYNC_KEY = 'push_token_sync';
+
 const syncPushToken = async (deviceId: string, token: string) => {
+  const now = Date.now();
+  if (
+    !pushTokenSyncDue(parsePushTokenSync(miscStorage.getString(PUSH_TOKEN_SYNC_KEY)), token, now)
+  ) {
+    log.debug('Push token already synced today.');
+    return;
+  }
+
   const { data } = await supabase
     .from('user_devices')
     .select('push_token')
     .eq('device_id', deviceId)
-    .single();
+    .maybeSingle();
 
-  if (data?.push_token === token) {
-    log.debug('Push token already synced.');
-    return;
-  }
-
-  const row = { device_id: deviceId, push_token: token, updated_at: new Date().toISOString() };
+  const row = { device_id: deviceId, push_token: token };
   const { error } = data
     ? await supabase.from('user_devices').upsert(row)
     : await supabase.from('user_devices').insert(row);
-  if (error) log.error('Error saving push token', error);
-  else log.debug('Push token saved', { token });
+  if (error) {
+    log.error('Error saving push token', error);
+    return;
+  }
+  miscStorage.set(PUSH_TOKEN_SYNC_KEY, JSON.stringify({ token, syncedAt: now }));
+  log.debug('Push token saved', { token });
 };
 
 export function PushNotificationsInitializer() {

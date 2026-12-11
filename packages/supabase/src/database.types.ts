@@ -1220,6 +1220,7 @@ export type Database = {
         Row: {
           created_at: string | null;
           device_id: string;
+          last_seen_at: string | null;
           push_token: string | null;
           updated_at: string | null;
         };
@@ -1227,12 +1228,14 @@ export type Database = {
         Insert: {
           created_at?: string | null;
           device_id: string;
+          last_seen_at?: string | null;
           push_token?: string | null;
           updated_at?: string | null;
         };
         Update: {
           created_at?: string | null;
           device_id?: string;
+          last_seen_at?: string | null;
           push_token?: string | null;
           updated_at?: string | null;
         };
