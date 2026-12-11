@@ -163,7 +163,11 @@ export const parseCliOutput = (stdout: string): Finding[] => {
   return validFindings(json ? JSON.parse(json) : null);
 };
 
+export const tokenShape = (token: string) =>
+  ` (the saved token is ${token.length} characters and ${token.startsWith('sk-ant-oat01-') ? 'starts' : 'does not start'} with sk-ant-oat01-)`;
+
 const review = (strings: CopyString[], prompt: string): Finding[] => {
+  const token = (process.env.CLAUDE_CODE_OAUTH_TOKEN ?? '').replace(/\s+/g, '');
   const run = spawnSync(
     'claude',
     [
@@ -186,7 +190,7 @@ const review = (strings: CopyString[], prompt: string): Finding[] => {
       cwd: tmpdir(),
       env: {
         ...process.env,
-        CLAUDE_CODE_OAUTH_TOKEN: (process.env.CLAUDE_CODE_OAUTH_TOKEN ?? '').replace(/\s+/g, ''),
+        CLAUDE_CODE_OAUTH_TOKEN: token,
       },
       input: userPrompt(strings),
       encoding: 'utf8',
@@ -202,7 +206,9 @@ const review = (strings: CopyString[], prompt: string): Finding[] => {
     } catch (error) {
       if (error instanceof Error) detail = error.message;
     }
-    throw new Error(`claude exited with ${run.status}: ${detail}`);
+    throw new Error(
+      `claude exited with ${run.status}: ${detail}${detail.includes('401') ? tokenShape(token) : ''}`,
+    );
   }
   return parseCliOutput(run.stdout);
 };
