@@ -89,6 +89,6 @@ for r in range(args.rounds):
             for _ in range(int(runs)):
                 key = (name, scenario)
                 run_ids[key] = run_ids.get(key, -1) + 1
-                cycle(name, scenario, run_ids[key], timeout=180 if scenario == 'full' else 90)
+                cycle(name, scenario, run_ids[key], timeout=180 if scenario in ('full', 'days') else 90)
 sim('terminate', args.udid, BID)
 print('ALL DONE', flush=True)

@@ -452,8 +452,23 @@ export const runHarness = async (db: any, queryClient: any) => {
   } catch {}
   await sleep(control.mode === 'prime' ? 500 : 2500);
   if (hooks.syncRunning) await waitFor('sync.end', 120000);
+  mark('harness.start', { mode: control.mode });
   await settle();
-  mark('counts', { ...counts(), lastSync: useDataSyncStore.getState().lastSupabaseQueryTime });
+  try {
+    mark('counts', { ...counts(), lastSync: useDataSyncStore.getState().lastSupabaseQueryTime });
+  } catch (e: unknown) {
+    mark('harness.error', { step: 'counts', e: String(e) });
+  }
+  try {
+    await runMode(control);
+  } catch (e: unknown) {
+    mark('harness.error', { step: control.mode, e: String(e) });
+  }
+  mark('cycle.done');
+  await flush();
+};
+
+const runMode = async (control: any) => {
   if (control.mode === 'foreground') await foregroundNoChange();
   if (control.mode === 'full') await fullRedownload();
   if (control.mode === 'location') {
@@ -465,6 +480,4 @@ export const runHarness = async (db: any, queryClient: any) => {
   if (control.mode === 'home') await homeActions();
   if (control.mode === 'menu') await menuTaps();
   if (control.mode === 'days') await daySwitches();
-  mark('cycle.done');
-  await flush();
 };
