@@ -35,5 +35,3 @@ If you started the stack, `pnpm db:stop`. It keeps the `supabase_db_ut-dining` D
 ## Result
 
 PASS, FAIL or BLOCKED for each claim, with the commands, query outputs and log paths.
-
-## Track record

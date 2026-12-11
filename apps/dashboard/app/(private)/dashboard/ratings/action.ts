@@ -3,7 +3,7 @@
 import { type DishLinkResult, toDishLinkResult } from '@ut-dining/core';
 import { revalidatePath } from 'next/cache';
 import { log } from '@/lib/log';
-import { createAdminClient, createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
 
 export async function updateMinDishRatings(value: number): Promise<number> {
   if (!Number.isInteger(value) || value < 1) throw new Error('Use a whole number of 1 or more');
@@ -36,10 +36,10 @@ type DishAction = { success: true; result: DishLinkResult } | { success: false; 
 
 const runDishAction = async (
   call: (
-    supabase: Awaited<ReturnType<typeof createClient>>,
+    supabase: Awaited<ReturnType<typeof createAdminClient>>,
   ) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
 ): Promise<DishAction> => {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
   const { data, error } = await call(supabase);
   if (error) {
     log.error('Dish link action failed:', error);

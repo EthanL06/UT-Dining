@@ -84,7 +84,7 @@ export const scrapeChecks = (runs: WorkflowRun[], now: Date, cronDetail: string[
         '',
         `Runs: ${runsUrl}`,
         '',
-        'What to do: start one from the Actions page (Run workflow on main), then check that the workflow is enabled and the `scraper_dispatch_token` in prod Vault has not expired (runbook: Scheduled scrapes).',
+        'What to do: start one from the Actions page (Run workflow on main), then check that the workflow is enabled and the `scraper_dispatch_token` in prod Vault has not expired (.agents/runbook/production-operations.md, Scheduled scrapes).',
       ].join('\n'),
       notes: [
         {
@@ -117,7 +117,7 @@ export const scrapeChecks = (runs: WorkflowRun[], now: Date, cronDetail: string[
         '',
         `Runs: ${runsUrl}`,
         '',
-        'What to do: check `cron.job_run_details` and `net._http_response` on prod, and whether the `scraper_dispatch_token` in Vault expired (runbook: Scheduled scrapes).',
+        'What to do: check `cron.job_run_details` and `net._http_response` on prod, and whether the `scraper_dispatch_token` in Vault expired (.agents/runbook/production-operations.md, Scheduled scrapes).',
       ].join('\n'),
       notes: missed.map((slot) => ({
         id: `slot-${slot

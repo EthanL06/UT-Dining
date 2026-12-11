@@ -1,5 +1,0 @@
-# Dish renames
-
-- A dish is its normalized name (`dishes.key`), not UT's recipe number: UT copies a recipe once per station, so one dish can have several numbers. `sync_dishes()` (the scraper calls it after each upload, looking back two days) adds a dish per new name and records each recipe number per dish and hall in `dish_recipes`.
-- When a newer name reuses the recipe number of a dish with votes, it shows under Possible Renames on the dashboard Ratings page and at the top of Admin > Dish Ratings in the app (`pnpm -s admin dishes renames`). Same Dish (`dishes link`) sets `dishes.linked_to`, so the new name shows the old dish's score at each hall; Different Dish (`dishes dismiss`) hides that pair for good; Unlink (`dishes unlink`) undoes a link. Votes keep their hall and the name they were cast under, so nothing is lost either way. Scores stay per hall.
-- `dish_scores` keeps its columns and returns one row per hall and name, so shipped apps find a linked name's score with no update. Prod changes need Ethan's OK, like any prod write.

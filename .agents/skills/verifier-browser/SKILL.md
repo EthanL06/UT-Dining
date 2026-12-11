@@ -43,5 +43,3 @@ Adjacent probes: reload the page and check the state survives when it should; go
 ## Result
 
 PASS, FAIL or BLOCKED for each claim, with the screenshot and log paths.
-
-## Track record

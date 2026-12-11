@@ -34,7 +34,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ -n "${SUPABASE_DEV_ACCESS_TOKEN:-}" ]] || die "SUPABASE_DEV_ACCESS_TOKEN is not set. Steps to add it: .agents/runbook.md, Database migrations."
+[[ -n "${SUPABASE_DEV_ACCESS_TOKEN:-}" ]] || die "SUPABASE_DEV_ACCESS_TOKEN is not set. Steps to add it: .agents/runbook/database.md, Database migrations."
 have jq || die "jq is not installed."
 
 api() {
@@ -80,7 +80,7 @@ if query "$probe" >/dev/null 2>&1; then
   ok "token can write to the dev database"
 elif [[ "$APPLY" == true || ${#MARK[@]} -gt 0 ]]; then
   rm -f "$probe"
-  die "this token can only read the dev database. Make a new one with write access to the database (runbook: Database migrations)."
+  die "this token can only read the dev database. Make a new one with write access to the database (.agents/runbook/database.md)."
 else
   warn "this token can only read the dev database, so --apply and --mark-applied will fail"
 fi
