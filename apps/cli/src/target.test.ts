@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { matchLocation } from './commands/locations.ts';
 import { parseScheduleTime } from './commands/notifications.ts';
-import { checkKey, DEV_REF, PROD_REF, resolveTarget } from './target.ts';
+import { checkKey, clientOptions, DEV_REF, PROD_REF, resolveTarget } from './target.ts';
 
 const jwt = (claims: Record<string, unknown>) =>
   ['e30', Buffer.from(JSON.stringify(claims)).toString('base64url'), 'sig'].join('.');
@@ -100,5 +100,13 @@ describe('parseScheduleTime', () => {
       '2026-12-01T09:00:00.000Z',
     );
     expect(() => parseScheduleTime('2026-11-01 09:00', now)).toThrow('future');
+  });
+});
+
+describe('clientOptions', () => {
+  it('sends the secret key as a bearer token so edge functions accept the call', () => {
+    expect(clientOptions({ serviceKey: 'sb_secret_x' }).global.headers.Authorization).toBe(
+      'Bearer sb_secret_x',
+    );
   });
 });

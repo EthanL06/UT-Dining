@@ -1,12 +1,13 @@
 import { canRateDish, conflictText, type MenuScoreView } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
-import { Check, Heart } from 'lucide-react-native';
+import { Heart } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { SheetManager } from 'react-native-actions-sheet';
 import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { MealPlanIcon } from '~/components/MealPlanIcon';
 import { MenuScore, menuScoreLabel } from '~/components/ratings/MenuScore';
 import { Image } from '~/components/ui/Image';
+import { SelectionCheck } from '~/components/ui/SelectionCheck';
 import { RowSeparator } from '~/components/ui/Separator';
 import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
@@ -143,18 +144,7 @@ const FoodComponent = ({
       style={{ backgroundColor: pressed ? theme.fill : theme.card }}
     >
       {!isFirstRow && <RowSeparator inset={selection?.selecting ? 52 : 16} />}
-      {selection?.selecting && (
-        <View
-          className="size-6 items-center justify-center rounded-full"
-          style={
-            selection.selected
-              ? { backgroundColor: theme.tint }
-              : { borderWidth: 1.5, borderColor: theme.tertiaryLabel }
-          }
-        >
-          {selection.selected && <Check size={15} color="#FFFFFF" strokeWidth={3} />}
-        </View>
-      )}
+      {selection?.selecting && <SelectionCheck selected={selection.selected} />}
       <View className="flex-1">
         <Text variant="callout" numberOfLines={2}>
           {food.name}
@@ -229,6 +219,13 @@ const FoodComponent = ({
         >
           {isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
         </Link.MenuAction>
+        {selection && (
+          <Link.Menu inline>
+            <Link.MenuAction icon="checkmark.circle" onPress={selection.onSelectMultiple}>
+              Select Multiple
+            </Link.MenuAction>
+          </Link.Menu>
+        )}
         {canRate && (
           <Link.Menu inline>
             <Link.MenuAction
@@ -242,13 +239,6 @@ const FoodComponent = ({
               onPress={() => rate(-1)}
             >
               Not for Me
-            </Link.MenuAction>
-          </Link.Menu>
-        )}
-        {selection && (
-          <Link.Menu inline>
-            <Link.MenuAction icon="checkmark.circle" onPress={selection.onSelectMultiple}>
-              Select Multiple
             </Link.MenuAction>
           </Link.Menu>
         )}

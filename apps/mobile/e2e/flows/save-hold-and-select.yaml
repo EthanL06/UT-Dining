@@ -13,6 +13,10 @@ name: Press and hold adds a food, and Select Multiple adds several at once
     timeout: 5000
 - takeScreenshot: hold-menu
 - tapOn: Add to Meal Plan
+- extendedWaitUntil:
+    visible: Added to Meal Plan
+    timeout: 5000
+- takeScreenshot: saved-toast
 - waitForAnimationToEnd
 - longPressOn: 'Maestro Veggie Burger(,.*)?'
 - extendedWaitUntil:
@@ -36,6 +40,9 @@ name: Press and hold adds a food, and Select Multiple adds several at once
 - extendedWaitUntil:
     notVisible:
       id: select-done-button
+    timeout: 5000
+- extendedWaitUntil:
+    visible: Added 2 to Meal Plan
     timeout: 5000
 - tapOn:
     id: BackButton

@@ -9,6 +9,7 @@ import type { Favorite } from '~/services/database/schema';
 import { ratingService } from '~/services/rating/rating';
 import { useFavoriteOverridesStore } from '~/store/useFavoriteOverridesStore';
 import { mealPlanItemId, todayKey, useMealPlanStore } from '~/store/useMealPlanStore';
+import { useSavedToastStore } from '~/store/useSavedToastStore';
 import { favoriteKey } from '~/utils/favoriteOverride';
 import { haptics } from '~/utils/haptics';
 import { log } from '~/utils/log';
@@ -37,10 +38,12 @@ const toMealPlanItem = (food: FoodItem, context: FoodContext) => ({
   },
 });
 
-export const toggleMealPlanForFood = (food: FoodItem, context: FoodContext) =>
-  useMealPlanStore
-    .getState()
-    .toggleMealPlanItem(toMealPlanItem(food, context), context.date || todayKey());
+export const toggleMealPlanForFood = (food: FoodItem, context: FoodContext) => {
+  const date = context.date || todayKey();
+  const added = useMealPlanStore.getState().toggleMealPlanItem(toMealPlanItem(food, context), date);
+  if (added) useSavedToastStore.getState().show({ kind: 'mealPlan', added: 1, date });
+  return added;
+};
 
 export const addFoodsToMealPlan = (
   entries: { food: FoodItem; category: string }[],
@@ -55,6 +58,7 @@ export const addFoodsToMealPlan = (
   for (const item of added) {
     store.toggleMealPlanItem(item, date);
   }
+  useSavedToastStore.getState().show({ kind: 'mealPlan', added: added.length, date });
   return added.length;
 };
 
@@ -126,7 +130,11 @@ export const favoriteFoods = async (
   const added = await Promise.all(
     toAdd.map(({ food, category }) => setFavoriteForFood(db, food, { ...context, category }, true)),
   );
-  if (added.some(Boolean)) askForRatingAfterFavorite(db);
+  const saved = added.filter(Boolean).length;
+  if (saved > 0 || toAdd.length === 0) {
+    useSavedToastStore.getState().show({ kind: 'favorites', added: saved });
+  }
+  if (saved > 0) askForRatingAfterFavorite(db);
   return toAdd.length;
 };
 
@@ -142,6 +150,9 @@ export const toggleFavoriteForFood = async (
 ) => {
   const value = !isFavoriteNow(db, food.name as string, context.location);
   const saved = await setFavoriteForFood(db, food, context, value);
-  if (value && saved) askForRatingAfterFavorite(db);
+  if (value && saved) {
+    useSavedToastStore.getState().show({ kind: 'favorites', added: 1 });
+    askForRatingAfterFavorite(db);
+  }
   return value;
 };

@@ -144,7 +144,10 @@ export const describeTarget = (target: Target) => {
   return `${target.name} (${ref})`;
 };
 
+export const clientOptions = (target: Pick<Target, 'serviceKey'>) => ({
+  auth: { persistSession: false, autoRefreshToken: false },
+  global: { headers: { Authorization: `Bearer ${target.serviceKey}` } },
+});
+
 export const connect = (target: Target): Db =>
-  createClient<Database>(target.url, target.serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  createClient<Database>(target.url, target.serviceKey, clientOptions(target));
