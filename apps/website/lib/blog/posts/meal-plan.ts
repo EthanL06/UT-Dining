@@ -35,7 +35,7 @@ export const mealPlan: Post = {
         },
       },
       {
-        title: 'Tap + or − to set your servings and watch the day add up.',
+        title: 'Tap + or − to set your servings, or tap the number to type a half serving.',
         body: 'Calories, protein, carbs and fat, per meal and for the whole day.',
         visual: {
           kind: 'phone',

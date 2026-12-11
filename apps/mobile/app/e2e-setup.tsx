@@ -10,6 +10,7 @@ import { currentAppVersion } from '~/services/rating/rating';
 import { useAllergyProfileStore } from '~/store/useAllergyProfileStore';
 import { useAppLaunchStore } from '~/store/useAppLaunchStore';
 import { useFiltersStore } from '~/store/useFiltersStore';
+import { todayKey, useMealPlanStore } from '~/store/useMealPlanStore';
 import { useNotificationsStore } from '~/store/useNotificationsStore';
 import { useOnboardingPreviewStore } from '~/store/useOnboardingPreviewStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
@@ -27,6 +28,7 @@ import { clampStep } from '~/utils/onboardingSteps';
 import { parseQaBreakParts } from '~/utils/qaBreak';
 import { realNow, setQaClock } from '~/utils/qaClock';
 import { parseQaClock } from '~/utils/qaClockTarget';
+import { sampleMealPlanItems } from '~/utils/sampleMealPlan';
 import { parseServiceStatus } from '~/utils/serviceStatus';
 
 export default function E2ESetup() {
@@ -59,6 +61,7 @@ export default function E2ESetup() {
     adminRefreshToken,
     yearInFood,
     events,
+    mealPlan,
   } = useLocalSearchParams<{
     theme?: string;
     serviceStatus?: string;
@@ -76,6 +79,7 @@ export default function E2ESetup() {
     allergies?: string;
     yearInFood?: string;
     events?: string;
+    mealPlan?: string;
   }>();
 
   useEffect(() => {
@@ -101,6 +105,11 @@ export default function E2ESetup() {
       setBrokenParts(parseQaBreakParts(broken));
       setYearPreview(yearInFood === 'on');
       setSampleEvents(events === 'sample');
+      if (mealPlan === 'sample') {
+        useMealPlanStore.setState((state) => ({
+          plans: { ...state.plans, [todayKey()]: sampleMealPlanItems('J2 Dining') },
+        }));
+      }
     }
     const target = isDevVariant && open ? (`/${open}` as Href) : '/';
     const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';
@@ -141,6 +150,7 @@ export default function E2ESetup() {
     setYearPreview,
     events,
     setSampleEvents,
+    mealPlan,
     clock,
     days,
     rating,

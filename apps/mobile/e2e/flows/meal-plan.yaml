@@ -88,6 +88,21 @@ name: Meal plan items can be added and removed
     notVisible: 'Maestro Veggie Burger(,.*)?'
     timeout: 5000
 - tapOn:
+    id: meal-plan-quantity-button
+- extendedWaitUntil:
+    visible:
+      id: meal-plan-quantity-input
+    timeout: 5000
+- eraseText
+- inputText: '0.5'
+- tapOn:
+    id: meal-plan-servings-done
+- extendedWaitUntil:
+    visible:
+      id: meal-plan-quantity
+      text: '0.5'
+    timeout: 5000
+- tapOn:
     id: meal-plan-decrement
 - extendedWaitUntil:
     visible: Empty Meal Plan!
