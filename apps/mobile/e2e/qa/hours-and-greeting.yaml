@@ -1,5 +1,5 @@
 appId: com.ethanl06.ut-dining.dev
-name: Midnight-split and 11:59 PM hours, and the greeting at its boundaries
+name: Midnight-split and 11:59 PM hours, the closing countdown, and the greeting at its boundaries
 tags:
   - qa
 ---
@@ -30,9 +30,18 @@ tags:
 - runFlow:
     file: subflows/set-clock.yaml
     env:
+      CLOCK: '22:00'
+- scrollUntilVisible:
+    element: "Gabriel's Café, Open until 11:59 PM(,.*)?"
+    direction: DOWN
+    timeout: 60000
+- assertVisible: "Wendy's, Open until 0?4:00 AM(,.*)?"
+- runFlow:
+    file: subflows/set-clock.yaml
+    env:
       CLOCK: '23:30'
 - scrollUntilVisible:
-    element: '.*Open until 11:59 PM.*'
+    element: "Gabriel's Café, Closes in 30 min(,.*)?"
     direction: DOWN
     timeout: 60000
 - takeScreenshot: late-night-home

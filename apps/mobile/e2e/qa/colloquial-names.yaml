@@ -31,13 +31,13 @@ tags:
     id: map-view-place-button
 - extendedWaitUntil:
     visible:
-      id: back-button
+      id: 'back-button|BackButton'
     timeout: 10000
 - assertVisible: 'Jarket(,.*)?'
 - assertNotVisible:
     id: place-unavailable
 - tapOn:
-    id: back-button
+    id: 'back-button|BackButton'
 - tapOn:
     id: map-place-close
 - tapOn:

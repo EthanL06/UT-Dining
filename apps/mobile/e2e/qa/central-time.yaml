@@ -10,11 +10,11 @@ tags:
 - assertVisible: Good Evening.*
 - tapOn: 'Dining Hall(,.*)?'
 - scrollUntilVisible:
-    element: 'Kins Dining, Temporarily closed'
+    element: 'Kins Dining, Temporarily closed(,.*)?'
     direction: DOWN
     timeout: 30000
-- assertVisible: 'J2 Dining, Closes in 30 min'
-- assertVisible: 'JCL Dining, Opens tomorrow at 11:00 AM'
+- assertVisible: 'J2 Dining, Closes in 30 min(,.*)?'
+- assertVisible: 'JCL Dining, Opens tomorrow at 11:00 AM(,.*)?'
 - takeScreenshot: central-evening-home
 - runFlow:
     file: subflows/open-place.yaml
