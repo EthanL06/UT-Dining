@@ -201,9 +201,6 @@ const MealPlan = () => {
         testID="meal-plan-screen"
         divider={false}
         contentInsetAdjustmentBehavior="automatic"
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
         contentContainerStyle={{ paddingBottom: 32 }}
       >
         <Text variant="subheadline" paragraph tone="secondary" className="px-5 pt-1 pb-4">

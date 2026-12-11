@@ -2,16 +2,15 @@ import { conflictText } from '@ut-dining/core';
 import { Link, router } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { InputAccessoryView, Keyboard, Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { AllergyWarning } from '~/components/allergies/AllergyWarning';
 import { formatGrams, formatNumber } from '~/components/mealPlan/format';
 import { CountUpText } from '~/components/motion/CountUpText';
 import { RollingNumber } from '~/components/motion/RollingNumber';
-import { Button } from '~/components/ui/Button';
 import { Image } from '~/components/ui/Image';
 import { PressableScale } from '~/components/ui/PressableScale';
 import { Divider, RowSeparator } from '~/components/ui/Separator';
-import { Text, TextInput } from '~/components/ui/Text';
+import { Text } from '~/components/ui/Text';
 import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { type MealPlanItem, useMealPlanStore } from '~/store/useMealPlanStore';
@@ -54,8 +53,6 @@ export const PlanRow = ({
   const allergens = Object.entries(item.allergens || {}).filter(([, value]) => value);
   const conflict = useAllergenConflict(item.allergens);
   const [stepperAt, setStepperAt] = useState<{ top: number; left: number } | null>(null);
-  const [draft, setDraft] = useState<string | null>(null);
-  const accessoryID = `meal-plan-servings-${item.id}`;
 
   const step = (delta: number) => {
     const next = Math.round((quantity + delta) * 100) / 100;
@@ -67,8 +64,7 @@ export const PlanRow = ({
     updateQuantity(item.id, Math.min(next, MAX_SERVINGS), date);
   };
 
-  const commitDraft = (text: string) => {
-    setDraft(null);
+  const applyServings = (text: string) => {
     const entry = parseServings(text);
     switch (entry.kind) {
       case 'keep':
@@ -84,6 +80,23 @@ export const PlanRow = ({
         return;
     }
   };
+
+  const typeServings = () =>
+    Alert.prompt(
+      'Servings',
+      undefined,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Save',
+          isPreferred: true,
+          onPress: (value?: string) => applyServings(value ?? ''),
+        },
+      ],
+      'plain-text',
+      String(quantity),
+      'decimal-pad',
+    );
 
   const href = {
     pathname: '/food/[food]' as const,
@@ -227,50 +240,26 @@ export const PlanRow = ({
             <Minus size={16} color={theme.label} />
           </PressableScale>
           <Divider vertical thickness={1} length={18} />
-          {draft === null ? (
-            <PressableScale
-              testID="meal-plan-quantity-button"
-              accessibilityRole="button"
-              accessibilityLabel={`${servingsLabel(quantity)}, set servings`}
-              hitSlop={STEPPER_SLOP}
-              onPress={() => setDraft(String(quantity))}
-              style={{
-                width: STEPPER_VALUE_WIDTH,
-                height: STEPPER_HEIGHT,
-                justifyContent: 'center',
-              }}
-            >
-              <RollingNumber
-                value={quantity}
-                variant="subheadline"
-                emphasized
-                testID="meal-plan-quantity"
-                style={{ textAlign: 'center' }}
-              />
-            </PressableScale>
-          ) : (
-            <TextInput
-              testID="meal-plan-quantity-input"
-              accessibilityLabel="Servings"
-              value={draft}
-              onChangeText={setDraft}
-              onEndEditing={({ nativeEvent }) => commitDraft(nativeEvent.text)}
-              autoFocus
-              selectTextOnFocus
-              keyboardType="decimal-pad"
-              inputAccessoryViewID={accessoryID}
-              maxLength={5}
+          <PressableScale
+            testID="meal-plan-quantity-button"
+            accessibilityRole="button"
+            accessibilityLabel={`${servingsLabel(quantity)}, set servings`}
+            hitSlop={STEPPER_SLOP}
+            onPress={typeServings}
+            style={{
+              width: STEPPER_VALUE_WIDTH,
+              height: STEPPER_HEIGHT,
+              justifyContent: 'center',
+            }}
+          >
+            <RollingNumber
+              value={quantity}
               variant="subheadline"
               emphasized
-              style={{
-                width: STEPPER_VALUE_WIDTH,
-                height: STEPPER_HEIGHT,
-                padding: 0,
-                textAlign: 'center',
-                fontVariant: ['tabular-nums'],
-              }}
+              testID="meal-plan-quantity"
+              style={{ textAlign: 'center' }}
             />
-          )}
+          </PressableScale>
           <Divider vertical thickness={1} length={18} />
           <PressableScale
             testID="meal-plan-increment"
@@ -283,19 +272,6 @@ export const PlanRow = ({
             <Plus size={16} color={theme.label} />
           </PressableScale>
         </View>
-      )}
-      {draft !== null && (
-        <InputAccessoryView nativeID={accessoryID} backgroundColor={theme.card}>
-          <View className="flex-row justify-end px-2 py-1.5">
-            <Button
-              label="Done"
-              variant="plain"
-              size="sm"
-              testID="meal-plan-servings-done"
-              onPress={Keyboard.dismiss}
-            />
-          </View>
-        </InputAccessoryView>
       )}
     </View>
   );
