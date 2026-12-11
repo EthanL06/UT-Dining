@@ -73,6 +73,7 @@ name: Meal plan items can be added and removed
 - tapOn:
     text: Remove from Meal Plan
     waitToSettleTimeoutMs: 500
+- takeScreenshot: meal-plan-undo-toast
 - tapOn:
     id: meal-plan-undo-button
     waitToSettleTimeoutMs: 500

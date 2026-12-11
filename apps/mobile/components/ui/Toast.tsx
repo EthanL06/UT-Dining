@@ -128,7 +128,7 @@ export const Toast = ({
     <>
       <Text
         variant="subheadline"
-        emphasized={twoLine || icon !== undefined}
+        emphasized
         numberOfLines={twoLine ? undefined : 1}
         color={theme.toastLabel}
       >
