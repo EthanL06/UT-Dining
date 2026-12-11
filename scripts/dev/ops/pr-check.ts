@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { checkPullRequest, type PullRequest } from '../../ci/pr-body.ts';
-import { getPr, OWNER, prFiles, say, tryGh } from './github.ts';
+import { addedLines, checkPullRequest, type PullRequest } from '../../ci/pr-body.ts';
+import { getPr, OWNER, prAdded, prFiles, say, tryGh } from './github.ts';
 
 const USAGE = `Usage: make pr-check PR=<n>
        make pr-check BODY=<file> [LABELS="screenshots"]
@@ -41,6 +41,14 @@ const localFiles = (base: string): string[] => {
   ].filter(Boolean);
 };
 
+const localAdded = (base: string): string[] => {
+  const mergeBase = git('merge-base', base, 'HEAD');
+  return [
+    ...addedLines(git('diff', '-U0', mergeBase, 'HEAD')),
+    ...addedLines(git('diff', '-U0', 'HEAD')),
+  ];
+};
+
 const fromPr = (number: number): { pr: PullRequest; url: string } => {
   const pr = getPr(number);
   return {
@@ -52,6 +60,8 @@ const fromPr = (number: number): { pr: PullRequest; url: string } => {
       base: pr.base.ref,
       labels: pr.labels.map((label) => label.name),
       files: prFiles(number),
+      title: pr.title,
+      added: prAdded(number),
     },
   };
 };
@@ -77,6 +87,7 @@ const target = (): { pr: PullRequest; url: string } | null => {
         base: 'staging',
         labels: values.label.flatMap((label) => label.split(/[\s,]+/)).filter(Boolean),
         files: localFiles(values.base),
+        added: localAdded(values.base),
       },
     };
   }

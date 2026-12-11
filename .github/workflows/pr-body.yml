@@ -35,5 +35,12 @@ jobs:
           REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
 
+      - name: Added lines
+        run: gh api "repos/$REPO/pulls/$NUMBER/files?per_page=100" --paginate --jq '.[] | .filename as $f | (.patch // "") | split("\n")[] | select(startswith("+") and (startswith("+++") | not)) | "\($f)\t\(.[1:])"' > "$RUNNER_TEMP/added.txt"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+
       - name: Check the body
-        run: node scripts/ci/pr-body.ts "$RUNNER_TEMP/files.txt" "$GITHUB_EVENT_PATH"
+        run: node scripts/ci/pr-body.ts "$RUNNER_TEMP/files.txt" "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/added.txt"

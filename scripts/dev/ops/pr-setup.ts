@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkPullRequest } from '../../ci/pr-body.ts';
-import { ETHAN, env, getPr, gh, prFiles, prNumber, REPO, say, tryGh } from './github.ts';
+import { ETHAN, env, getPr, gh, prAdded, prFiles, prNumber, REPO, say, tryGh } from './github.ts';
 
 const USAGE = `Usage: make pr-setup PR=<n> [THREAD=<project thread URL>] [LABELS="mobile tooling"] [IMAGES=<dir>]
        node scripts/dev/ops/pr-setup.ts <n> [--thread <url>] [--requested-by <name>] [--login <github login>]
@@ -197,6 +197,8 @@ const main = () => {
     base: pr.base.ref,
     labels: [...pr.labels.map((label) => label.name), ...labels],
     files: prFiles(number),
+    title: pr.title,
+    added: prAdded(number),
   });
   for (const problem of problems) say.bad(problem);
   if (problems.length === 0) say.ok('body passes the PR body check');

@@ -1,0 +1,45 @@
+name: Copy review
+
+on:
+  pull_request:
+    paths:
+      - apps/mobile/app/**
+      - apps/mobile/components/**
+      - apps/mobile/widgets/**
+      - apps/website/app/**
+      - apps/website/components/**
+      - AGENTS.md
+      - scripts/ci/copy-review.ts
+      - .github/workflows/copy-review.yml
+
+concurrency:
+  group: copy-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Copy review (warnings only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --filter ut-dining-monorepo
+
+      - name: Review new copy
+        run: node scripts/ci/copy-review.ts "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

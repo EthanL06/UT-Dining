@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { annotation, copyRules, isCopyFile, newStrings } from './copy-review.ts';
+
+describe('copy review', () => {
+  it('picks app and website screens, not admin, QA or dashboard', () => {
+    assert.equal(isCopyFile('apps/mobile/components/home/Row.tsx'), true);
+    assert.equal(isCopyFile('apps/website/app/menus/page.tsx'), true);
+    assert.equal(isCopyFile('apps/mobile/components/admin/Health.tsx'), false);
+    assert.equal(isCopyFile('apps/dashboard/app/page.tsx'), false);
+    assert.equal(isCopyFile('apps/mobile/utils/homeView.ts'), false);
+  });
+
+  it('sends only strings the change added', () => {
+    const before = '<View><Text>Menus</Text><Button label="Save" /></View>';
+    const after =
+      '<View><Text>Menus</Text><Button label="Save" />\n<Text>Syncing your plan with the server</Text></View>';
+    const strings = newStrings([{ file: 'apps/mobile/components/A.tsx', before, after }]);
+    assert.deepEqual(
+      strings.map(({ text, line }) => ({ text, line })),
+      [{ text: 'Syncing your plan with the server', line: 2 }],
+    );
+  });
+
+  it('reads the App copy section of AGENTS.md', () => {
+    const agents =
+      '# X\n\n## UI rules\n\nA\n\n## App copy\n\nWrite from the user side.\n\n## Other\n\nB\n';
+    assert.equal(copyRules(agents).trim(), '## App copy\n\nWrite from the user side.');
+  });
+
+  it('writes one-line warnings', () => {
+    const line = annotation(
+      { id: 1, file: 'apps/mobile/components/A.tsx', line: 4, text: 'x' },
+      { id: 1, rule: 'Tech talk\n', suggestion: 'Getting your plan…' },
+    );
+    assert.equal(line.includes('\n'), false);
+    assert.match(line, /^::warning file=apps\/mobile\/components\/A\.tsx,line=4,/);
+  });
+});
+
+describe('copy review output', () => {
+  it('keeps only well-formed findings and strips markup from them', async () => {
+    const { validFindings } = await import('./copy-review.ts');
+    assert.deepEqual(
+      validFindings({
+        findings: [
+          { id: 1, rule: 'Tech `talk`\n| x', suggestion: '<b>Getting your menus</b>' },
+          { id: 'two', rule: 'x', suggestion: 'y' },
+        ],
+      }),
+      [{ id: 1, rule: 'Tech talk x', suggestion: 'b Getting your menus /b' }],
+    );
+    assert.deepEqual(validFindings(null), []);
+  });
+});
