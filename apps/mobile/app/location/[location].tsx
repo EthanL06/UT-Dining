@@ -10,6 +10,7 @@ import { MenuFreshnessToast, useMenuFreshnessToast } from '~/components/MenuFres
 import { StaggerIn } from '~/components/motion/StaggerIn';
 import { ReportMenuFooter } from '~/components/report/ReportMenuFooter';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
+import { SavedToast } from '~/components/SavedToast';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { SectionBoundary } from '~/components/ui/SectionBoundary';
@@ -471,6 +472,12 @@ const Location = () => {
       />
       <CountdownToast location={location} bottom={insets.bottom + 16} />
       <ReportSentToast bottom={insets.bottom + 12} />
+      <SavedToast
+        bottom={
+          (showScrollToTop ? SCROLL_TO_TOP_CLEARANCE : insets.bottom + 16) +
+          (freshnessToast ? FRESHNESS_TOAST_CLEARANCE : 0)
+        }
+      />
     </>
   );
 };
