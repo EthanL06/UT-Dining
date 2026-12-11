@@ -7,6 +7,7 @@ import { EdgeSwipeDismissal } from '~/components/EdgeSwipeDismissal';
 import FoodComponent, { type RowPosition } from '~/components/FoodComponent';
 import { SkeletonRows } from '~/components/map/SkeletonRows';
 import { UndoToast } from '~/components/mealPlan/UndoToast';
+import { SavedToast } from '~/components/SavedToast';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
@@ -208,13 +209,15 @@ const Favorites = () => {
           </>
         )}
       </OverflowScrollView>
-      {undo.status === 'removed' && (
+      {undo.status === 'removed' ? (
         <UndoToast
           key={undo.item.id}
           message={`Removed ${undo.item.name}`}
           bottom={insets.bottom + 16}
           onUndo={undoRemove}
         />
+      ) : (
+        <SavedToast bottom={insets.bottom + 16} />
       )}
     </>
   );

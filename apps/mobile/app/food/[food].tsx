@@ -11,6 +11,7 @@ import { FoodActionBar } from '~/components/food/FoodActionBar';
 import { FoodSkeleton } from '~/components/food/FoodSkeleton';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
+import { SavedToast } from '~/components/SavedToast';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { GroupedRow, GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { CloseButton, IconButton } from '~/components/ui/IconButton';
@@ -82,7 +83,6 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
   const isFavoriteSaved = useIsFavoriteSaved(food ?? '', location ?? '');
   const isFavorite = useFavorite(food ?? '', location ?? '', isFavoriteSaved);
   const planDate = date || todayKey();
-  const canMealPlan = planDate >= todayKey();
   const isMealPlan = useIsMealPlanItem(
     { name: food, locationName: location, menuName: menu, categoryName: category },
     planDate,
@@ -331,7 +331,6 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
               else haptics.success();
               void favoriteActions.toggle(foodItem, context);
             }}
-            canMealPlan={canMealPlan}
             isMealPlan={isMealPlan}
             onMealPlan={() => {
               if (isMealPlan) haptics.remove();
@@ -341,6 +340,7 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
           />
         )}
         <ReportSentToast bottom={insets.bottom + (foodItem ? 84 : 12)} />
+        <SavedToast bottom={insets.bottom + (foodItem ? 84 : 12)} />
       </View>
     </SheetProvider>
   );

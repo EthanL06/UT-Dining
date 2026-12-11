@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
+import { patchLines } from '../../ci/pr-body.ts';
 import { CI_LOGS_BRANCH, logTail } from './log-excerpt.ts';
 
 export const env = (name: string): string | undefined => process.env[name] || undefined;
@@ -144,6 +145,11 @@ export const getPrSettled = async (number: number): Promise<PullRequest> => {
 export const prFiles = (number: number) =>
   ghAll<{ filename: string; previous_filename?: string }>(`pulls/${number}/files`).flatMap(
     (file) => (file.previous_filename ? [file.filename, file.previous_filename] : [file.filename]),
+  );
+
+export const prAdded = (number: number) =>
+  ghAll<{ filename: string; patch?: string }>(`pulls/${number}/files`).flatMap((file) =>
+    patchLines(file.filename, file.patch),
   );
 
 export const behindBy = (headSha: string, base = 'staging') =>

@@ -10,6 +10,7 @@ import { MenuFreshnessToast, useMenuFreshnessToast } from '~/components/MenuFres
 import { StaggerIn } from '~/components/motion/StaggerIn';
 import { ReportMenuFooter } from '~/components/report/ReportMenuFooter';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
+import { SavedToast } from '~/components/SavedToast';
 import { pushedScreenHeaderOptions } from '~/components/TabStack';
 import { headerGlassBackOptions } from '~/components/ui/HeaderGlass';
 import { SectionBoundary } from '~/components/ui/SectionBoundary';
@@ -101,7 +102,6 @@ const Location = () => {
     toggle: toggleSelected,
     stop: stopSelecting,
   } = useMultiSelect();
-  const canMealPlan = selectedDate >= getTodayInCentralTime();
   const menuShare = useMemo(() => {
     const categories = data?.menus[0]?.menu_categories;
     if (!selectedMenu || !categories) return null;
@@ -181,8 +181,8 @@ const Location = () => {
   const skeletonItems = useSkeletonItems();
 
   const extraData = useMemo(
-    () => [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
-    [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
+    () => [favoriteNames, scoreFor, selecting, selectedIds],
+    [favoriteNames, scoreFor, selecting, selectedIds],
   );
 
   const listRef = useRef<FlatList<ListItem>>(null);
@@ -302,7 +302,6 @@ const Location = () => {
                   date={selectedDate}
                   isFavorite={favoriteNames.has(item.data.name ?? '')}
                   dishScore={scoreFor(location, item.data.name ?? '')}
-                  canMealPlan={canMealPlan}
                   selecting={selecting}
                   selected={selectedIds.has(item.id)}
                   onToggleSelect={toggleSelected}
@@ -331,7 +330,6 @@ const Location = () => {
       handleToggleCategory,
       favoriteNames,
       scoreFor,
-      canMealPlan,
       selecting,
       selectedIds,
       toggleSelected,
@@ -433,7 +431,6 @@ const Location = () => {
         <SelectionBar
           count={selectedEntries.length}
           calories={selectedCalories}
-          canMealPlan={canMealPlan}
           onFavorite={async () => {
             haptics.success();
             await favoriteActions.favoriteMany(
@@ -475,6 +472,12 @@ const Location = () => {
       />
       <CountdownToast location={location} bottom={insets.bottom + 16} />
       <ReportSentToast bottom={insets.bottom + 12} />
+      <SavedToast
+        bottom={
+          (showScrollToTop ? SCROLL_TO_TOP_CLEARANCE : insets.bottom + 16) +
+          (freshnessToast ? FRESHNESS_TOAST_CLEARANCE : 0)
+        }
+      />
     </>
   );
 };
