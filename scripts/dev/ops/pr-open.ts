@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { checkPullRequest } from '../../ci/pr-body.ts';
+import { addedLines, checkPullRequest } from '../../ci/pr-body.ts';
 import { env, gh, OWNER, say, tryGh } from './github.ts';
 
 const USAGE = `Usage: make pr-open TITLE="feat(mobile): ..." BODY=<file> [THREAD=<project thread URL>] [LABELS="mobile"] [IMAGES=<dir>]
@@ -56,10 +56,9 @@ const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
 if (branch === 'HEAD' || /^(main|staging)$/.test(branch))
   say.die(`open PRs from a feature branch, not ${branch}`);
 const labels = values.label.flatMap((label) => label.split(/[\s,]+/)).filter(Boolean);
-const files = (() => {
-  const mergeBase = git('merge-base', `origin/${values.base}`, 'HEAD');
-  return git('diff', '--name-only', mergeBase, 'HEAD').split('\n').filter(Boolean);
-})();
+const mergeBase = git('merge-base', `origin/${values.base}`, 'HEAD');
+const files = git('diff', '--name-only', mergeBase, 'HEAD').split('\n').filter(Boolean);
+const added = addedLines(git('diff', '-U0', mergeBase, 'HEAD'));
 const problems = checkPullRequest({
   body,
   author: 'agent',
@@ -67,6 +66,8 @@ const problems = checkPullRequest({
   base: values.base,
   labels,
   files,
+  title,
+  added,
 });
 if (problems.length > 0) {
   for (const problem of problems) say.bad(problem);

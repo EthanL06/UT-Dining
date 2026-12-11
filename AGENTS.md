@@ -2,7 +2,7 @@
 
 pnpm + Turborepo monorepo: `apps/mobile` (Expo iOS app), `apps/website` (`utdining.app`), `apps/dashboard` (admin), `apps/scraper` (FoodPro menus), `apps/updates` (update server), `apps/cli` (`pnpm -s admin`), `packages/core` (shared pure logic with Vitest tests next to it), `supabase/` (migrations, edge functions).
 
-Rules that a tool can check are checks, not prose: Biome with the GritQL rules in `biome-plugins/`, TypeScript, Vitest, knip, `make check-ui`, `make check-state`, `make check-repo`. Their messages name the helper to use instead. Never add a `biome-ignore` without a reason, raise `scripts/dev/ui-rules-baseline.json` or skip a hook to get green. A new rule worth keeping becomes a check; `make check-repo` caps the size of every agent doc and fails on dates, issue numbers and plan files in them.
+Rules that a tool can check are checks, not prose: Biome with the GritQL rules in `biome-plugins/`, TypeScript, Vitest, knip, `make check-ui`, `make check-state`, `make check-repo`, the PR body check, and `scripts/dev/agent-guard.ts`, which stops or asks before risky commands (prod pushes, prod migrations, builds, force-pushes). Their messages name the helper to use instead. Never add a `biome-ignore` without a reason, raise `scripts/dev/ui-rules-baseline.json` or skip a hook to get green. A new rule worth keeping becomes a check; `make check-repo` caps the size of every agent doc and fails on dates, issue numbers and plan files in them.
 
 ## Loop
 
@@ -22,7 +22,7 @@ Rules that a tool can check are checks, not prose: Biome with the GritQL rules i
 
 - Test against local Supabase (`make db-fresh`: sample menus and edge cases; add new ones to `scripts/dev/sample/data.json`) or hosted dev. Never point a test, build, script or session at production.
 - Change app data with `pnpm -s admin`, not the dashboard or SQL. `--dev` is the default. Before any `--prod` write, show Ethan the `--dry-run` output and wait for his OK.
-- Pushes reach real phones on every target: show Ethan the exact title and body and get his OK before `--send`. Test a push with `--device <id>` only.
+- Pushes reach real phones on every target: show Ethan the exact title and body before `--send`.
 - Keys come only from the environment, never chat, a file or a commit. Missing dev keys: name the variables Ethan must add; never fall back to production.
 - Migrations stay backwards compatible (the shipped app and dashboard keep running on the new schema). `make db-check` proves it; a deliberate break needs Ethan's OK and the `breaking-migration` label.
 - Report build, preview, PR and OTA state from `make status`, never from memory.
@@ -33,7 +33,7 @@ Rules that a tool can check are checks, not prose: Biome with the GritQL rules i
 - Write the body to a file, then run `make pr-open TITLE=... BODY=<file>` on its own. It refuses AI attribution, a body without "Closes #<n>" or "No issue: <why>", and a UI change without a `## Screenshots` section. List new or changed user-facing copy in the body.
 - Ask Ethan before each merge, then merge with `make merge-pr`.
 - If you change copy, screens, deep links, testIDs, fixtures or env vars, grep `apps/mobile/e2e`, `scripts/qa` and `.github/workflows` and fix them in the same PR.
-- What the app or website collects, sends or stores changes `apps/website/content/privacy-policy.md` (Last Updated date and summary tiles too). A user-visible feature change updates the Features list in `README.md` and the steps of any post in `apps/website/lib/blog/posts/` it changes.
+- What the app or website collects, sends or stores changes the privacy policy (Last Updated date and summary tiles too), and a user-visible change updates the README Features list and any blog post's steps. The PR body check asks for both; answer a false alarm with "Privacy policy: no change, <why>" or "Features list: no change, <why>".
 
 ## UI rules (judgment, partly checked)
 
