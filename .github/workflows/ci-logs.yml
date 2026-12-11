@@ -18,6 +18,7 @@ on:
       - 'Mobile QA'
       - 'Mobile preview'
       - 'Mobile screenshots'
+      - 'Mobile timing'
       - 'Ops alerts'
       - 'Ops digest'
       - 'PR body'

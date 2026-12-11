@@ -9,7 +9,7 @@ const renderCounters = [
   ['app/location/components/CategoryHeader.tsx', 'CategoryHeader'],
   ['components/FoodComponent.tsx', 'FoodComponent'],
   ['app/(tabs)/map.tsx', 'MapPage'],
-  ['components/sheets/FiltersSheet.tsx', 'Chip'],
+  ['components/sheets/FiltersSheet.tsx', 'Chip', true],
   ['components/sheets/FiltersSheet.tsx', 'FiltersSheet'],
   ['components/DayStrip.tsx', 'DayStrip'],
 ];
@@ -46,6 +46,7 @@ const edits = [
   },
   {
     file: 'services/database/sync.ts',
+    optional: true,
     prepend: "import { mark as perfMark } from '~/utils/perf';\n",
     anchors: [
       [
@@ -110,6 +111,7 @@ const edits = [
   },
   {
     file: 'hooks/useNow.ts',
+    optional: true,
     prepend: "import { hooks as perfHooks } from '~/utils/perf';\n",
     anchors: [
       [
@@ -127,9 +129,10 @@ const edits = [
   ...Object.entries(Object.groupBy(renderCounters, ([file]) => file)).map(([file, counters]) => ({
     file,
     prepend: "import { usePerfRender } from '~/utils/perf';\n",
-    anchors: counters.map(([, name]) => [
-      new RegExp(`const ${name} = (?:React\\.memo\\()?\\([\\s\\S]*?\\) => \\{\\n`),
+    anchors: counters.map(([, name, optional]) => [
+      new RegExp(`const ${name} = (?:React\\.memo\\(|memo\\()?\\([\\s\\S]*?\\) => \\{\\n`),
       (m) => `${m}  usePerfRender('${name}');\n`,
+      optional,
     ]),
   })),
 ];
@@ -139,10 +142,12 @@ const changed = [];
 for (const edit of edits) {
   const file = path.join(mobile, edit.file);
   let src = fs.readFileSync(file, 'utf8');
-  for (const [re, fn] of edit.anchors ?? []) {
+  for (const [re, fn, optionalAnchor] of edit.anchors ?? []) {
     const hits = src.match(new RegExp(re.source, 'g'))?.length ?? 0;
     if (hits !== 1) {
-      failures.push(`${edit.file}: ${re} matched ${hits} times`);
+      const message = `${edit.file}: ${re} matched ${hits} times`;
+      if (edit.optional || optionalAnchor) console.warn(`instrument: skipped ${message}`);
+      else failures.push(message);
       continue;
     }
     src = src.replace(re, fn);

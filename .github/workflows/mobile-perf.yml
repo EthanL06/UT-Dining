@@ -1,0 +1,91 @@
+name: Mobile timing
+
+on:
+  push:
+    branches: [claude/project-thread-y8hbvk]
+    paths:
+      - .github/perf-refs.txt
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: mobile-perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  timing:
+    name: Day switch timing on iOS
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - id: app
+        uses: ./.github/actions/ios-sim-app
+        with:
+          reuse-from: staging
+          github-token: ${{ github.token }}
+
+      - name: Restore the built app
+        if: steps.app.outputs.cached == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .context/app
+          key: ${{ steps.app.outputs.key }}
+          fail-on-cache-miss: true
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+
+      - name: Point the app at the dev project
+        env:
+          URL: ${{ secrets.SUPABASE_DEV_URL }}
+          KEY: ${{ secrets.SUPABASE_DEV_ANON_KEY }}
+        run: |
+          printf 'EXPO_PUBLIC_SUPABASE_URL=%s\nEXPO_PUBLIC_SUPABASE_ANON_KEY=%s\nEXPO_PUBLIC_POSTHOG_API_KEY=\n' "$URL" "$KEY" > apps/mobile/.env.local
+
+      - name: Build one app per ref
+        run: |
+          read -r -a REFS < .github/perf-refs.txt
+          PERF_DEV_REF=bdnlfwyfgvaployvrivk scripts/qa/perf/build.sh .context/app/*.app .context/perf "${REFS[@]}"
+
+      - name: Create a simulator
+        run: |
+          RUNTIME_JSON="$(xcrun simctl list runtimes -j | jq '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | last')"
+          RUNTIME="$(jq -r '.identifier' <<<"$RUNTIME_JSON")"
+          DEVICE_TYPE="$(jq -r '[.supportedDeviceTypes[] | select(.name | test("^iPhone [0-9]+ Pro$"))] | sort_by(.name | ltrimstr("iPhone ") | rtrimstr(" Pro") | tonumber) | last | .identifier' <<<"$RUNTIME_JSON")"
+          SIM="$(xcrun simctl create perf "$DEVICE_TYPE" "$RUNTIME")"
+          xcrun simctl boot "$SIM"
+          xcrun simctl bootstatus "$SIM" -b
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+
+      - name: Run the day switch timing
+        env:
+          UP: ${{ secrets.SUPABASE_DEV_URL }}
+        run: |
+          read -r -a REFS < .github/perf-refs.txt
+          NAMES=()
+          for pair in "${REFS[@]}"; do NAMES+=("${pair%%=*}"); done
+          OUT=.context/perf/marks.jsonl node scripts/qa/perf/proxy.mjs > .context/perf/proxy.log 2>&1 &
+          sleep 2
+          python3 scripts/qa/perf/drive.py .context/perf "$SIM" .context/perf/marks.jsonl "${NAMES[@]}" --rounds 3 --scenarios days:2
+          python3 scripts/qa/perf/analyze.py .context/perf/marks.jsonl | tee .context/perf/table.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the marks
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mobile-perf
+          path: |
+            .context/perf/marks.jsonl
+            .context/perf/table.md
+            .context/perf/proxy.log
+          if-no-files-found: ignore

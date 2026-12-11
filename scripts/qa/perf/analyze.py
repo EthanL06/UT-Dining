@@ -113,6 +113,8 @@ for (ref, scenario, _run), rows in runs.items():
                 ('readyMs', 'menu painted (ms)'),
                 ('skeleton', 'skeleton shown'),
                 ('maxGapMs', 'longest JS gap (ms)'),
+                ('stallMsOver50', 'JS stall time over 50 ms gaps (ms)'),
+                ('stallsOver50', 'JS stalls over 50 ms'),
                 ('foodRowRenders', 'FoodItemRow renders'),
             ]:
                 if a.get(key) is not None:

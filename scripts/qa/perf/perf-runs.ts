@@ -260,7 +260,7 @@ const switchDay = async (label: string, date: string) => {
   const stripMs = Math.round(now() - s);
   const r = await ready;
   const readyMs = Math.round(now() - s);
-  await sleep(1000);
+  await sleep(2500);
   void sawSkeleton;
   const w = closeWindow();
   return {
@@ -273,6 +273,7 @@ const switchDay = async (label: string, date: string) => {
     foodComponentRenders: w.renders.FoodComponent ?? 0,
     maxGapMs: w.maxGapMs,
     stallMsOver50: w.stallMsOver50,
+    stallsOver50: w.stallsOver50,
     settleMs: w.lastCommitMs,
   };
 };
@@ -309,6 +310,23 @@ const daySwitches = async () => {
   ] as const) {
     out.push(await switchDay(label, dayKey(offset)));
   }
+  await sleep(1500);
+  resetWindow();
+  const rapidStart = now();
+  for (const offset of [1, 2, 3, 2, 1, 0, -1, 0]) {
+    hooks.loc.setDate(dayKey(offset));
+    await sleep(400);
+  }
+  await sleep(2500);
+  const rapid = closeWindow();
+  out.push({
+    action: 'rapid 8 taps 400 ms apart',
+    maxGapMs: rapid.maxGapMs,
+    stallMsOver50: rapid.stallMsOver50,
+    stallsOver50: rapid.stallsOver50,
+    foodRowRenders: rapid.renders.FoodItemRow ?? 0,
+    settleMs: Math.round(now() - rapidStart),
+  });
   mark('result', { metric: 'days', loc: loc.n, foodsToday: loc.c, actions: out });
   router.back();
   await sleep(800);
