@@ -11,6 +11,7 @@ import { FoodActionBar } from '~/components/food/FoodActionBar';
 import { FoodSkeleton } from '~/components/food/FoodSkeleton';
 import { openReport } from '~/components/report/openReport';
 import { ReportSentToast } from '~/components/report/ReportSentToast';
+import { SavedToast } from '~/components/SavedToast';
 import { EmptyState } from '~/components/ui/EmptyState';
 import { GroupedRow, GroupedSection, IconRow } from '~/components/ui/Grouped';
 import { CloseButton, IconButton } from '~/components/ui/IconButton';
@@ -341,6 +342,7 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
           />
         )}
         <ReportSentToast bottom={insets.bottom + (foodItem ? 84 : 12)} />
+        <SavedToast bottom={insets.bottom + (foodItem ? 84 : 12)} />
       </View>
     </SheetProvider>
   );

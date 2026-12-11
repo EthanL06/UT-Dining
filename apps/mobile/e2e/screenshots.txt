@@ -34,3 +34,6 @@ settings-events e2e-setup?events=sample&open=settings .*Quick Links.*
 j2-dining-events e2e-setup?events=sample&open=location/J2%20Dining .*Search this menu.*
 admin e2e-setup?adminAccessToken=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMGFkMDEiLCJlbWFpbCI6ImFkbWluQGZpeHR1cmUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.fixture&adminRefreshToken=fixture&open=settings/admin .*Server Settings.*
 admin-server e2e-setup?adminAccessToken=eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMGFkMDEiLCJlbWFpbCI6ImFkbWluQGZpeHR1cmUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.fixture&adminRefreshToken=fixture&open=settings/admin/server .*Votes to Show a Score.*
+j2-dining-saved-favorites e2e-setup?saved=favorites-3&open=location/J2%20Dining Added 3 to Favorites
+j2-dining-saved-meal-plan e2e-setup?saved=mealPlan-2&open=location/J2%20Dining Added 2 to Meal Plan
+food-details-saved e2e-setup?saved=favorites-1&open=food/Maestro%20Veggie%20Burger%3Flocation%3DJ2%2520Dining%26menu%3DLunch%26category%3DMaestro%2520Grill Added to Favorites

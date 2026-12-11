@@ -229,6 +229,13 @@ const FoodComponent = ({
         >
           {isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
         </Link.MenuAction>
+        {selection && (
+          <Link.Menu inline>
+            <Link.MenuAction icon="checkmark.circle" onPress={selection.onSelectMultiple}>
+              Select Multiple
+            </Link.MenuAction>
+          </Link.Menu>
+        )}
         {canRate && (
           <Link.Menu inline>
             <Link.MenuAction
@@ -242,13 +249,6 @@ const FoodComponent = ({
               onPress={() => rate(-1)}
             >
               Not for Me
-            </Link.MenuAction>
-          </Link.Menu>
-        )}
-        {selection && (
-          <Link.Menu inline>
-            <Link.MenuAction icon="checkmark.circle" onPress={selection.onSelectMultiple}>
-              Select Multiple
             </Link.MenuAction>
           </Link.Menu>
         )}

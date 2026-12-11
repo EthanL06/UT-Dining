@@ -17,9 +17,11 @@ import { useQaBreakStore } from '~/store/useQaBreakStore';
 import { useQaEventsStore } from '~/store/useQaEventsStore';
 import { useQaMenuFreshnessStore } from '~/store/useQaMenuFreshnessStore';
 import { useQaYearInFoodStore } from '~/store/useQaYearInFoodStore';
+import { useSavedToastStore } from '~/store/useSavedToastStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
 import { isDevVariant } from '~/utils/appVariant';
 import { describeBackend } from '~/utils/backend';
+import { getTodayInCentralTime } from '~/utils/date';
 import { log } from '~/utils/log';
 import { isFreshnessOverride } from '~/utils/menuFreshness';
 import { isSortBy } from '~/utils/menuSort';
@@ -27,6 +29,7 @@ import { clampStep } from '~/utils/onboardingSteps';
 import { parseQaBreakParts } from '~/utils/qaBreak';
 import { realNow, setQaClock } from '~/utils/qaClock';
 import { parseQaClock } from '~/utils/qaClockTarget';
+import { parseSavedToastPreview } from '~/utils/savedToast';
 import { parseServiceStatus } from '~/utils/serviceStatus';
 
 export default function E2ESetup() {
@@ -59,6 +62,7 @@ export default function E2ESetup() {
     adminRefreshToken,
     yearInFood,
     events,
+    saved,
   } = useLocalSearchParams<{
     theme?: string;
     serviceStatus?: string;
@@ -76,6 +80,7 @@ export default function E2ESetup() {
     allergies?: string;
     yearInFood?: string;
     events?: string;
+    saved?: string;
   }>();
 
   useEffect(() => {
@@ -115,6 +120,12 @@ export default function E2ESetup() {
     if (isDevVariant && sheet === 'filters') {
       setTimeout(() => void SheetManager.show('filters'), 600);
     }
+    const savedPreview = isDevVariant
+      ? parseSavedToastPreview(saved, getTodayInCentralTime())
+      : null;
+    if (savedPreview) {
+      setTimeout(() => useSavedToastStore.getState().show(savedPreview), 1500);
+    }
     if (isDevVariant && sheet === 'allergies') {
       setTimeout(() => void SheetManager.show('allergies'), 600);
     }
@@ -141,6 +152,7 @@ export default function E2ESetup() {
     setYearPreview,
     events,
     setSampleEvents,
+    saved,
     clock,
     days,
     rating,
