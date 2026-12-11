@@ -202,11 +202,7 @@ const MealPlan = () => {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingBottom: 32 }}
       >
-        <Text variant="subheadline" paragraph tone="secondary" className="px-5 pt-1 pb-4">
-          Each day keeps its own plan, so you can look back on what you ate.
-        </Text>
-
-        <View className="mx-4 mb-4">
+        <View className="mx-4 mt-1 mb-4">
           <DayStrip
             dates={stripDates}
             selectedDate={selectedDate}
