@@ -10,6 +10,7 @@ on:
       - apps/website/components/**
       - AGENTS.md
       - scripts/ci/copy-review.ts
+      - scripts/ci/copy-examples.ts
       - .github/workflows/copy-review.yml
 
 concurrency:
@@ -18,15 +19,23 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   review:
     name: Copy review (warnings only)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      GITHUB_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -38,8 +47,14 @@ jobs:
 
       - run: pnpm install --frozen-lockfile --filter ut-dining-monorepo
 
-      - name: Review new copy
+      - name: Find new or changed copy
+        id: copy
+        run: node scripts/ci/copy-review.ts "$BASE_SHA" --count
+
+      - name: Install Claude Code
+        if: steps.copy.outputs.strings != '0' && env.CLAUDE_CODE_OAUTH_TOKEN != ''
+        run: npm install -g @anthropic-ai/claude-code@2.1.341
+
+      - name: Review the copy
+        if: steps.copy.outputs.strings != '0'
         run: node scripts/ci/copy-review.ts "$BASE_SHA"
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
