@@ -101,7 +101,6 @@ const Location = () => {
     toggle: toggleSelected,
     stop: stopSelecting,
   } = useMultiSelect();
-  const canMealPlan = selectedDate >= getTodayInCentralTime();
   const menuShare = useMemo(() => {
     const categories = data?.menus[0]?.menu_categories;
     if (!selectedMenu || !categories) return null;
@@ -181,8 +180,8 @@ const Location = () => {
   const skeletonItems = useSkeletonItems();
 
   const extraData = useMemo(
-    () => [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
-    [favoriteNames, scoreFor, canMealPlan, selecting, selectedIds],
+    () => [favoriteNames, scoreFor, selecting, selectedIds],
+    [favoriteNames, scoreFor, selecting, selectedIds],
   );
 
   const listRef = useRef<FlatList<ListItem>>(null);
@@ -302,7 +301,6 @@ const Location = () => {
                   date={selectedDate}
                   isFavorite={favoriteNames.has(item.data.name ?? '')}
                   dishScore={scoreFor(location, item.data.name ?? '')}
-                  canMealPlan={canMealPlan}
                   selecting={selecting}
                   selected={selectedIds.has(item.id)}
                   onToggleSelect={toggleSelected}
@@ -331,7 +329,6 @@ const Location = () => {
       handleToggleCategory,
       favoriteNames,
       scoreFor,
-      canMealPlan,
       selecting,
       selectedIds,
       toggleSelected,
@@ -433,7 +430,6 @@ const Location = () => {
         <SelectionBar
           count={selectedEntries.length}
           calories={selectedCalories}
-          canMealPlan={canMealPlan}
           onFavorite={async () => {
             haptics.success();
             await favoriteActions.favoriteMany(

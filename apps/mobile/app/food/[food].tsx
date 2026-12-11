@@ -82,7 +82,6 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
   const isFavoriteSaved = useIsFavoriteSaved(food ?? '', location ?? '');
   const isFavorite = useFavorite(food ?? '', location ?? '', isFavoriteSaved);
   const planDate = date || todayKey();
-  const canMealPlan = planDate >= todayKey();
   const isMealPlan = useIsMealPlanItem(
     { name: food, locationName: location, menuName: menu, categoryName: category },
     planDate,
@@ -331,7 +330,6 @@ export const FoodDetail = ({ pushed = false }: { pushed?: boolean }) => {
               else haptics.success();
               void favoriteActions.toggle(foodItem, context);
             }}
-            canMealPlan={canMealPlan}
             isMealPlan={isMealPlan}
             onMealPlan={() => {
               if (isMealPlan) haptics.remove();
