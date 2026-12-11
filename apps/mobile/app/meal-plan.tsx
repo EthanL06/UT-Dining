@@ -122,7 +122,6 @@ const MealPlan = () => {
     () => planStripDates(today, range, [...planDates, selectedDate]),
     [today, range, planDates, selectedDate],
   );
-  const editable = selectedDate >= today;
   const now = useNow();
   const mealTimes = useMealTimes();
   const dismissedCheckins = useDishVotesStore((state) => state.dismissedCheckins);
@@ -179,7 +178,7 @@ const MealPlan = () => {
           ...pushedScreenHeaderOptions(theme),
           ...headerGlassBackOptions,
           headerRight:
-            editable && items.length > 0
+            items.length > 0
               ? () => (
                   <Pressable
                     testID="meal-plan-reset-button"
@@ -203,11 +202,7 @@ const MealPlan = () => {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingBottom: 32 }}
       >
-        <Text variant="subheadline" paragraph tone="secondary" className="px-5 pt-1 pb-4">
-          Each day keeps its own plan, so you can look back on what you ate.
-        </Text>
-
-        <View className="mx-4 mb-4">
+        <View className="mx-4 mt-1 mb-4">
           <DayStrip
             dates={stripDates}
             selectedDate={selectedDate}
@@ -244,11 +239,11 @@ const MealPlan = () => {
           {items.length === 0 ? (
             <EmptyState
               icon={ChefHat}
-              title={editable ? 'Empty Meal Plan!' : 'Nothing logged'}
+              title="Empty Meal Plan!"
               body={
-                editable
+                selectedDate === today
                   ? 'Press and hold a food on any menu to add it here.'
-                  : 'You had nothing in your meal plan this day.'
+                  : 'Pick this day on any menu, then press and hold a food to add it here.'
               }
             />
           ) : (
@@ -318,7 +313,6 @@ const MealPlan = () => {
                           key={`${selectedDate}-${item.id}`}
                           item={item}
                           date={selectedDate}
-                          editable={editable}
                           isFirst={index === 0}
                           onRemove={removeFromPlan}
                         />

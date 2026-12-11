@@ -1,5 +1,5 @@
 appId: com.ethanl06.ut-dining.dev
-name: Past days offer favorites only, and changing the day or meal ends Select Multiple
+name: Past days can be added to the meal plan, and changing the day or meal ends Select Multiple
 tags:
   - qa
 ---
@@ -47,5 +47,5 @@ tags:
 - extendedWaitUntil:
     visible: Add to Favorites
     timeout: 5000
-- assertNotVisible: Add to Meal Plan
+- assertVisible: Add to Meal Plan
 - takeScreenshot: past-day-hold-menu

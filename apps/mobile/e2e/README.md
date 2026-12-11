@@ -88,7 +88,7 @@ The clock: `subflows/start-at.yaml` opens `ut-dining://e2e-setup?clock=HH:MM`, w
 | `permissions-map.yaml` | Home asks for nothing; the Map tab asks for location when opened (PR 98) |
 | `settings-permissions.yaml` | Settings shows Off, asks, and refreshes to On (PR 98) |
 | `colloquial-names.yaml` | With colloquial names on, the map opens Jarket's Details, map search finds Wendy's by its location name, and search finds Jendy's (PRs 98, 106) |
-| `past-day-and-selection.yaml` | Changing the day or the meal ends Select Multiple; a past day offers favorites only (PR 98) |
+| `past-day-and-selection.yaml` | Changing the day or the meal ends Select Multiple; a past day offers Add to Meal Plan |
 | `no-menu-days.yaml` | A day UT never posted and a hall on break show No menu for this day instead of another day's food (PR 105) |
 | `missing-screens.yaml` | A missing place or food shows a message, not a blank screen or an endless spinner (PRs 98, 99) |
 | `map-sheet.yaml` | The map sheet never shows No places match while loading, lists places without a pin, and hides the locate button when tall (PRs 118, 127 rule) |

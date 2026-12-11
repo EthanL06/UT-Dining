@@ -63,7 +63,7 @@ Website: [utdining.app](https://utdining.app) · Status: [status.utdining.app](h
 - **Nutrition and allergens**: Calories, macros, a full nutrition label and allergen icons for every dish.
 - **Allergy list**: Pick the allergens you avoid and your diet once, in onboarding or Settings. Menus, search, favorites and your meal plan then say "Contains milk" on matching dishes, the dish page shows a warning, and dishes UT didn't list allergens for say so instead of looking safe. You can also hide matching dishes. The list stays on your phone.
 - **Filters and sorting**: Hide the allergens you avoid, show only vegan, vegetarian or halal dishes, and sort any menu by protein, calories and more. Vegan dishes count as vegetarian.
-- **Meal Plan**: Add dishes to today's plan, set servings down to a half, and watch calories and macros add up. Every day keeps its own plan, so you can look back at what you ate. Meal Reminders nudge you before each planned meal.
+- **Meal Plan**: Add dishes to today's plan, set servings down to a half, and watch calories and macros add up. Every day keeps its own plan, so you can look back at what you ate. Pick a past day on a menu to add what you already ate. Meal Reminders nudge you before each planned meal.
 - **Favorites**: Save the dishes you love and see which ones are on a menu today, with Undo if you remove one by mistake. Turn on Favorite Alerts to get a morning heads-up when one is served.
 
 ### Campus map

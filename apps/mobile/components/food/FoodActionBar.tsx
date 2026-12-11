@@ -16,7 +16,6 @@ export const FoodActionBar = ({
   onVote,
   isFavorite,
   onFavorite,
-  canMealPlan,
   isMealPlan,
   onMealPlan,
 }: {
@@ -26,12 +25,11 @@ export const FoodActionBar = ({
   onVote: (value: DishVote) => void;
   isFavorite: boolean;
   onFavorite: () => void;
-  canMealPlan: boolean;
   isMealPlan: boolean;
   onMealPlan: () => void;
 }) => {
   const theme = useTheme();
-  const compactFavorite = canRate && canMealPlan;
+  const compactFavorite = canRate;
   return (
     <View
       className="absolute right-4 left-4 flex-row items-center gap-x-1.5 rounded-full p-2"
@@ -82,25 +80,23 @@ export const FoodActionBar = ({
           onPress={onFavorite}
         />
       )}
-      {canMealPlan && (
-        <Button
-          testID="food-meal-plan-button"
-          accessibilityLabel={isMealPlan ? 'Remove from meal plan' : 'Add to meal plan'}
-          label={isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
-          size="lg"
-          variant={isMealPlan ? 'tinted' : 'primary'}
-          fullWidth
-          containerStyle={{ flex: compactFavorite ? 1 : 1.4 }}
-          icon={
-            <MealPlanIcon
-              size={18}
-              color={isMealPlan ? theme.tint : theme.onTint}
-              filled={isMealPlan}
-            />
-          }
-          onPress={onMealPlan}
-        />
-      )}
+      <Button
+        testID="food-meal-plan-button"
+        accessibilityLabel={isMealPlan ? 'Remove from meal plan' : 'Add to meal plan'}
+        label={isMealPlan ? 'In Meal Plan' : 'Add to Meal Plan'}
+        size="lg"
+        variant={isMealPlan ? 'tinted' : 'primary'}
+        fullWidth
+        containerStyle={{ flex: compactFavorite ? 1 : 1.4 }}
+        icon={
+          <MealPlanIcon
+            size={18}
+            color={isMealPlan ? theme.tint : theme.onTint}
+            filled={isMealPlan}
+          />
+        }
+        onPress={onMealPlan}
+      />
     </View>
   );
 };

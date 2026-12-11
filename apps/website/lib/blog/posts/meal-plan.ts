@@ -43,7 +43,9 @@ export const mealPlan: Post = {
           alt: 'Meal Plan with daily calorie and macro totals',
         },
       },
-      { title: 'Tap another day in the dates at the top to plan it.' },
+      {
+        title: 'Pick another day on a menu to plan ahead or add what you already ate.',
+      },
     ],
   },
   next: {

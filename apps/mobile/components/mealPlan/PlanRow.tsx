@@ -37,13 +37,11 @@ const amount = (item: MealPlanItem, key: NutrientKey) =>
 export const PlanRow = ({
   item,
   date,
-  editable,
   isFirst,
   onRemove,
 }: {
   item: MealPlanItem;
   date: string;
-  editable: boolean;
   isFirst: boolean;
   onRemove: (item: MealPlanItem) => void;
 }) => {
@@ -127,13 +125,9 @@ export const PlanRow = ({
         accessibilityLabel={label}
         accessibilityActions={[
           { name: 'activate' },
-          ...(editable
-            ? [
-                { name: 'increment', label: 'Add one serving' },
-                { name: 'decrement', label: 'Remove one serving' },
-                { name: 'remove', label: 'Remove from Meal Plan' },
-              ]
-            : []),
+          { name: 'increment', label: 'Add one serving' },
+          { name: 'decrement', label: 'Remove one serving' },
+          { name: 'remove', label: 'Remove from Meal Plan' },
         ]}
         onAccessibilityAction={({ nativeEvent }) => {
           if (nativeEvent.actionName === 'activate') router.push(href);
@@ -191,29 +185,21 @@ export const PlanRow = ({
                       value={amount(item, 'calories')}
                       format={formatNumber}
                     />
-                    {editable ? (
-                      <View style={{ width: STEPPER_WIDTH, height: STEPPER_HEIGHT }} />
-                    ) : (
-                      <Text variant="footnote" tone="secondary" testID="meal-plan-quantity">
-                        {servingsLabel(quantity)}
-                      </Text>
-                    )}
+                    <View style={{ width: STEPPER_WIDTH, height: STEPPER_HEIGHT }} />
                   </View>
                 </View>
               )}
             </Pressable>
           </Link.Trigger>
           <Link.Preview />
-          {editable && (
-            <Link.Menu>
-              <Link.MenuAction icon="trash" destructive onPress={() => onRemove(item)}>
-                Remove from Meal Plan
-              </Link.MenuAction>
-            </Link.Menu>
-          )}
+          <Link.Menu>
+            <Link.MenuAction icon="trash" destructive onPress={() => onRemove(item)}>
+              Remove from Meal Plan
+            </Link.MenuAction>
+          </Link.Menu>
         </Link>
       </View>
-      {editable && stepperAt && (
+      {stepperAt && (
         <View
           testID="meal-plan-stepper"
           style={{
