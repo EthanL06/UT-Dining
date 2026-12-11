@@ -1,7 +1,5 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
-import Anthropic from '@anthropic-ai/sdk';
-import { betaJSONSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/beta/json-schema';
 import ts from 'typescript';
 import { copyText, INTERNAL_COPY } from '../dev/ui-copy-rules.ts';
 
@@ -109,21 +107,36 @@ const FINDINGS_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-const review = async (strings: CopyString[], rules: string): Promise<Finding[]> => {
-  const client = new Anthropic();
-  const response = await client.beta.messages.parse({
-    model: MODEL,
-    max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: 'low', format: betaJSONSchemaOutputFormat(FINDINGS_SCHEMA) },
-    system: systemPrompt(rules),
-    messages: [{ role: 'user', content: userPrompt(strings) }],
+interface MessageResponse {
+  stop_reason: string | null;
+  content: { type: string; text?: string }[];
+}
+
+const review = async (strings: CopyString[], rules: string, apiKey: string): Promise<Finding[]> => {
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2026-10-21',
+      'anthropic-beta': 'server-side-fallback-2026-07-01',
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 16000,
+      fallbacks: 'default',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: FINDINGS_SCHEMA } },
+      system: systemPrompt(rules),
+      messages: [{ role: 'user', content: userPrompt(strings) }],
+    }),
   });
-  if (response.stop_reason === 'refusal' || response.parsed_output === null) {
-    throw new Error(`no review came back (stop reason ${response.stop_reason})`);
+  if (!response.ok) throw new Error(`the API answered ${response.status}`);
+  const message = (await response.json()) as MessageResponse;
+  const text = message.content.find((block) => block.type === 'text')?.text;
+  if (message.stop_reason === 'refusal' || text === undefined) {
+    throw new Error(`no review came back (stop reason ${message.stop_reason})`);
   }
-  return response.parsed_output.findings;
+  return (JSON.parse(text) as { findings: Finding[] }).findings;
 };
 
 const git = (...args: string[]) =>
@@ -158,14 +171,15 @@ const main = async () => {
     process.stdout.write('No new app or website copy to review.\n');
     return;
   }
-  if (!process.env.ANTHROPIC_API_KEY) {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) {
     process.stdout.write(
       `::notice title=Copy review::${strings.length} new string(s), but ANTHROPIC_API_KEY is not set, so the review was skipped.\n`,
     );
     return;
   }
   try {
-    const findings = await review(strings, copyRules(readFileSync('AGENTS.md', 'utf8')));
+    const findings = await review(strings, copyRules(readFileSync('AGENTS.md', 'utf8')), apiKey);
     const byId = new Map(strings.map((entry) => [entry.id, entry]));
     summary(`## Copy review\n\n${strings.length} new string(s), ${findings.length} flagged.\n`);
     for (const finding of findings) {
