@@ -9,12 +9,11 @@ import { displayNutrient } from '~/utils/utils';
 type Props = {
   count: number;
   calories: number;
-  canMealPlan: boolean;
   onFavorite: () => void;
   onAddToMealPlan: () => void;
 };
 
-const SelectionBar = ({ count, calories, canMealPlan, onFavorite, onAddToMealPlan }: Props) => {
+const SelectionBar = ({ count, calories, onFavorite, onAddToMealPlan }: Props) => {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const empty = count === 0;
@@ -31,42 +30,28 @@ const SelectionBar = ({ count, calories, canMealPlan, onFavorite, onAddToMealPla
         shadowOffset: { width: 0, height: 6 },
       }}
     >
-      {canMealPlan ? (
-        <>
-          <IconButton
-            testID="select-favorite-button"
-            icon={Heart}
-            accessibilityLabel="Add selected to favorites"
-            size="lg"
-            iconColor={theme.label}
-            disabled={empty}
-            onPress={onFavorite}
-          />
-          <Button
-            testID="select-add-meal-plan-button"
-            label={
-              empty
-                ? 'Select items'
-                : `Add ${count} to Meal Plan · ${displayNutrient(String(Math.round(calories)))} kcal`
-            }
-            icon={ChefHat}
-            fullWidth
-            disabled={empty}
-            containerStyle={{ flex: 1 }}
-            onPress={onAddToMealPlan}
-          />
-        </>
-      ) : (
-        <Button
-          testID="select-favorite-button"
-          label={empty ? 'Select items' : `Add ${count} to Favorites`}
-          icon={Heart}
-          fullWidth
-          disabled={empty}
-          containerStyle={{ flex: 1 }}
-          onPress={onFavorite}
-        />
-      )}
+      <IconButton
+        testID="select-favorite-button"
+        icon={Heart}
+        accessibilityLabel="Add selected to favorites"
+        size="lg"
+        iconColor={theme.label}
+        disabled={empty}
+        onPress={onFavorite}
+      />
+      <Button
+        testID="select-add-meal-plan-button"
+        label={
+          empty
+            ? 'Select items'
+            : `Add ${count} to Meal Plan · ${displayNutrient(String(Math.round(calories)))} kcal`
+        }
+        icon={ChefHat}
+        fullWidth
+        disabled={empty}
+        containerStyle={{ flex: 1 }}
+        onPress={onAddToMealPlan}
+      />
     </View>
   );
 };

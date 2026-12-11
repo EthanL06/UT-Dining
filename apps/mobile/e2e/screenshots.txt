@@ -4,7 +4,7 @@ map map .*Places, foods or buildings.*
 notifications notifications .*Read All.*
 settings settings .*Dark Mode.*
 favorites favorites .*No Favorites Yet.*
-meal-plan meal-plan .*Each day keeps its own plan.*
+meal-plan meal-plan .*Empty Meal Plan.*
 changelog changelog .*Changelog.*
 j2-dining location/J2%20Dining .*Search this menu.*
 food-details food/Maestro%20Veggie%20Burger?location=J2%20Dining&menu=Lunch&category=Maestro%20Grill .*Nutrition Facts.*
