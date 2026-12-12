@@ -15,6 +15,7 @@ import { ALLERGEN_ICONS } from '~/data/AllergenInfo';
 import { useAllergenConflict } from '~/hooks/useAllergenConflict';
 import { useFavorite } from '~/hooks/useFavorite';
 import { useFeatureEnabled } from '~/hooks/useFeatureSwitches';
+import { useReadyWhenQuiet } from '~/hooks/useReadyWhenQuiet';
 import type { FoodItem } from '~/services/database/database';
 import { rateDish } from '~/services/ratings/ratings';
 import { useDishVote } from '~/store/useDishVotesStore';
@@ -76,6 +77,7 @@ const FoodComponent = ({
   subtitle?: string;
   score?: MenuScoreView;
 }) => {
+  const menuReady = useReadyWhenQuiet();
   const planDate = date || todayKey();
   const isMealPlan = useIsMealPlanItem(
     {
@@ -204,51 +206,55 @@ const FoodComponent = ({
       <Link.Trigger withAppleZoom>
         <Pressable>{({ pressed }) => row(pressed)}</Pressable>
       </Link.Trigger>
-      <Link.Preview />
+      {menuReady && <Link.Preview />}
       <Link.Menu>
-        {canMealPlan && (
-          <Link.MenuAction
-            icon={isMealPlan ? 'minus.circle' : 'fork.knife'}
-            onPress={() => toggleMealPlanForFood(food, context)}
-          >
-            {isMealPlan ? 'Remove from Meal Plan' : 'Add to Meal Plan'}
-          </Link.MenuAction>
-        )}
-        <Link.MenuAction
-          icon={isFavorite ? 'heart.slash' : 'heart'}
-          onPress={() => onFavorite(food)}
-        >
-          {isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
-        </Link.MenuAction>
-        {selection && (
-          <Link.Menu inline>
-            <Link.MenuAction icon="checkmark.circle" onPress={selection.onSelectMultiple}>
-              Select Multiple
-            </Link.MenuAction>
-          </Link.Menu>
-        )}
-        {canRate && (
-          <Link.Menu inline>
+        {menuReady && (
+          <>
+            {canMealPlan && (
+              <Link.MenuAction
+                icon={isMealPlan ? 'minus.circle' : 'fork.knife'}
+                onPress={() => toggleMealPlanForFood(food, context)}
+              >
+                {isMealPlan ? 'Remove from Meal Plan' : 'Add to Meal Plan'}
+              </Link.MenuAction>
+            )}
             <Link.MenuAction
-              icon={vote === 1 ? 'hand.thumbsup.fill' : 'hand.thumbsup'}
-              onPress={() => rate(1)}
+              icon={isFavorite ? 'heart.slash' : 'heart'}
+              onPress={() => onFavorite(food)}
             >
-              Liked It
+              {isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
             </Link.MenuAction>
-            <Link.MenuAction
-              icon={vote === -1 ? 'hand.thumbsdown.fill' : 'hand.thumbsdown'}
-              onPress={() => rate(-1)}
-            >
-              Not for Me
-            </Link.MenuAction>
-          </Link.Menu>
-        )}
-        {sharingOn && (
-          <Link.Menu inline>
-            <Link.MenuAction icon="square.and.arrow.up" onPress={share}>
-              Share
-            </Link.MenuAction>
-          </Link.Menu>
+            {selection && (
+              <Link.Menu inline>
+                <Link.MenuAction icon="checkmark.circle" onPress={selection.onSelectMultiple}>
+                  Select Multiple
+                </Link.MenuAction>
+              </Link.Menu>
+            )}
+            {canRate && (
+              <Link.Menu inline>
+                <Link.MenuAction
+                  icon={vote === 1 ? 'hand.thumbsup.fill' : 'hand.thumbsup'}
+                  onPress={() => rate(1)}
+                >
+                  Liked It
+                </Link.MenuAction>
+                <Link.MenuAction
+                  icon={vote === -1 ? 'hand.thumbsdown.fill' : 'hand.thumbsdown'}
+                  onPress={() => rate(-1)}
+                >
+                  Not for Me
+                </Link.MenuAction>
+              </Link.Menu>
+            )}
+            {sharingOn && (
+              <Link.Menu inline>
+                <Link.MenuAction icon="square.and.arrow.up" onPress={share}>
+                  Share
+                </Link.MenuAction>
+              </Link.Menu>
+            )}
+          </>
         )}
       </Link.Menu>
     </Link>
