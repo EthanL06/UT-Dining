@@ -12,6 +12,7 @@ tags:
 - scrollUntilVisible:
     element: 'Notifications(,.*)?'
     direction: DOWN
+    centerElement: true
 - assertVisible: 'Notifications(, Off)?'
 - tapOn: 'Notifications(,.*)?'
 - extendedWaitUntil:

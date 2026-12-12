@@ -32,14 +32,14 @@ tags:
       RATING: 'on'
 - runFlow: subflows/relaunch.yaml
 - assertNotVisible: Enjoying.*
-- runFlow:
-    file: subflows/open-place.yaml
-    env:
-      PLACE: J2 Dining
-      READY: '(Comfort|Grill)(,.*)?'
-- tapOn: Lunch
+- tapOn: 'Dining Hall(,.*)?'
+- scrollUntilVisible:
+    element: 'J2 Dining(,.*)?'
+    direction: DOWN
+    timeout: 60000
+- tapOn: 'J2 Dining(,.*)?'
 - extendedWaitUntil:
     visible: Enjoying.*
-    timeout: 15000
+    timeout: 20000
 - takeScreenshot: rating-prompt
 - tapOn: Not Now

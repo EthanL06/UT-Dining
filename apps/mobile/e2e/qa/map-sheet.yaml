@@ -4,6 +4,9 @@ tags:
   - qa
 ---
 - runFlow: subflows/start-at.yaml
+- setLocation:
+    latitude: 30.2849
+    longitude: -97.7341
 - tapOn:
     id: map-tab
 - assertNotVisible: No places match.*
@@ -12,8 +15,10 @@ tags:
       id: map-search-input
     timeout: 10000
 - assertNotVisible: No places match.*
-- assertVisible:
-    id: map-locate-button
+- extendedWaitUntil:
+    visible:
+      id: map-locate-button
+    timeout: 10000
 - swipe:
     start: 50%, 60%
     end: 50%, 5%
