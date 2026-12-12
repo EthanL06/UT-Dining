@@ -38,7 +38,7 @@ import { addFoodsToMealPlan } from '~/utils/foodActions';
 import { haptics } from '~/utils/haptics';
 import { useLocationName } from '~/utils/locations';
 import { log } from '~/utils/log';
-import { menuEmptyState, menuRowKey, rowsToShow } from '~/utils/menuList';
+import { menuEmptyState, rowsToShow } from '~/utils/menuList';
 import { buildMenuRows, foodMatcher } from '~/utils/menuRows';
 import { menuFoodNames, menuShareContent } from '~/utils/shareContent';
 import { useTheme } from '~/utils/theme';
@@ -227,13 +227,13 @@ const Location = () => {
   }, [location]);
 
   const menuKey = `${selectedMenu ?? ''}|${selectedDate}`;
-  const [drawn, setDrawn] = useState({ key: menuKey, rows });
+  const [drawnKey, setDrawnKey] = useState(menuKey);
   useEffect(() => {
-    if (drawn.key === menuKey) return;
-    const frame = requestAnimationFrame(() => setDrawn({ key: menuKey, rows }));
+    if (drawnKey === menuKey) return;
+    const frame = requestAnimationFrame(() => setDrawnKey(menuKey));
     return () => cancelAnimationFrame(frame);
-  }, [drawn.key, menuKey, rows]);
-  const shownRows = useMemo(() => rowsToShow(rows, drawn, menuKey), [rows, drawn, menuKey]);
+  }, [drawnKey, menuKey]);
+  const shownRows = useMemo(() => rowsToShow(rows, drawnKey, menuKey), [rows, drawnKey, menuKey]);
 
   const displayedItems: ListItem[] =
     menuStatus === 'loading' ? skeletonItems : menuStatus === 'error' ? [] : shownRows;
@@ -396,7 +396,7 @@ const Location = () => {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator
         data={displayedItems}
-        keyExtractor={menuRowKey}
+        keyExtractor={(item) => `${item.type}|${item.id}`}
         removeClippedSubviews
         windowSize={MENU_WINDOW_SIZE}
         contentContainerStyle={{
