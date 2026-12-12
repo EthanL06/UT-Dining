@@ -11,6 +11,7 @@ interface DataSyncState {
   setLastSupabaseQueryTime: (timestamp: number) => void;
   setMenuDayVersions: (versions: MenuDayVersions) => void;
   setTableVersions: (versions: SyncTableVersions) => void;
+  resetSyncedVersions: () => void;
 }
 
 export const useDataSyncStore = create<DataSyncState>()(
@@ -30,6 +31,10 @@ export const useDataSyncStore = create<DataSyncState>()(
 
       setTableVersions: (versions: SyncTableVersions) => {
         set({ tableVersions: versions });
+      },
+
+      resetSyncedVersions: () => {
+        set({ menuDayVersions: {}, tableVersions: {}, lastSupabaseQueryTime: null });
       },
     }),
     {

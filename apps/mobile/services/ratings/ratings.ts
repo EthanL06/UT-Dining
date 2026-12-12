@@ -1,6 +1,6 @@
 import { type DishVote, singleFlight } from '@ut-dining/core';
 import { anonymousClient, ensureAnonymousSession } from '~/services/account/anonymousSession';
-import { writerDb } from '~/services/database/connection';
+import { getWriterDb } from '~/services/database/connection';
 import { getLocationIdByName } from '~/services/database/dishScores';
 import { refreshDishScores } from '~/services/database/sync';
 import {
@@ -13,7 +13,7 @@ import { log } from '~/utils/log';
 const RESULTS: readonly DishVoteResult[] = ['saved', 'cleared', 'limited', 'not_served'];
 
 const sendVote = async (vote: PendingDishVote): Promise<DishVoteResult> => {
-  const locationId = await getLocationIdByName(writerDb, vote.locationName);
+  const locationId = await getLocationIdByName(getWriterDb(), vote.locationName);
   if (!locationId) return 'not_served';
   await ensureAnonymousSession();
   const { data, error } = await anonymousClient.rpc('rate_dish', {

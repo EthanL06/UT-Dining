@@ -1,5 +1,5 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { AppErrorScreen, MIGRATION_ERROR_COPY } from '~/components/AppErrorScreen';
+import { AppErrorScreen, DATABASE_ERROR_COPY } from '~/components/AppErrorScreen';
 import { showQaTools } from '~/utils/appVariant';
 
 const Crash = (): null => {
@@ -13,7 +13,7 @@ export default function QAErrorPreview() {
   if (kind === 'migration') {
     return (
       <AppErrorScreen
-        {...MIGRATION_ERROR_COPY}
+        {...DATABASE_ERROR_COPY}
         error={new Error('QA preview of the migration error')}
         source="qa-preview"
       />

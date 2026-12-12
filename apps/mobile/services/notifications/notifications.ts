@@ -5,6 +5,7 @@ import { type Href, router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useDatabase } from '~/hooks/useDatabase';
+import { retryWhenBusy } from '~/services/database/busy';
 import { getOrCreateDeviceId } from '~/services/device/deviceId';
 import { muteNearbyZone, NEARBY_MUTE_ACTION } from '~/services/nearby/nearbyAlerts';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
@@ -44,24 +45,28 @@ const saveNotification = async (db: DrizzleDB, notification: Notifications.Notif
       case 'skip':
         return;
       case 'personal':
-        await insertPersonalNotification(db, {
-          id: identifier,
-          title: content.title ?? 'Notification',
-          body: content.body ?? '',
-          redirect_url: redirectUrl,
-          kind: destination.personalKind,
-          sent_at: deliveredAt(notification),
-        });
+        await retryWhenBusy(() =>
+          insertPersonalNotification(db, {
+            id: identifier,
+            title: content.title ?? 'Notification',
+            body: content.body ?? '',
+            redirect_url: redirectUrl,
+            kind: destination.personalKind,
+            sent_at: deliveredAt(notification),
+          }),
+        );
         return;
       case 'shared':
-        await insertNotification(db, {
-          id: identifier,
-          title: content.title ?? 'Notification',
-          body: content.body ?? '',
-          sent_at: new Date().toISOString(),
-          redirect_url: redirectUrl ?? undefined,
-          type: content.data?.type as string | undefined,
-        });
+        await retryWhenBusy(() =>
+          insertNotification(db, {
+            id: identifier,
+            title: content.title ?? 'Notification',
+            body: content.body ?? '',
+            sent_at: new Date().toISOString(),
+            redirect_url: redirectUrl ?? undefined,
+            type: content.data?.type as string | undefined,
+          }),
+        );
         return;
       default:
         return destination satisfies never;

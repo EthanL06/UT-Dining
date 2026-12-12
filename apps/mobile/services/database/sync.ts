@@ -22,7 +22,8 @@ import migrations from '~/drizzle/migrations';
 import { getTodayInCentralTime } from '~/utils/date';
 import { log } from '~/utils/log';
 import { supabase } from '~/utils/supabase';
-import { writerDb } from './connection';
+import { retryWhenBusy } from './busy';
+import { BUSY_TIMEOUT_MS, getWriterDb } from './connection';
 import { fromMenuFile } from './menuFiles';
 import * as schema from './schema';
 import { allergens, food_item, location, menu, menu_category, nutrition } from './schema';
@@ -95,7 +96,8 @@ const fetchDishScores = async () => {
 export const refreshDishScores = async (): Promise<boolean> => {
   const rows = await fetchDishScores();
   if (!rows) return false;
-  await runStatements(writerDb, dishScoreStatements(writerDb, rows));
+  const db = getWriterDb();
+  await runStatements(db, dishScoreStatements(db, rows));
   return true;
 };
 
@@ -141,12 +143,17 @@ function* insertStatements(db: DrizzleDB, groups: InsertGroup[]) {
   }
 }
 
-const runStatements = (db: DrizzleDB, statements: Iterable<{ sql: string; params: unknown[] }>) =>
-  db.$client.withExclusiveTransactionAsync(async (tx) => {
-    for (const { sql: statement, params } of statements) {
-      await tx.runAsync(statement, params as SQLiteBindValue[]);
-    }
-  });
+const runStatements = (db: DrizzleDB, statements: Iterable<{ sql: string; params: unknown[] }>) => {
+  const list = [...statements];
+  return retryWhenBusy(() =>
+    db.$client.withExclusiveTransactionAsync(async (tx) => {
+      await tx.runAsync(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`, []);
+      for (const { sql: statement, params } of list) {
+        await tx.runAsync(statement, params as SQLiteBindValue[]);
+      }
+    }),
+  );
+};
 
 const DELETE_MENU_DAYS_SQL = (dates: string) => [
   `DELETE FROM nutrition WHERE id IN (SELECT nutrition_id FROM food_item WHERE menu_category_id IN (SELECT id FROM menu_category WHERE menu_id IN (SELECT id FROM menu WHERE date IN (${dates}))))`,
@@ -309,7 +316,7 @@ const syncTables = async (
 
 export const syncCacheWithSupabase = async (options: MenuSyncOptions): Promise<boolean> => {
   const { force, syncedVersions, keep, onCachedDates, onVersionsChange, onCacheChange } = options;
-  const db = writerDb;
+  const db = getWriterDb();
   const [remoteTables, remote] = await Promise.all([fetchTableVersions(), fetchMenuVersions()]);
 
   let changed = await syncTables(db, remoteTables, options);
@@ -351,5 +358,6 @@ export const syncCacheWithSupabase = async (options: MenuSyncOptions): Promise<b
 
 export const downloadMenuDay = async (date: string) => {
   const rows = await fetchMenuDay(date);
-  await runStatements(writerDb, menuDayStatements(writerDb, date, rows));
+  const db = getWriterDb();
+  await runStatements(db, menuDayStatements(db, date, rows));
 };

@@ -115,6 +115,9 @@ export default function E2ESetup() {
           plans: { ...state.plans, [todayKey()]: sampleMealPlanItems('J2 Dining') },
         }));
       }
+      if (mealPlan === 'empty') {
+        useMealPlanStore.setState({ plans: {} });
+      }
     }
     const target = isDevVariant && open ? (`/${open}` as Href) : '/';
     const isLocal = describeBackend(process.env.EXPO_PUBLIC_SUPABASE_URL).kind === 'local';

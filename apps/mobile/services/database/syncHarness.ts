@@ -138,7 +138,7 @@ export const connectionModule = (() => {
       },
     },
   );
-  return { writerDb };
+  return { getWriterDb: () => writerDb, BUSY_TIMEOUT_MS: 10_000 };
 })();
 
 const { generateSQLiteDrizzleJson, generateSQLiteMigration } = createRequire(import.meta.url)(

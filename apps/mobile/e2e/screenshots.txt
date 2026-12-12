@@ -4,7 +4,7 @@ map map .*Places, foods or buildings.*
 notifications notifications .*Read All.*
 settings settings .*Dark Mode.*
 favorites favorites .*No Favorites Yet.*
-meal-plan meal-plan .*Empty Meal Plan.*
+meal-plan e2e-setup?mealPlan=empty&open=meal-plan .*Empty Meal Plan.*
 meal-plan-servings e2e-setup?mealPlan=sample&open=meal-plan .*Total for the day.*
 changelog changelog .*Changelog.*
 j2-dining location/J2%20Dining .*Search this menu.*
@@ -14,7 +14,7 @@ allergies e2e-setup?allergies=milk,soy,wheat,egg&sheet=allergies .*Hide Dishes W
 j2-dining-allergies e2e-setup?allergies=milk,soy,wheat,egg&open=location/J2%20Dining .*Search this menu.*
 food-details-allergies food/Maestro%20Veggie%20Burger?location=J2%20Dining&menu=Lunch&category=Maestro%20Grill .*Nutrition Facts.*
 error-screen qa-error?kind=crash .*Something went wrong.*
-migration-error qa-error?kind=migration .*Couldn.t open the menu cache.*
+migration-error qa-error?kind=migration .*Couldn.t load your menus.*
 search-offline e2e-setup?freshness=offline&open=search .*You.re offline.*
 j2-dining-old-menus e2e-setup?freshness=yesterday&open=location/J2%20Dining .*Menus may be out of date.*
 broken-menu e2e-setup?broken=ratings,allergies,nutrition&allergies=milk,soy,wheat,egg&open=location/J2%20Dining .*Search this menu.*

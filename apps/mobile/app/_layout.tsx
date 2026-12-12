@@ -5,7 +5,6 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
-import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import {
   DarkTheme,
   DefaultTheme,
@@ -26,12 +25,10 @@ import { log } from '~/utils/log';
 
 import '../components/sheets/Sheets';
 
-import migrations from '../drizzle/migrations';
-
 import '../global.css';
 import * as Device from 'expo-device';
 import * as Network from 'expo-network';
-import { AppErrorScreen, MIGRATION_ERROR_COPY } from '~/components/AppErrorScreen';
+import { AppErrorScreen, DATABASE_ERROR_COPY } from '~/components/AppErrorScreen';
 import { NearbyAlertsInitializer } from '~/components/nearby/NearbyAlertsInitializer';
 import { PersonalNotificationsInitializer } from '~/components/notifications/PersonalNotificationsInitializer';
 import { QuickActionsInitializer } from '~/components/quickActions/QuickActionsInitializer';
@@ -42,9 +39,10 @@ import { HomeWidgetsInitializer } from '~/components/widgets/HomeWidgetsInitiali
 import { useAppFonts } from '~/hooks/useAppFonts';
 import { useAutoApplyUpdates } from '~/hooks/useAutoApplyUpdates';
 import { useCloseShareSheetOnLink } from '~/hooks/useCloseShareSheetOnLink';
+import { useLocalDatabase } from '~/hooks/useLocalDatabase';
 import { usePostHogScreens } from '~/hooks/usePostHogScreens';
 import { POSTHOG_CONFIG, posthogClient } from '~/services/analytics/posthog';
-import { configureConnection, DATABASE_NAME, writerDb } from '~/services/database/connection';
+import { configureConnection, DATABASE_NAME } from '~/services/database/connection';
 import { PushNotificationsInitializer } from '~/services/notifications/notifications';
 import { useAppLaunchStore } from '~/store/useAppLaunchStore';
 import { useSettingsStore } from '~/store/useSettingsStore';
@@ -111,7 +109,7 @@ const sheetOptions = (isDarkMode: boolean) =>
   }) as const;
 
 const AppContent = () => {
-  const { success, error } = useMigrations(writerDb, migrations);
+  const { state: database, retry: retryDatabase } = useLocalDatabase();
   const fonts = useAppFonts();
   const { incrementLaunchCount } = useAppLaunchStore();
   useSyncQueries({ queryClient });
@@ -126,17 +124,33 @@ const AppContent = () => {
 
   const isTablet = Device.deviceType === Device.DeviceType.TABLET;
 
+  const databaseReady = database.status === 'ready';
+
   useEffect(() => {
-    if (success) {
+    if (databaseReady) {
       incrementLaunchCount();
     }
-  }, [success, incrementLaunchCount]);
+  }, [databaseReady, incrementLaunchCount]);
 
-  if (error) {
-    return <AppErrorScreen {...MIGRATION_ERROR_COPY} error={error} source="sqlite-migration" />;
+  switch (database.status) {
+    case 'opening':
+      return null;
+    case 'failed':
+      return (
+        <AppErrorScreen
+          {...DATABASE_ERROR_COPY}
+          error={database.error}
+          source={`sqlite-${database.stage}`}
+          onRetry={retryDatabase}
+        />
+      );
+    case 'ready':
+      break;
+    default:
+      return database satisfies never;
   }
 
-  if (!success || fonts === 'loading') return null;
+  if (fonts === 'loading') return null;
 
   return (
     <QueryClientProvider client={queryClient}>
