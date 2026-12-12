@@ -67,6 +67,15 @@ describe('upcomingEventOccurrences', () => {
     expect(items.map((item) => item.date)).toEqual(['2026-12-08']);
   });
 
+  it('keeps an event that runs past midnight under today until it ends', () => {
+    const late = event({ ends_at: '2026-12-09T01:00:00-06:00' });
+    const items = upcomingEventOccurrences([late], new Date('2026-12-09T00:15:00-06:00'));
+    expect(items.map((item) => [item.date, item.key])).toEqual([
+      ['2026-12-09', 'late-night-breakfast-5:2026-12-08'],
+    ]);
+    expect(upcomingEventOccurrences([late], new Date('2026-12-09T01:00:00-06:00'))).toHaveLength(0);
+  });
+
   it('lists a multi-day all-day event once per day, starting today', () => {
     const crawl = event({
       slug: 'coffee-crawl',
