@@ -4,7 +4,7 @@ map map .*Places, foods or buildings.*
 notifications notifications .*Read All.*
 settings settings .*Dark Mode.*
 favorites favorites .*No Favorites Yet.*
-meal-plan meal-plan .*Empty Meal Plan.*
+meal-plan e2e-setup?mealPlan=empty&open=meal-plan .*Empty Meal Plan.*
 meal-plan-servings e2e-setup?mealPlan=sample&open=meal-plan .*Total for the day.*
 changelog changelog .*Changelog.*
 j2-dining location/J2%20Dining .*Search this menu.*
