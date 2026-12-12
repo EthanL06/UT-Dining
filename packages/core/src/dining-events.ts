@@ -92,7 +92,8 @@ export const upcomingEventOccurrences = (
   const instant = now.getTime();
   return events
     .flatMap(occurrencesOf)
-    .filter((item) => item.date >= today && item.endsAt > instant)
+    .filter((item) => item.endsAt > instant)
+    .map((item) => (item.date < today ? { ...item, date: today } : item))
     .sort(
       (a, b) =>
         a.date.localeCompare(b.date) ||
