@@ -37,6 +37,43 @@ describe('toCentralTime', () => {
   it('reports midnight as 0', () => {
     expect(toCentralTime(new Date('2026-10-26T05:00:00Z')).time).toBe(0);
   });
+
+  it('matches Intl.DateTimeFormat across DST spring-forward, fall-back, and leap years', () => {
+    const intl = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Chicago',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      weekday: 'long',
+    });
+    const reference = (d: Date) => {
+      const parts = Object.fromEntries(intl.formatToParts(d).map((p) => [p.type, p.value]));
+      return {
+        date: `${parts.year}-${parts.month}-${parts.day}`,
+        day: parts.weekday.toLowerCase(),
+        time: Number(parts.hour) * 100 + Number(parts.minute),
+      };
+    };
+
+    const windows = [
+      '2026-03-08T00:00:00Z',
+      '2026-11-01T00:00:00Z',
+      '2028-02-28T18:00:00Z',
+      '2026-12-31T20:00:00Z',
+    ];
+    for (const startIso of windows) {
+      const base = Date.parse(startIso);
+      for (let h = 0; h < 36; h += 1) {
+        for (const min of [0, 30, 59]) {
+          const instant = new Date(base + h * 3_600_000 + min * 60_000);
+          expect(toCentralTime(instant)).toEqual(reference(instant));
+        }
+      }
+    }
+  });
 });
 
 describe('formatCentral', () => {
@@ -47,6 +84,10 @@ describe('formatCentral', () => {
     expect(formatCentral('2026-11-27T05:30:00Z', { month: 'short', day: 'numeric' })).toBe(
       'Nov 26',
     );
+  });
+
+  it('shows Invalid Date for a bad value instead of throwing', () => {
+    expect(formatCentral('not a date')).toBe('Invalid Date');
   });
 });
 

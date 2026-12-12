@@ -7,5 +7,7 @@ export const useAppInformation = () => {
   return useQuery({
     queryKey: ['appInformation'],
     queryFn: () => getAppInformation(db),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
   });
 };

@@ -7,6 +7,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -64,23 +65,24 @@ type DayStripProps = {
   onReachEnd?: () => void;
 };
 
-const DayNumber = ({
-  label,
-  color,
-  circleLeft,
-  indicatorLeft,
-  animated,
-  selected,
-}: {
+type DayNumberProps = {
   label: string;
   color: string;
   circleLeft: number | null;
   indicatorLeft: SharedValue<number>;
   animated: boolean;
   selected: boolean;
-}) => {
+};
+
+const AnimatedDayNumber = ({
+  label,
+  color,
+  circleLeft,
+  indicatorLeft,
+  selected,
+}: DayNumberProps) => {
   const onTintStyle = useAnimatedStyle(() => {
-    if (!animated || circleLeft === null) return { opacity: selected ? 1 : 0 };
+    if (circleLeft === null) return { opacity: selected ? 1 : 0 };
     const distance = Math.abs(indicatorLeft.value - circleLeft);
     return { opacity: Math.max(0, 1 - distance / FADE_DISTANCE) };
   });
@@ -118,6 +120,23 @@ const DayNumber = ({
   );
 };
 
+const DayNumber = (props: DayNumberProps) => {
+  if (props.animated) return <AnimatedDayNumber {...props} />;
+  return (
+    <View className="flex-1 items-center justify-center">
+      <Text
+        variant="callout"
+        emphasized
+        tone={props.selected ? 'onTint' : undefined}
+        color={props.selected ? undefined : props.color}
+        style={{ fontVariant: ['tabular-nums'] }}
+      >
+        {props.label}
+      </Text>
+    </View>
+  );
+};
+
 type DayCellProps = {
   value: string;
   testID: string | undefined;
@@ -135,6 +154,14 @@ type DayCellProps = {
   onDayLayout: ((value: string, x: number) => void) | null;
   onCircleLayout: (circle: Circle) => void;
 };
+
+const DAY_LABEL_OPTIONS: Intl.DateTimeFormatOptions = {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+};
+const WEEKDAY_NARROW_OPTIONS: Intl.DateTimeFormatOptions = { weekday: 'narrow' };
+const DAY_NUMBER_OPTIONS: Intl.DateTimeFormatOptions = { day: 'numeric' };
 
 const DayCell = memo(
   ({
@@ -160,11 +187,7 @@ const DayCell = memo(
         testID={testID}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        accessibilityLabel={formatCentralDateKey(value, {
-          weekday: 'long',
-          month: 'long',
-          day: 'numeric',
-        })}
+        accessibilityLabel={formatCentralDateKey(value, DAY_LABEL_OPTIONS)}
         onLayout={
           onDayLayout === null
             ? undefined
@@ -175,7 +198,7 @@ const DayCell = memo(
         style={{ width }}
       >
         <Text variant="caption" tone="secondary">
-          {formatCentralDateKey(value, { weekday: 'narrow' })}
+          {formatCentralDateKey(value, WEEKDAY_NARROW_OPTIONS)}
         </Text>
         <View
           onLayout={
@@ -194,7 +217,7 @@ const DayCell = memo(
           }}
         >
           <DayNumber
-            label={formatCentralDateKey(value, { day: 'numeric' })}
+            label={formatCentralDateKey(value, DAY_NUMBER_OPTIONS)}
             color={isToday ? theme.tint : muted ? theme.tertiaryLabel : theme.label}
             circleLeft={circleLeft}
             indicatorLeft={indicatorLeft}
@@ -235,9 +258,17 @@ export const DayStrip = ({
   const [picked, setPicked] = useState<{ date: string; from: string } | null>(null);
   if (picked !== null && picked.from !== committedDate) setPicked(null);
   const selectedDate = picked?.from === committedDate ? picked.date : committedDate;
-  const [shownDate, setShownDate] = useState({ date: selectedDate, direction: 1 as 1 | -1 });
+  const [shownDate, setShownDate] = useState({
+    date: selectedDate,
+    prevDate: selectedDate,
+    direction: 1 as 1 | -1,
+  });
   if (shownDate.date !== selectedDate) {
-    setShownDate({ date: selectedDate, direction: selectedDate > shownDate.date ? 1 : -1 });
+    setShownDate({
+      date: selectedDate,
+      prevDate: shownDate.date,
+      direction: selectedDate > shownDate.date ? 1 : -1,
+    });
   }
   const left = useSharedValue(0);
   const placed = useSharedValue(false);
@@ -283,7 +314,11 @@ export const DayStrip = ({
     scrollRef.current?.scrollTo({ x, animated: false });
   };
 
-  const dayIndex = new Map(dates.map((date, index) => [date, index]));
+  const dayIndex = useMemo(() => new Map(dates.map((date, index) => [date, index])), [dates]);
+  const selectedIdx = dayIndex.get(selectedDate) ?? -1;
+  const prevIdx = dayIndex.get(shownDate.prevDate) ?? selectedIdx;
+  const sweepMin = Math.min(selectedIdx, prevIdx);
+  const sweepMax = Math.max(selectedIdx, prevIdx);
   const dayX = (date: string) => {
     if (!scrollable) return frames.dayX[date];
     const index = dayIndex.get(date);
@@ -400,7 +435,7 @@ export const DayStrip = ({
             fallbackCircle={!ready && value === selectedDate}
             circleLeft={circleLeft(value)}
             indicatorLeft={left}
-            animated={ready && !reduceMotion}
+            animated={ready && !reduceMotion && index >= sweepMin && index <= sweepMax}
             measureCircle={index === 0}
             onPressDay={handlePressDay}
             onDayLayout={scrollable ? null : handleDayLayout}

@@ -18,6 +18,7 @@ export const useDishScores = () => {
   const query = useQuery({
     queryKey: [DISH_SCORES_QUERY_KEY, revision],
     queryFn: () => getDishScores(db),
+    staleTime: Number.POSITIVE_INFINITY,
     placeholderData: (previous) => previous,
   });
   const scores = query.data ?? EMPTY_SCORES;

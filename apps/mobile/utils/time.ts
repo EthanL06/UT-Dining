@@ -75,11 +75,12 @@ export function isLocationOpen(
     return false;
   }
 
+  const now = toCentralTime(currentTime);
   const ranges = getOpenRanges(
     locationData?.regular_service_hours as Partial<ServiceHours> | null,
-    toCentralTime(currentTime).day,
+    now.day,
   );
-  return isWithinRanges(ranges, toCentralTime(currentTime).time);
+  return isWithinRanges(ranges, now.time);
 }
 
 export function getLocationTimeMessage(

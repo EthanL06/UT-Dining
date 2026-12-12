@@ -23,6 +23,7 @@ import { getTodayInCentralTime } from '~/utils/date';
 import { log } from '~/utils/log';
 import { supabase } from '~/utils/supabase';
 import { writerDb } from './connection';
+import type { DownloadedMenuTree } from './menuDayHydrate';
 import { fromMenuFile } from './menuFiles';
 import * as schema from './schema';
 import { allergens, food_item, location, menu, menu_category, nutrition } from './schema';
@@ -99,26 +100,21 @@ export const refreshDishScores = async (): Promise<boolean> => {
   return true;
 };
 
-type TreeRow = Record<string, unknown> & { id: number };
-type MenuTree = TreeRow & {
-  menu_category:
-    | (TreeRow & {
-        food_item: (TreeRow & { nutrition: TreeRow | null; allergens: TreeRow | null })[] | null;
-      })[]
-    | null;
-};
-
-const parseMenuDayTree = (value: unknown) => {
+const parseMenuDayTreeList = (value: unknown): DownloadedMenuTree[] => {
   if (!Array.isArray(value)) throw new Error('Menu day is not a list');
-  return flattenMenuTree(value as MenuTree[]);
+  return value as DownloadedMenuTree[];
 };
 
-const fetchMenuDay = (date: string) =>
-  fromMenuFile(menuDayFilePath(date), parseMenuDayTree, async () => {
+const MENU_DAY_FETCH_CONCURRENCY = 2;
+
+const fetchMenuDayTree = (date: string) =>
+  fromMenuFile(menuDayFilePath(date), parseMenuDayTreeList, async () => {
     const { data, error } = await supabase.rpc('get_menu_day', { arg_date: date });
     if (error) throw new Error(error.message);
-    return parseMenuDayTree(data);
+    return parseMenuDayTreeList(data);
   });
+
+const fetchMenuDay = async (date: string) => flattenMenuTree(await fetchMenuDayTree(date));
 
 export const fetchMenuCalendar = (): Promise<MenuCalendarDay[]> =>
   fromMenuFile(menuCalendarFilePath(), parseMenuCalendar, async () => {
@@ -244,11 +240,11 @@ const OPTIONAL_GROUPS: readonly SyncTableGroup[] = ['app_information', 'inbox'];
 function* menuDayStatements(db: DrizzleDB, date: string, rows: ReturnType<typeof flattenMenuTree>) {
   yield* deleteMenuDaysStatements([date]);
   yield* insertStatements(db, [
-    [menu, rows.menu as Record<string, unknown>[], 150],
-    [menu_category, rows.menu_category as Record<string, unknown>[], 200],
-    [nutrition, rows.nutrition as Record<string, unknown>[], 60],
-    [allergens, rows.allergens as Record<string, unknown>[], 60],
-    [food_item, rows.food_item as Record<string, unknown>[], 150],
+    [menu, rows.menu as Record<string, unknown>[], 300],
+    [menu_category, rows.menu_category as Record<string, unknown>[], 400],
+    [nutrition, rows.nutrition as Record<string, unknown>[], 300],
+    [allergens, rows.allergens as Record<string, unknown>[], 300],
+    [food_item, rows.food_item as Record<string, unknown>[], 400],
   ]);
 }
 
@@ -336,20 +332,86 @@ export const syncCacheWithSupabase = async (options: MenuSyncOptions): Promise<b
     await onCacheChange();
   }
 
-  for (const date of plan.fetch) {
-    const rows = await fetchMenuDay(date);
-    await runStatements(db, menuDayStatements(db, date, rows));
-    versions = { ...versions, [date]: remote[date] };
-    onVersionsChange(versions);
-    changed = true;
-    await onCacheChange();
+  if (plan.fetch.length > 0) {
+    const settle = (date: string) =>
+      fetchMenuDay(date).then(
+        (rows) => ({ ok: true as const, rows }),
+        (error: unknown) => ({ ok: false as const, error }),
+      );
+    const pending = plan.fetch.slice(0, MENU_DAY_FETCH_CONCURRENCY).map(settle);
+    let pendingNotify = false;
+    for (let i = 0; i < plan.fetch.length; i += 1) {
+      const date = plan.fetch[i];
+      const settled = await pending[i];
+      const next = plan.fetch[i + MENU_DAY_FETCH_CONCURRENCY];
+      if (next !== undefined) pending.push(settle(next));
+      if (!settled.ok) {
+        if (pendingNotify) await onCacheChange();
+        throw settled.error;
+      }
+      await runStatements(db, menuDayStatements(db, date, settled.rows));
+      versions = { ...versions, [date]: remote[date] };
+      onVersionsChange(versions);
+      changed = true;
+      if (i === 0) {
+        await onCacheChange();
+      } else {
+        pendingNotify = true;
+      }
+    }
+    if (pendingNotify) await onCacheChange();
   }
 
   onCachedDates(await readCachedMenuDates(db));
   return changed;
 };
 
-export const downloadMenuDay = async (date: string) => {
-  const rows = await fetchMenuDay(date);
-  await runStatements(writerDb, menuDayStatements(writerDb, date, rows));
+interface InFlightDayDownload {
+  tree: DownloadedMenuTree[] | null;
+  listeners: Set<(tree: DownloadedMenuTree[]) => void>;
+  promise: Promise<void>;
+}
+
+const inFlightDayDownloads = new Map<string, InFlightDayDownload>();
+
+export const downloadMenuDay = async (
+  date: string,
+  onDownloaded?: (tree: DownloadedMenuTree[]) => void,
+) => {
+  const existing = inFlightDayDownloads.get(date);
+  if (existing) {
+    if (onDownloaded) {
+      if (existing.tree) onDownloaded(existing.tree);
+      else existing.listeners.add(onDownloaded);
+    }
+    return existing.promise;
+  }
+
+  const entry: InFlightDayDownload = {
+    tree: null,
+    listeners: new Set(onDownloaded ? [onDownloaded] : []),
+    promise: Promise.resolve(),
+  };
+
+  entry.promise = (async () => {
+    try {
+      const tree = await fetchMenuDayTree(date);
+      entry.tree = tree;
+      for (const listener of entry.listeners) {
+        try {
+          listener(tree);
+        } catch (error) {
+          log.warn('Showing a downloaded menu day failed', { date, error });
+        }
+      }
+      entry.listeners.clear();
+      const rows = flattenMenuTree(tree);
+      await runStatements(writerDb, menuDayStatements(writerDb, date, rows));
+    } finally {
+      inFlightDayDownloads.delete(date);
+    }
+  })();
+
+  inFlightDayDownloads.set(date, entry);
+  return entry.promise;
 };

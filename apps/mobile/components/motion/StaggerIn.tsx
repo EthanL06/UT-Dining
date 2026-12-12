@@ -13,7 +13,7 @@ const MAX_STAGGERED = 12;
 const DURATION_MS = 240;
 const RISE = 8;
 
-export const StaggerIn = ({
+const AnimatedStaggerIn = ({
   index,
   trigger,
   children,
@@ -29,10 +29,10 @@ export const StaggerIn = ({
   useEffect(() => {
     if (lastTrigger.current === trigger) return;
     lastTrigger.current = trigger;
-    if (reduceMotion || index > MAX_STAGGERED) return;
+    if (reduceMotion) return;
     progress.value = 0;
     progress.value = withDelay(
-      Math.min(index, MAX_STAGGERED) * STEP_MS,
+      index * STEP_MS,
       withTiming(1, { duration: DURATION_MS, easing: Easing.out(Easing.cubic) }),
     );
   }, [trigger, index, reduceMotion, progress]);
@@ -43,4 +43,21 @@ export const StaggerIn = ({
   }));
 
   return <Reanimated.View style={style}>{children}</Reanimated.View>;
+};
+
+export const StaggerIn = ({
+  index,
+  trigger,
+  children,
+}: {
+  index: number;
+  trigger: string;
+  children: ReactNode;
+}) => {
+  if (index > MAX_STAGGERED) return <>{children}</>;
+  return (
+    <AnimatedStaggerIn index={index} trigger={trigger}>
+      {children}
+    </AnimatedStaggerIn>
+  );
 };

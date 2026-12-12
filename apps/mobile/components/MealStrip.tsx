@@ -95,9 +95,13 @@ export const MealStrip = ({
   const trackTop = () => {
     stopTracking();
     const endsAt = performance.now() + ACCESSORY_SETTLE_MS;
+    let lastY: number | null = null;
     const measure = () => {
       stripRef.current?.measureInWindow((_x, y, _width, height) => {
-        if (height > 0) setAccessoryTop(y);
+        if (height > 0 && y !== lastY) {
+          lastY = y;
+          setAccessoryTop(y);
+        }
       });
       frameRef.current = performance.now() < endsAt ? requestAnimationFrame(measure) : null;
     };

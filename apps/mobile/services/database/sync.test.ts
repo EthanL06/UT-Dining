@@ -1,7 +1,10 @@
 import type { MenuDayVersions } from '@ut-dining/core';
+import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as schema from './schema';
 import {
   cachedFoods,
+  connectionModule,
   count,
   hall,
   menuDay,
@@ -22,6 +25,10 @@ beforeEach(resetSyncState);
 afterEach(restoreSyncGlobals);
 
 const { downloadMenuDay, syncCacheWithSupabase } = await import('./sync');
+const { getCachedMenuDatesForLocation, getLocationMenuData, getLocationMenusByDates } =
+  await import('./menus');
+const { getLocationDetails } = await import('./locations');
+const { buildLocationDayMenusFromTree } = await import('./menuDayHydrate');
 
 describe('syncCacheWithSupabase', () => {
   it('fills an empty cache with the places and every menu day', async () => {
@@ -36,6 +43,24 @@ describe('syncCacheWithSupabase', () => {
     expect([...result.cachedDates].sort()).toEqual(['2026-12-03', '2026-12-04']);
     expect(Object.keys(result.versions).sort()).toEqual(['2026-12-03', '2026-12-04']);
     expect(result.tables.places).toMatch(/^2:/);
+  });
+
+  it('downloads at most two menu days at once and keeps every day', async () => {
+    state.remote.menus = ['03', '04', '05', '06', '07'].map((day) =>
+      menuDay(`2026-12-${day}`, 'j2', [`Dish ${day}`]),
+    );
+
+    const result = await sync();
+
+    expect(state.maxMenuDaysInFlight).toBe(2);
+    expect([...result.cachedDates].sort()).toEqual([
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
+      '2026-12-07',
+    ]);
+    expect(cachedFoods('2026-12-07')).toEqual(['Dish 07']);
   });
 
   it('keeps the JSON and boolean columns readable', async () => {
@@ -231,5 +256,83 @@ describe('downloadMenuDay', () => {
 
     expect(cachedFoods('2026-12-04')).toEqual(['Curry', 'Ramen']);
     expect(count('food_item')).toBe(2);
+  });
+
+  it('still saves the day when showing it on screen fails', async () => {
+    await downloadMenuDay('2026-12-04', () => {
+      throw new Error('screen update failed');
+    });
+
+    expect(cachedFoods('2026-12-04')).toEqual(['Curry', 'Ramen']);
+  });
+});
+
+describe('getLocationMenuData', () => {
+  const db = () => connectionModule.writerDb as unknown as ExpoSQLiteDatabase<typeof schema>;
+
+  it('returns location metadata and deduplicates dishes in order', async () => {
+    state.remote.menus = [menuDay('2026-12-03', 'j2', ['Pasta', 'Tacos', 'Pasta', 'Salad'])];
+    await sync();
+
+    const data = await getLocationMenuData(db(), 'J2 Dining', 'Lunch', '2026-12-03');
+
+    expect(data?.id).toBe('j2');
+    expect(data?.type).toBe('Dining Hall');
+    expect(data?.menus[0]?.menu_categories[0]?.category_title).toBe('Entrees');
+    expect(data?.menus[0]?.menu_categories[0]?.food_items.map((item) => item.name)).toEqual([
+      'Pasta',
+      'Tacos',
+      'Salad',
+    ]);
+  });
+
+  it('returns an empty shell when the menu is missing for that date', async () => {
+    await sync();
+
+    const data = await getLocationMenuData(db(), 'J2 Dining', 'Dinner', '2026-12-03');
+
+    expect(data?.id).toBe('');
+    expect(data?.menus[0]?.menu_categories).toEqual([]);
+  });
+
+  it('bulk-loads dates identically to single-day queries and lists cached dates', async () => {
+    await sync();
+
+    const cachedDates = await getCachedMenuDatesForLocation(db(), 'j2');
+    expect(cachedDates.sort()).toEqual(['2026-12-03', '2026-12-04']);
+
+    const bulk = await getLocationMenusByDates(db(), 'J2 Dining', ['2026-12-03', '2026-12-04']);
+    const single03 = await getLocationMenuData(db(), 'J2 Dining', 'Lunch', '2026-12-03');
+    const single04 = await getLocationMenuData(db(), 'J2 Dining', 'Lunch', '2026-12-04');
+
+    expect(bulk.get('2026-12-03')?.names).toEqual(['Lunch']);
+    expect(bulk.get('2026-12-03')?.menus.get('Lunch')).toEqual(single03);
+    expect(bulk.get('2026-12-04')?.menus.get('Lunch')).toEqual(single04);
+  });
+
+  it('hydrates downloaded day trees identically to SQLite and deduplicates in-flight fetches', async () => {
+    await sync();
+    const place = await getLocationDetails(db(), 'J2 Dining');
+    expect(place).not.toBeNull();
+    if (!place) return;
+
+    state.menuDayRequests = [];
+    const hydrated: ReturnType<typeof buildLocationDayMenusFromTree>[] = [];
+
+    await Promise.all([
+      downloadMenuDay('2026-12-04', (tree) => {
+        hydrated.push(buildLocationDayMenusFromTree(place, 'J2 Dining', tree));
+      }),
+      downloadMenuDay('2026-12-04', (tree) => {
+        hydrated.push(buildLocationDayMenusFromTree(place, 'J2 Dining', tree));
+      }),
+    ]);
+
+    expect(state.menuDayRequests).toEqual(['2026-12-04']);
+    const sqlData = await getLocationMenuData(db(), 'J2 Dining', 'Lunch', '2026-12-04');
+    expect(hydrated).toHaveLength(2);
+    expect(hydrated[0]?.names).toEqual(['Lunch']);
+    expect(hydrated[0]?.menus.get('Lunch')).toEqual(sqlData);
+    expect(hydrated[1]?.menus.get('Lunch')).toEqual(sqlData);
   });
 });

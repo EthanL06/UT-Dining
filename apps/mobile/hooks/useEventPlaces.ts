@@ -1,7 +1,5 @@
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo } from 'react';
-import * as schema from '~/services/database/schema';
-import { useDatabase } from './useDatabase';
+import { useCachedMenuData } from './useCachedMenuData';
 
 export interface EventPlace {
   id: string;
@@ -10,21 +8,13 @@ export interface EventPlace {
 }
 
 export const useEventPlaces = (): EventPlace[] => {
-  const db = useDatabase();
-  const { data } = useLiveQuery(
-    db
-      .select({
-        id: schema.location.id,
-        name: schema.location.name,
-        hasMenus: schema.location.has_menus,
-      })
-      .from(schema.location),
-  );
+  const { data } = useCachedMenuData();
+  const locations = data?.locations;
   return useMemo(
     () =>
-      data.flatMap((row) =>
-        row.name ? [{ id: row.id, name: row.name, hasMenus: row.hasMenus }] : [],
+      (locations ?? []).flatMap((row) =>
+        row.name ? [{ id: row.id, name: row.name, hasMenus: row.has_menus }] : [],
       ),
-    [data],
+    [locations],
   );
 };

@@ -1,6 +1,6 @@
 import { type CrowdLevel, crowdLevelLabel } from '@ut-dining/core';
 import { Link } from 'expo-router';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Pressable } from 'react-native';
 import { CrowdBars } from '~/components/crowd/CrowdBars';
 import { Chip } from '~/components/ui/Chip';
@@ -10,7 +10,7 @@ import { Text } from '~/components/ui/Text';
 import { useCrowdNow } from '~/hooks/useCrowd';
 import type * as schema from '~/services/database/schema';
 import { useSettingsStore } from '~/store/useSettingsStore';
-import { findCrowdRow, homeCrowdLevel } from '~/utils/crowdView';
+import { homeCrowdLevel } from '~/utils/crowdView';
 import { type HomeRow, statusLine } from '~/utils/homeList';
 import { displayLocationName } from '~/utils/locationName';
 import { useTheme } from '~/utils/theme';
@@ -89,17 +89,21 @@ const PlaceRowItem = memo(
 export const PlaceRows = ({ rows }: { rows: PlaceRow[] }) => {
   const { enabled, crowd } = useCrowdNow();
   const snapshot = crowd.status === 'success' ? crowd.data : null;
+  const crowdById = useMemo(
+    () => (snapshot ? new Map(snapshot.rows.map((item) => [item.location_id, item])) : null),
+    [snapshot],
+  );
   return rows.map((row, index) => (
     <SectionBoundary key={row.place.id} name="home-place-row">
       <PlaceRowItem
         row={row}
         isFirst={index === 0}
         crowd={
-          snapshot
+          snapshot && crowdById
             ? homeCrowdLevel(
                 enabled,
                 row.isOpen,
-                findCrowdRow(snapshot.rows, row.place.id),
+                crowdById.get(row.place.id) ?? null,
                 snapshot.settings,
               )
             : null

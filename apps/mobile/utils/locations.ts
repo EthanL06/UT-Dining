@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
-
+import { useMemo } from 'react';
+import { useCachedMenuData } from '~/hooks/useCachedMenuData';
 import { useDatabase } from '~/hooks/useDatabase';
 import * as schema from '~/services/database/schema';
 import { log } from '~/utils/log';
@@ -10,6 +11,19 @@ export interface MealTimes {
   lunch?: { openTime: number; closeTime: number };
   dinner?: { openTime: number; closeTime: number };
 }
+
+const parseMealTimes = (raw: unknown): MealTimes | null => {
+  if (!Array.isArray(raw)) return null;
+  const mealTimes: MealTimes = {};
+  for (const meal of raw as { name: string; start_time: number; end_time: number }[]) {
+    const mealName = meal.name.toLowerCase() as 'breakfast' | 'lunch' | 'dinner';
+    mealTimes[mealName] = {
+      openTime: meal.start_time,
+      closeTime: meal.end_time,
+    };
+  }
+  return mealTimes;
+};
 
 export const getLocationName = (
   db: ExpoSQLiteDatabase<typeof schema>,
@@ -39,7 +53,7 @@ export const getLocationName = (
   }
 };
 
-export const getMealTimes = (
+const getMealTimes = (
   db: ExpoSQLiteDatabase<typeof schema>,
   locationName: string,
 ): MealTimes | null => {
@@ -52,27 +66,7 @@ export const getMealTimes = (
       .where(eq(schema.location.name, locationName))
       .get();
 
-    if (locationData?.meal_times) {
-      const mealTimesArray = locationData.meal_times as {
-        name: string;
-        start_time: number;
-        end_time: number;
-      }[];
-
-      const mealTimes: MealTimes = {};
-
-      mealTimesArray.forEach((meal) => {
-        const mealName = meal.name.toLowerCase() as 'breakfast' | 'lunch' | 'dinner';
-        mealTimes[mealName] = {
-          openTime: meal.start_time,
-          closeTime: meal.end_time,
-        };
-      });
-
-      return mealTimes;
-    }
-
-    return null;
+    return locationData?.meal_times ? parseMealTimes(locationData.meal_times) : null;
   } catch (error) {
     log.error('Error fetching meal times from database', error);
     return null;
@@ -81,10 +75,21 @@ export const getMealTimes = (
 
 export const useLocationName = (locationName: string, useColloquial: boolean): string => {
   const db = useDatabase();
-  return getLocationName(db, locationName, useColloquial);
+  const { data } = useCachedMenuData();
+  return useMemo(() => {
+    if (!useColloquial) return locationName;
+    const cached = data?.locations.find((loc) => loc.name === locationName);
+    if (cached) return cached.colloquial_name || locationName;
+    return getLocationName(db, locationName, useColloquial);
+  }, [data, db, locationName, useColloquial]);
 };
 
 export const useMealTimes = (locationName: string): MealTimes | null => {
   const db = useDatabase();
-  return getMealTimes(db, locationName);
+  const { data } = useCachedMenuData();
+  return useMemo(() => {
+    const cached = data?.locations.find((loc) => loc.name === locationName);
+    if (cached) return parseMealTimes(cached.meal_times);
+    return getMealTimes(db, locationName);
+  }, [data, db, locationName]);
 };

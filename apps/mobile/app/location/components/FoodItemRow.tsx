@@ -1,8 +1,9 @@
 import { type DishScore, menuScoreView } from '@ut-dining/core';
-import { memo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 import FoodComponent from '~/components/FoodComponent';
 import { useFavoriteActions } from '~/hooks/useFavorites';
+import type { FoodItem } from '~/services/database/database';
 import type { FoodRow } from '~/utils/menuRows';
 
 interface FoodItemRowProps {
@@ -31,6 +32,27 @@ const FoodItemRow = ({
   onSelectMultiple,
 }: FoodItemRowProps) => {
   const favoriteActions = useFavoriteActions();
+  const selection = useMemo(
+    () => ({
+      selecting,
+      selected,
+      onToggleSelect: () => onToggleSelect(item.id),
+      onSelectMultiple: () => onSelectMultiple(item.id),
+    }),
+    [selecting, selected, onToggleSelect, onSelectMultiple, item.id],
+  );
+  const handleFavorite = useCallback(
+    async (food: FoodItem) => {
+      await favoriteActions.toggle(food, {
+        location,
+        menu: selectedMenu,
+        category: item.categoryId,
+      });
+    },
+    [favoriteActions, location, selectedMenu, item.categoryId],
+  );
+  const score = useMemo(() => menuScoreView(dishScore), [dishScore]);
+
   return (
     <FoodComponent
       food={item.data}
@@ -39,21 +61,10 @@ const FoodItemRow = ({
       location={location}
       date={date}
       position={item.position}
-      selection={{
-        selecting,
-        selected,
-        onToggleSelect: () => onToggleSelect(item.id),
-        onSelectMultiple: () => onSelectMultiple(item.id),
-      }}
-      onFavorite={async (food) => {
-        await favoriteActions.toggle(food, {
-          location,
-          menu: selectedMenu,
-          category: item.categoryId,
-        });
-      }}
+      selection={selection}
+      onFavorite={handleFavorite}
       isFavorite={isFavorite}
-      score={menuScoreView(dishScore)}
+      score={score}
     />
   );
 };

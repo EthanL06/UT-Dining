@@ -1,4 +1,9 @@
-import { addDaysToDateKey, type MenuCalendarDay } from '@ut-dining/core';
+import {
+  addDaysToDateKey,
+  type LoadedMenuDays,
+  type MenuCalendarDay,
+  type MenuDayVersions,
+} from '@ut-dining/core';
 
 const MENU_DAY_OFFSETS = [-2, -1, 0, 1, 2, 3] as const;
 
@@ -14,6 +19,14 @@ export const prefetchOrder = (days: readonly string[], current: string): string[
     .filter(({ day }) => day !== current)
     .sort((a, b) => a.distance - b.distance || b.position - a.position)
     .map(({ day }) => day);
+};
+
+export const nearbyCachedDays = (
+  targetDate: string,
+  cachedDates: ReadonlySet<string> | null | undefined,
+): string[] => {
+  const around = prefetchOrder(menuDays(targetDate), targetDate);
+  return cachedDates ? around.filter((day) => cachedDates.has(day)) : around;
 };
 
 export const MENU_STRIP_DAYS_BACK = 120;
@@ -57,4 +70,66 @@ export const menuStripDays = ({
     }),
   );
   return { dates, muted, hasEarlier: first < start };
+};
+
+export interface AdjacentUncachedDay {
+  date: string;
+  version: string;
+}
+
+export const adjacentUncachedDays = ({
+  calendar,
+  targetDate,
+  locationId,
+  synced,
+  loaded,
+  cachedDates,
+  limit = 2,
+}: {
+  calendar: readonly MenuCalendarDay[] | null;
+  targetDate: string;
+  locationId: string | null;
+  synced: MenuDayVersions;
+  loaded: LoadedMenuDays;
+  cachedDates?: ReadonlySet<string> | null;
+  limit?: number;
+}): AdjacentUncachedDay[] => {
+  if (!calendar || calendar.length === 0 || !locationId || limit <= 0) return [];
+  const available = calendar.filter(
+    (day) =>
+      day.date !== targetDate &&
+      day.locations.includes(locationId) &&
+      !(
+        (cachedDates === undefined || cachedDates === null || cachedDates.has(day.date)) &&
+        (day.date in synced || loaded[day.date]?.version === day.version)
+      ),
+  );
+  if (available.length === 0) return [];
+
+  let nextAfter: MenuCalendarDay | undefined;
+  let prevBefore: MenuCalendarDay | undefined;
+  const after: MenuCalendarDay[] = [];
+  const before: MenuCalendarDay[] = [];
+  for (const day of available) {
+    if (day.date > targetDate) after.push(day);
+    else before.push(day);
+  }
+  before.reverse();
+
+  const picked: AdjacentUncachedDay[] = [];
+  let ai = 0;
+  let bi = 0;
+  while (picked.length < limit && (ai < after.length || bi < before.length)) {
+    nextAfter = after[ai];
+    prevBefore = before[bi];
+    if (nextAfter && picked.length < limit) {
+      picked.push({ date: nextAfter.date, version: nextAfter.version });
+      ai += 1;
+    }
+    if (prevBefore && picked.length < limit) {
+      picked.push({ date: prevBefore.date, version: prevBefore.version });
+      bi += 1;
+    }
+  }
+  return picked;
 };

@@ -1,7 +1,8 @@
 import { type MealTime, type ServiceHours, toCentralTime } from '@ut-dining/core';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { type DrizzleDB, todaysFavoriteMenuRows } from '~/services/database/database';
 import * as schema from '~/services/database/schema';
+import { WIDGET_DISH_LIMIT } from '~/utils/widgetClock';
 import type {
   WidgetFavoriteInput,
   WidgetInput,
@@ -53,37 +54,82 @@ const readPlaces = (db: DrizzleDB, dates: string[], useColloquialNames: boolean)
     );
 };
 
-const readMenus = (db: DrizzleDB, dates: string[], halls: string[]): WidgetMenuInput[] => {
-  if (halls.length === 0) return [];
-  const menus = new Map<string, WidgetMenuInput>();
-  const rows = db
-    .select({
-      date: schema.menu.date,
-      location: schema.location.name,
-      meal: schema.menu.name,
-      dish: schema.food_item.name,
-    })
-    .from(schema.food_item)
-    .innerJoin(schema.menu_category, eq(schema.food_item.menu_category_id, schema.menu_category.id))
-    .innerJoin(schema.menu, eq(schema.menu_category.menu_id, schema.menu.id))
-    .innerJoin(schema.location, eq(schema.menu.location_id, schema.location.id))
-    .where(inArray(schema.menu.date, dates))
+const WIDGET_DISH_FETCH_LIMIT = WIDGET_DISH_LIMIT * 3;
+
+const collectDistinctDishes = (
+  db: DrizzleDB,
+  menuId: number,
+  dishes: string[],
+  seen: Set<string>,
+) => {
+  const sample = db
+    .select({ dish: schema.food_item.name })
+    .from(schema.menu_category)
+    .innerJoin(schema.food_item, eq(schema.food_item.menu_category_id, schema.menu_category.id))
+    .where(eq(schema.menu_category.menu_id, menuId))
+    .orderBy(asc(schema.menu_category.id), asc(schema.food_item.id))
+    .limit(WIDGET_DISH_FETCH_LIMIT)
+    .all();
+
+  for (const row of sample) {
+    if (!row.dish || seen.has(row.dish)) continue;
+    seen.add(row.dish);
+    dishes.push(row.dish);
+    if (dishes.length >= WIDGET_DISH_LIMIT) return;
+  }
+
+  if (sample.length < WIDGET_DISH_FETCH_LIMIT) return;
+
+  const rest = db
+    .select({ dish: schema.food_item.name })
+    .from(schema.menu_category)
+    .innerJoin(schema.food_item, eq(schema.food_item.menu_category_id, schema.menu_category.id))
+    .where(eq(schema.menu_category.menu_id, menuId))
     .orderBy(asc(schema.menu_category.id), asc(schema.food_item.id))
     .all();
 
-  for (const row of rows) {
-    if (!row.location || !row.meal || !row.dish || !halls.includes(row.location)) continue;
-    const key = `${row.date}|${row.location}|${row.meal}`;
-    const menu = menus.get(key) ?? {
-      date: row.date,
-      location: row.location,
-      meal: row.meal,
-      dishes: [],
-    };
-    if (!menu.dishes.includes(row.dish)) menu.dishes.push(row.dish);
-    menus.set(key, menu);
+  for (const row of rest) {
+    if (!row.dish || seen.has(row.dish)) continue;
+    seen.add(row.dish);
+    dishes.push(row.dish);
+    if (dishes.length >= WIDGET_DISH_LIMIT) return;
   }
-  return [...menus.values()];
+};
+
+const readMenus = (db: DrizzleDB, dates: string[], halls: string[]): WidgetMenuInput[] => {
+  if (halls.length === 0) return [];
+  const hallSet = new Set(halls);
+  const menuRows = db
+    .select({
+      id: schema.menu.id,
+      date: schema.menu.date,
+      location: schema.location.name,
+      meal: schema.menu.name,
+    })
+    .from(schema.menu)
+    .innerJoin(schema.location, eq(schema.menu.location_id, schema.location.id))
+    .where(and(inArray(schema.menu.date, dates), eq(schema.location.has_menus, true)))
+    .orderBy(asc(schema.menu.id))
+    .all();
+
+  const menus = new Map<string, { entry: WidgetMenuInput; seen: Set<string> }>();
+  for (const row of menuRows) {
+    if (!row.location || !row.meal || !hallSet.has(row.location)) continue;
+    const key = `${row.date}|${row.location}|${row.meal}`;
+    let bucket = menus.get(key);
+    if (!bucket) {
+      bucket = {
+        entry: { date: row.date, location: row.location, meal: row.meal, dishes: [] },
+        seen: new Set(),
+      };
+      menus.set(key, bucket);
+    }
+    if (bucket.entry.dishes.length >= WIDGET_DISH_LIMIT) continue;
+    collectDistinctDishes(db, row.id, bucket.entry.dishes, bucket.seen);
+  }
+  return [...menus.values()]
+    .filter(({ entry }) => entry.dishes.length > 0)
+    .map(({ entry }) => entry);
 };
 
 const readFavorites = (db: DrizzleDB, today: string): WidgetFavoriteInput[] => {

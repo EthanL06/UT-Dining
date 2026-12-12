@@ -58,37 +58,59 @@ export const clusterPlaces = (
 ): Cluster[] => {
   const pointsPerLng = screenWidth / region.longitudeDelta;
   const pointsPerLat = pointsPerLng / Math.cos((region.latitude * Math.PI) / 180);
-  const distance = (a: Coordinates, b: Coordinates) =>
-    Math.hypot(
-      (a.longitude - b.longitude) * pointsPerLng,
-      (a.latitude - b.latitude) * pointsPerLat,
-    );
+  const thresholdSq = clusterDistance * clusterDistance;
 
-  let clusters: Cluster[] = places.map((place) => ({
+  type MutableCluster = {
+    id: string;
+    lat: number;
+    lng: number;
+    sumLat: number;
+    sumLng: number;
+    places: PinnedPlace[];
+  };
+
+  let clusters: MutableCluster[] = places.map((place) => ({
     id: place.name,
-    coordinates: place.coordinates,
+    lat: place.coordinates.latitude,
+    lng: place.coordinates.longitude,
+    sumLat: place.coordinates.latitude,
+    sumLng: place.coordinates.longitude,
     places: [place],
   }));
 
   let merged = true;
   while (merged) {
     merged = false;
-    const next: Cluster[] = [];
+    const next: MutableCluster[] = [];
     for (const cluster of clusters) {
-      const near = next.find(
-        (other) => distance(other.coordinates, cluster.coordinates) < clusterDistance,
-      );
+      let near: MutableCluster | undefined;
+      for (const other of next) {
+        const dx = (other.lng - cluster.lng) * pointsPerLng;
+        const dy = (other.lat - cluster.lat) * pointsPerLat;
+        if (dx * dx + dy * dy < thresholdSq) {
+          near = other;
+          break;
+        }
+      }
       if (near) {
-        near.places.push(...cluster.places);
-        near.coordinates = centerOf(near.places);
+        for (const p of cluster.places) near.places.push(p);
+        near.sumLat += cluster.sumLat;
+        near.sumLng += cluster.sumLng;
+        const count = near.places.length;
+        near.lat = near.sumLat / count;
+        near.lng = near.sumLng / count;
         merged = true;
       } else {
-        next.push({ ...cluster, places: [...cluster.places] });
+        next.push(cluster);
       }
     }
     clusters = next;
   }
-  return clusters;
+  return clusters.map((c) => ({
+    id: c.id,
+    coordinates: { latitude: c.lat, longitude: c.lng },
+    places: c.places,
+  }));
 };
 
 const STACK_ROW_POINTS = 40;
@@ -101,21 +123,74 @@ const overlapGroups = (
   region: Region,
   screenWidth: number,
 ): PinnedPlace[][] => {
+  const n = places.length;
+  if (n <= 1) return n === 0 ? [] : [[places[0]]];
   const pointsPerLng = screenWidth / region.longitudeDelta;
   const pointsPerLat = pointsPerLng / Math.cos((region.latitude * Math.PI) / 180);
-  const overlaps = (a: Coordinates, b: Coordinates) =>
-    Math.abs(a.longitude - b.longitude) * pointsPerLng < STACK_OVERLAP_X_POINTS &&
-    Math.abs(a.latitude - b.latitude) * pointsPerLat < STACK_ROW_POINTS;
+  const maxDLng = STACK_OVERLAP_X_POINTS / pointsPerLng;
+  const maxDLat = STACK_ROW_POINTS / pointsPerLat;
 
-  const stacks: PinnedPlace[][] = [];
+  const stacks: {
+    places: PinnedPlace[];
+    minLat: number;
+    maxLat: number;
+    minLng: number;
+    maxLng: number;
+  }[] = [];
+
   for (const place of places) {
-    const touching = stacks.filter((stack) =>
-      stack.some((other) => overlaps(other.coordinates, place.coordinates)),
-    );
-    for (const stack of touching) stacks.splice(stacks.indexOf(stack), 1);
-    stacks.push([...touching.flat(), place]);
+    const { latitude: lat, longitude: lng } = place.coordinates;
+    let targetIdx = -1;
+    for (let s = 0; s < stacks.length; s += 1) {
+      const stack = stacks[s];
+      if (
+        lng + maxDLng <= stack.minLng ||
+        lng - maxDLng >= stack.maxLng ||
+        lat + maxDLat <= stack.minLat ||
+        lat - maxDLat >= stack.maxLat
+      ) {
+        continue;
+      }
+      let touches = false;
+      for (const other of stack.places) {
+        if (
+          Math.abs(other.coordinates.longitude - lng) < maxDLng &&
+          Math.abs(other.coordinates.latitude - lat) < maxDLat
+        ) {
+          touches = true;
+          break;
+        }
+      }
+      if (!touches) continue;
+      if (targetIdx === -1) {
+        targetIdx = s;
+        stack.places.push(place);
+        if (lat < stack.minLat) stack.minLat = lat;
+        if (lat > stack.maxLat) stack.maxLat = lat;
+        if (lng < stack.minLng) stack.minLng = lng;
+        if (lng > stack.maxLng) stack.maxLng = lng;
+      } else {
+        const target = stacks[targetIdx];
+        for (const p of stack.places) target.places.push(p);
+        if (stack.minLat < target.minLat) target.minLat = stack.minLat;
+        if (stack.maxLat > target.maxLat) target.maxLat = stack.maxLat;
+        if (stack.minLng < target.minLng) target.minLng = stack.minLng;
+        if (stack.maxLng > target.maxLng) target.maxLng = stack.maxLng;
+        stacks.splice(s, 1);
+        s -= 1;
+      }
+    }
+    if (targetIdx === -1) {
+      stacks.push({
+        places: [place],
+        minLat: lat,
+        maxLat: lat,
+        minLng: lng,
+        maxLng: lng,
+      });
+    }
   }
-  return stacks;
+  return stacks.map((stack) => stack.places);
 };
 
 const stackPositions = (stack: PinnedPlace[], region: Region, screenWidth: number): PlacedPin[] => {

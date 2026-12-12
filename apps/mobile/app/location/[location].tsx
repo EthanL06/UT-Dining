@@ -195,10 +195,13 @@ const Location = () => {
     scrollToTop,
   } = useScrollToTop(listRef);
 
-  const handleDateChange = (date: string) => {
-    stopSelecting();
-    setSelectedDate(date);
-  };
+  const handleDateChange = useCallback(
+    (date: string) => {
+      stopSelecting();
+      setSelectedDate(date);
+    },
+    [stopSelecting],
+  );
 
   const handleMenuChange = useCallback(
     (menu: string) => {

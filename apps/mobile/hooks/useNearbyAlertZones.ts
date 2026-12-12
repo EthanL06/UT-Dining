@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { nearbyHalls, startNearbyAlerts, stopNearbyAlerts } from '~/services/nearby/nearbyAlerts';
 import { useSettingsStore } from '~/store/useSettingsStore';
-import { getLocationName } from '~/utils/locations';
+import { displayLocationName } from '~/utils/locationName';
 import { log } from '~/utils/log';
 import { useCachedMenuData } from './useCachedMenuData';
 import { useDatabase } from './useDatabase';
@@ -24,11 +24,15 @@ export const useNearbyAlertZones = () => {
     }
     if (!locations) return;
 
+    const byName = new Map(locations.flatMap((loc) => (loc.name ? [[loc.name, loc]] : [])));
     const sync = async () => {
       const { status } = await Location.getBackgroundPermissionsAsync();
       if (status !== 'granted') return;
       await startNearbyAlerts(
-        nearbyHalls(db, locations, (name) => getLocationName(db, name, useColloquialNames)),
+        nearbyHalls(db, locations, (name) => {
+          const found = byName.get(name);
+          return found ? displayLocationName(found, useColloquialNames) : name;
+        }),
       );
     };
     const run = () => {

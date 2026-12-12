@@ -227,19 +227,16 @@ export const IconSquare = ({ Icon, color }: { Icon: LucideIcon; color: string })
 
 const PULSE_MS = 2200;
 
-export const StatusDot = ({
-  open,
-  closesInMinutes = null,
+const PulsingStatusDot = ({
+  tone,
+  isColorBlindMode,
 }: {
-  open: boolean;
-  closesInMinutes?: number | null;
+  tone: 'open' | 'closingSoon';
+  isColorBlindMode: boolean;
 }) => {
-  const isColorBlindMode = useSettingsStore((state) => state.isColorBlindMode);
-  const theme = useTheme();
   const reduceMotion = useReducedMotion();
-  const tone = statusDotTone(open, closesInMinutes);
   const pulse = useSharedValue(0);
-  const pulsing = tone !== 'closed' && !reduceMotion;
+  const pulsing = !reduceMotion;
 
   useEffect(() => {
     if (!pulsing) {
@@ -260,16 +257,6 @@ export const StatusDot = ({
     transform: [{ scale: 1 + pulse.value * 1.4 }],
   }));
 
-  if (tone === 'closed') {
-    return (
-      <View
-        testID="status-dot-closed"
-        className="size-[9px] rounded-full"
-        style={{ borderWidth: 1.5, borderColor: theme.secondaryLabel }}
-      />
-    );
-  }
-
   const color = getColor(
     tone === 'closingSoon' ? 'status-closing' : 'status-open',
     isColorBlindMode,
@@ -289,4 +276,28 @@ export const StatusDot = ({
       <View className="size-[9px] rounded-full" style={{ backgroundColor: color }} />
     </View>
   );
+};
+
+export const StatusDot = ({
+  open,
+  closesInMinutes = null,
+}: {
+  open: boolean;
+  closesInMinutes?: number | null;
+}) => {
+  const isColorBlindMode = useSettingsStore((state) => state.isColorBlindMode);
+  const theme = useTheme();
+  const tone = statusDotTone(open, closesInMinutes);
+
+  if (tone === 'closed') {
+    return (
+      <View
+        testID="status-dot-closed"
+        className="size-[9px] rounded-full"
+        style={{ borderWidth: 1.5, borderColor: theme.secondaryLabel }}
+      />
+    );
+  }
+
+  return <PulsingStatusDot tone={tone} isColorBlindMode={isColorBlindMode} />;
 };
