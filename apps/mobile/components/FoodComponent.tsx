@@ -1,5 +1,5 @@
 import { canRateDish, conflictText, type MenuScoreView } from '@ut-dining/core';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { Heart } from 'lucide-react-native';
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
@@ -200,58 +200,7 @@ const FoodComponent = ({
       {({ pressed }) => row(pressed)}
     </Pressable>
   ) : (
-    <Link href={href} asChild>
-      <Link.Trigger withAppleZoom>
-        <Pressable>{({ pressed }) => row(pressed)}</Pressable>
-      </Link.Trigger>
-      <Link.Preview />
-      <Link.Menu>
-        {canMealPlan && (
-          <Link.MenuAction
-            icon={isMealPlan ? 'minus.circle' : 'fork.knife'}
-            onPress={() => toggleMealPlanForFood(food, context)}
-          >
-            {isMealPlan ? 'Remove from Meal Plan' : 'Add to Meal Plan'}
-          </Link.MenuAction>
-        )}
-        <Link.MenuAction
-          icon={isFavorite ? 'heart.slash' : 'heart'}
-          onPress={() => onFavorite(food)}
-        >
-          {isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
-        </Link.MenuAction>
-        {selection && (
-          <Link.Menu inline>
-            <Link.MenuAction icon="checkmark.circle" onPress={selection.onSelectMultiple}>
-              Select Multiple
-            </Link.MenuAction>
-          </Link.Menu>
-        )}
-        {canRate && (
-          <Link.Menu inline>
-            <Link.MenuAction
-              icon={vote === 1 ? 'hand.thumbsup.fill' : 'hand.thumbsup'}
-              onPress={() => rate(1)}
-            >
-              Liked It
-            </Link.MenuAction>
-            <Link.MenuAction
-              icon={vote === -1 ? 'hand.thumbsdown.fill' : 'hand.thumbsdown'}
-              onPress={() => rate(-1)}
-            >
-              Not for Me
-            </Link.MenuAction>
-          </Link.Menu>
-        )}
-        {sharingOn && (
-          <Link.Menu inline>
-            <Link.MenuAction icon="square.and.arrow.up" onPress={share}>
-              Share
-            </Link.MenuAction>
-          </Link.Menu>
-        )}
-      </Link.Menu>
-    </Link>
+    <Pressable onPress={() => router.push(href)}>{({ pressed }) => row(pressed)}</Pressable>
   );
 
   return (
