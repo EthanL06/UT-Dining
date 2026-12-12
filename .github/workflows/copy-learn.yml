@@ -1,0 +1,44 @@
+name: Copy learn
+
+on:
+  pull_request_review_comment:
+    types: [created]
+
+concurrency:
+  group: copy-learn-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  learn:
+    name: Learn from copy review replies
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.comment.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --filter ut-dining-monorepo
+
+      - name: Learn from the comment
+        env:
+          COPY_LEARN_TOKEN: ${{ secrets.PR_UPDATE_TOKEN || github.token }}
+        run: |
+          if [[ ! -f scripts/ci/copy-learn.ts ]]; then
+            echo "The learner is not on the base branch yet."
+            exit 0
+          fi
+          node scripts/ci/copy-learn.ts

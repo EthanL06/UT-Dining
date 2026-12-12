@@ -31,7 +31,13 @@ name: Press and hold adds a food, and Select Multiple adds several at once
     element: 'Maestro Tofu Bowl(,.*)?'
     direction: DOWN
     visibilityPercentage: 100
-    centerElement: true
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 30%
+      - waitForAnimationToEnd
 - tapOn: 'Maestro Tofu Bowl(,.*)?'
 - assertVisible: Add 2 to Meal Plan.*
 - takeScreenshot: select-mode
