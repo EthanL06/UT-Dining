@@ -15,9 +15,9 @@ interface AppErrorScreenProps {
   onRetry?: () => void;
 }
 
-export const MIGRATION_ERROR_COPY = {
-  title: "Couldn't open the menu cache",
-  message: "UT Dining couldn't update the data saved on this phone. Restart the app to try again.",
+export const DATABASE_ERROR_COPY = {
+  title: "Couldn't load your menus",
+  message: 'Make sure your phone has some free space, then try again.',
 };
 
 const restart = () => {
