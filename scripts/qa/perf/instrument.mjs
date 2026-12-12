@@ -22,17 +22,17 @@ const edits = [
   {
     file: 'app/(tabs)/(home)/index.tsx',
     prepend:
-      "import { hooks as perfHooks, painted, usePerfRender } from '~/utils/perf';\nimport { runHarness } from '~/utils/perf-runs';\nimport { useDatabase as usePerfDatabase } from '~/hooks/useDatabase';\n",
+      "import { hooks as perfHooks, painted, usePerfRender } from '~/utils/perf';\nimport { runHarness } from '~/utils/perf-runs';\nimport { useDatabase as usePerfDatabase } from '~/hooks/useDatabase';\nimport { useQueryClient as usePerfQueryClient } from '@tanstack/react-query';\n",
     anchors: [
       [
         /export default function Home\(\) \{\n/,
         (m) =>
-          `${m}  usePerfRender('home');\n  const drizzleDb = usePerfDatabase();\n  perfHooks.db = drizzleDb;\n`,
+          `${m}  usePerfRender('home');\n  const drizzleDb = usePerfDatabase();\n  const perfQueryClient = usePerfQueryClient();\n  perfHooks.db = drizzleDb;\n`,
       ],
       [
         /\n {2}const handleRefresh = async \(\) => \{\n/,
         (m) =>
-          `\n  useEffect(() => {\n    if (!data || data.locations.length === 0) return;\n    painted('home.ready', { locations: data.locations.length });\n    runHarness(drizzleDb, queryClient);\n  }, [data]);\n  perfHooks.home = { setSelectedFilter, types: data?.locationTypes };\n${m}`,
+          `\n  useEffect(() => {\n    if (!data || data.locations.length === 0) return;\n    painted('home.ready', { locations: data.locations.length });\n    runHarness(drizzleDb, perfQueryClient);\n  }, [data]);\n  perfHooks.home = { setSelectedFilter, types: data?.locationTypes };\n${m}`,
       ],
     ],
   },
